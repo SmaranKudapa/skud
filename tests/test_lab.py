@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lab import get_filings as G, insiders as L
+from lab import attention as AT, crops, gas, get_filings as G, insiders as L, timing as T
 from skud import due
 
 
@@ -97,3 +97,49 @@ def test_reading_filings_and_finding_groups(tmp_path, monkeypatch):
 def test_a_missed_run_is_still_owed():
     at = lambda h, m=0, d=23: datetime(2026, 12, d, h, m, tzinfo=timezone.utc)
     assert due.owed(at(6), at(7, 20)) and due.owed(at(1, 30), at(11)) and not due.owed(at(7, 30), at(12)) and not due.owed(at(22, 40, 22), at(1, 10))
+
+
+def test_page_view_jumps_wait_a_day_and_then_go_quiet():
+    days = pd.date_range("2016-01-01", periods=300)
+    v = pd.DataFrame({"AAA": 1000.0, "TINY": 10.0}, days)
+    v.iloc[100:107] *= 5
+    v.iloc[130:137] *= 5                                                                        # inside the quiet 60 days
+    j = AT.jumps(v, 3)
+    assert list(j.symbol) == ["AAA"] and days[102] < j.filed[0] <= days[107]
+    k = int((j.filed[0] - days[0]).days) - 1
+    assert v.AAA[:k + 1].iloc[-7:].sum() >= 3 * 7000 > v.AAA[:k].iloc[-7:].sum()
+
+
+def season_world(seed, edge=0.0):
+    g, days = np.random.default_rng(seed), pd.bdate_range("2007-01-01", "2026-06-30")
+    known = pd.Series(np.repeat(g.random(len(days) // 10 + 1) < .35, 10)[:len(days)], days)
+    r = g.normal(0, .02, len(days)) + edge * T.position(known, days)
+    r += .001 * (days.month == 12)                                                              # a season's own habit is not knowledge
+    spy = pd.Series(np.cumprod(1 + g.normal(4e-4, .01, len(days))), days)
+    return known, pd.Series(np.cumprod(1 + r), days), spy
+
+
+def test_wrong_years_control_is_fair_and_finds_a_real_signal():
+    p = [T.judge(*season_world(s), (11, 1), (3, 31))["checks"][1]["got"] for s in range(40)]
+    assert .35 < np.mean(p) < .65 and sum(q <= .05 for q in p) <= 5
+    r = T.judge(*season_world(1, .008), (11, 1), (3, 31))
+    assert r["checks"][1]["got"] < .001 and r["checks"][3]["ok"] and r["seasons"] == 15
+
+
+def test_weather_is_only_acted_on_after_it_is_known():
+    days = pd.bdate_range("2020-01-01", periods=10)
+    known = pd.Series([False, True, False], [days[0], days[3], days[6]])
+    assert list(T.position(known, days)) == [0, 0, 0, 0, 0, 1, 1, 1, 0, 0]
+
+
+def test_cold_and_pale_are_judged_by_earlier_years_only():
+    g = np.random.default_rng(0)
+    days = pd.date_range("2001-01-01", "2010-12-31")
+    heat = pd.Series(10 + 8 * np.cos(2 * np.pi * days.day_of_year / 365.25) + g.normal(0, 1, len(days)), days)
+    z = gas.cold(heat)
+    later = heat.copy()
+    later["2008":] += 9
+    assert z.index[0].year == 2005 and np.allclose(z[:"2007"], gas.cold(later)[:"2007"]) and gas.cold(later)["2008-02"].min() > 2
+    pics = {(str(p), y): {f"{y}-07-{d}": .8 + g.normal(0, .02) - (.2 if y == 2012 else 0) for d in ("11", "27")} for p in range(15) for y in range(2003, 2014)}
+    pale = crops.paler(pics)
+    assert pale.index[0].year == 2008 and pale["2012"].min() > 2 and pale["2011"].abs().max() < 1.5

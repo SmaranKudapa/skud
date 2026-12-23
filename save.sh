@@ -3,8 +3,15 @@
 set -e
 git config user.name skud
 git config user.email SmaranKudapa@users.noreply.github.com
-git fetch -q --depth 1 origin data
-git add -f data site
-tree=$(git write-tree)
-[ "$tree" = "$(git rev-parse FETCH_HEAD^{tree})" ] && exit 0
-git push -q origin "$(git commit-tree "$tree" -p FETCH_HEAD -m "$1"):refs/heads/data"
+for try in 1 2 3 4 5; do
+  git fetch -q --depth 1 origin data
+  # Experiments save their own results, maybe while this runs, so theirs are taken as they are on the branch.
+  rm -f data/lab-*.json site/lab.json
+  for f in $(git ls-tree --name-only FETCH_HEAD data/ site/ | grep -E '/lab[-.]'); do git show "FETCH_HEAD:$f" > "$f"; done
+  git add -f data site
+  tree=$(git write-tree)
+  [ "$tree" = "$(git rev-parse 'FETCH_HEAD^{tree}')" ] && exit 0
+  git push -q origin "$(git commit-tree "$tree" -p FETCH_HEAD -m "$1"):refs/heads/data" && exit 0
+  sleep "$try"
+done
+exit 1
