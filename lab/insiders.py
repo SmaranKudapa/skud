@@ -16,16 +16,15 @@ Checks              costs (money left at double costs), luck (daily gain over lo
 Hidden years        2023 on, opened once and only if everything above passes: p <= 5% and the SPY rule again.
 Also shown          The same for one boss and for two. This is for understanding only and cannot pass anything.
 
-Filings: SEC insider transactions data sets. Prices: Alpaca, kept in the runner's private cache.
+Filings: SEC insider transactions data sets, collected by get_filings.py. Prices: Alpaca, kept in the runner's private cache.
 """
-import io
+import gzip
 import json
 import time
 import urllib.error
-import urllib.request
-import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -37,35 +36,17 @@ from skud.store import ROOT, now
 NEED, WINDOW, LEAST, LOWEST, WAIT, HOLD, LIQUID, COST, LIKE, MOST = 3, 30, 10_000, 3.0, 90, 63, 2e6, 0.0025, 50, 20
 SEALED = pd.Timestamp("2023-01-01")
 CACHE, OUT = ROOT / "cache-lab", ROOT / "data" / "lab-insiders.json"
-SEC = "https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/{}_form345.zip"
+FILINGS = Path(__file__).with_name("filings.json.gz")
 
 
 # ---------- filings
 
-def read_quarter(blob):
-    """(purchases by officers and directors, every (symbol, filing day) that filed a form 4)"""
-    z = zipfile.ZipFile(io.BytesIO(blob))
-    names = {n.split("/")[-1].upper(): n for n in z.namelist()}
-
-    def table(name, cols):
-        t = pd.read_csv(z.open(names[name + ".TSV"]), sep="\t", dtype=str, usecols=lambda c: c.upper() in cols, quoting=3, on_bad_lines="skip")
-        return t.rename(columns=str.upper)
-    sub = table("SUBMISSION", {"ACCESSION_NUMBER", "FILING_DATE", "DOCUMENT_TYPE", "ISSUERCIK", "ISSUERTRADINGSYMBOL"})
-    sub = sub[sub.DOCUMENT_TYPE.str.strip() == "4"].copy()
-    sub["symbol"] = sub.ISSUERTRADINGSYMBOL.fillna("").str.upper().str.strip().str.replace("-", ".", regex=False)
-    sub = sub[sub.symbol.str.fullmatch(r"[A-Z]{1,5}(\.[A-Z])?") & ~sub.symbol.isin(["NONE", "NA", "N.A", "NULL"])]
-    sub["filed"] = pd.to_datetime(sub.FILING_DATE, format="%d-%b-%Y", errors="coerce")
-    own = table("REPORTINGOWNER", {"ACCESSION_NUMBER", "RPTOWNERCIK", "RPTOWNER_RELATIONSHIP"})
-    own = own[own.RPTOWNER_RELATIONSHIP.fillna("").str.upper().str.contains("OFFICER|DIRECTOR")]
-    own = own.sort_values("RPTOWNERCIK").drop_duplicates("ACCESSION_NUMBER")             # a joint filing is one decision
-    tr = table("NONDERIV_TRANS", {"ACCESSION_NUMBER", "TRANS_DATE", "TRANS_CODE", "TRANS_SHARES", "TRANS_PRICEPERSHARE", "TRANS_ACQUIRED_DISP_CD"})
-    tr = tr[(tr.TRANS_CODE == "P") & (tr.TRANS_ACQUIRED_DISP_CD == "A")].copy()
-    tr["price"] = pd.to_numeric(tr.TRANS_PRICEPERSHARE, errors="coerce")
-    tr["value"] = tr.price * pd.to_numeric(tr.TRANS_SHARES, errors="coerce")
-    tr = tr.dropna(subset=["value"]).groupby("ACCESSION_NUMBER").agg(value=("value", "sum"), price=("price", "median"), day=("TRANS_DATE", "first")).reset_index()
-    b = tr[tr.value >= LEAST].merge(own, on="ACCESSION_NUMBER").merge(sub, on="ACCESSION_NUMBER").dropna(subset=["filed"])
-    b = b.rename(columns={"ISSUERCIK": "cik", "RPTOWNERCIK": "boss"})[["cik", "symbol", "filed", "boss", "value", "price", "day"]]
-    return b, sub[["symbol", "filed"]].dropna().drop_duplicates("symbol")
+def load(blob):
+    """(purchases by officers and directors, every (ticker, year) that filed) from what get_filings.py collected."""
+    got = json.loads(gzip.decompress(blob))
+    buys = pd.DataFrame([b for q in got.values() for b in q["buys"]], columns=["cik", "symbol", "filed", "boss", "value", "price", "day"])
+    buys["filed"] = pd.to_datetime(buys.filed)
+    return buys, {(s, y) for q in got.values() for s, y in q["seen"].items()}
 
 
 def signals(buys, need):
@@ -191,33 +172,6 @@ def experiment(years, spy, opened=None):
 
 # ---------- getting the data
 
-def download(last):
-    CACHE.mkdir(exist_ok=True)
-    who = {"User-Agent": "Skud research SmaranKudapa@users.noreply.github.com"}           # the SEC asks to be told who is calling
-    buys, seen = [], []
-    for y in range(2015, last.year + 1):
-        for q in range(1, 5):
-            tag = f"{y}q{q}"
-            f = CACHE / f"{tag}.pkl"
-            if y == 2015 and q < 4 or pd.Timestamp(y, 3 * q, 1) > last:
-                continue
-            if not f.exists():
-                try:
-                    with urllib.request.urlopen(urllib.request.Request(SEC.format(tag), headers=who), timeout=120) as r:
-                        pd.to_pickle(read_quarter(r.read()), f)
-                except urllib.error.HTTPError as e:
-                    if e.code == 404 and y >= last.year - 1:
-                        print(tag, "isn't out yet")
-                        continue
-                    raise
-                time.sleep(0.5)
-            b, s = pd.read_pickle(f)
-            print(tag, len(b), "purchases by bosses,", len(s), "companies filing")
-            buys.append(b)
-            seen.append(s)
-    return pd.concat(buys), pd.concat(seen)
-
-
 def prices(year, symbols, host, headers, last):
     f = CACHE / f"prices-{year}.pkl"
     if f.exists() and year < last.year:
@@ -248,14 +202,16 @@ def prices(year, symbols, host, headers, last):
 
 def main():
     last = pd.Timestamp(datetime.now(timezone.utc).date())
-    buys, seen = download(last)
+    CACHE.mkdir(exist_ok=True)
+    buys, seen = load(FILINGS.read_bytes())
+    print(len(buys), "purchases by bosses,", buys.filed.min().date(), "to", buys.filed.max().date())
     host, headers = sign_in(*keys())
     ev = {n: signals(buys, n) for n in (1, 2, NEED)}
     years, g = {}, np.random.default_rng(0)
     for y in range(2016, last.year + 1):
         mine = {n: e[e.filed.dt.year == y] for n, e in ev.items()}
         # Everyone with two or more bosses buying, and a random 1,500 other companies that filed that year to compare with.
-        around = sorted(set(seen.symbol[seen.filed.dt.year == y]))
+        around = sorted(s for s, year in seen if year == y)
         chosen = sorted(set(mine[2].symbol) | set(mine[NEED].symbol) | set(g.permutation(around)[:1500]))
         mine[1] = mine[1][mine[1].symbol.isin(chosen)]
         years[y] = (mine, *prices(y, chosen, host, headers, last))

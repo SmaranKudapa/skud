@@ -1,11 +1,14 @@
+import gzip
 import io
+import urllib.error
 import zipfile
 from datetime import datetime, timezone
 
 import numpy as np
 import pandas as pd
+import pytest
 
-from lab import insiders as L
+from lab import get_filings as G, insiders as L
 from skud import due
 
 
@@ -58,7 +61,7 @@ def test_trades_start_after_everyone_could_know():
     assert np.isclose(mine[0], close["S1"]["2018-03-09"] / close["S1"]["2018-03-08"] - 1, atol=1e-6)
 
 
-def test_reading_filings_and_finding_groups():
+def test_reading_filings_and_finding_groups(tmp_path, monkeypatch):
     sub = "ACCESSION_NUMBER\tFILING_DATE\tDOCUMENT_TYPE\tISSUERCIK\tISSUERTRADINGSYMBOL\n"
     own, tr = "ACCESSION_NUMBER\tRPTOWNERCIK\tRPTOWNER_RELATIONSHIP\n", "ACCESSION_NUMBER\tTRANS_DATE\tTRANS_CODE\tTRANS_SHARES\tTRANS_PRICEPERSHARE\tTRANS_ACQUIRED_DISP_CD\n"
     rows = [("a", "05-MAR-2018", "4", "1", "Director", "P", 2000, 10.0), ("b", "09-MAR-2018", "4", "2", "Officer", "P", 2000, 10.5), ("c", "12-MAR-2018", "4", "3", "Director,Officer", "P", 2000, 11.0),
@@ -71,8 +74,22 @@ def test_reading_filings_and_finding_groups():
     with zipfile.ZipFile(f, "w") as z:
         for name, text in (("SUBMISSION", sub), ("REPORTINGOWNER", own), ("NONDERIV_TRANS", tr)):
             z.writestr(name + ".tsv", text)
-    buys, seen = L.read_quarter(f.getvalue())
-    assert sorted(buys.boss) == ["1", "2", "3"] and list(seen.symbol) == ["ABC"]
+    monkeypatch.setattr(G, "OUT", tmp_path / "f.json.gz")
+    asked = []
+
+    def get(url):
+        asked.append(url)
+        if len(asked) == 3:
+            raise urllib.error.HTTPError(url, 403, "", {}, None)
+        return f.getvalue()
+    today = datetime(2016, 8, 1).date()
+    with pytest.raises(SystemExit):
+        G.main("a@b.c", today, get, 0)
+    G.main("a@b.c", today, get, 0)                                                              # carries on after the refusal, asking for nothing twice
+    assert [u[-18:-12] for u in asked] == ["2015q4", "2016q1", "2016q2", "2016q2"]
+    buys, seen = L.load((tmp_path / "f.json.gz").read_bytes())
+    buys = buys[:3]
+    assert sorted(buys.boss) == ["1", "2", "3"] and seen == {("ABC", 2018)} and "a@b.c" not in str(gzip.decompress(G.OUT.read_bytes()))
     assert [str(L.signals(buys, n).filed[0].date()) for n in (1, 2, 3)] == ["2018-03-05", "2018-03-09", "2018-03-12"]
     assert len(L.signals(buys.assign(price=10.0, day="x"), 3)) == 0                      # same price, same day: a share plan
 

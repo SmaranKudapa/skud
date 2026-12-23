@@ -1,6 +1,5 @@
 name: lab
 on:
-  push: {branches: [main], paths: ["lab/**", ".github/workflows/lab.yml"]}
   workflow_dispatch:
 permissions: {contents: write}
 concurrency: {group: run}
