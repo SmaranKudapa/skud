@@ -1,0 +1,60 @@
+{
+ "id": "crops",
+ "name": "Watching crops from space",
+ "labels": [
+  "Pale fields",
+  "Usual",
+  "Very green"
+ ],
+ "note": "What corn and soy did over the next two weeks, compared with a usual summer",
+ "at": "2026-12-23T19:21:05Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": false,
+   "got": -0.039012523812583466
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.9726513674316284
+  },
+  {
+   "check": "spy",
+   "ok": false,
+   "got": -0.03744541349719588,
+   "need": 0.12236350654729344,
+   "how": null,
+   "mix_drop": -0.17961388757991192,
+   "spy_drop": -0.33699940470551015
+  },
+  {
+   "check": "eras",
+   "ok": false,
+   "got": 0
+  }
+ ],
+ "stats": {
+  "yearly": -0.03744541349719588,
+  "sharpe": -0.42102756736077956,
+  "worst_drop": -0.453458280433947
+ },
+ "seasons": 13,
+ "held": 0.19802867383512546,
+ "sealed": null,
+ "from": "2010-06-15",
+ "levels": {
+  "Pale fields": {
+   "n": 221,
+   "ahead": -0.01038901685129173
+  },
+  "Usual": {
+   "n": 611,
+   "ahead": 0.004536187711250157
+  },
+  "Very green": {
+   "n": 284,
+   "ahead": -0.001674781575487233
+  }
+ }
+}
