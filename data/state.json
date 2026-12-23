@@ -1,11 +1,9 @@
 {
  "agents": {
   "coach": {
-   "at": "2026-12-23T05:48:11Z",
-   "doing": "Reviewing results",
-   "last": "When the profit looks like luck, adding a sell-early rule that fits helped 33% of the time",
-   "since": "2026-12-23T06:40:27Z",
-   "state": "working"
+   "at": "2026-12-23T06:40:31Z",
+   "last": "When the profit looks like luck, averaging several time spans helped 33% of the time",
+   "state": "idle"
   },
   "judge": {
    "at": "2026-12-23T06:40:21Z",
@@ -82,11 +80,11 @@
  "learning": {
   "learned": [
    127,
-   0.0866
+   0.1732
   ],
   "random": [
-   97,
-   0.0722
+   157,
+   0.1338
   ],
   "random_share": 0.25
  },
@@ -107,18 +105,21 @@
  "round": 6,
  "slots": {
   "01c22cfc7a": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
   "0ed1e6a411": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
   "1b5ff68fb2": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
@@ -139,30 +140,35 @@
    "state": "live"
   },
   "4ef3c6a0a8": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
   "543989676d": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
   "8e972e4194": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
   "939908e7b5": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
   "a97e61f702": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
@@ -176,18 +182,21 @@
    "state": "live"
   },
   "c494b7ae4c": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
   "cbd9bcd62a": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
   "db661c61db": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
