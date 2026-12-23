@@ -16,6 +16,7 @@ They run four times a day. An hourly check during market hours updates today's g
 ## How it learns
 - Every failure gets a measured **cause**: costs, luck, a falling market, a wild market, one good spell, a useless exit, fragile numbers.
 - Each cause has a list of possible **fixes**. Fixes are tried on real failures and scored, and the ones that work are used more.
+- Code is on `main`. Results are on the `data` branch, saved after every agent, and the dashboard reads them from there.
 - Scout starts from 16 published ideas, most of them found in public libraries ([QuantConnect](https://github.com/QuantConnect/Tutorials), [je-suis-tm](https://github.com/je-suis-tm/quant-trading)) and rewritten here from their descriptions. They get no head start in the checks.
 - When a strategy slips on paper it is **benched**, not deleted. It is studied, up to three repaired copies are tested, and it comes back if it recovers.
 - At least a quarter of ideas stay **random**, as a control group. If learned ideas stop beating them, the random share rises to half.
