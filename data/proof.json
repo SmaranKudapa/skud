@@ -1,11 +1,24 @@
 {
- "version": "checks-1",
+ "version": "checks-2",
  "nothing_there": {
-  "tried": 5000,
-  "sealed_looks": 5,
+  "tried": 4778,
+  "sealed_looks": 16,
   "passed": 0
  },
- "real_pattern": [
+ "pattern_there": {
+  "worlds": 10,
+  "found_in": 10,
+  "learned": [
+   3069,
+   0.5028
+  ],
+  "random": [
+   1691,
+   0.385
+  ],
+  "random_share": 0.25
+ },
+ "one_known_strategy": [
   {
    "ahead_per_year": -0.015,
    "found": 0,
