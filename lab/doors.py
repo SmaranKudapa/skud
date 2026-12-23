@@ -59,7 +59,7 @@ if __name__ == "__main__":
         d = pd.read_parquet(hub.grab("datasets/ZipLime/congress-trading", f"data/trades/trades-{side}.parquet", "/tmp/t.parquet"))
         print("LOOK", side, len(d), {c: str(t)[:12] for c, t in d.dtypes.items()})
         for r in d.sample(2, random_state=1).astype(str).to_dict("records"):
-            print("LOOK row", {k: v[:50] for k, v in r.items()})
+            print("LOOK row", {k: str(v)[:50] for k, v in r.items()})
         for c in d.columns:
             if d[c].nunique() < 14:
                 print("LOOK", c, d[c].value_counts(dropna=False).to_dict())
