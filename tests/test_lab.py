@@ -320,3 +320,21 @@ def test_only_public_congress_purchases_of_stock_count():
             {"bioguide_id": "F", "is_option": True}, {"bioguide_id": "G", "ticker": None}, {"bioguide_id": "H", "filing_date": "2020-01-01"}, {"bioguide_id": "A", "filing_date": "2020-03-03"}]
     b = congress.purchases(pd.DataFrame([{**row, **m} for m in more]))
     assert sorted(b.boss) == ["A", "A", "B", "C"] and [str(L.signals(b, n).filed[0].date()) for n in (1, 2, 3)] == ["2020-03-02", "2020-03-02", "2020-03-20"]
+
+
+def test_the_month_end_is_judged_against_other_times_of_the_month():
+    days, p, q = pd.bdate_range("2003-01-01", "2023-06-30"), [], []
+    for s in range(30):
+        g = np.random.default_rng(s)
+        r = g.normal(2e-4, .011, (len(days), 2))
+        for t in range(20, len(days)):                                                          # losers always win a little back, whatever the date
+            gap = r[t - 15:t, 0].sum() - r[t - 15:t, 1].sum()
+            r[t, int(gap > 0)] += .0015 * (abs(gap) > .02)
+        c = pd.DataFrame(np.cumprod(1 + r, 0), days, ["spy", "tlt"])
+        p.append(monthend.fair_luck(c, "2003-01-02", clock.SEALED, 2000)[0])
+        q.append(clock.judge(monthend.holding(c)["all"], c, c["spy"], "2003-01-02", 8)["checks"][1]["got"])
+    assert .3 < np.mean(p) < .7 and np.mean(q) < .2                                              # the first check was fooled by this, the new one isn't
+    end = days.to_series().groupby(days.to_period("M")).rank(ascending=False).to_numpy() <= 4
+    h = monthend.holding(c)["all"].to_numpy()
+    c2 = pd.DataFrame(np.cumprod(1 + r + .004 * h * end[:, None], 0), days, ["spy", "tlt"])
+    assert monthend.fair_luck(c2, "2003-01-02", clock.SEALED, 2000)[0] < .01
