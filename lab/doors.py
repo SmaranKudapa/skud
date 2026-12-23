@@ -54,13 +54,24 @@ def peek(name, only=None):
 
 
 if __name__ == "__main__":
-    for n in ("ZipLime/congress-trading", "austin-starks/congressional-stock-trades", "ZipLime/us-short-interest", "FinzData/finra-short-interest"):
-        try:
-            print("LOOK", str(peek(n))[:4500], flush=True)
-        except Exception as e:
-            print("LOOK CLOSED", n, repr(e)[:300])
-        try:
-            print("LOOK about", ask(f"https://huggingface.co/datasets/{n}/raw/main/README.md").decode()[:3500].replace("\n", " / "))
-        except Exception as e:
-            print("LOOK CLOSED", e)
-    print("LOOK parts", [q["partitions"][0] for q in json.loads(ask("https://api.finra.org/partitions/group/otcMarket/name/consolidatedShortInterest", Accept="application/json"))["availablePartitions"]][-3:])
+    import pyarrow.parquet as pq
+    for side in ("house", "senate"):
+        d = pd.read_parquet(hub.grab("datasets/ZipLime/congress-trading", f"data/trades/trades-{side}.parquet", "/tmp/t.parquet"))
+        print("LOOK", side, len(d), {c: str(t)[:12] for c, t in d.dtypes.items()})
+        for r in d.sample(2, random_state=1).astype(str).to_dict("records"):
+            print("LOOK row", {k: v[:50] for k, v in r.items()})
+        for c in d.columns:
+            if d[c].nunique() < 14:
+                print("LOOK", c, d[c].value_counts(dropna=False).to_dict())
+        print("LOOK years", pd.to_datetime(d.filing_date).dt.year.value_counts().sort_index().to_dict())
+    fs = [f for f in hub.files("open-edgar-sec/filing-catalog") if f.startswith("filing_targets/")]
+    got = []
+    for f in fs[820:]:
+        d = pq.read_table(hub.grab("datasets/open-edgar-sec/filing-catalog", f, "/tmp/c.parquet"), columns=["source_cik", "form", "filing_date"]).to_pandas()
+        got.append(d[d.form == "10-12B"])
+    d = pd.concat(got).sort_values("filing_date").drop_duplicates("source_cik")
+    p = pq.read_table(hub.grab("datasets/open-edgar-sec/filing-catalog", "company_profiles.parquet", "/tmp/c.parquet"), columns=["cik", "identity", "listings", "fetched_at"]).to_pandas().set_index("cik")
+    print("LOOK forms", len(d), d.filing_date.str[:7].value_counts().sort_index().tail(16).to_dict(), "| profiles", p.fetched_at.max())
+    for c, day in d[d.filing_date >= "2025-06-01"][["source_cik", "filing_date"]].itertuples(index=False):
+        r = p.loc[c] if c in p.index else None
+        print("LOOK new", day, c, r is not None and (r["identity"]["name"], [(x["ticker"], x["exchange"]) for x in r["listings"]]))
