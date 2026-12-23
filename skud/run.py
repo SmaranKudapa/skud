@@ -109,7 +109,8 @@ def main(args):
     who = what[0] if what[0] in ORDER else "scout"
     try:
         m = prices(practice)
-        if m.name == market.SHORT and any(r["market"] == market.LONG for r in st.read("attempts")):
+        order = [market.SHORT, market.LONG, market.FULL]
+        if m.name in order and any(r["market"] in order[order.index(m.name) + 1:] for r in st.read("attempts")):
             raise SystemExit("The older prices are being downloaded again. Testing carries on when they are back.")
         for who in ORDER if what[0] == "all" else [] if what[0] == "page" else what:
             print(f"{who}: {turn(st, m, who)}", flush=True)

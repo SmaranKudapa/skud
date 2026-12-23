@@ -21,7 +21,8 @@ import numpy as np
 from . import checks, engine as E
 from .strategy import CURES, FIXES, GRID, KNOWN, check, cross, family, fix, name, random_spec, sid, weights
 from .words import DO, WHEN
-from .market import BASKETS
+from . import team as T
+from .market import BASKETS, FULL
 from .store import now
 
 ISLANDS = {"trend": ["momentum", "smooth", "residual", "breakout", "above_average", "cross", "consistent"], "rebound": ["reversal", "oversold", "bands", "pullback"],
@@ -68,7 +69,17 @@ def history(st, m):
 
 
 def looks(st, m):
-    return {r["id"]: r for r in st.read("sealed") if r["market"] == m.name and r["version"] == checks.VERSION}
+    """Every exam ever sat. The hidden years are the same whatever else changes, so nobody gets a second look."""
+    return {r["id"]: r for r in st.read("sealed") if r["market"].split("-")[0] == m.name.split("-")[0]}
+
+
+def teams(st, m):
+    return [r for r in st.read("teams") if r["market"] == m.name and r["version"] == checks.VERSION]
+
+
+def unbred(past):
+    """Ideas that owe nothing to earlier results, in an order that means nothing."""
+    return sorted((r for r in past if r["from"] in ("random", "published")), key=lambda r: r["id"])
 
 
 def tried(st, m):
@@ -158,9 +169,15 @@ def scout(st, m, count):
         out.append({"id": i, "spec": spec, "name": more.pop("name", None) or name(spec), "from": how, "island": island, **more})
         return True
     again = 0
-    if not past:                                            # longer price history has arrived: everything tried so far is tested again on it
+    if not past:                                            # new prices or new checks: everything tried so far is tested again
         for r in st.read("attempts"):
-            if r["market"] != m.name and r["market"].split("-")[0] == m.name.split("-")[0] and r["version"] == checks.VERSION:
+            if r["market"].split("-")[0] != m.name.split("-")[0]:
+                continue
+            try:
+                check(r["spec"])
+            except (ValueError, KeyError):                 # from before today's format
+                continue
+            if r["from"] in ("random", "leaning", "fixed", "crossed", "published") and "island" in r:
                 again += put(r["spec"], r["from"], r["island"], **{k: r[k] for k in ("name", "parent", "other", "fix", "cured", "source", "paper_only") if k in r})
     count += again
     if not past:
@@ -216,7 +233,7 @@ def scout(st, m, count):
     st.state["queue"] += out
     st.state["round"] += 1
     n = sum(o["from"] == "fixed" for o in out[again:])
-    return (f"{again} tested again on longer history, " if again else "") + f"{len(out) - again} ideas" + (f", {n} repairing failures" if n else "")
+    return (f"{again} tested again, " if again else "") + f"{len(out) - again} ideas" + (f", {n} repairing failures" if n else "")
 
 
 # ------------------------------------------------------------------------------------------------ tester and judge
@@ -243,7 +260,36 @@ def judge(st, m):
     todo = [r for r in _best_per_family(r for r in past if far(r) == checks.RESEARCH and not r.get("paper_only")) if family(r["spec"]) not in opened]
     rows = [{"id": r["id"], "check": checks.sealed(r["spec"], m, seed_of(r["id"]) + 1, len(seen) + k), "market": m.name, "version": checks.VERSION, "at": now()} for k, r in enumerate(todo)]
     st.add("sealed", rows)
-    return f"Judged {len(rows)}, {sum(r['check']['ok'] for r in rows)} passed" if rows else "Nothing to judge"
+    said = f"Judged {len(rows)}, {sum(r['check']['ok'] for r in rows)} passed" if rows else "Nothing to judge"
+    t = form_team(st, m, past)
+    if t:
+        said += f". Picked a team of {len(t['spec']['team'])}" + ("" if t["cause"] else ", and it passed the walk through history")
+        if not t["cause"] and not any(r["id"] in seen for r in st.read("teams")):
+            c = checks.sealed(t["spec"], m, seed_of(t["id"]) + 1, len(seen) + len(rows))
+            st.add("sealed", [{"id": t["id"], "check": c, "market": m.name, "version": checks.VERSION, "at": now()}])
+            said += ". The team " + ("passed" if c["ok"] else "failed") + " the sealed years"
+    return said
+
+
+def form_team(st, m, past):
+    """Tries the team recipe each time the pool of unbred ideas doubles. Waits until every fund has arrived, so that no try is wasted."""
+    if m.name.startswith("alpaca") and m.name != FULL:
+        return None
+    pool, tried_at = unbred(past), {t["size"] for t in teams(st, m)}
+    size = max((n for n in T.SIZES if n <= len(pool)), default=None)
+    if size is None or size in tried_at:
+        return None
+    specs = [r["spec"] for r in pool[:size]]
+    r = checks.team(specs, m.research())
+    chosen = r.pop("pick")
+    if len(chosen) < 3:
+        st.add("teams", [{"id": f"none-{size}", "spec": {"team": []}, "size": size, "market": m.name, "version": checks.VERSION, "at": now()}])
+        return None
+    spec = {"team": [specs[i] for i in chosen]}
+    t = {"id": sid(spec), "spec": spec, "name": name(spec), "names": [pool[i]["name"] for i in chosen], "from": "team", "island": "team", "size": size,
+         "market": m.name, "version": checks.VERSION, "at": now(), **r}
+    st.add("teams", [t])
+    return t
 
 
 # ------------------------------------------------------------------------------------------------ trader
@@ -253,16 +299,28 @@ def _rank(r, seen, slots):
 
 def overlap(a, b, m):
     """How much two strategies are the same bet: the share of their money that sat in the same names on the same days. 1 is a twin."""
-    x, y = (weights(s, m) for s in (a, b))
+    def w(s):                                              # kept, since the same few are compared again and again
+        i = ("w", sid(s))
+        if i not in m.cache:
+            m.cache[i] = weights(s, m).astype(np.float32)
+        return m.cache[i]
+    x, y = w(a), w(b)
     most = np.maximum(x, y).sum()
     return float(np.minimum(x, y).sum() / most) if most > 0 else 0.0
 
 
 def trader(st, m):
     past, seen = history(st, m), looks(st, m)
-    by, days = {r["id"]: r for r in past}, [str(d.date()) for d in m.prices.index]
+    crew = [r for r in teams(st, m) if r["spec"]["team"]]
+    by, days = {r["id"]: r for r in past + crew}, [str(d.date()) for d in m.prices.index]
     slots, gone, today, added = st.state["slots"], st.state["gone"], days[-1], 0
-    live = lambda: [i for i in slots if slots[i]["state"] == "live"]
+    for i in [i for i in slots if i not in by or (by[i]["island"] == "team" and i != crew[-1]["id"])]:      # only the newest team trades
+        gone[i] = {"why": "made room", "at": today}
+        del slots[i]
+    if crew and crew[-1]["id"] not in slots and crew[-1]["id"] not in gone:
+        slots[crew[-1]["id"]] = {"start": today, "state": "live", "since": today, "returns": 0}
+        added += 1
+    live = lambda: [i for i in slots if slots[i]["state"] == "live" and by[i]["island"] != "team"]
     past_only, kept = m.research(), []
     alike = lambda r, others: [i for i in others if overlap(r["spec"], by[i]["spec"], past_only) > ALIKE]
     for i in sorted(live(), key=lambda i: _rank(by[i], seen, slots), reverse=True):    # fifteen slots should be fifteen different bets
@@ -275,7 +333,7 @@ def trader(st, m):
     # A sealed fail sits out, unless it was still ahead of the average random pick there.
     ok = [r for r in past if r["id"] not in slots and r["id"] not in gone and (fit(r) or is_good(r["id"], seen, slots))
           and (r["id"] not in seen or seen[r["id"]]["check"]["ok"] or seen[r["id"]]["check"]["z"] > 0)]
-    for r in sorted(ok, key=lambda r: _rank(r, seen, slots), reverse=True):
+    for r in sorted(ok, key=lambda r: _rank(r, seen, slots), reverse=True)[:120]:
         now_, fam = live(), family(r["spec"])
         twins = [i for i in slots if family(by[i]["spec"]) == fam]
         crowd = sum(by[i]["island"] == r["island"] for i in now_) >= PER_ISLAND
@@ -310,8 +368,8 @@ def trader(st, m):
             mine.append(row)
             rows.append(row)
     st.add("paper", rows)
-    n, b = len(live()), len(slots) - len(live())
-    did = f"{n} on paper" + (f", {b} on the bench" if b else "") if rows else "Waiting for new prices"
+    n, b = len(live()), sum(s["state"] == "bench" for s in slots.values())
+    did = f"{n} on paper" + (" and the team" if any(by[i]["island"] == "team" for i in slots) else "") + (f", {b} on the bench" if b else "") if rows else "Waiting for new prices"
     return did + (f", {added} started" if added else "")
 
 
@@ -325,14 +383,15 @@ def _vec(rows, k, cols):
 
 
 # ------------------------------------------------------------------------------------------------ coach
-def small_account(rows):
-    """Paper returns with penny fees, at the small account size every strategy must survive."""
-    return np.array([r["r"] - (r["b"] * E.BUY_FEE + r["s"] * E.SELL_FEE) / E.SMALL for r in rows])
+def small_account(rows, r=None):
+    """Paper returns with penny fees, at the small account size every strategy must survive. A team spreads thinner, so it gets the size it needs."""
+    size = max(E.SMALL, r["needs"] or 10000) if r and r["island"] == "team" else E.SMALL
+    return np.array([q["r"] - (q["b"] * E.BUY_FEE + q["s"] * E.SELL_FEE) / size for q in rows])
 
 
 def health(rows, r):
     """How paper is going against a realistic version of the backtest. Returns (word, score, worst drop so far)."""
-    x = small_account(rows)
+    x = small_account(rows, r)
     want = r["stats"]["yearly"] / E.YEAR * HAIRCUT
     sd = max(r["sd"], 0.002)
     z = float((x.mean() - want) / (sd / len(x) ** 0.5)) if len(x) else 0.0
@@ -359,7 +418,7 @@ def autopsy(rows, m):
 
 def coach(st, m):
     past, seen, log = history(st, m), looks(st, m), paper_log(st)
-    by, slots, gone, notes, said = {r["id"]: r for r in past}, st.state["slots"], st.state["gone"], [], []
+    by, slots, gone, notes, said = {r["id"]: r for r in past + teams(st, m)}, st.state["slots"], st.state["gone"], [], []
     note = lambda i, what: notes.append({"id": i, "name": by[i]["name"], "what": what, "at": now()})
     for i in list(slots):
         if i not in by:
@@ -384,13 +443,13 @@ def coach(st, m):
                         W[days.index(r["day"])] = _vec([r], -1, cols)
                 a = days.index(rows[0]["day"])
                 p = E.names_only(W[a:], m.returns[a:], m.groups, 2000, seed_of(i))
-                if p <= PROOF and small_account(rows).sum() > max(0, sum(r["spy"] or 0 for r in rows[1:])):
+                if p <= PROOF and small_account(rows, by[i]).sum() > max(0, sum(r["spy"] or 0 for r in rows[1:])):
                     s["proved"] = True
                     said.append(f"{by[i]['name']} proved itself on paper")
                     note(i, f"Proved itself: {len(rows)} paper days, ahead of SPY and 99.8% of random picks.")
         else:
-            x = small_account(since)
-            if len(x) >= BACK_DAYS and x.sum() > 0 and x.mean() >= 0.5 * by[i]["stats"]["yearly"] / E.YEAR and sum(v["state"] == "live" for v in slots.values()) < LIVE:
+            x = small_account(since, by[i])
+            if len(x) >= BACK_DAYS and x.sum() > 0 and x.mean() >= 0.5 * by[i]["stats"]["yearly"] / E.YEAR and sum(v["state"] == "live" and by[k]["island"] != "team" for k, v in slots.items() if k in by) < LIVE:
                 s.update(state="live", since=rows[-1]["day"], returns=s["returns"] + 1, why=None, health="new")
                 said.append(f"{by[i]['name']} is back")
                 note(i, f"Back from the bench after {len(x)} days: it recovered.")

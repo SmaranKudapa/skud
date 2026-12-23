@@ -86,11 +86,15 @@ def sid(s):
 
 
 def family(s):
-    """Strategies this alike share one look at the sealed years."""
+    """Strategies this alike share one look at the sealed years. So does every team: they are all one recipe."""
+    if "team" in s:
+        return "team"
     return f"{s['signal']['kind']}-{s['signal']['n']}-{s['filter']['kind']}-{s['pool']}"
 
 
 def words(s):
+    if "team" in s:
+        return f"Splits the money equally between {len(s['team'])} strategies that do well at different times: " + "; ".join(name(t) for t in s["team"]) + "."
     g, f, x, n = s["signal"], s["filter"], s["exit"], s["signal"]["n"]
     what = {"momentum": f"the biggest risers over {n} days" + (f", ignoring the last {g['skip']}" if g["skip"] else ""),
             "smooth": f"the smoothest risers over {n} days", "residual": f"names that beat the rest most over {n} days",
@@ -102,7 +106,7 @@ def words(s):
             "pullback": f"big risers over {n} days that slipped in the last month", "beta": f"names that move least with the rest, over {n} days"}[g["kind"]]
     out = f"Buys {what}" + (", averaged over shorter and longer spans" if g["blend"] else "")
     out += f". Holds up to {s['top']} for {s['hold']} trading day{'s' if s['hold'] > 1 else ''}, then picks again."
-    out += {"all": "", "sectors": " Chooses among US sectors.", "countries": " Chooses among countries.", "funds": " Chooses among ten broad funds.", "etfs": " Chooses among all the funds.", "classes": " Chooses among stocks, bonds, property and gold.",
+    out += {"all": "", "sectors": " Chooses among US sectors.", "countries": " Chooses among countries.", "funds": " Chooses among ten broad funds.", "etfs": " Chooses among all the funds.", "industries": " Chooses among US industries.", "classes": " Chooses among stocks, bonds, property and gold.",
             "stocks": " Chooses among single stocks."}[s["pool"]]
     if g["min"] is not None:
         out += {"oversold": f" Only when RSI is under {-g['min']:g}.", "above_average": " Only when above it.", "cross": " Only when above it.", "bands": " Only when far below."}.get(g["kind"], " Only if they rose.")
@@ -116,6 +120,8 @@ def words(s):
 
 
 def name(s):
+    if "team" in s:
+        return f"Team of {len(s['team'])}"
     a = {"momentum": "Risers", "smooth": "Smooth risers", "residual": "Leaders", "reversal": "Fallers", "oversold": "Oversold", "breakout": "Near highs",
          "calm": "Calm names", "above_average": "Trend", "cross": "Crossover", "consistent": "Steady risers", "seasonal": "Season", "bands": "Below bands", "pullback": "Winners on sale",
          "beta": "Low beta"}[s["signal"]["kind"]]
@@ -218,6 +224,8 @@ def _allowed(m, f):
 
 
 def weights(s, m):
+    if "team" in s:
+        return sum(weights(t, m) for t in s["team"]) / len(s["team"])
     """Target share of the account per name, decided at each day's close from that close and earlier only."""
     g, f, x = s["signal"], s["filter"], s["exit"]
     score, raw = _score(m, g)
@@ -342,6 +350,7 @@ CURES = {
     "falling market": ["only in rising markets", "only in rising markets, with a buffer", "only rising names", "suit the exit", "only in calm markets", "stick to asset classes"],
     "wild market": ["only in calm markets", "even out risk", "more names", "suit the exit"],
     "one good spell": ["average the spans", "more names", "drop the filter", "even out risk"],
+    "worse than SPY": ["look further back", "fewer names", "drop the filter", "only rising names", "choose from everything", "even out risk"],
     "useless exit": ["drop the exit", "suit the exit"],
     "fragile": ["average the spans", "more names", "hold longer", "even out risk"],
     "faded": ["average the spans", "look less far back", "look further back", "only in rising markets", "only in calm markets"],
