@@ -2,17 +2,17 @@
 import json
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 
 WHO = {"User-Agent": "Skud Research/1.0 (https://github.com/SmaranKudapa/skud)", "Accept": "application/json"}
-ASK = 'SELECT ?t ?a WHERE { ?c p:P414 ?s . ?s ps:P414 wd:Q13677 ; pq:P249 ?t . ?a schema:about ?c ; schema:isPartOf <https://en.wikipedia.org/> } LIMIT 5'
 DOORS = {
-    "wikipedia views": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Apple_Inc./daily/20150701/20150710",
-    "wikidata tickers": "https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(ASK),
-    "nasa weather": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=RE&longitude=-87.65&latitude=41.85&start=20040101&end=20040110&format=JSON",
-    "nasa crops dates": "https://modis.ornl.gov/rst/api/v1/MOD13Q1/dates?latitude=42.0&longitude=-93.5",
-    "nasa crops": "https://modis.ornl.gov/rst/api/v1/MOD13Q1/subset?latitude=42.0&longitude=-93.5&band=250m_16_days_NDVI&startDate=A2012177&endDate=A2012257&kmAboveBelow=1&kmLeftRight=1",
+    "speculators": "https://publicreporting.cftc.gov/resource/6dca-aqww.json?$limit=2&cftc_contract_market_code=088691&$order=report_date_as_yyyy_mm_dd%20DESC",
+    "speculators, first": "https://publicreporting.cftc.gov/resource/6dca-aqww.json?$select=cftc_contract_market_code,market_and_exchange_names,min(report_date_as_yyyy_mm_dd),max(report_date_as_yyyy_mm_dd),count(*)"
+                          "&$group=cftc_contract_market_code,market_and_exchange_names&$where=cftc_contract_market_code%20in('088691','084691','067651','023651','002602','005602','001602','085692')&$limit=60",
+    "reports, info": "https://huggingface.co/api/datasets/eloukas/edgar-corpus",
+    "reports, files": "https://huggingface.co/api/datasets/eloukas/edgar-corpus/tree/main?recursive=true",
+    "reports, search": "https://huggingface.co/api/datasets?search=edgar&sort=lastModified&direction=-1&limit=40",
+    "reports, search 10-K": "https://huggingface.co/api/datasets?search=10-k&sort=downloads&direction=-1&limit=40",
 }
 
 
@@ -22,6 +22,6 @@ if __name__ == "__main__":
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=WHO), timeout=90) as r:
                 b = r.read()
-            print(f"OPEN   {name}: {len(b)} bytes in {time.time() - t:.1f}s", json.dumps(json.loads(b))[:700])
+            print(f"OPEN   {name}: {len(b)} bytes in {time.time() - t:.1f}s", json.dumps(json.loads(b))[:6000])
         except (urllib.error.URLError, TimeoutError, ValueError) as e:
             print(f"CLOSED {name}: {e}")
