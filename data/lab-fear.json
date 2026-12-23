@@ -1,0 +1,60 @@
+{
+ "id": "fear",
+ "name": "Reading up on recessions",
+ "labels": [
+  "Few readers",
+  "Many readers"
+ ],
+ "note": "What SPY did in the days after, compared with usual",
+ "at": "2026-12-23T22:39:26Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": false,
+   "got": -0.01657571038927219
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.7522455089820359
+  },
+  {
+   "check": "spy",
+   "ok": false,
+   "got": -0.007746829057629467,
+   "need": 0.11609088215174612,
+   "how": null,
+   "mix_drop": -0.3091961130527945,
+   "spy_drop": -0.3369994047055104
+  },
+  {
+   "check": "eras",
+   "ok": false,
+   "got": 2
+  }
+ ],
+ "stats": {
+  "yearly": -0.007746829057629467,
+  "sharpe": 0.006997799912792379,
+  "worst_drop": -0.3046233440640609
+ },
+ "spy": {
+  "yearly": 0.11609088215174612,
+  "sharpe": 0.662057518582082,
+  "worst_drop": -0.3369994047055104
+ },
+ "held": 0.18422712933753943,
+ "sealed": null,
+ "from": "2016-09-15",
+ "unit": "spells",
+ "levels": {
+  "calm": {
+   "n": 20,
+   "ahead": 0.01516229071474549
+  },
+  "worried": {
+   "n": 28,
+   "ahead": -0.003128553954553823
+  }
+ }
+}
