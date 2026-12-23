@@ -14,7 +14,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from .market import POOLS
+from .market import BASKETS, POOLS
 
 GRID = {"momentum": [20, 60, 120, 180, 250], "smooth": [60, 120, 180, 250], "residual": [60, 120, 180, 250], "breakout": [20, 50, 100, 250],
         "above_average": [20, 50, 100, 200], "cross": [40, 100, 200], "consistent": [60, 120, 250], "seasonal": [250],
@@ -102,7 +102,7 @@ def words(s):
             "pullback": f"big risers over {n} days that slipped in the last month", "beta": f"names that move least with the rest, over {n} days"}[g["kind"]]
     out = f"Buys {what}" + (", averaged over shorter and longer spans" if g["blend"] else "")
     out += f". Holds up to {s['top']} for {s['hold']} trading day{'s' if s['hold'] > 1 else ''}, then picks again."
-    out += {"all": "", "sectors": " Chooses among US sectors.", "countries": " Chooses among countries.", "funds": " Chooses among ten broad funds.", "classes": " Chooses among stocks, bonds, property and gold.",
+    out += {"all": "", "sectors": " Chooses among US sectors.", "countries": " Chooses among countries.", "funds": " Chooses among ten broad funds.", "etfs": " Chooses among all the funds.", "classes": " Chooses among stocks, bonds, property and gold.",
             "stocks": " Chooses among single stocks."}[s["pool"]]
     if g["min"] is not None:
         out += {"oversold": f" Only when RSI is under {-g['min']:g}.", "above_average": " Only when above it.", "cross": " Only when above it.", "bands": " Only when far below."}.get(g["kind"], " Only if they rose.")
@@ -119,7 +119,7 @@ def name(s):
     a = {"momentum": "Risers", "smooth": "Smooth risers", "residual": "Leaders", "reversal": "Fallers", "oversold": "Oversold", "breakout": "Near highs",
          "calm": "Calm names", "above_average": "Trend", "cross": "Crossover", "consistent": "Steady risers", "seasonal": "Season", "bands": "Below bands", "pullback": "Winners on sale",
          "beta": "Low beta"}[s["signal"]["kind"]]
-    a = {"all": "", "stocks": ""}.get(s["pool"], s["pool"].capitalize() + ": ") + (a.lower() if s["pool"] not in ("all", "stocks") else a)
+    a = {"all": "", "stocks": "", "etfs": "Funds: ", "funds": "Broad funds: "}.get(s["pool"], s["pool"].capitalize() + ": ") + (a.lower() if s["pool"] not in ("all", "stocks") else a)
     return f"{a} {s['signal']['n']}{'~' if s['signal']['blend'] else ''}, hold {s['hold']}, pick {s['top']}"
 
 
@@ -258,12 +258,12 @@ def weights(s, m):
     return W
 
 
-def random_spec(g, kinds=None):
+def random_spec(g, kinds=None, pools=("all", "stocks", *BASKETS)):
     pick = lambda xs: xs[int(g.integers(len(xs)))]
     kind, fk = pick(list(kinds or GRID)), pick(list(FILTERS))
     n, xk = pick(GRID[kind]), pick(exits_for(kind))
     mins = {"momentum": [None, 0.0], "smooth": [None, 0.0], "oversold": [None, -10, -20, -30], "above_average": [None, 0.0], "cross": [None, 0.0], "bands": [1.0, 2.0]}.get(kind, [None])
-    pool = pick(["all", "all", "stocks", *POOLS])
+    pool = pick(list(pools))
     return check({"signal": {"kind": kind, "n": n, "skip": pick(SKIPS) if kind == "momentum" and n > 21 else 0, "min": pick(mins), "blend": bool(g.random() < 0.25)},
                   "filter": {"kind": fk, "n": pick(FILTERS[fk])}, "exit": {"kind": xk, "x": pick(EXITS[xk])},
                   "hold": 1 if fk == "month_turn" else pick(HOLDS), "top": pick(TOPS), "size": pick(["equal", "steady"]), "pool": pool})

@@ -388,6 +388,20 @@ def late(seed=5, days=3000):
     return market.Market(p, m.name, m.sealed_from)
 
 
+def test_fund_strategies_live_on_the_funds_island(tmp_path):
+    names = market.NAMES
+    g = np.random.default_rng(0)
+    p = pd.DataFrame(100 * np.cumprod(1 + g.normal(3e-4, .01, (1500, len(names))), 0), pd.bdate_range("2018-01-01", periods=1500), names)
+    m, st = market.Market(p, "alpaca-x", "2022-06-01"), store(tmp_path)
+    for _ in range(2):
+        A.scout(st, m, 60)
+        A.tester(st, m, 1)
+    rows = A.history(st, m)
+    assert {r["island"] for r in rows} == set(A.ISLANDS) and all((r["island"] == "funds") == (r["spec"]["pool"] in market.BASKETS) for r in rows)
+    funds = next(r for r in rows if r["island"] == "funds")
+    assert not weights(funds["spec"], m)[:, [names.index(s) for s in market.STOCKS]].any()
+
+
 def test_random_picks_never_land_on_a_name_that_did_not_exist():
     m = late()
     dead = m.prices.isna().to_numpy()
