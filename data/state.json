@@ -1,5 +1,10 @@
 {
  "agents": {
+  "coach": {
+   "doing": "Reviewing results",
+   "since": "2026-12-23T03:24:12Z",
+   "state": "working"
+  },
   "judge": {
    "at": "2026-12-23T03:24:10Z",
    "last": "Judged 1, 0 passed",
@@ -16,14 +21,42 @@
    "state": "idle"
   },
   "trader": {
-   "doing": "Paper trading",
-   "since": "2026-12-23T03:24:10Z",
-   "state": "working"
+   "at": "2026-12-23T03:24:12Z",
+   "last": "9 on paper, 9 started",
+   "state": "idle"
   }
  },
  "lessons": {},
  "queue": [],
  "retired": {},
  "round": 1,
- "slots": {}
+ "slots": {
+  "05eaaac071": {
+   "start": "2026-12-22"
+  },
+  "16b8c479c0": {
+   "start": "2026-12-22"
+  },
+  "4ac24b0654": {
+   "start": "2026-12-22"
+  },
+  "4d3eedbf15": {
+   "start": "2026-12-22"
+  },
+  "9ef7883a1f": {
+   "start": "2026-12-22"
+  },
+  "a1fa7a5fee": {
+   "start": "2026-12-22"
+  },
+  "b59c9886f8": {
+   "start": "2026-12-22"
+  },
+  "b838adb358": {
+   "start": "2026-12-22"
+  },
+  "c0ab4a6d50": {
+   "start": "2026-12-22"
+  }
+ }
 }
