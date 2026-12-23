@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lab import attention as AT, bettors, crops, december, dropped, gas, get_filings as G, insiders as L, spinoffs, surprise, timing as T, wording
+from lab import attention as AT, auctions, bettors, clock, congress, crops, december, dropped, fear, gas, get_filings as G, insiders as L, monthend, moon, spinoffs, storms, surprise, timing as T, wording
 from skud import due
 
 
@@ -258,3 +258,65 @@ def test_new_listings_wait_sixty_days_and_need_the_form():
     assert got["Split off"].filed[0] == days[days.get_loc(pd.Timestamp("2018-03-02")) + 60]
     n = pd.DataFrame({"cik": ["1", "1", "2"], "symbol": ["EARLY", "SPUN", "FAR"], "day": pd.to_datetime(["2017-01-01", "2018-05-01", "2022-01-01"])})
     assert dict(spinoffs.match(pd.Series({"1": pd.Timestamp("2017-11-01"), "2": pd.Timestamp("2017-11-01")}), n)) == {"SPUN": pd.Timestamp("2017-11-01")}
+
+
+def test_moving_the_days_is_a_fair_judge_of_timing():
+    days = pd.bdate_range("2003-01-01", "2026-06-30")
+    for reach in (None, 10):
+        p, at = [], days[10::21]
+        for s in range(60):
+            g = np.random.default_rng(s)
+            c = pd.DataFrame({"f": np.cumprod(1 + g.normal(3e-4, .01, len(days)))}, days)
+            pos = clock.window(days, at if reach else days[np.sort(g.choice(len(days), 200, False))], 1, 5, "f")
+            p.append(clock.judge(pos, c, c["f"], "2003-01-02", reach)["checks"][1]["got"])
+        assert .38 < np.mean(p) < .62 and sum(q <= .05 for q in p) <= 8, reach
+    pos = clock.window(days, at, 1, 5, "f")
+    r = np.random.default_rng(1).normal(2e-4, .008, len(days)) + .002 * pos["f"].to_numpy()
+    c = pd.DataFrame({"f": np.cumprod(1 + r)}, days)
+    spy = pd.Series(np.cumprod(1 + np.random.default_rng(2).normal(3e-4, .01, len(days))), days)
+    got = clock.judge(pos, c, spy, "2003-01-02", 10)
+    assert got["checks"][1]["got"] <= .001 and got["sealed"]["ok"] and clock.seen(pos, c, "2003-01-02")["ahead"] > .005
+    assert clock.judge(pos, c, spy, "2003-01-02", 10, {"ok": False})["sealed"] == {"ok": False}
+
+
+def test_each_timing_idea_earns_only_after_it_could_know():
+    days = pd.bdate_range("2020-01-01", "2020-06-30")
+    p = clock.window(days, [pd.Timestamp("2020-02-05")], 1, 5, "t")["t"]
+    assert list(p.index[p > 0].astype(str)) == ["2020-02-06", "2020-02-07", "2020-02-10", "2020-02-11", "2020-02-12"]
+    assert [auctions.long(t) for t in ("10-Year", "9-Year 10-Month", "29-Year 11-Month", "30-Year", "20-Year", "7-Year", "9-Year 3-Month", "2-Year")] == [True, True, True, True, False, False, False, False]
+    storm = pd.Series(False, pd.date_range("2020-01-01", "2020-06-30"))
+    storm["2020-03-04"] = True                                                                  # a Wednesday: sold at Thursday's close
+    o = storms.out(storm, days)
+    assert list(o.index[o > 0].astype(str)) == ["2020-03-06", "2020-03-09", "2020-03-10", "2020-03-11", "2020-03-12"]
+    f = fear.holding(storm, days)["spy"]
+    assert list(f.index[f > 0].astype(str)) == ["2020-03-09", "2020-03-10", "2020-03-11", "2020-03-12", "2020-03-13"]
+    m = moon.new(days)["spy"]
+    assert m["2020-02-24"] == 1 and m["2020-03-09"] == 0 and .4 < m.mean() < .6                 # new moon 23 February, full moon 9 March
+
+
+def test_the_month_end_buys_whatever_did_worse():
+    days = pd.bdate_range("2020-01-01", "2020-05-15")
+    c = pd.DataFrame(100.0, days, ["spy", "tlt"])
+    c.loc["2020-02-10":, "spy"] = 105                                                           # stocks win February
+    c.loc["2020-03-30":, "tlt"] = 150                                                           # too late in March to count
+    h = monthend.holding(c)
+    assert list(h["bonds"].index[h["bonds"].tlt > 0].astype(str)) == ["2020-02-25", "2020-02-26", "2020-02-27", "2020-02-28"] and h["all"].spy.sum() == 0
+    assert h["close"].loc["2020-03"].to_numpy().sum() == 4 and h["all"].loc["2020-05":].to_numpy().sum() == 0
+
+
+def test_worry_is_measured_against_the_same_weekday():
+    days = pd.date_range("2020-01-01", periods=200)
+    v = pd.DataFrame({k: 100.0 + 300 * (days.day_of_week < 5) for k in "abc"}, days)
+    v.iloc[150] *= 3
+    v.loc[days[120], "a"] = 9999
+    r = fear.reading(v)
+    assert np.isclose(r[days[150]], 3) and np.isclose(r.drop(days[150]), 1).all()
+
+
+def test_only_public_congress_purchases_of_stock_count():
+    row = {"source_form": "ptr", "transaction_type": "purchase", "asset_category": "stock", "is_option": False, "date_quality": "ok", "superseded_by": None, "ticker": "abc", "bioguide_id": "A", "member_name": "x",
+           "filing_date": "2020-03-02", "transaction_date": "2020-02-01"}
+    more = [{}, {"bioguide_id": None, "member_name": "B"}, {"bioguide_id": "C", "filing_date": "2020-03-20"}, {"bioguide_id": "D", "source_form": "annual_b"}, {"bioguide_id": "E", "transaction_type": "sale_full"},
+            {"bioguide_id": "F", "is_option": True}, {"bioguide_id": "G", "ticker": None}, {"bioguide_id": "H", "filing_date": "2020-01-01"}, {"bioguide_id": "A", "filing_date": "2020-03-03"}]
+    b = congress.purchases(pd.DataFrame([{**row, **m} for m in more]))
+    assert sorted(b.boss) == ["A", "A", "B", "C"] and [str(L.signals(b, n).filed[0].date()) for n in (1, 2, 3)] == ["2020-03-02", "2020-03-02", "2020-03-20"]
