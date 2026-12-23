@@ -1,11 +1,9 @@
 {
  "agents": {
   "coach": {
-   "at": "2026-12-23T06:40:31Z",
-   "doing": "Reviewing results",
-   "last": "When the profit looks like luck, averaging several time spans helped 33% of the time",
-   "since": "2026-12-23T06:54:08Z",
-   "state": "working"
+   "at": "2026-12-23T06:54:13Z",
+   "last": "When fees eat the profit, holding for longer helped 100% of the time",
+   "state": "idle"
   },
   "judge": {
    "at": "2026-12-23T06:53:58Z",
@@ -81,12 +79,12 @@
  },
  "learning": {
   "learned": [
-   127,
-   0.1732
+   279,
+   0.19
   ],
   "random": [
-   157,
-   0.1338
+   204,
+   0.1569
   ],
   "random_share": 0.25
  },
