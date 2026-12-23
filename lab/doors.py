@@ -1,27 +1,30 @@
-"""One small request to each data source, to see which ones let GitHub's computers in.   python -m lab.doors"""
+"""Looks inside a public data source before anything is built on it.   python -m lab.doors"""
 import json
-import time
-import urllib.error
-import urllib.parse
 import urllib.request
 
-WHO = {"User-Agent": "Skud Research/1.0 (https://github.com/SmaranKudapa/skud)", "Accept": "application/json"}
-ASK = 'SELECT ?t ?a WHERE { ?c p:P414 ?s . ?s ps:P414 wd:Q13677 ; pq:P249 ?t . ?a schema:about ?c ; schema:isPartOf <https://en.wikipedia.org/> } LIMIT 5'
-DOORS = {
-    "wikipedia views": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Apple_Inc./daily/20150701/20150710",
-    "wikidata tickers": "https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(ASK),
-    "nasa weather": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=RE&longitude=-87.65&latitude=41.85&start=20040101&end=20040110&format=JSON",
-    "nasa crops dates": "https://modis.ornl.gov/rst/api/v1/MOD13Q1/dates?latitude=42.0&longitude=-93.5",
-    "nasa crops": "https://modis.ornl.gov/rst/api/v1/MOD13Q1/subset?latitude=42.0&longitude=-93.5&band=250m_16_days_NDVI&startDate=A2012177&endDate=A2012257&kmAboveBelow=1&kmLeftRight=1",
-}
+import pyarrow.parquet as pq
+
+HUB = "https://huggingface.co/datasets/{}/resolve/main/{}"
+WHO = {"User-Agent": "Skud Research/1.0 (https://github.com/SmaranKudapa/skud)"}
+
+
+def grab(url, path):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=WHO), timeout=300) as r, open(path, "wb") as f:
+        while b := r.read(1 << 20):
+            f.write(b)
+    return path
 
 
 if __name__ == "__main__":
-    for name, url in DOORS.items():
-        t = time.time()
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=WHO), timeout=90) as r:
-                b = r.read()
-            print(f"OPEN   {name}: {len(b)} bytes in {time.time() - t:.1f}s", json.dumps(json.loads(b))[:700])
-        except (urllib.error.URLError, TimeoutError, ValueError) as e:
-            print(f"CLOSED {name}: {e}")
+    import time
+    name = "alea-institute/kl3m-data-edgar-10-k"
+    text = urllib.request.urlopen(HUB.format(name, "README.md"), timeout=60).read().decode()
+    for line in text.splitlines()[70:]:
+        print("LOOK readme", line[:700])
+    t0 = time.time()
+    f = pq.ParquetFile(grab(HUB.format(name, "data/train-00060-of-00092.parquet"), "/tmp/a.parquet"))
+    print("LOOK took", time.time() - t0, "rows", f.metadata.num_rows, "groups", f.metadata.num_row_groups)
+    m = f.read(columns=["form", "filing_date", "document_type", "n_tokens", "ciks", "sequence"]).to_pandas()
+    print("LOOK forms", m.form.value_counts().to_dict(), "| types", m.document_type.value_counts().head(8).to_dict())
+    print("LOOK dates", m.filing_date.min(), m.filing_date.max(), m.filing_date.head(3).tolist(), "| main", m[m.document_type == "10-K"].n_tokens.describe().to_dict())
+    print("LOOK some", m[m.document_type == "10-K"].head(3).to_dict("records"))

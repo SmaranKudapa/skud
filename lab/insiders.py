@@ -35,7 +35,7 @@ from skud.store import ROOT, now
 
 NEED, WINDOW, LEAST, LOWEST, WAIT, HOLD, LIQUID, COST, LIKE, MOST = 3, 30, 10_000, 3.0, 90, 63, 2e6, 0.0025, 50, 20
 SEALED = pd.Timestamp("2023-01-01")
-CACHE, OUT = ROOT / "cache-lab", ROOT / "data" / "lab-insiders.json"
+CACHE = ROOT / "cache-lab"
 FILINGS = Path(__file__).with_name("filings.json.gz")
 
 
@@ -70,7 +70,7 @@ def signals(buys, need):
 
 # ---------- the test
 
-def trades(events, close, dollars):
+def trades(events, close, dollars, hold=HOLD, liquid=LIQUID):
     """Follows each signal and its lookalikes. Returns one row per trade: (first day, its daily returns, the lookalikes' daily average)."""
     days, cols = close.index, {s: j for j, s in enumerate(close.columns)}
     P = close.to_numpy(float)
@@ -86,17 +86,17 @@ def trades(events, close, dollars):
         if t < 60 or t + 2 >= len(days) or j is None or np.isnan(P[t, j]):
             no_price += 1
             continue
-        if not (volume[t, j] >= LIQUID):
+        if not (volume[t, j] >= liquid):
             thin += 1
             continue
-        ok = (volume[t] >= LIQUID) & np.isfinite(sixty[t]) & np.isfinite(jumpy[t]) & ~np.isnan(P[t])
+        ok = (volume[t] >= liquid) & np.isfinite(sixty[t]) & np.isfinite(jumpy[t]) & ~np.isnan(P[t])
         X = np.column_stack([np.log(np.where(ok, volume[t], 1)), np.where(ok, sixty[t], 0), np.log(np.where(ok & (jumpy[t] > 0), jumpy[t], 1))])
         X = (X - X[ok].mean(0)) / (X[ok].std(0) + 1e-12)
         gap = np.where(ok, ((X - X[j]) ** 2).sum(1), np.inf)
         gap[j] = np.inf
         near = np.argsort(gap)[:LIKE]
         near = near[np.isfinite(gap[near])]
-        a, b = t + 2, min(t + 2 + HOLD, len(days))                                     # bought at the close of t+1
+        a, b = t + 2, min(t + 2 + hold, len(days))                                     # bought at the close of t+1
         mine = R[a:b, j]
         alive = ~np.isnan(mine)
         end = len(mine) if alive.all() else int(np.argmin(alive))                       # no more prices: taken over or gone, out at the last one
@@ -121,11 +121,11 @@ def portfolio(done, days, cost=COST):
     return np.divide(lead, n, out=np.zeros_like(lead), where=n > 0), own / np.maximum(n, MOST), n
 
 
-def judge(done, days, spy):
-    lead, own, n = portfolio(done, days)
+def judge(done, days, spy, cost=COST):
+    lead, own, n = portfolio(done, days, cost)
     on = n > 0
     z = float(lead[on].mean() / lead[on].std() * on.sum() ** 0.5) if on.sum() > 20 and lead[on].std() > 0 else 0.0
-    two = E.stats(portfolio(done, days, 2 * COST)[1])["yearly"]
+    two = E.stats(portfolio(done, days, 2 * cost)[1])["yearly"]
     ok, said = checks.beats_spy(own, spy)
     parts = [float(q.mean()) for q in np.array_split(lead[on], 4)] if on.sum() > 4 else [0.0] * 4
     c = [{"check": "costs", "ok": bool(two > 0), "got": two}, {"check": "luck", "ok": bool(checks.tail(z) <= 0.01), "got": checks.tail(z), "z": z},
@@ -139,33 +139,34 @@ def per_trade(done):
     return {"n": len(x), "ahead": float(x.mean()) if len(x) else 0.0, "margin": float(2 * x.std() / max(len(x), 1) ** 0.5), "won": float((x > 0).mean()) if len(x) else 0.0}
 
 
-def experiment(years, spy, opened=None):
-    """years: {year: ({1: events, 2: events, 3: events}, close, dollars)}. spy: daily returns as a Series. Sealed years are only touched on a pass."""
+def experiment(years, spy, opened=None, levels=(1, 2, NEED), main=NEED, hold=HOLD, liquid=LIQUID, cost=COST):
+    """years: {year: ({level: events}, close, dollars)}. spy: daily returns as a Series. Sealed years are only touched on a pass. Only the
+    main level is tested; the others are there to look at."""
     def run(need, keep):
         done, tally = [], {}
         for y, (ev, close, dollars) in years.items():
             if keep(y):
-                d, t = trades(ev[need], close, dollars)
+                d, t = trades(ev[need], close, dollars, hold, liquid)
                 done += d
                 tally = {k: tally.get(k, 0) + v for k, v in t.items()}
         return done, tally
     early, late = lambda y: y < SEALED.year, lambda y: y >= SEALED.year
     # A trade opened late in 2022 would run into the hidden years, so it is cut off there.
     trim = lambda done: [(d[d < SEALED], m[d < SEALED], l[d < SEALED]) for d, m, l in done if (d < SEALED).any()]
-    levels = {}
-    for need in (1, 2, NEED):
+    said = {}
+    for need in levels:
         done, tally = run(need, early)
-        done = trim(done)
-        levels[need] = {**per_trade(done), **tally}
+        said[need] = {**per_trade(trim(done)), **tally}
+    done = trim(run(main, early)[0])
     days = spy.index[(spy.index >= f"{min(years)}-01-01") & (spy.index < SEALED)]
-    res, own = judge(done, days, spy[days].to_numpy())
+    res, own = judge(done, days, spy[days].to_numpy(), cost)
     pts = np.linspace(0, len(days) - 1, 90).astype(int)
-    res |= {"levels": levels, "from": str(days[0].date()), "line": [round(float(v), 4) for v in np.cumprod(1 + own)[pts]],
+    res |= {"levels": said, "from": str(days[0].date()), "line": [round(float(v), 4) for v in np.cumprod(1 + own)[pts]],
             "spy_line": [round(float(v), 4) for v in np.cumprod(1 + spy[days].to_numpy())[pts]], "sealed": opened}
     if all(k["ok"] for k in res["checks"]) and opened is None:
-        done, tally = run(NEED, late)
+        done, tally = run(main, late)
         days = spy.index[spy.index >= SEALED]
-        r, _ = judge(done, days, spy[days].to_numpy())
+        r, _ = judge(done, days, spy[days].to_numpy(), cost)
         res["sealed"] = {**r, **tally, "ok": bool(r["checks"][1]["got"] <= 0.05 and r["checks"][2]["ok"]), "at": now()}
     return res
 
@@ -200,6 +201,11 @@ def prices(year, symbols, host, headers, last):
     return close, dollars
 
 
+def spy_returns(host, headers, last):
+    got, _ = bars(fetch, host, headers, symbols="SPY", timeframe="1Day", start="2015-12-01", end=(last - pd.Timedelta(days=1)).strftime("%Y-%m-%d"), adjustment="all")
+    return pd.Series({pd.Timestamp(b["t"][:10]): b["c"] for b in got["SPY"]}).pct_change().dropna()
+
+
 def main():
     last = pd.Timestamp(datetime.now(timezone.utc).date())
     CACHE.mkdir(exist_ok=True)
@@ -216,12 +222,17 @@ def main():
         mine[1] = mine[1][mine[1].symbol.isin(chosen)]
         years[y] = (mine, *prices(y, chosen, host, headers, last))
         print(y, {n: len(e) for n, e in mine.items()}, "signals,", years[y][1].shape[1], "of", len(chosen), "stocks with prices", flush=True)
-    got, _ = bars(fetch, host, headers, symbols="SPY", timeframe="1Day", start="2015-12-01", end=(last - pd.Timedelta(days=1)).strftime("%Y-%m-%d"), adjustment="all")
-    spy = pd.Series({pd.Timestamp(b["t"][:10]): b["c"] for b in got["SPY"]}).pct_change().dropna()
-    before = json.loads(OUT.read_text()) if OUT.exists() else {}
-    res = {"id": "insiders", "name": "Bosses buying their own stock", "at": now(), **experiment(years, spy, before.get("sealed"))}
-    OUT.write_text(json.dumps(res, indent=1))
-    (ROOT / "site" / "lab.json").write_text(json.dumps([res], separators=(",", ":")))
+    spy = spy_returns(host, headers, last)
+    publish("insiders", "Bosses buying their own stock", ["1 boss", "2 bosses", "3 or more"],
+            "Average gain over similar stocks in the three months after, before fees", lambda opened: experiment(years, spy, opened))
+
+
+def publish(id, name, labels, note, test):
+    """Runs a test, keeping any earlier look at the hidden years, and saves the result."""
+    out = ROOT / "data" / f"lab-{id}.json"
+    before = json.loads(out.read_text()) if out.exists() else {}
+    res = {"id": id, "name": name, "labels": labels, "note": note, "at": now(), **test(before.get("sealed"))}
+    out.write_text(json.dumps(res, indent=1))
     print(json.dumps({k: v for k, v in res.items() if "line" not in k}, indent=1))
 
 
