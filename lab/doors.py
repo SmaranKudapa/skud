@@ -39,19 +39,28 @@ def hubs(q):
     return [(x["id"], x.get("lastModified", "")[:10], x.get("downloads")) for x in json.loads(ask(f"https://huggingface.co/api/datasets?search={q}&sort=downloads&direction=-1&limit=20&full=true"))]
 
 
+def peek(name, only=None):
+    fs = hub.files(name)
+    say = [name, len(fs), fs[:12]]
+    import pyarrow.parquet as pq
+    for f in [x for x in fs if only is None or only in x][:3]:
+        p = pq.ParquetFile(hub.grab("datasets/" + name, f, "/tmp/p.parquet"))
+        d = p.read_row_group(0).to_pandas()
+        say += ["ROWS", f, p.metadata.num_rows, [(c.name, str(c.type)[:20]) for c in p.schema_arrow], d.iloc[len(d) // 2].astype(str).str[:60].to_dict()]
+        when = [c for c in d.columns if "date" in c.lower()]
+        full = p.read(columns=when).to_pandas()
+        say += [{c: (str(full[c].min())[:10], str(full[c].max())[:10]) for c in when}]
+    return say
+
+
 if __name__ == "__main__":
-    look("treasury auctions", lambda: ask("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?fields=record_date,security_type,security_term,auction_date,announcemt_date,issue_date,reopening&filter=security_type:in:(Note,Bond),auction_date:gte:2026-10-01&page[size]=5").decode())
-    look("storms gfz", lambda: (lambda t: (len(t), t[-600:]))(ask("https://kp.gfz.de/app/files/Kp_ap_Ap_SN_F107_since_1932.txt").decode()))
-    look("storms noaa", lambda: ask("https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json").decode())
-    look("finra short interest api", lambda: ask("https://api.finra.org/data/group/otcMarket/name/consolidatedShortInterest", {"limit": 3, "compareFilters": [{"compareType": "EQUAL", "fieldName": "symbolCode", "fieldValue": "GME"}]}, **{"Content-Type": "application/json", "Accept": "application/json"}).decode())
-    look("finra partitions", lambda: ask("https://api.finra.org/partitions/group/otcMarket/name/consolidatedShortInterest", Accept="application/json").decode())
-    for d in ("20210115", "20180115", "20260630"):
-        look("finra file " + d, lambda: ask(f"https://cdn.finra.org/equity/otcmarket/biweekly/shrt{d}.csv").decode()[:300])
-    for d in ("20120105", "20180105", "20261215"):
-        look("finra daily " + d, lambda: ask(f"https://cdn.finra.org/equity/regsho/daily/CNMSshvol{d}.txt").decode()[:300])
-    for q in ("congress", "stock-trades", "short-interest", "senate"):
-        look("hub " + q, lambda: hubs(q))
-    look("house watcher", lambda: ask("https://house-stock-watcher-data.s3-us-west-2.amazonaws.com/data/all_transactions.json")[:300])
-    look("senate watcher", lambda: ask("https://raw.githubusercontent.com/timothycarambat/senate-stock-watcher-data/master/aggregate/all_transactions.json")[:500])
-    look("fed dates", lambda: len(ask("https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm")))
-    look("catalogue", catalogue)
+    for n in ("ZipLime/congress-trading", "austin-starks/congressional-stock-trades", "ZipLime/us-short-interest", "FinzData/finra-short-interest"):
+        try:
+            print("LOOK", str(peek(n))[:4500], flush=True)
+        except Exception as e:
+            print("LOOK CLOSED", n, repr(e)[:300])
+        try:
+            print("LOOK about", ask(f"https://huggingface.co/datasets/{n}/raw/main/README.md").decode()[:3500].replace("\n", " / "))
+        except Exception as e:
+            print("LOOK CLOSED", e)
+    print("LOOK parts", [q["partitions"][0] for q in json.loads(ask("https://api.finra.org/partitions/group/otcMarket/name/consolidatedShortInterest", Accept="application/json"))["availablePartitions"]][-3:])
