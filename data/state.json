@@ -1,9 +1,9 @@
 {
  "agents": {
   "coach": {
-   "doing": "Reviewing results",
-   "since": "2026-12-23T04:52:08Z",
-   "state": "working"
+   "at": "2026-12-23T04:52:13Z",
+   "last": "Not enough results to learn from yet",
+   "state": "idle"
   },
   "judge": {
    "at": "2026-12-23T04:52:06Z",
@@ -28,7 +28,17 @@
  },
  "format": 2,
  "gone": {},
- "learning": {},
+ "learning": {
+  "learned": [
+   0,
+   0
+  ],
+  "random": [
+   44,
+   0.0227
+  ],
+  "random_share": 0.25
+ },
  "prices": {
   "days": 2759,
   "last": "2026-12-22",
@@ -43,48 +53,56 @@
  "round": 2,
  "slots": {
   "1431617787": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
   "1dfe984705": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
   "53da3997e3": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
   "65005dcc65": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
   "89aea28dd4": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
   "b6fa1a383b": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
   "d4b427c31f": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
   "e25aa6490f": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
