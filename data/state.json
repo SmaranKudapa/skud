@@ -2,8 +2,10 @@
  "agents": {
   "coach": {
    "at": "2026-12-23T05:25:50Z",
+   "doing": "Reviewing results",
    "last": "Not enough results to learn from yet",
-   "state": "idle"
+   "since": "2026-12-23T05:48:07Z",
+   "state": "working"
   },
   "judge": {
    "at": "2026-12-23T05:48:04Z",
@@ -21,18 +23,28 @@
    "state": "idle"
   },
   "trader": {
-   "at": "2026-12-23T05:25:46Z",
-   "doing": "Paper trading",
-   "last": "12 on paper, 1 started",
-   "since": "2026-12-23T05:48:04Z",
-   "state": "working"
+   "at": "2026-12-23T05:48:07Z",
+   "last": "12 on paper, 3 started",
+   "state": "idle"
   }
  },
  "format": 2,
  "gone": {
+  "1431617787": {
+   "at": "2026-12-22",
+   "why": "too weak"
+  },
   "645705bcfb": {
    "at": "2026-12-22",
    "why": "too similar"
+  },
+  "89aea28dd4": {
+   "at": "2026-12-22",
+   "why": "too weak"
+  },
+  "f08b5fb1bf": {
+   "at": "2026-12-22",
+   "why": "too weak"
   }
  },
  "learning": {
@@ -62,15 +74,14 @@
  "repairs": [],
  "round": 5,
  "slots": {
-  "1431617787": {
+  "1dfe984705": {
    "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
-  "1dfe984705": {
-   "health": "new",
+  "28b61464cd": {
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
@@ -91,13 +102,6 @@
    "state": "live"
   },
   "7feb65e5fe": {
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-22",
-   "start": "2026-12-22",
-   "state": "live"
-  },
-  "89aea28dd4": {
    "health": "new",
    "returns": 0,
    "since": "2026-12-22",
@@ -125,6 +129,12 @@
    "start": "2026-12-22",
    "state": "live"
   },
+  "c7bdbee528": {
+   "returns": 0,
+   "since": "2026-12-22",
+   "start": "2026-12-22",
+   "state": "live"
+  },
   "d4b427c31f": {
    "health": "new",
    "returns": 0,
@@ -139,8 +149,7 @@
    "start": "2026-12-22",
    "state": "live"
   },
-  "f08b5fb1bf": {
-   "health": "new",
+  "ed6cb47d11": {
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
