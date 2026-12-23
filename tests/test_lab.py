@@ -215,6 +215,7 @@ def test_december_losers_are_picked_on_one_day_and_not_compared_with_each_other(
     close.loc["2018-12-28":, "FLAT"] = 20                                                       # falls after the day of decision
     ev, losers = december.signals(close, 2018)
     assert [list(v.symbol) for v in ev.values()] == [["UP"], ["SOME"], ["BAD"]] and losers == ["SOME", "BAD"] and ev["Down 30% or more"].filed[0] == pd.Timestamp("2018-12-25")
+    assert list(december.signals(close["2018":], 2018)[0]["Up for the year"].symbol) == ["UP"]
     years, _ = world(3)
     _, c, d = years[2018]
     e = pd.DataFrame([{"symbol": "S1", "filed": pd.Timestamp("2018-06-06")}])
@@ -233,11 +234,11 @@ def test_index_changes_are_read_and_moves_up_and_takeovers_left_out():
 | NEW || New Co || TKN || Taken || [[Buyer]] acquired Taken.
 |-
 |June 9, 2018
-|
-|
-|BRK.B
-|Berk
-|Size
+||
+||
+|| BRK.B
+|| Berk
+|| Size
 |}"""
     mid = "\n|-\n|June 4, 2018 || DWN || Down Co || UPP || Up || Swap\n|-\n|July 2, 2018 || {{NyseSymbol|AAA}} || A || BBB || B || Too small\n|}"
     t = {500: dropped.changes(big), 400: dropped.changes(mid), 600: dropped.changes("")}

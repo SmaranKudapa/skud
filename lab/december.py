@@ -33,7 +33,8 @@ LEVELS = ("Up for the year", "Down 10 to 30%", "Down 30% or more")
 def signals(close, year):
     """({level: events}, names down 10% or more), decided on the fifth-last trading day of the year."""
     days = close.index[close.index.year == year]
-    day, before = days[-DAY], close.index[close.index.year < year][-1]
+    day, past = days[-DAY], close.index[close.index.year < year]
+    before = past[-1] if len(past) else days[0]                                                # Alpaca's prices begin on the first day of 2016
     c = close.ffill(limit=3)
     gain = (c.loc[day] / c.loc[before] - 1).dropna()
     pick = lambda q: pd.DataFrame({"symbol": gain.index[q], "filed": day})

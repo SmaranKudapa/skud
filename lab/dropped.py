@@ -48,7 +48,7 @@ def changes(wikitext):
     out, open_ = [], {}
     for row in re.split(r"\n\|-[^\n]*", wikitext):
         body = re.sub(r"<ref[^>]*/>|<ref.*?</ref>|<!--.*?-->", "", row, flags=re.S)
-        cells = [c for line in re.findall(r"^\|(?![-}+])(.*(?:\n(?![|!]).*)*)", body, re.M) for c in line.split("||")]
+        cells = [c for line in re.findall(r"^\|\|?(?![-}+])(.*(?:\n(?![|!]).*)*)", body, re.M) for c in line.split("||")]
         full, k = [], 0
         for col in range(6):
             left, text = open_.get(col, (0, ""))
