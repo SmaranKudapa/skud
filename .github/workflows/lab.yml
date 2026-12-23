@@ -1,19 +1,10 @@
 name: lab
 on:
   workflow_dispatch:
-    inputs: {what: {default: insiders, type: choice, options: [insiders, harvard]}}
 permissions: {contents: write}
 concurrency: {group: run}
 jobs:
-  about:
-    if: inputs.what == 'harvard'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v5
-      - run: python3 -m lab.harvard
   insiders:
-    if: inputs.what == 'insiders'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
