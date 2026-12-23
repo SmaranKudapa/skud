@@ -1,0 +1,65 @@
+{
+ "id": "bettors",
+ "name": "Following the big speculators",
+ "labels": [
+  "Leaning up",
+  "Neither",
+  "Leaning down"
+ ],
+ "note": "What the funds did over the next four weeks, compared with usual",
+ "at": "2026-12-23T19:50:30Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": false,
+   "got": -0.005703823009163944
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.2533783783783784
+  },
+  {
+   "check": "spy",
+   "ok": false,
+   "got": -0.0011239342787399131,
+   "need": 0.0888300715991539,
+   "how": null,
+   "mix_drop": -0.29871906986717045,
+   "spy_drop": -0.5520110457214018
+  },
+  {
+   "check": "eras",
+   "ok": false,
+   "got": 2
+  }
+ ],
+ "stats": {
+  "yearly": -0.0011239342787399131,
+  "sharpe": -0.02076623230615948,
+  "worst_drop": -0.2405597820915626
+ },
+ "spy": {
+  "yearly": 0.0888300715991539,
+  "sharpe": 0.5205838922564345,
+  "worst_drop": -0.5520110457214018
+ },
+ "held": 0.29195846867313796,
+ "sealed": null,
+ "from": "2006-09-22",
+ "levels": {
+  "Leaning up": {
+   "n": 2820,
+   "ahead": 0.0005231334442847959
+  },
+  "Neither": {
+   "n": 4252,
+   "ahead": 0.0002139763875227777
+  },
+  "Leaning down": {
+   "n": 2856,
+   "ahead": 0.0006530099571205492
+  }
+ },
+ "unit": "reports"
+}
