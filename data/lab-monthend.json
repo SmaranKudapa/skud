@@ -1,0 +1,109 @@
+{
+ "id": "monthend",
+ "name": "Pension funds at the end of the month",
+ "labels": [
+  "Less than 2% apart",
+  "Stocks did worse",
+  "Bonds did worse",
+  "Either"
+ ],
+ "note": "What the one that did worse then made in four days, compared with usual",
+ "at": "2026-12-23T22:38:56Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.037808693419012274
+  },
+  {
+   "check": "luck",
+   "ok": true,
+   "got": 4.999750012499375e-05
+  },
+  {
+   "check": "spy",
+   "ok": true,
+   "got": 0.05566845982491486,
+   "need": 0.09532432746594077,
+   "how": "partner",
+   "mix_drop": -0.2499766218770093,
+   "spy_drop": -0.552011045721401
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 4
+  }
+ ],
+ "stats": {
+  "yearly": 0.05566845982491486,
+  "sharpe": 0.7927636571653915,
+  "worst_drop": -0.10659847316653392
+ },
+ "spy": {
+  "yearly": 0.09532432746594077,
+  "sharpe": 0.5723114140580003,
+  "worst_drop": -0.552011045721401
+ },
+ "held": 0.13584905660377358,
+ "sealed": {
+  "checks": [
+   {
+    "check": "costs",
+    "ok": true,
+    "got": 0.014260930760312984
+   },
+   {
+    "check": "luck",
+    "ok": true,
+    "got": 0.007799610019499025
+   },
+   {
+    "check": "spy",
+    "ok": false,
+    "got": 0.030267562563913497,
+    "need": 0.19427996337009557,
+    "how": null,
+    "mix_drop": -0.10207317859942744,
+    "spy_drop": -0.18755388287430863
+   },
+   {
+    "check": "eras",
+    "ok": true,
+    "got": 3
+   }
+  ],
+  "stats": {
+   "yearly": 0.030267562563913497,
+   "sharpe": 0.6536962329347926,
+   "worst_drop": -0.06875582559637172
+  },
+  "spy": {
+   "yearly": 0.19427996337009557,
+   "sharpe": 1.2239144199425231,
+   "worst_drop": -0.18755388287430863
+  },
+  "held": 0.12424849699398798,
+  "ok": false
+ },
+ "from": "2003-01-02",
+ "unit": "months",
+ "levels": {
+  "close": {
+   "n": 69,
+   "ahead": 0.0007793861193722318
+  },
+  "stocks": {
+   "n": 60,
+   "ahead": 0.01609975973481202
+  },
+  "bonds": {
+   "n": 111,
+   "ahead": 0.0028365160933827376
+  },
+  "all": {
+   "n": 171,
+   "ahead": 0.007490285792129854
+  }
+ }
+}
