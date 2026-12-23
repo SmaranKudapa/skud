@@ -1,0 +1,14 @@
+{
+ "agents": {
+  "scout": {
+   "doing": "Alpaca rejected the keys",
+   "since": "2026-12-23T03:07:58Z",
+   "state": "stopped"
+  }
+ },
+ "lessons": {},
+ "queue": [],
+ "retired": {},
+ "round": 0,
+ "slots": {}
+}
