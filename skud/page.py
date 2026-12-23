@@ -16,6 +16,13 @@ def _points(x, n=90):
     return [round(float(v), 4) for v in eq[k]]
 
 
+def flow(rows, seen, slots, judged=True):
+    """How many were still alive after each stop. None means that stop hasn't run yet."""
+    n = [sum(A.far(r) >= k for r in rows) for k in range(5)]
+    sealed = sum(r["id"] in seen and seen[r["id"]]["check"]["ok"] for r in rows) if judged else None
+    return n + [sealed, sum(r["id"] in slots for r in rows) if judged else None]
+
+
 def build(st, m):
     past, seen, paper = A.history(st, m), A.looks(st, m), {}
     for r in st.read("paper"):
@@ -47,9 +54,14 @@ def build(st, m):
         if o["group"] == "failed":
             failed.setdefault(o["why"], []).append(o)
     out = [o for o in out if o["group"] != "failed"] + [o for v in failed.values() for o in v[-SHOW:]]
+    busy, queue = {k for k, v in st.state["agents"].items() if v.get("state") == "working"}, len(st.state["queue"])
+    last = [r for r in past if r["attempts"] == past[-1]["attempts"]] if past else []
+    now_ = [queue] + [None] * 6 if queue else flow(last, seen, slots, "judge" not in busy)
+    if "trader" in busy and not queue:
+        now_[6] = None
     spy = m.returns[:, list(m.prices.columns).index("SPY")] if "SPY" in m.prices else m.returns.mean(1)
     st.page.parent.mkdir(parents=True, exist_ok=True)
     st.page.write_text(json.dumps({
         "at": now(), "prices": str(m.prices.index[-1].date()), "from": str(m.prices.index[0].date()), "sealed": str(m.sealed_from.date()),
         "practice": m.name.startswith("practice"), "attempts": len(past), "cash": A.CASH, "spy": _points(spy), "spy_year": round(E.stats(spy[:a])["yearly"], 4),
-        "agents": st.state["agents"], "activity": st.read("activity")[-60:][::-1], "failed": {k: len(v) for k, v in failed.items()}, "strategies": out}, separators=(",", ":")))
+        "agents": st.state["agents"], "flow": {"round": now_, "all": flow(past, seen, slots)}, "activity": st.read("activity")[-60:][::-1], "failed": {k: len(v) for k, v in failed.items()}, "strategies": out}, separators=(",", ":")))

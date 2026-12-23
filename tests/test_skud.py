@@ -109,7 +109,7 @@ def planted(tmp_path, m):
     st = store(tmp_path)
     r = {**checks.research(EASY, m.research(), 1, 1)}
     r.pop("curve")
-    st.add("attempts", [{"id": sid(EASY), "spec": EASY, "name": "x", "from": "random", "market": m.name, "version": checks.VERSION, "at": "2020-01-01T", **r}])
+    st.add("attempts", [{"id": sid(EASY), "spec": EASY, "name": "x", "from": "random", "market": m.name, "version": checks.VERSION, "at": "2020-01-01T", "attempts": 1, **r}])
     return st
 
 
@@ -185,6 +185,19 @@ def test_alpaca_pages_and_drops_the_unfinished_day(monkeypatch):
                 "next_page_token": None if "page_token" in url else "next"}
     m = market.alpaca(["SPY"], get, datetime(2020, 12, 31, 15, tzinfo=timezone.utc))
     assert len(calls) == 2 and m.prices.index[-1] == pd.Timestamp("2020-12-30")
+
+
+def test_pipeline_fills_in_as_each_agent_finishes(tmp_path):
+    st = store(tmp_path)
+    seen = {}
+    for who in run.ORDER:
+        run.turn(st, M, who, 40, 1)
+        page.build(st, M)
+        seen[who] = json.loads(st.page.read_text())["flow"]["round"]
+    assert seen["scout"] == [40] + [None] * 6
+    assert seen["tester"][0] == 40 and None not in seen["tester"][:5] and seen["tester"][5:] == [None, None]
+    assert seen["judge"][5] is not None and seen["judge"][6] is None and None not in seen["trader"]
+    assert seen["coach"][:6] == sorted(seen["coach"][:6], reverse=True)
 
 
 def test_rejected_keys_are_reported_without_being_shown(monkeypatch, capsys):
