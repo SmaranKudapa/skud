@@ -29,7 +29,9 @@ SHORT, LONG = "alpaca-etf-large", "alpaca-tiingo-2005"
 POOLS = {"sectors": ["XLK", "XLF", "XLE", "XLV", "XLI", "XLP", "XLY", "XLU", "XLB", "VNQ"],
          "countries": ["SPY", "VGK", "EWJ", "FXI", "EEM", "EWG", "EWU", "EWC", "EWA", "EWZ", "EWY", "EWT", "INDA"],
          "classes": ["SPY", "IWM", "EFA", "EEM", "VNQ", "TLT", "IEF", "LQD", "GLD", "DBC"], "stocks": STOCKS,
-         "funds": ["SPY", "QQQ", "IWM", "DIA", "XLF", "XLE", "XLV", "EEM", "GLD", "TLT"]}
+         "funds": ["SPY", "QQQ", "IWM", "DIA", "XLF", "XLE", "XLV", "EEM", "GLD", "TLT"],
+         "etfs": ETFS + BONDS + GOODS}
+BASKETS = [p for p in POOLS if p != "stocks"]                 # whole baskets of companies, bonds or goods, never one company
 
 
 class Market:

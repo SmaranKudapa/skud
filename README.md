@@ -5,10 +5,10 @@ Looks for trading strategies, throws out the fakes, paper trades the rest, and l
 ## The agents
 | Agent | Job |
 |---|---|
-| Scout | Four separate islands (trend, rebound, steady, wild) each think up strategies in their own way |
+| Scout | Five separate islands (trend, rebound, steady, wild, funds) each think up strategies in their own way |
 | Tester | Backtests each one, runs five checks and measures why each failure failed |
 | Judge | Opens the sealed years, once per family of strategies |
-| Trader | Paper trades the best 12 on today's market, every trading day, and keeps tracking benched ones |
+| Trader | Paper trades the best 15 on today's market, every trading day, and keeps tracking benched ones |
 | Coach | Benches what slips, brings back what recovers, and learns which fix cures which failure |
 
 They run four times a day. An hourly check during market hours updates today's gains.
@@ -19,7 +19,7 @@ They run four times a day. An hourly check during market hours updates today's g
 - Code is on `main`. Results are on the `data` branch, saved after every agent, and the dashboard reads them from there.
 - Scout starts from 17 published ideas, most of them found in public libraries ([QuantConnect](https://github.com/QuantConnect/Tutorials), [je-suis-tm](https://github.com/je-suis-tm/quant-trading)) and rewritten here from their descriptions. They get no head start in the checks.
 - When a strategy slips on paper it is **benched**, not deleted. It is studied, up to three repaired copies are tested, and it comes back if it recovers.
-- The twelve paper slots go to **different bets**. Two strategies that mostly own the same things share one slot.
+- The fifteen paper slots go to **different bets**. Two strategies that mostly own the same things share one slot.
 - A paper slot goes to strategies that passed, then to the closest others. Those must still beat plain savings (4% a year) and work on $300.
 - Older prices come from Tiingo and stay in the runner's private cache, never in this repo.
 - At least a quarter of ideas stay **random**, as a control group. If learned ideas stop beating them, the random share rises to half.

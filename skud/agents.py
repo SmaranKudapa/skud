@@ -1,6 +1,6 @@
 """Five agents, always in this order. Each reads the files, does one job and writes down what it did.
 
-  scout   thinks up strategies, on four separate islands that search in their own way
+  scout   thinks up strategies, on five separate islands that search in their own way
   tester  backtests them, runs the research checks, and measures why each failure failed
   judge   opens the sealed years for the best new one in each family
   trader  paper trades the best strategies, one decision per trading day, benched ones included
@@ -21,11 +21,12 @@ import numpy as np
 from . import checks, engine as E
 from .strategy import CURES, FIXES, GRID, KNOWN, check, cross, family, fix, name, random_spec, sid, weights
 from .words import DO, WHEN
+from .market import BASKETS
 from .store import now
 
 ISLANDS = {"trend": ["momentum", "smooth", "residual", "breakout", "above_average", "cross", "consistent"], "rebound": ["reversal", "oversold", "bands", "pullback"],
-           "steady": ["calm", "beta", "residual", "smooth"], "wild": list(GRID)}
-LIVE, BENCH, PER_ISLAND = 12, 12, 5
+           "steady": ["calm", "beta", "residual", "smooth"], "wild": list(GRID), "funds": list(GRID)}
+LIVE, BENCH, PER_ISLAND = 15, 12, 5
 WORTH = 0.04                            # a trial must at least beat what plain savings pay, or paper has nothing to prove
 ALIKE = 0.5                             # past this overlap two strategies are one bet, and only the stronger gets a paper slot
 HAIRCUT = 0.74             # published strategies made 26% less once they left the years they were found in (McLean and Pontiff, 2016)
@@ -57,8 +58,13 @@ def z_of(r):
     return r["checks"][1]["z"] if len(r["checks"]) > 1 else -1.0
 
 
+def home(pool, island):
+    """Strategies that only buy funds all live on the funds island, wherever the idea came from."""
+    return "funds" if pool in BASKETS else island
+
+
 def history(st, m):
-    return [r for r in st.read("attempts") if r["market"] == m.name and r["version"] == checks.VERSION]
+    return [{**r, "island": home(r["spec"]["pool"], r["island"])} for r in st.read("attempts") if r["market"] == m.name and r["version"] == checks.VERSION]
 
 
 def looks(st, m):
@@ -142,6 +148,9 @@ def scout(st, m, count):
     share, out = learning(past)["random_share"], []
 
     def put(spec, how, island, **more):
+        if island == "funds" and spec["pool"] not in BASKETS:
+            spec, more = {**spec, "pool": "etfs"}, {k: v for k, v in more.items() if k != "name"}
+        island = home(spec["pool"], island)
         i = sid(check(spec))
         if i in have:
             return False
@@ -175,7 +184,7 @@ def scout(st, m, count):
         ok = [r for r in past if r["island"] == k and family(r["spec"]) not in opened and not r.get("paper_only")]
         pools[k] = ([r for r in _best_per_family(ok) if z_of(r) > 0.8][:15], [r for r in ok if r["cause"] in ("costs", "too few trades") and r["stats"]["yearly"] > 0][-40:])
     everyone = [r for k in ISLANDS for r in pools[k][0][:5]]
-    start = len(out)
+    start, pools_of = len(out), {k: BASKETS if k == "funds" else ["all", "stocks"] for k in ISLANDS}
     for k, kinds in ISLANDS.items():
         want, tries = round((count - start) * size[k]), 0
         w = np.array([(1 + known["kinds"].get(x, [0, 0])[1]) / (15 + known["kinds"].get(x, [0, 0])[0]) for x in kinds])
@@ -185,9 +194,9 @@ def scout(st, m, count):
             tries += 1
             roll = g.random()
             if roll < share or not past:
-                made += put(random_spec(g, kinds), "random", k)
+                made += put(random_spec(g, kinds, pools_of[k]), "random", k)
             elif roll < share + 0.2:
-                made += put(random_spec(g, [kinds[int(g.choice(len(kinds), p=w / w.sum()))]]), "leaning", k)
+                made += put(random_spec(g, [kinds[int(g.choice(len(kinds), p=w / w.sum()))]], pools_of[k]), "leaning", k)
             elif roll < share + (0.4 if k == "wild" else 0.3) and len(everyone) > 1:
                 a = (everyone if k == "wild" or not strong else strong)[int(g.integers(len(everyone if k == "wild" or not strong else strong)))]
                 b = everyone[int(g.integers(len(everyone)))]
@@ -256,7 +265,7 @@ def trader(st, m):
     live = lambda: [i for i in slots if slots[i]["state"] == "live"]
     past_only, kept = m.research(), []
     alike = lambda r, others: [i for i in others if overlap(r["spec"], by[i]["spec"], past_only) > ALIKE]
-    for i in sorted(live(), key=lambda i: _rank(by[i], seen, slots), reverse=True):    # twelve slots should be twelve different bets
+    for i in sorted(live(), key=lambda i: _rank(by[i], seen, slots), reverse=True):    # fifteen slots should be fifteen different bets
         why = None if is_good(i, seen, slots) else "too weak" if not fit(by[i]) else "too similar" if alike(by[i], kept) else None
         if why:
             gone[i] = {"why": why, "at": today}
