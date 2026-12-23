@@ -7,11 +7,11 @@ from datetime import datetime, timezone
 
 from .store import ROOT, now
 
-FREE_MINUTES = 2000        # a month, on GitHub's free plan for private repos
+FREE_MINUTES = 2000        # a month, on GitHub's free plan for private repos. Public ones have no limit
 
 
 def _ask(path):
-    q = urllib.request.Request(f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/{path}",
+    q = urllib.request.Request(f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/{path}".rstrip("/"),
                                headers={"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "Accept": "application/vnd.github+json"})
     with urllib.request.urlopen(q, timeout=30) as f:
         return json.load(f)
@@ -43,7 +43,7 @@ def main():
     def step_of(i):
         return next((s["name"] for j in _ask(f"actions/runs/{i}/jobs")["jobs"] for s in j["steps"] if s["conclusion"] == "failure"), "unknown")
     size = sum(f.stat().st_size for d in ("data", "site") for f in (ROOT / d).glob("*"))
-    (ROOT / "data" / "health.json").write_text(json.dumps({**summarise(runs, step_of), "bytes": size, "at": now()}))
+    (ROOT / "data" / "health.json").write_text(json.dumps({**summarise(runs, step_of), "free": None if not _ask("")["private"] else FREE_MINUTES, "bytes": size, "at": now()}))
 
 
 if __name__ == "__main__":

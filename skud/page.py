@@ -33,6 +33,43 @@ def flow(rows, seen, slots, judged=True, traded=True):
     return {"n": n + [len(passed) if judged else None, len(on) if traded else None], "lost": lost + [[]], "on": [mix(r) for r in on][:14]}
 
 
+def journal(log, names, attempts, lessons):
+    """One page per trading day: what every live strategy made, what was bought and sold, and what was learned."""
+    days = {}
+    for i, rows in log.items():
+        for k, r in enumerate(rows):
+            if r.get("state") != "live" or i not in names:
+                continue
+            d = days.setdefault(r["day"], {"n": 0, "r": 0.0, "b": 0, "s": 0, "spy": r["spy"] or 0, "each": [], "buy": {}, "sell": {}, "events": []})
+            d["n"] += 1
+            d["r"] += r["r"]
+            d["b"] += r["b"]
+            d["s"] += r["s"]
+            d["each"].append((r["r"], names[i]))
+            held, before = (rows[k - 2]["w"] if k >= 2 else {}), (rows[k - 3]["w"] if k >= 3 else {})
+            for c in set(held) | set(before):
+                gap = held.get(c, 0) - before.get(c, 0)
+                if abs(gap) > 1e-6:
+                    side = d["buy" if gap > 0 else "sell"]
+                    side[c] = side.get(c, 0) + 1
+    for d in days.values():
+        d["each"].sort()
+        d["best"], d["worst"] = d["each"][-1], d["each"][0]
+        del d["each"]
+        d["r"] = round(d["r"], 6)
+        for side in ("buy", "sell"):
+            d[side] = [c for c, _ in sorted(d[side].items(), key=lambda x: -x[1])][:12]
+    for l in lessons:
+        if l["at"][:10] in days:
+            days[l["at"][:10]]["events"].append(f"{l['name']}: {l['what']}")
+    tried = {}
+    for r in attempts:
+        tried[r["at"][:10]] = tried.get(r["at"][:10], 0) + 1
+    for k, d in days.items():
+        d["tried"] = tried.get(k, 0)
+    return dict(sorted(days.items())[-400:])
+
+
 def build(st, m):
     past, seen, log = A.history(st, m), A.looks(st, m), A.paper_log(st)
     slots, gone, out, failed = st.state["slots"], st.state["gone"], [], {}
@@ -48,7 +85,7 @@ def build(st, m):
             continue
         W, mk, k = weights(r["spec"], m), len(m.returns) if s else a, len(r["checks"])
         o = {"id": i, "name": r["name"], "island": r["island"], "mix": mix(r), "good": good, "words": words(r["spec"]), "year": round(r["stats"]["yearly"], 4),
-             "drop": round(r["stats"]["worst_drop"], 4), "needs": r["needs"], "cause": r["cause"], "origin": r["from"], "fix": r.get("fix"), "cured": r.get("cured"),
+             "drop": round(r["stats"]["worst_drop"], 4), "needs": r["needs"], "cause": r["cause"], "origin": r["from"], "fix": r.get("fix"), "cured": r.get("cured"), "source": r.get("source"),
              "line": _points(E.daily(W, m.returns)[0][:mk]), "cut": round(a / mk, 4),           # sealed years are drawn only once the judge has opened them
              "checks": [bool(c["ok"]) for c in r["checks"]] + [None] * (checks.RESEARCH - k) + [bool(s["check"]["ok"]) if s else None]}
         if slot:
@@ -65,6 +102,7 @@ def build(st, m):
             return {"n": [len(queued)] + [None] * (STAGES - 1), "lost": [[]] * STAGES, "on": []}
         return flow(rows, seen, slots, "judge" not in busy, not busy & {"judge", "trader"})
     lanes = {k: views([r for r in last if r["island"] == k], [q for q in queue if q["island"] == k] if queue else []) for k in A.ISLANDS}
+    every = {k: flow([r for r in past if r["island"] == k], seen, slots) for k in A.ISLANDS}
     known = A.lessons(past)
     fixes = sorted(([*k.split("|"), *v] for k, v in known["fixes"].items() if v[0] >= 3), key=lambda f: (f[3] + 1) / (f[2] + 2), reverse=True)
     spy = m.returns[:, list(m.prices.columns).index("SPY")] if "SPY" in m.prices else m.returns.mean(1)
@@ -74,7 +112,7 @@ def build(st, m):
         "at": now(), "prices": str(m.prices.index[-1].date()), "from": str(m.prices.index[0].date()), "sealed": str(m.sealed_from.date()),
         "practice": m.name.startswith("practice"), "attempts": len(past), "bar": checks.bar(sum(r["market"] == m.name for r in st.read("attempts"))),
         "fees": [E.BUY_FEE, E.SELL_FEE], "sizes": E.SIZES, "spy": _points(spy), "spy_year": round(E.stats(spy[:a])["yearly"], 4),
-        "agents": st.state["agents"], "flow": {"round": views(last, queue), "all": flow(past, seen, slots), "lanes": lanes},
+        "agents": st.state["agents"], "flow": {"round": views(last, queue), "all": flow(past, seen, slots), "lanes": lanes, "lanes_all": every},
         "failed": {k: [len(v), v[-SHOW:]] for k, v in failed.items()}, "strategies": out, "fixes": fixes, "learning": A.learning(past), "kinds": known["kinds"],
-        "lessons": st.read("lessons")[-40:][::-1], "activity": st.read("activity")[-60:][::-1], "errors": st.read("errors")[-20:][::-1],
+        "lessons": st.read("lessons")[-40:][::-1], "journal": journal(log, {r["id"]: r["name"] for r in past}, past, st.read("lessons")), "activity": st.read("activity")[-60:][::-1], "errors": st.read("errors")[-20:][::-1],
         "feed": m.note, "health": json.loads(f.read_text()) if f.exists() else None}, separators=(",", ":")))

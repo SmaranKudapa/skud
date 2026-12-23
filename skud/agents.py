@@ -22,8 +22,8 @@ from . import checks, engine as E
 from .strategy import CURES, FIXES, GRID, KNOWN, check, cross, family, fix, name, random_spec, sid, weights
 from .store import now
 
-ISLANDS = {"trend": ["momentum", "smooth", "residual", "breakout", "above_average"], "rebound": ["reversal", "oversold"],
-           "steady": ["calm", "residual", "smooth"], "wild": list(GRID)}
+ISLANDS = {"trend": ["momentum", "smooth", "residual", "breakout", "above_average", "cross", "consistent"], "rebound": ["reversal", "oversold", "bands", "pullback"],
+           "steady": ["calm", "beta", "residual", "smooth"], "wild": list(GRID)}
 LIVE, BENCH, PER_ISLAND = 12, 12, 5
 HAIRCUT = 0.74             # published strategies made 26% less once they left the years they were found in (McLean and Pontiff, 2016)
 MIN_DAYS, BACK_DAYS, BENCH_DAYS, PROOF_DAYS, PROOF = 20, 15, 120, 60, 0.002
@@ -137,7 +137,7 @@ def scout(st, m, count):
         return True
     if not past:
         for k in KNOWN:
-            put(k["spec"], "published", k["island"], name=k["name"])
+            put(k["spec"], "published", k["island"], name=k["name"], source=k["source"])
     # Paper failures come first: these are lessons from days nobody had seen.
     for job in st.state["repairs"]:
         p = by.get(job["id"])

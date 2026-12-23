@@ -69,7 +69,7 @@ def prove(worlds=10, rounds=8, per=60, finds=20):
         hits += any(r["check"]["ok"] for r in b)
     out["pattern_there"] = {"worlds": worlds, "found_in": hits, **A.learning(real, recent=10 ** 9)}
     s = {"signal": {"kind": "momentum", "n": 60, "skip": 0, "min": None, "blend": False}, "filter": {"kind": "none", "n": 0},
-         "exit": {"kind": "none", "x": 0}, "hold": 5, "top": 5, "size": "equal"}
+         "exit": {"kind": "none", "x": 0}, "hold": 5, "top": 5, "size": "equal", "pool": "all"}
     found = []
     for e in (0, 2, 4, 6, 8):
         hit, ahead = 0, []

@@ -10,9 +10,9 @@ from skud.store import Store
 from skud.strategy import CURES, FALL, FIXES, GRID, KNOWN, check, cross, exits_for, family, fix, random_spec, sid, weights
 
 M = market.synthetic(1, days=1500, names=10)
-SPECS = [k["spec"] for k in KNOWN] + [random_spec(np.random.default_rng(i)) for i in range(120)]
+SPECS = [k["spec"] for k in KNOWN] + [random_spec(np.random.default_rng(i)) for i in range(250)]
 EASY = {"signal": {"kind": "momentum", "n": 60, "skip": 0, "min": None, "blend": False}, "filter": {"kind": "none", "n": 0},
-        "exit": {"kind": "none", "x": 0}, "hold": 5, "top": 5, "size": "equal"}
+        "exit": {"kind": "none", "x": 0}, "hold": 5, "top": 5, "size": "equal", "pool": "all"}
 ISLAND = {"island": "trend", "round": 1, "attempts": 1, "at": "2020-01-01T"}
 
 
@@ -164,6 +164,33 @@ def test_coaches_learn_which_fix_works(tmp_path):
     assert learned["luck|more names"] == [60, 60] and learned["luck|even out risk"] == [60, 0]
     first = [A._choose_fix("luck", learned, g)[0] for _ in range(100)]
     assert first.count("more names") > 80 and first.count("even out risk") == 0
+
+
+def test_turn_of_month_is_held_over_the_right_days():
+    p = pd.DataFrame({c: np.linspace(100, 120, 260) for c in "ABCDEF"}, pd.bdate_range("2021-01-01", periods=260))
+    s = {**EASY, "signal": {**EASY["signal"], "n": 20}, "filter": {"kind": "month_turn", "n": 4}, "hold": 1}
+    _, held, _ = E.daily(weights(s, market.Market(p, "x", "2030-01-01")), np.zeros(p.shape))
+    march = [d.day for d, h in zip(p.index, held.sum(1)) if h > 0 and d.month == 3]
+    assert march == [1, 2, 3, 31]
+
+
+def test_pools_only_pick_their_own_names():
+    names = market.ETFS + market.BONDS + market.GOODS + market.STOCKS
+    p = pd.DataFrame(100 * np.cumprod(1 + np.random.default_rng(0).normal(0, .01, (400, len(names))), 0), pd.bdate_range("2020-01-01", periods=400), names)
+    m = market.Market(p, "x", "2030-01-01")
+    for pool, allowed in market.POOLS.items():
+        W = weights({**EASY, "pool": pool}, m)
+        assert W.sum() > 0 and set(np.array(names)[W.sum(0) > 0]) <= set(allowed) <= set(names)
+
+
+def test_journal_matches_the_paper_log(tmp_path):
+    m = market.synthetic(9001, days=2000, edge_bps=8)
+    st = planted(tmp_path, m)
+    for n in range(1900, 1912):
+        A.trader(st, cut(m, n))
+    j, rows = page.journal(A.paper_log(st), {sid(EASY): "x"}, [], []), st.read("paper")
+    assert list(j) == [r["day"] for r in rows] and [d["r"] for d in j.values()] == pytest.approx([r["r"] for r in rows], abs=1e-6)
+    assert len(j[rows[2]["day"]]["buy"]) == rows[2]["b"] == 5 and not j[rows[1]["day"]]["buy"]
 
 
 def test_random_share_rises_when_learning_does_not_help():

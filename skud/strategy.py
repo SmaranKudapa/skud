@@ -3,7 +3,7 @@
   {"signal": {"kind": "momentum", "n": 250, "skip": 21, "min": 0.0, "blend": false},   what to buy, best score first
    "filter": {"kind": "market_above_average", "n": 200},                               when buying is allowed
    "exit":   {"kind": "vol", "x": 2.0},                                                when to leave early
-   "hold": 21, "top": 5, "size": "equal"}                                              days between picks, names, weighting
+   "hold": 21, "top": 5, "size": "equal", "pool": "all"}                               days between picks, names, weighting, what to choose from
 
 blend averages the ranking over half, one and two times n, so nothing hangs on one lucky number.
 Timing: a decision made on day t's close is traded at day t+1's close, so it first earns day t+2's return.
@@ -14,24 +14,45 @@ import json
 import numpy as np
 import pandas as pd
 
+from .market import POOLS
+
 GRID = {"momentum": [20, 60, 120, 180, 250], "smooth": [60, 120, 180, 250], "residual": [60, 120, 180, 250], "breakout": [20, 50, 100, 250],
-        "above_average": [20, 50, 100, 200], "reversal": [2, 3, 5, 10, 20], "oversold": [2, 3, 5, 14], "calm": [20, 60, 120, 250]}
-FILTERS = {"none": [0], "above_average": [50, 100, 200], "market_above_average": [50, 100, 200], "calm_market": [20, 60]}
+        "above_average": [20, 50, 100, 200], "cross": [40, 100, 200], "consistent": [60, 120, 250], "seasonal": [250],
+        "reversal": [2, 3, 5, 10, 20], "oversold": [2, 3, 5, 14], "bands": [10, 20, 50], "pullback": [120, 180, 250],
+        "calm": [20, 60, 120, 250], "beta": [60, 120, 250]}
+FILTERS = {"none": [0], "above_average": [50, 100, 200], "market_above_average": [50, 100, 200], "calm_market": [20, 60], "month_turn": [4]}
 # Studies find stops help ideas that ride a trend and tend to hurt ideas that buy a fall, so each kind only gets exits that suit it.
-RIDE, FALL = ("momentum", "smooth", "residual", "breakout", "above_average"), ("reversal", "oversold")
+RIDE, FALL = ("momentum", "smooth", "residual", "breakout", "above_average", "cross", "consistent"), ("reversal", "oversold", "bands")
 EXITS = {"none": [0], "drop": [0.08, 0.12, 0.2], "vol": [1.5, 2.0, 3.0], "bounce": [5, 10]}
 HOLDS, TOPS, SKIPS = [1, 3, 5, 10, 21, 42], [2, 3, 5, 8], [0, 21]
 
+
+
+def _published(name, island, kind, n, hold, top, pool="all", source="QuantConnect", **kw):
+    return {"name": name, "island": island, "source": source, "spec": {
+        "signal": {"kind": kind, "n": n, "skip": kw.get("skip", 0), "min": kw.get("min"), "blend": False}, "filter": {"kind": kw.get("filter", "none"), "n": kw.get("fn", 0)},
+        "exit": {"kind": kw.get("exit", "none"), "x": kw.get("x", 0)}, "hold": hold, "top": top, "size": "equal", "pool": pool}}
+
+
+# Ideas other people published, mostly found by reading public GitHub libraries. The rules are theirs, simplified to daily closes and
+# buying only; the code is ours. They face the same checks as everything else, and strong ones get bred from.
 KNOWN = [
-    {"name": "Long-run winners", "island": "trend",
-     "spec": {"signal": {"kind": "momentum", "n": 250, "skip": 21, "min": None, "blend": False}, "filter": {"kind": "none", "n": 0},
-              "exit": {"kind": "none", "x": 0}, "hold": 21, "top": 5, "size": "equal"}},
-    {"name": "Sharp dips in uptrends", "island": "rebound",
-     "spec": {"signal": {"kind": "oversold", "n": 2, "skip": 0, "min": -10, "blend": False}, "filter": {"kind": "above_average", "n": 200},
-              "exit": {"kind": "bounce", "x": 5}, "hold": 5, "top": 5, "size": "equal"}},
-    {"name": "Calm names", "island": "steady",
-     "spec": {"signal": {"kind": "calm", "n": 250, "skip": 0, "min": None, "blend": False}, "filter": {"kind": "none", "n": 0},
-              "exit": {"kind": "none", "x": 0}, "hold": 21, "top": 8, "size": "equal"}},
+    _published("Long-run winners", "trend", "momentum", 250, 21, 5, source="Jegadeesh and Titman 1993", skip=21),
+    _published("Sector rotation", "trend", "momentum", 250, 21, 3, "sectors"),
+    _published("Asset class rotation", "trend", "momentum", 250, 21, 3, "classes"),
+    _published("Country rotation", "trend", "momentum", 120, 21, 5, "countries"),
+    _published("Asset class trend", "trend", "above_average", 200, 21, 5, "classes", min=0.0),
+    _published("Winners in up markets", "trend", "momentum", 120, 21, 5, "stocks", filter="market_above_average", fn=250),
+    _published("Average crossover", "trend", "cross", 100, 5, 5, source="je-suis-tm/quant-trading", min=0.0),
+    _published("Same month last year", "wild", "seasonal", 250, 21, 5, "stocks"),
+    _published("Turn of the month", "wild", "momentum", 20, 1, 5, "classes", filter="month_turn", fn=4),
+    _published("Leaders, not followers", "trend", "residual", 250, 21, 5, "stocks"),
+    _published("Last month's losers", "rebound", "reversal", 20, 21, 5, "stocks"),
+    _published("Sharp dips in uptrends", "rebound", "oversold", 2, 5, 5, source="Connors and Alvarez 2008", min=-10, filter="above_average", fn=200, exit="bounce", x=5),
+    _published("Below the bands", "rebound", "bands", 20, 5, 5, source="je-suis-tm/quant-trading", min=2.0, exit="bounce", x=5),
+    _published("Winners on sale", "rebound", "pullback", 250, 21, 5, "stocks"),
+    _published("Calm names", "steady", "calm", 250, 21, 5, "stocks"),
+    _published("Low beta", "steady", "beta", 250, 21, 5, "stocks"),
 ]
 
 
@@ -41,14 +62,15 @@ def exits_for(kind):
 
 def check(s):
     """Refuse anything outside the format, so no idea, however it was made, can smuggle in something else."""
-    if set(s) != {"signal", "filter", "exit", "hold", "top", "size"}:
-        raise ValueError("a strategy has exactly: signal, filter, exit, hold, top, size")
+    if set(s) != {"signal", "filter", "exit", "hold", "top", "size", "pool"}:
+        raise ValueError("a strategy has exactly: signal, filter, exit, hold, top, size, pool")
     g, f, x = s["signal"], s["filter"], s["exit"]
     ok = (set(g) == {"kind", "n", "skip", "min", "blend"} and g["kind"] in GRID and 2 <= g["n"] <= 320 and 0 <= g["skip"] < g["n"]
           and (g["min"] is None or np.isfinite(g["min"])) and isinstance(g["blend"], bool)
           and set(f) == {"kind", "n"} and f["kind"] in FILTERS and 0 <= f["n"] <= 300 and (f["kind"] == "none" or f["n"] >= 2)
           and set(x) == {"kind", "x"} and x["kind"] in exits_for(g["kind"]) and 0 <= x["x"] <= 30 and (x["kind"] == "none" or x["x"] > 0)
-          and (x["kind"] != "drop" or x["x"] < 1) and 1 <= s["hold"] <= 84 and 1 <= s["top"] <= 20 and s["size"] in ("equal", "steady"))
+          and (x["kind"] != "drop" or x["x"] < 1) and 1 <= s["hold"] <= 84 and 1 <= s["top"] <= 20 and s["size"] in ("equal", "steady")
+          and (s["pool"] == "all" or s["pool"] in POOLS) and (f["kind"] != "month_turn" or s["hold"] == 1))
     if not ok or not all(type(v) is int for v in (g["n"], g["skip"], f["n"], s["hold"], s["top"])):
         raise ValueError(f"strategy outside the allowed ranges: {s}")
     return s
@@ -64,7 +86,7 @@ def sid(s):
 
 def family(s):
     """Strategies this alike share one look at the sealed years."""
-    return f"{s['signal']['kind']}-{s['signal']['n']}-{s['filter']['kind']}"
+    return f"{s['signal']['kind']}-{s['signal']['n']}-{s['filter']['kind']}-{s['pool']}"
 
 
 def words(s):
@@ -73,14 +95,19 @@ def words(s):
             "smooth": f"the smoothest risers over {n} days", "residual": f"names that beat the rest most over {n} days",
             "reversal": f"the biggest fallers over {n} days", "oversold": f"the most oversold names ({n}-day RSI)",
             "breakout": f"names closest to their {n}-day high", "calm": f"the calmest names over {n} days",
-            "above_average": f"names furthest above their {n}-day average"}[g["kind"]]
+            "above_average": f"names furthest above their {n}-day average",
+            "cross": f"names whose {n // 4}-day average is furthest above their {n}-day average", "consistent": f"names that rose on the most days out of {n}",
+            "seasonal": "names that did best in the coming weeks last year", "bands": f"names furthest below their usual {n}-day range",
+            "pullback": f"big risers over {n} days that slipped in the last month", "beta": f"names that move least with the rest, over {n} days"}[g["kind"]]
     out = f"Buys {what}" + (", averaged over shorter and longer spans" if g["blend"] else "")
     out += f". Holds up to {s['top']} for {s['hold']} trading day{'s' if s['hold'] > 1 else ''}, then picks again."
+    out += {"all": "", "sectors": " Chooses among US sectors.", "countries": " Chooses among countries.", "classes": " Chooses among stocks, bonds, property and gold.",
+            "stocks": " Chooses among single stocks."}[s["pool"]]
     if g["min"] is not None:
-        out += {"oversold": f" Only when RSI is under {-g['min']:g}.", "above_average": " Only when above it."}.get(g["kind"], " Only if they rose.")
+        out += {"oversold": f" Only when RSI is under {-g['min']:g}.", "above_average": " Only when above it.", "cross": " Only when above it.", "bands": " Only when far below."}.get(g["kind"], " Only if they rose.")
     out += {"none": "", "above_average": f" Only names above their {f['n']}-day average.",
             "market_above_average": f" Only while the whole group is above its {f['n']}-day average.",
-            "calm_market": " Only while the market is calmer than usual."}[f["kind"]]
+            "calm_market": " Only while the market is calmer than usual.", "month_turn": " Only for the four days around the start of a month."}[f["kind"]]
     out += {"none": "", "drop": f" Sells early after a {x['x']:.0%} fall from the high.", "vol": f" Sells early after a fall {x['x']:g} times what is normal for that name.",
             "bounce": f" Sells early once a name is back above its {x['x']:g}-day average."}[x["kind"]]
     return out + (" Calmer names get more money." if s["size"] == "steady" else "")
@@ -88,7 +115,9 @@ def words(s):
 
 def name(s):
     a = {"momentum": "Risers", "smooth": "Smooth risers", "residual": "Leaders", "reversal": "Fallers", "oversold": "Oversold", "breakout": "Near highs",
-         "calm": "Calm names", "above_average": "Trend"}[s["signal"]["kind"]]
+         "calm": "Calm names", "above_average": "Trend", "cross": "Crossover", "consistent": "Steady risers", "seasonal": "Season", "bands": "Below bands", "pullback": "Winners on sale",
+         "beta": "Low beta"}[s["signal"]["kind"]]
+    a = {"all": "", "stocks": ""}.get(s["pool"], s["pool"].capitalize() + ": ") + (a.lower() if s["pool"] not in ("all", "stocks") else a)
     return f"{a} {s['signal']['n']}{'~' if s['signal']['blend'] else ''}, hold {s['hold']}, pick {s['top']}"
 
 
@@ -123,6 +152,20 @@ def _one_score(m, kind, n, skip):
         return -(100 * up / (up + dn).replace(0, np.nan)).to_numpy()
     if kind == "breakout":
         return (p / p.rolling(n).max()).to_numpy()
+    if kind == "cross":
+        return _sma(m, max(2, n // 4)) / _sma(m, n) - 1
+    if kind == "consistent":
+        return (p.diff() > 0).rolling(n).mean().where(p.notna()).to_numpy()
+    if kind == "seasonal":                                  # the month that followed this date one year ago, all of it long past
+        return (p.shift(231) / p.shift(252) - 1).to_numpy()
+    if kind == "bands":
+        return ((p.rolling(n).mean() - p) / p.rolling(n).std().replace(0, np.nan)).to_numpy()
+    if kind == "pullback":
+        return ((p.shift(21) / p.shift(n) - 1).rank(axis=1, pct=True) - (p / p.shift(21) - 1).rank(axis=1, pct=True)).to_numpy()
+    if kind == "beta":
+        r = p.pct_change(fill_method=None)
+        day = r.mean(axis=1)
+        return -r.rolling(n).cov(day).div(day.rolling(n).var(), axis=0).to_numpy()
     if kind == "calm":
         return -p.pct_change(fill_method=None).rolling(n).std().to_numpy()
     return p.to_numpy() / _sma(m, n) - 1
@@ -150,6 +193,13 @@ def _allowed(m, f):
             return (level > level.rolling(f["n"]).mean()).to_numpy()
         return _memo(m, ("mkt", f["n"]), up)[:, None]
 
+    if f["kind"] == "month_turn":                           # bought a day after deciding, so look two business days ahead on the calendar
+        def turn():
+            then = m.prices.index + pd.offsets.BDay(2)
+            first = then.to_series().map(lambda d: len(pd.bdate_range(d.replace(day=1), d)))
+            return ((first <= 3) | ((then + pd.offsets.BDay(1)).month != then.month)).to_numpy()
+        return _memo(m, "turn", turn)[:, None]
+
     def calm():
         v = pd.Series(day).rolling(f["n"]).std()
         return (v < v.rolling(252, min_periods=120).median()).to_numpy()
@@ -166,6 +216,10 @@ def weights(s, m):
         ok &= raw > g["min"]
     if f["kind"] != "none":
         ok &= _allowed(m, f)
+    if s["pool"] != "all":
+        inside = np.array([c in POOLS[s["pool"]] for c in m.prices.columns])
+        if inside.sum() > s["top"]:                         # practice and made-up markets don't have these names, so the pool is ignored there
+            ok &= inside
     T, N = P.shape
     W, k, vol = np.zeros((T, N)), min(s["top"], N), _vol(m)
     avg = _sma(m, int(x["x"])) if x["kind"] == "bounce" else None
@@ -197,10 +251,11 @@ def random_spec(g, kinds=None):
     pick = lambda xs: xs[int(g.integers(len(xs)))]
     kind, fk = pick(list(kinds or GRID)), pick(list(FILTERS))
     n, xk = pick(GRID[kind]), pick(exits_for(kind))
-    mins = {"momentum": [None, 0.0], "smooth": [None, 0.0], "oversold": [None, -10, -20, -30], "above_average": [None, 0.0]}.get(kind, [None])
+    mins = {"momentum": [None, 0.0], "smooth": [None, 0.0], "oversold": [None, -10, -20, -30], "above_average": [None, 0.0], "cross": [None, 0.0], "bands": [1.0, 2.0]}.get(kind, [None])
+    pool = pick(["all", "all", "stocks", *POOLS])
     return check({"signal": {"kind": kind, "n": n, "skip": pick(SKIPS) if kind == "momentum" and n > 21 else 0, "min": pick(mins), "blend": bool(g.random() < 0.25)},
                   "filter": {"kind": fk, "n": pick(FILTERS[fk])}, "exit": {"kind": xk, "x": pick(EXITS[xk])},
-                  "hold": pick(HOLDS), "top": pick(TOPS), "size": pick(["equal", "steady"])})
+                  "hold": 1 if fk == "month_turn" else pick(HOLDS), "top": pick(TOPS), "size": pick(["equal", "steady"]), "pool": pool})
 
 
 def neighbours(s):
@@ -216,7 +271,9 @@ def neighbours(s):
                 out.append((path[0] if path[0] != "signal" else "length", check(t)))
             except ValueError:
                 pass
-    for path, v in ((("signal", "n"), s["signal"]["n"]), (("filter", "n"), s["filter"]["n"]), (("hold",), s["hold"]), (("top",), s["top"])):
+    turn = s["filter"]["kind"] == "month_turn"
+    for path, v in ((("signal", "n"), 0 if s["signal"]["kind"] == "seasonal" else s["signal"]["n"]), (("filter", "n"), 0 if turn else s["filter"]["n"]),
+                    (("hold",), 0 if turn else s["hold"]), (("top",), s["top"])):
         if v:
             step = max(1, round(v * 0.25))
             add(path, v - step)
@@ -262,14 +319,16 @@ FIXES = {
     "only rising names": _set(filter={"kind": "above_average", "n": 200}), "drop the filter": _set(filter={"kind": "none", "n": 0}),
     "drop the exit": _set(exit={"kind": "none", "x": 0}),
     "suit the exit": _set(exit=lambda t, g: {"kind": "bounce", "x": 5} if t["signal"]["kind"] in FALL else {"kind": "vol", "x": 2.0} if t["signal"]["kind"] in RIDE else {"kind": "none", "x": 0}),
-    "even out risk": _set(size="steady"), "take anything": _signal(min=None),
+    "even out risk": _set(size="steady"), "choose from everything": _set(pool="all"), "stick to stocks": _set(pool="stocks"),
+    "stick to asset classes": _set(pool="classes"), "take anything": _signal(min=None),
 }
 # What went wrong decides which changes are worth trying. The coaches learn which of these really helps.
 CURES = {
     "costs": ["hold longer", "fewer names", "look further back", "average the spans"],
     "too few trades": ["hold shorter", "more names", "take anything", "drop the filter"],
-    "luck": ["average the spans", "even out risk", "more names", "suit the exit", "drop the filter", "only rising names", "look further back", "look less far back"],
-    "falling market": ["only in rising markets", "only rising names", "suit the exit", "only in calm markets"],
+    "luck": ["average the spans", "even out risk", "more names", "suit the exit", "drop the filter", "only rising names", "look further back", "look less far back",
+             "choose from everything", "stick to stocks"],
+    "falling market": ["only in rising markets", "only rising names", "suit the exit", "only in calm markets", "stick to asset classes"],
     "wild market": ["only in calm markets", "even out risk", "more names", "suit the exit"],
     "one good spell": ["average the spans", "more names", "drop the filter", "even out risk"],
     "useless exit": ["drop the exit", "suit the exit"],
@@ -290,9 +349,11 @@ def fix(s, how, g):
 def cross(a, b, g):
     """Signal from one strong strategy, the rest part by part from either."""
     t = copy(a)
-    for part in ("filter", "exit", "hold", "top", "size"):
+    for part in ("filter", "exit", "hold", "top", "size", "pool"):
         if g.random() < 0.5:
             t[part] = copy(b[part])
     if t["exit"]["kind"] not in exits_for(t["signal"]["kind"]):
         t["exit"] = {"kind": "none", "x": 0}
+    if t["filter"]["kind"] == "month_turn":
+        t["hold"] = 1
     return check(t)

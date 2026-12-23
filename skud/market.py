@@ -13,13 +13,18 @@ import pandas as pd
 from .alpaca import bars, fetch, keys, sign_in
 
 ETFS = ["SPY", "QQQ", "IWM", "DIA", "MDY", "EFA", "EEM", "VGK", "EWJ", "FXI", "XLK", "XLF", "XLE", "XLV", "XLI", "XLP",
-        "XLY", "XLU", "XLB", "VNQ", "SMH", "IBB", "KRE", "XBI"]
+        "XLY", "XLU", "XLB", "VNQ", "SMH", "IBB", "KRE", "XBI", "EWG", "EWU", "EWC", "EWA", "EWZ", "EWY", "EWT", "INDA"]
 BONDS = ["TLT", "IEF", "SHY", "LQD", "HYG", "TIP"]
 GOODS = ["GLD", "SLV", "USO", "DBC"]
 # Large today, so chosen with hindsight. The random control only swaps a stock for another stock, a bond fund for another
 # bond fund and so on, which removes most of that advantage and stops a plain tilt to stocks from looking like skill.
 STOCKS = ["AAPL", "MSFT", "AMZN", "GOOGL", "META", "NVDA", "JPM", "JNJ", "V", "PG", "UNH", "HD", "MA", "BAC", "XOM", "CVX",
           "KO", "PEP", "WMT", "COST", "DIS", "CSCO", "INTC", "PFE", "MRK", "T", "VZ", "NKE", "MCD", "CAT"]
+
+# Some published strategies only choose among one kind of thing.
+POOLS = {"sectors": ["XLK", "XLF", "XLE", "XLV", "XLI", "XLP", "XLY", "XLU", "XLB", "VNQ"],
+         "countries": ["SPY", "VGK", "EWJ", "FXI", "EEM", "EWG", "EWU", "EWC", "EWA", "EWZ", "EWY", "EWT", "INDA"],
+         "classes": ["SPY", "IWM", "EFA", "EEM", "VNQ", "TLT", "IEF", "LQD", "GLD", "DBC"], "stocks": STOCKS}
 
 
 class Market:
