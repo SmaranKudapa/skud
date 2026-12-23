@@ -6,11 +6,9 @@
    "state": "idle"
   },
   "judge": {
-   "at": "2026-12-23T05:25:43Z",
-   "doing": "Opening the sealed years",
+   "at": "2026-12-23T05:48:04Z",
    "last": "Nothing to judge",
-   "since": "2026-12-23T05:48:02Z",
-   "state": "working"
+   "state": "idle"
   },
   "scout": {
    "at": "2026-12-23T05:47:59Z",
@@ -24,8 +22,10 @@
   },
   "trader": {
    "at": "2026-12-23T05:25:46Z",
+   "doing": "Paper trading",
    "last": "12 on paper, 1 started",
-   "state": "idle"
+   "since": "2026-12-23T05:48:04Z",
+   "state": "working"
   }
  },
  "format": 2,
