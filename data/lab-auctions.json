@@ -1,0 +1,99 @@
+{
+ "id": "auctions",
+ "name": "Government debt auctions",
+ "labels": [
+  "Before the auction",
+  "After it"
+ ],
+ "note": "What long government bonds did, compared with usual",
+ "at": "2026-12-23T22:38:46Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.009758869442943352
+  },
+  {
+   "check": "luck",
+   "ok": true,
+   "got": 0.000599970001499925
+  },
+  {
+   "check": "spy",
+   "ok": true,
+   "got": 0.037981768195565424,
+   "need": 0.09532432746594077,
+   "how": "partner",
+   "mix_drop": -0.24624980303864408,
+   "spy_drop": -0.552011045721401
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 4
+  }
+ ],
+ "stats": {
+  "yearly": 0.037981768195565424,
+  "sharpe": 0.45448522399472363,
+  "worst_drop": -0.2450692032321472
+ },
+ "spy": {
+  "yearly": 0.09532432746594077,
+  "sharpe": 0.5723114140580003,
+  "worst_drop": -0.552011045721401
+ },
+ "held": 0.37159880834160874,
+ "sealed": {
+  "checks": [
+   {
+    "check": "costs",
+    "ok": false,
+    "got": -0.0794620892097112
+   },
+   {
+    "check": "luck",
+    "ok": false,
+    "got": 0.5812209389530524
+   },
+   {
+    "check": "spy",
+    "ok": false,
+    "got": -0.050145415462253484,
+    "need": 0.19427996337009557,
+    "how": null,
+    "mix_drop": -0.12514142790417415,
+    "spy_drop": -0.18755388287430863
+   },
+   {
+    "check": "eras",
+    "ok": false,
+    "got": 2
+   }
+  ],
+  "stats": {
+   "yearly": -0.050145415462253484,
+   "sharpe": -0.5171536223577091,
+   "worst_drop": -0.252079993356889
+  },
+  "spy": {
+   "yearly": 0.19427996337009557,
+   "sharpe": 1.2239144199425231,
+   "worst_drop": -0.18755388287430863
+  },
+  "held": 0.4308617234468938,
+  "ok": false
+ },
+ "from": "2003-01-02",
+ "unit": "spells",
+ "levels": {
+  "before": {
+   "n": 275,
+   "ahead": -0.003468856674803224
+  },
+  "after": {
+   "n": 275,
+   "ahead": 0.0036470208179650593
+  }
+ }
+}
