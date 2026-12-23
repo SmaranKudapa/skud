@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lab import attention as AT, bettors, crops, gas, get_filings as G, insiders as L, surprise, timing as T, wording
+from lab import attention as AT, bettors, crops, december, dropped, gas, get_filings as G, insiders as L, spinoffs, surprise, timing as T, wording
 from skud import due
 
 
@@ -205,3 +205,55 @@ def test_only_main_reports_of_known_companies_are_read(tmp_path, monkeypatch):
     monkeypatch.setattr(wording.hub, "grab", lambda name, path, to: to.write_bytes((tmp_path / path).read_bytes()) and to)
     got = wording.read(("x.parquet", {"1", "2"}, np.ones(900, bool)))
     assert [r[0] for r in got] == ["1", "2"] and wording.alike(got[0][2], wording.sketch(words[0], np.ones(900, bool))) == 1 and not list(tmp_path.glob("tmp-*"))
+
+
+def test_december_losers_are_picked_on_one_day_and_not_compared_with_each_other():
+    days = pd.bdate_range("2017-09-15", "2019-04-20")
+    close = pd.DataFrame(100.0, days, ["UP", "FLAT", "SOME", "BAD", "NEW"])
+    close.loc["2018-06-01":, "UP"], close.loc["2018-06-01":, "SOME"], close.loc["2018-06-01":, "BAD"] = 120, 80, 60
+    close.loc[:"2018-06-01", "NEW"] = np.nan
+    close.loc["2018-12-28":, "FLAT"] = 20                                                       # falls after the day of decision
+    ev, losers = december.signals(close, 2018)
+    assert [list(v.symbol) for v in ev.values()] == [["UP"], ["SOME"], ["BAD"]] and losers == ["SOME", "BAD"] and ev["Down 30% or more"].filed[0] == pd.Timestamp("2018-12-25")
+    years, _ = world(3)
+    _, c, d = years[2018]
+    e = pd.DataFrame([{"symbol": "S1", "filed": pd.Timestamp("2018-06-06")}])
+    keep = [s for s in c if s != "S1" and d[s].iloc[0] > 4e6][:30]
+    like = L.trades(e, c, d, shun=[s for s in c if s not in keep])[0][0][2]
+    assert len(keep) == 30 and np.allclose(like, c[keep].pct_change().loc["2018-06-08":].iloc[:L.HOLD].mean(axis=1), atol=1e-6)
+
+
+def test_index_changes_are_read_and_moves_up_and_takeovers_left_out():
+    big = """==Changes==
+{| class="wikitable"
+! rowspan="2" | Date
+|-
+| rowspan="2" | June 4, 2018 || UPP || [[Up Co|Up]] || DWN || Down Co || Market cap.<ref name="a">{{cite web|title=X || Y}}</ref>
+|-
+| NEW || New Co || TKN || Taken || [[Buyer]] acquired Taken.
+|-
+|June 9, 2018
+|
+|
+|BRK.B
+|Berk
+|Size
+|}"""
+    mid = "\n|-\n|June 4, 2018 || DWN || Down Co || UPP || Up || Swap\n|-\n|July 2, 2018 || {{NyseSymbol|AAA}} || A || BBB || B || Too small\n|}"
+    t = {500: dropped.changes(big), 400: dropped.changes(mid), 600: dropped.changes("")}
+    assert len(t[500]) == 3 and t[500].iloc[1, :3].tolist() == [pd.Timestamp("2018-06-04"), "NEW", "TKN"]
+    got = dropped.signals(t)
+    assert sorted(got["Dropped"].symbol) == ["BBB", "BRK.B", "DWN"] and sorted(got["Joined"].symbol) == ["AAA", "NEW", "UPP"]
+
+
+def test_new_listings_wait_sixty_days_and_need_the_form():
+    days = pd.bdate_range("2017-09-15", "2019-07-31")
+    close = pd.DataFrame(50.0, days, ["OLD", "SPUN", "IPO", "LATE"])
+    close.loc[:"2018-03-01", ["SPUN", "IPO"]] = np.nan
+    close.loc[:"2018-11-30", "LATE"] = np.nan                                                   # its sixtieth day is next year's business
+    form = pd.Series({"SPUN": pd.Timestamp("2017-11-01"), "OLD": pd.Timestamp("2017-11-01"), "IPO": pd.Timestamp("2015-01-01")})
+    got = spinoffs.signals(close, 2018, form)
+    assert list(got["Split off"].symbol) == ["SPUN"] and list(got["Other new listings"].symbol) == ["IPO"]
+    assert got["Split off"].filed[0] == days[days.get_loc(pd.Timestamp("2018-03-02")) + 60]
+    n = pd.DataFrame({"cik": ["1", "1", "2"], "symbol": ["EARLY", "SPUN", "FAR"], "day": pd.to_datetime(["2017-01-01", "2018-05-01", "2022-01-01"])})
+    assert dict(spinoffs.match(pd.Series({"1": pd.Timestamp("2017-11-01"), "2": pd.Timestamp("2017-11-01")}), n)) == {"SPUN": pd.Timestamp("2017-11-01")}
