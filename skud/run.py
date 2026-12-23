@@ -109,12 +109,14 @@ def main(args):
     who = what[0] if what[0] in ORDER else "scout"
     try:
         m = prices(practice)
+        if m.name == market.SHORT and any(r["market"] == market.LONG for r in st.read("attempts")):
+            raise SystemExit("The older prices are being downloaded again. Testing carries on when they are back.")
         for who in ORDER if what[0] == "all" else [] if what[0] == "page" else what:
             print(f"{who}: {turn(st, m, who)}", flush=True)
         page.build(st, m)
-    except Exception as e:                                    # whatever breaks goes on the dashboard, then the run still fails
+    except (Exception, SystemExit) as e:                                    # whatever breaks goes on the dashboard, then the run still fails
         st = Store()
-        st.broke(who, str(e) if isinstance(e, alpaca.KeysRejected) else f"{type(e).__name__}: {e}")
+        st.broke(who, str(e) if isinstance(e, alpaca.KeysRejected) else str(e) if isinstance(e, SystemExit) else f"{type(e).__name__}: {e}")
         stop(st)
         raise
 

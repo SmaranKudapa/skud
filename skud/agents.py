@@ -26,6 +26,7 @@ from .store import now
 ISLANDS = {"trend": ["momentum", "smooth", "residual", "breakout", "above_average", "cross", "consistent"], "rebound": ["reversal", "oversold", "bands", "pullback"],
            "steady": ["calm", "beta", "residual", "smooth"], "wild": list(GRID)}
 LIVE, BENCH, PER_ISLAND = 12, 12, 5
+WORTH = 0.04                            # a trial must at least beat what plain savings pay, or paper has nothing to prove
 ALIKE = 0.5                             # past this overlap two strategies are one bet, and only the stronger gets a paper slot
 HAIRCUT = 0.74             # published strategies made 26% less once they left the years they were found in (McLean and Pontiff, 2016)
 MIN_DAYS, BACK_DAYS, BENCH_DAYS, PROOF_DAYS, PROOF = 20, 15, 120, 60, 0.002
@@ -62,6 +63,16 @@ def history(st, m):
 
 def looks(st, m):
     return {r["id"]: r for r in st.read("sealed") if r["market"] == m.name and r["version"] == checks.VERSION}
+
+
+def tried(st, m):
+    """Every different strategy ever tested on this source's prices, however long the history was or whichever checks it met."""
+    return {r["id"] for r in st.read("attempts") if r["market"].split("-")[0] == m.name.split("-")[0]}
+
+
+def fit(r):
+    """Good enough for a paper slot without having passed: ahead of most random picks, worth more than savings, and usable on a small account."""
+    return far(r) >= 1 and z_of(r) > 1 and r["stats"]["yearly"] >= WORTH and bool(r["needs"]) and r["needs"] <= E.SMALL
 
 
 def paper_log(st):
@@ -137,6 +148,12 @@ def scout(st, m, count):
         have.add(i)
         out.append({"id": i, "spec": spec, "name": more.pop("name", None) or name(spec), "from": how, "island": island, **more})
         return True
+    again = 0
+    if not past:                                            # longer price history has arrived: everything tried so far is tested again on it
+        for r in st.read("attempts"):
+            if r["market"] != m.name and r["market"].split("-")[0] == m.name.split("-")[0] and r["version"] == checks.VERSION:
+                again += put(r["spec"], r["from"], r["island"], **{k: r[k] for k in ("name", "parent", "other", "fix", "cured", "source", "paper_only") if k in r})
+    count += again
     if not past:
         for k in KNOWN:
             put(k["spec"], "published", k["island"], name=k["name"], source=k["source"])
@@ -189,16 +206,16 @@ def scout(st, m, count):
                         break
     st.state["queue"] += out
     st.state["round"] += 1
-    n = sum(o["from"] == "fixed" for o in out)
-    return f"{len(out)} ideas" + (f", {n} repairing failures" if n else "")
+    n = sum(o["from"] == "fixed" for o in out[again:])
+    return (f"{again} tested again on longer history, " if again else "") + f"{len(out) - again} ideas" + (f", {n} repairing failures" if n else "")
 
 
 # ------------------------------------------------------------------------------------------------ tester and judge
 def tester(st, m, workers=2):
     seen = {r["id"] for r in history(st, m)}
     todo = [q for q in st.state["queue"] if q["id"] not in seen]
-    # every attempt ever made on this market counts, whatever version of the checks it met
-    total = sum(r["market"] == m.name for r in st.read("attempts")) + len(todo)
+    # every idea ever tried counts, whatever version of the checks it met
+    total = len(tried(st, m) | {q["id"] for q in todo})
     jobs, r = [(q["spec"], total, seed_of(q["id"])) for q in todo], m.research()
     if workers > 1:
         with ProcessPoolExecutor(workers, initializer=_init, initargs=(r,)) as ex:
@@ -240,13 +257,14 @@ def trader(st, m):
     past_only, kept = m.research(), []
     alike = lambda r, others: [i for i in others if overlap(r["spec"], by[i]["spec"], past_only) > ALIKE]
     for i in sorted(live(), key=lambda i: _rank(by[i], seen, slots), reverse=True):    # twelve slots should be twelve different bets
-        if alike(by[i], kept) and not is_good(i, seen, slots):
-            gone[i] = {"why": "too similar", "at": today}
+        why = None if is_good(i, seen, slots) else "too weak" if not fit(by[i]) else "too similar" if alike(by[i], kept) else None
+        if why:
+            gone[i] = {"why": why, "at": today}
             del slots[i]
         else:
             kept.append(i)
     # A sealed fail sits out, unless it was still ahead of the average random pick there.
-    ok = [r for r in past if r["id"] not in slots and r["id"] not in gone and far(r) >= 1 and z_of(r) > 1
+    ok = [r for r in past if r["id"] not in slots and r["id"] not in gone and (fit(r) or is_good(r["id"], seen, slots))
           and (r["id"] not in seen or seen[r["id"]]["check"]["ok"] or seen[r["id"]]["check"]["z"] > 0)]
     for r in sorted(ok, key=lambda r: _rank(r, seen, slots), reverse=True):
         now_, fam = live(), family(r["spec"])
@@ -319,7 +337,7 @@ def autopsy(rows, m):
     """Why a paper strategy slipped: fees, a falling market, a wild one, or the pattern itself fading."""
     days = m.prices.index.searchsorted([np.datetime64(r["day"]) for r in rows])
     days = days[days < len(m.returns)]
-    day = m.returns.mean(1)
+    day = m.day
     raw, net = float(np.sum([r["r"] for r in rows])), float(small_account(rows).sum())
     if raw > 0 >= net or (net < 0 and (raw - net) > 0.5 * abs(net)):
         return "costs"

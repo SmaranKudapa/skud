@@ -46,7 +46,7 @@ def _versus_random(x, held, turn, R, seed, groups):
 
 def eras(x, m, base):
     """How each quarter of history went, and what the market was doing in the worst one."""
-    day, out = m.returns.mean(1), []
+    day, out = m.day, []
     for part, mk in zip(np.array_split(x - base, 4), np.array_split(day, 4)):
         out.append((float(part.mean()), float(np.prod(1 + mk) ** (E.YEAR / len(mk)) - 1), float(mk.std())))
     worst = min(range(4), key=lambda i: out[i][0])
@@ -74,7 +74,7 @@ def research(s, m, attempts, seed):
     worst = min(two, small)
     if not step("costs", worst > 0 and n >= 100, worst, 0.0, "too few trades" if n < 100 else "costs" if gross > 0 else "no signal", buys=n, small=small):
         return res
-    z, p, base = _versus_random(x, held, turn, R, seed, m.groups)
+    z, p, base = _versus_random(x, held, turn, m.control, seed, m.groups)
     parts, mood = eras(x, m, base)
     if not step("luck", p <= bar(attempts), p, bar(attempts), "luck" if z >= 0.5 else "no signal", z=z, mood=mood):
         return res
@@ -102,5 +102,5 @@ def sealed(s, m, seed, looks=0):
     W, a = weights(s, m), int(m.prices.index.searchsorted(m.sealed_from))
     x, held, turn = E.daily(W, m.returns)
     two = E.stats(E.daily(W, m.returns, 2 * E.COST)[0][a:])["yearly"]
-    z, p, _ = _versus_random(x[a:], held[a:], turn[a:], m.returns[a:], seed, m.groups)
+    z, p, _ = _versus_random(x[a:], held[a:], turn[a:], m.control[a:], seed, m.groups)
     return {"check": "sealed", "ok": bool(p <= sealed_bar(looks) and two > 0), "got": p, "need": sealed_bar(looks), "z": z, "stats": E.stats(x[a:])}

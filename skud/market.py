@@ -3,13 +3,15 @@
 practice()   real closes for 20 US stocks, 1990-2022, bundled with the skfolio package. These 20 firms were picked
              because they survived, so buy-and-hold looks far too good here. Practice only.
 synthetic()  a made-up market with fat tails and calm/wild spells. `edge` plants a real pattern to be found.
-alpaca()     split and dividend adjusted closes since 2016 from Alpaca's free plan. Needs two keys. Reads data only.
+alpaca()     split and dividend adjusted closes since 2016 from Alpaca's free plan. Needs two keys. Reads data only. Once Tiingo's older
+             prices are all in, they are joined on the front and testing starts in 2005, which takes in the 2008 crash.
 """
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
 import pandas as pd
 
+from . import tiingo
 from .alpaca import bars, fetch, keys, sign_in
 
 ETFS = ["SPY", "QQQ", "IWM", "DIA", "MDY", "EFA", "EEM", "VGK", "EWJ", "FXI", "XLK", "XLF", "XLE", "XLV", "XLI", "XLP",
@@ -20,6 +22,8 @@ GOODS = ["GLD", "SLV", "USO", "DBC"]
 # bond fund and so on, which removes most of that advantage and stops a plain tilt to stocks from looking like skill.
 STOCKS = ["AAPL", "MSFT", "AMZN", "GOOGL", "META", "NVDA", "JPM", "JNJ", "V", "PG", "UNH", "HD", "MA", "BAC", "XOM", "CVX",
           "KO", "PEP", "WMT", "COST", "DIS", "CSCO", "INTC", "PFE", "MRK", "T", "VZ", "NKE", "MCD", "CAT"]
+NAMES = ETFS + BONDS + GOODS + STOCKS
+SHORT, LONG = "alpaca-etf-large", "alpaca-tiingo-2005"
 
 # Some published strategies only choose among one kind of thing.
 POOLS = {"sectors": ["XLK", "XLF", "XLE", "XLV", "XLI", "XLP", "XLY", "XLU", "XLB", "VNQ"],
@@ -36,6 +40,18 @@ class Market:
         self.name, self.sealed_from = name, pd.Timestamp(sealed_from)
         self.returns = np.nan_to_num(self.prices.pct_change(fill_method=None).to_numpy())
         self.cache = {}
+        dead, alive = self.prices.isna().to_numpy(), self.prices.pct_change(fill_method=None)
+        self.day = np.nan_to_num(alive.mean(axis=1).to_numpy())             # the average name each day, counting only names that existed
+        self.control = self.returns
+        if dead.any():
+            # Random picks must not land on a fund that didn't exist yet and earn nothing: that would make them easy to beat.
+            # They get the average of their own kind that day instead, which is what picking blindly would have earned.
+            self.control = self.returns.copy()
+            for q in np.unique(self.groups):
+                cols = np.flatnonzero(self.groups == q)
+                kind = alive.iloc[:, cols].mean(axis=1)
+                kind = kind.fillna(kind.mean()).fillna(0).to_numpy()
+                self.control[:, cols] = np.where(dead[:, cols], kind[:, None], self.returns[:, cols])
 
     def research(self):
         """The same market with the sealed years physically removed, so nothing upstream can read them."""
@@ -86,6 +102,30 @@ def inspect(df):
     return df, old
 
 
+def lengthen(df, older, start="2005-01-01"):
+    """Puts older prices in front of the newer ones. The two overlap for three months, and must agree there, or that name keeps
+    only its newer prices. Returns (table, names joined, names that didn't match)."""
+    old = pd.DataFrame({s: older[s] for s in df if older.get(s)})
+    old.index = pd.to_datetime(old.index)
+    old, joined, odd = old.sort_index(), [], []
+    front = {}
+    for s in old:
+        both = pd.concat([old[s], df[s]], axis=1, keys=["a", "b"]).dropna()
+        gap = both.pct_change(fill_method=None).iloc[1:]
+        jump = old[s].dropna().pct_change().abs().max()
+        if len(both) < 20 or (gap.a - gap.b).abs().mean() > 0.002 or jump > 0.6:
+            if len(both) or jump > 0.6:
+                odd.append(s)
+            continue
+        front[s] = old[s] * (both.b.iloc[0] / both.a.iloc[0])
+        joined.append(s)
+    front = pd.DataFrame(front)
+    front = front[(front.index < df.index[0]) & (front.index >= start)]
+    if "SPY" in front:
+        front = front[front["SPY"].notna()]
+    return pd.concat([front, df]).reindex(columns=df.columns), joined, odd
+
+
 def alpaca(symbols=None, get=fetch, now=None):
     key, secret = keys()
     kind = {s: i for i, g in enumerate((ETFS, BONDS, GOODS, STOCKS)) for s in g}
@@ -105,6 +145,12 @@ def alpaca(symbols=None, get=fetch, now=None):
     df, old = inspect(df)
     have = [s for s in symbols if s in df]
     print(f"{len(have)} of {len(symbols)} names, {len(df)} days, last {df.index[-1].date()}", "SPY", df["SPY"].iloc[-1] if "SPY" in df else "missing")
+    name, joined = SHORT, []
+    older = tiingo.saved()
+    if all(s in older for s in NAMES):
+        df, joined, odd = lengthen(df[have], older)
+        name = LONG
+        print(f"Older prices joined for {len(joined)} names, from {df.index[0].date()}" + (f". Left out, didn't match: {', '.join(odd)}" if odd else ""))
     note = {"names": len(have), "wanted": len(symbols), "days": len(df), "last": str(df.index[-1].date()), "requests": pages + 1,
-            "missing": [s for s in symbols if s not in df], "old": old, "source": host.split("//")[1]}
-    return Market(df[have], "alpaca-etf-large", "2023-01-01", [kind.get(s, 0) for s in have], note)
+            "missing": [s for s in symbols if s not in df], "old": old, "source": host.split("//")[1], "older": len(joined), "older_got": len(older)}
+    return Market(df[have], name, "2023-01-01", [kind.get(s, 0) for s in have], note)

@@ -1,4 +1,5 @@
 import json
+import urllib.error
 from datetime import datetime, timezone
 
 import numpy as np
@@ -377,3 +378,60 @@ def test_broker_accounts_sign_in_with_a_token():
 def test_no_code_can_place_an_order():
     src = "".join(p.read_text() for p in (run.ROOT / "skud").glob("*.py"))
     assert "/v2/orders" not in src and "api.alpaca.markets" not in src and "broker-api" not in src
+
+
+def late(seed=5, days=3000):
+    """A made-up market where half the names only start halfway through."""
+    m = market.synthetic(seed, days=days)
+    p = m.prices.copy()
+    p.iloc[:days // 2, 10:] = np.nan
+    return market.Market(p, m.name, m.sealed_from)
+
+
+def test_random_picks_never_land_on_a_name_that_did_not_exist():
+    m = late()
+    dead = m.prices.isna().to_numpy()
+    assert (m.returns[dead] == 0).all() and np.allclose(m.control[1:][dead[1:]], np.repeat(m.day[1:, None], 20, 1)[dead[1:]])
+    assert (m.control[~dead] == m.returns[~dead]).all() and not weights(EASY, m)[dead].any()
+
+
+def test_older_prices_join_without_a_jump_and_must_agree():
+    days = pd.bdate_range("2015-01-01", "2017-01-01")
+    g = np.random.default_rng(1)
+    true = pd.DataFrame(100 * np.cumprod(1 + g.normal(0, .01, (len(days), 3)), 0), days, ["SPY", "AAPL", "KO"])
+    new = true[true.index >= "2016-01-01"]
+    older = {c: {str(d.date()): v / 7 for d, v in true[c][:"2016-03-31"].items()} for c in true}      # a different scale, as after a split
+    older["KO"] = {d: 50 + 5 * g.random() for d in older["KO"]}                                         # not the same company at all
+    got, joined, odd = market.lengthen(new, older, "2015-02-01")
+    assert joined == ["SPY", "AAPL"] and odd == ["KO"] and got.index[0] == pd.Timestamp("2015-02-02")
+    assert np.allclose(got["AAPL"], true["AAPL"]["2015-02-01":]) and got["KO"][:"2015-12-31"].isna().all()
+
+
+def test_tiingo_downloads_in_batches_and_stops_at_the_limit():
+    from skud import tiingo
+    asked = []
+
+    def get(url, headers):
+        asked.append(url)
+        assert headers == {"Authorization": "Token k"} and "k&" not in url
+        if len(asked) == 4:
+            raise urllib.error.HTTPError(url, 429, "", {}, None)
+        return [{"date": "2010-01-04T00:00:00.000Z", "adjClose": 5.0}]
+    one = tiingo.more(list("ABCDEF"), {}, "k", get, batch=2)
+    two = tiingo.more(list("ABCDEF"), one, "k", get, batch=9)
+    assert list(one) == ["A", "B"] and list(two) == ["A", "B", "C"] and two["C"] == {"2010-01-04": 5.0}
+
+
+def test_longer_history_tests_everything_again_and_keeps_the_paper_record(tmp_path):
+    m = market.synthetic(9001, days=2000, edge_bps=8)
+    short = market.Market(m.prices.iloc[800:], "alpaca-a", m.sealed_from)
+    long = market.Market(m.prices, "alpaca-b", m.sealed_from)
+    st = store(tmp_path)
+    for who in run.ORDER:
+        run.turn(st, short, who, 20, 1)
+    tested, before = {r["id"] for r in st.read("attempts")}, len(st.read("paper"))
+    for who in run.ORDER:
+        run.turn(st, long, who, 10, 1)
+    again = {r["id"] for r in A.history(st, long)}
+    assert tested < again and len(A.tried(st, long)) == len(again) and len(st.read("paper")) >= before
+    assert all(A.is_good(i, A.looks(st, long), st.state["slots"]) or A.fit({r["id"]: r for r in A.history(st, long)}[i]) for i in st.state["slots"])

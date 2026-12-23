@@ -20,6 +20,8 @@ They run four times a day. An hourly check during market hours updates today's g
 - Scout starts from 17 published ideas, most of them found in public libraries ([QuantConnect](https://github.com/QuantConnect/Tutorials), [je-suis-tm](https://github.com/je-suis-tm/quant-trading)) and rewritten here from their descriptions. They get no head start in the checks.
 - When a strategy slips on paper it is **benched**, not deleted. It is studied, up to three repaired copies are tested, and it comes back if it recovers.
 - The twelve paper slots go to **different bets**. Two strategies that mostly own the same things share one slot.
+- A paper slot goes to strategies that passed, then to the closest others. Those must still beat plain savings (4% a year) and work on $300.
+- Older prices come from Tiingo and stay in the runner's private cache, never in this repo.
 - At least a quarter of ideas stay **random**, as a control group. If learned ideas stop beating them, the random share rises to half.
 - Sealed results never steer the search. A strategy bred from an opened family can only be called good by passing a paper exam: every 60 days, ahead of SPY and 99.8% of random picks.
 
