@@ -3,13 +3,14 @@ import json
 
 import numpy as np
 
-from . import agents as A, checks, engine as E
+from . import agents as A, checks, engine as E, team as T
+from .market import FULL
 from .store import now
 from .strategy import weights, words
 from .words import learned
 
 SHOW = 150                 # newest failures of each cause sent to the page; the files keep them all
-STAGES = 8                 # ideas, costs, luck, eras, exit, nudge, sealed, paper
+STAGES = 9                 # ideas, costs, luck, spy, eras, exit, nudge, sealed, paper
 
 
 def _points(x, n=90):
@@ -21,6 +22,8 @@ def _points(x, n=90):
 def mix(r):
     """What a marble looks like: the signal, whether it waits for the market, whether it can sell early."""
     s = r["spec"]
+    if "team" in s:
+        return ["team", 0, 0]
     return [s["signal"]["kind"], int(s["filter"]["kind"] != "none"), int(s["exit"]["kind"] != "none")]
 
 
@@ -75,7 +78,8 @@ def build(st, m):
     past, seen, log = A.history(st, m), A.looks(st, m), A.paper_log(st)
     slots, gone, out, failed = st.state["slots"], st.state["gone"], [], {}
     a = int(m.prices.index.searchsorted(m.sealed_from))
-    for r in past:
+    crew = [r for r in A.teams(st, m) if r["spec"]["team"]]
+    for r in past + [r for r in crew if r["id"] in slots]:
         i, s, slot, mine = r["id"], seen.get(r["id"]), slots.get(r["id"]), log.get(r["id"], [])
         good = A.is_good(i, seen, slots)
         cause = r["cause"] or ("sealed years" if s and not s["check"]["ok"] else "waiting for paper proof" if r.get("paper_only") else "a better twin")
@@ -87,9 +91,12 @@ def build(st, m):
         W, mk, k = weights(r["spec"], m), len(m.returns) if s else a, len(r["checks"])
         x = E.daily(W, m.returns)[0][:mk]
         o = {"id": i, "name": r["name"], "island": r["island"], "mix": mix(r), "good": good, "words": words(r["spec"]), "year": round(r["stats"]["yearly"], 4),
-             "drop": round(r["stats"]["worst_drop"], 4), "needs": r["needs"], "rough": round(float(np.percentile(x, 1)), 4), "a_year": [round(r["buys_year"], 1), round(r["sells_year"], 1)], "top": r["spec"]["top"], "cause": r["cause"], "origin": r["from"], "fix": r.get("fix"), "cured": r.get("cured"), "source": r.get("source"),
+             "drop": round(r["stats"]["worst_drop"], 4), "needs": r["needs"], "rough": round(float(np.percentile(x, 1)), 4), "a_year": [round(r["buys_year"], 1), round(r["sells_year"], 1)], "top": r["spec"].get("top", 20), "cause": r["cause"], "origin": r["from"], "fix": r.get("fix"), "cured": r.get("cured"), "source": r.get("source"),
              "line": _points(x), "cut": round(a / mk, 4),           # sealed years are drawn only once the judge has opened them
              "checks": [bool(c["ok"]) for c in r["checks"]] + [None] * (checks.RESEARCH - k) + [bool(s["check"]["ok"]) if s else None]}
+        if r["island"] == "team":                          # its chart is the year-by-year walk; the chosen team itself was picked with hindsight
+            o |= {"line": r["line"], "rough": round(r["rough"], 4), "cut": 1, "top": 20, "spy_year": round(r["spy_year"], 4),
+                  "walk": str(m.prices.index[r["first"]].date()), "size": r["size"], "members": [[n, mix({"spec": q})] for n, q in zip(r["names"], r["spec"]["team"])]}
         if slot:
             # held: bought already, earning now. next: decided at the last close, bought at the next one.
             o |= {"state": slot["state"], "since": slot["since"], "why": slot.get("why"), "health": slot.get("health", "new"), "returns": slot["returns"],
@@ -99,7 +106,7 @@ def build(st, m):
     same = [o["name"] for o in out]
     for o in out:                                          # two strategies can share a name and differ only in when they buy or sell
         if same.count(o["name"]) > 1:
-            q = next(r["spec"] for r in past if r["id"] == o["id"])
+            q = next(r["spec"] for r in past + crew if r["id"] == o["id"])
             o["name"] += ", " + {"none": "any market", "above_average": "rising names", "market_above_average": "rising market", "market_buffer": "clear uptrend",
                                  "calm_market": "calm market", "month_turn": "month start"}[q["filter"]["kind"]] + ("" if q["exit"]["kind"] == "none" else ", sells early")
     busy, queue = {k for k, v in st.state["agents"].items() if v.get("state") == "working"}, st.state["queue"]
@@ -121,6 +128,7 @@ def build(st, m):
         "practice": m.name.startswith("practice"), "attempts": len(past), "bar": checks.bar(len(A.tried(st, m))),
         "fees": [E.BUY_FEE, E.SELL_FEE], "sizes": E.SIZES, "spy": _points(spy), "spy_year": round(E.stats(spy[:a])["yearly"], 4),
         "agents": st.state["agents"], "flow": {"round": views(last, queue), "all": flow(past, seen, slots), "lanes": lanes, "lanes_all": every},
-        "failed": {k: [len(v), v[-SHOW:]] for k, v in failed.items()}, "strategies": out, "fixes": fixes, "learning": A.learning(past), "learned": learned(known), "kinds": known["kinds"],
+        "failed": {k: [len(v), v[-SHOW:]] for k, v in failed.items()}, "strategies": out, "fixes": fixes, "learning": A.learning(past), "learned": learned(known), "team": {"pool": len(A.unbred(past)), "next": next((n for n in T.SIZES if n > max([t["size"] for t in A.teams(st, m)], default=0)), None),
+                                                       "ready": not m.name.startswith("alpaca") or m.name == FULL}, "kinds": known["kinds"],
         "lessons": st.read("lessons")[-40:][::-1], "journal": journal(log, {r["id"]: r["name"] for r in past}, past, st.read("lessons")), "activity": st.read("activity")[-60:][::-1], "errors": st.read("errors")[-20:][::-1],
         "feed": m.note, "health": json.loads(f.read_text()) if f.exists() else None}, separators=(",", ":")))

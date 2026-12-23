@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from skud import agents as A, alpaca, checks, engine as E, health, market, page, run, tick
+from skud import agents as A, alpaca, checks, engine as E, health, market, page, run, team, tick
 from skud.store import Store
 from skud.strategy import _allowed, CURES, FALL, FIXES, GRID, KNOWN, check, cross, exits_for, family, fix, random_spec, sid, weights
 
@@ -176,7 +176,7 @@ def test_turn_of_month_is_held_over_the_right_days():
 
 
 def test_pools_only_pick_their_own_names():
-    names = market.ETFS + market.BONDS + market.GOODS + market.STOCKS
+    names = market.WIDE
     p = pd.DataFrame(100 * np.cumprod(1 + np.random.default_rng(0).normal(0, .01, (400, len(names))), 0), pd.bdate_range("2020-01-01", periods=400), names)
     m = market.Market(p, "x", "2030-01-01")
     for pool, allowed in market.POOLS.items():
@@ -297,7 +297,7 @@ def test_page_hides_sealed_years_until_they_are_opened(tmp_path):
     A.trader(st, m)
     page.build(st, m)
     s = json.loads(st.page.read_text())["strategies"][0]
-    assert s["cut"] == 1 and not s["good"] and s["checks"][5] is None
+    assert s["cut"] == 1 and not s["good"] and s["checks"][6] is None
     A.judge(st, m)
     page.build(st, m)
     s = json.loads(st.page.read_text())["strategies"][0]
@@ -310,9 +310,9 @@ def test_pipeline_fills_in_as_each_agent_finishes(tmp_path):
         run.turn(st, M, who, 40, 1)
         page.build(st, M)
         seen[who] = json.loads(st.page.read_text())["flow"]["round"]["n"]
-    assert seen["scout"][0] >= 38 and seen["scout"][1:] == [None] * 7
-    assert None not in seen["tester"][:6] and seen["tester"][6:] == [None, None]
-    assert seen["judge"][6] is not None and seen["judge"][7] is None and None not in seen["trader"]
+    assert seen["scout"][0] >= 38 and seen["scout"][1:] == [None] * 8
+    assert None not in seen["tester"][:7] and seen["tester"][7:] == [None, None]
+    assert seen["judge"][7] is not None and seen["judge"][8] is None and None not in seen["trader"]
     assert seen["coach"][:7] == sorted(seen["coach"][:7], reverse=True)
 
 
@@ -408,6 +408,47 @@ def test_full_files_roll_over(tmp_path, monkeypatch):
     for k in range(9):
         st.add("lessons", [{"k": k, "pad": "x" * 10}])
     assert [r["k"] for r in st.read("lessons")] == list(range(9)) and len(st.files("lessons")) > 2
+
+
+def test_beating_spy_means_more_than_being_calm():
+    g = np.random.default_rng(0)
+
+    def days(mean, sd):
+        x = g.standard_normal(4000)
+        return mean + sd * (x - x.mean()) / x.std()
+    spy = days(4e-4, .011)
+    for not_worth_it in (np.zeros(4000), spy * .3, spy * 1.5, days(-1e-4, .005)):
+        assert not checks.beats_spy(not_worth_it, spy)[0]
+    assert checks.beats_spy(spy + 2e-4, spy)[1]["how"] == "alone"
+    assert checks.beats_spy(days(2e-4, .005), spy)[1]["how"] == "partner"
+
+
+def test_team_never_uses_the_year_it_trades():
+    m = market.synthetic(77, days=2600).research()
+    specs = [random_spec(np.random.default_rng(k)) for k in range(40)]
+    W, a, _ = team.walk(specs, m)
+    cut_at = a + 252
+    p = m.prices.copy()
+    p.iloc[cut_at:] *= np.linspace(1, 3, 20)[None, :] ** np.linspace(0, 1, len(p) - cut_at)[:, None]
+    again = team.walk(specs, market.Market(p, "x", "2090-01-01"))[0]
+    assert W[a:].any() and np.allclose(W[:cut_at], again[:cut_at])
+
+
+def test_team_forms_once_per_size_sits_one_exam_and_trades(tmp_path, monkeypatch):
+    monkeypatch.setattr(team, "SIZES", [20, 40])
+    m, st = market.synthetic(9003, days=3000, names=30, edge_bps=6), store(tmp_path)
+    for n in range(2):
+        for who in run.ORDER:
+            run.turn(st, m, who, 40, 1)
+    rows = A.teams(st, m)
+    assert len({t["size"] for t in rows}) == len(rows) >= 1
+    exams = [r for r in st.read("sealed") if r["id"] in {t["id"] for t in rows}]
+    assert len(exams) <= 1
+    newest = [t for t in rows if t["spec"]["team"]][-1]
+    assert newest["id"] in st.state["slots"] and sum(k in {t["id"] for t in rows} for k in st.state["slots"]) == 1
+    page.build(st, m)
+    s = next(s for s in json.loads(st.page.read_text())["strategies"] if s.get("members"))
+    assert len(s["members"]) == len(newest["spec"]["team"]) >= 3 and len(s["line"]) == 90 and len(s["checks"]) == 7
 
 
 def test_random_picks_never_land_on_a_name_that_did_not_exist():

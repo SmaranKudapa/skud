@@ -1,6 +1,6 @@
 """Prices from before Alpaca's begin, from Tiingo's free plan: 2004 to early 2016, downloaded once and kept in the runner's private cache.
 
-  python -m skud.tiingo     fetch some of what is still missing. Free accounts get 50 requests an hour, so this takes two runs.
+  python -m skud.tiingo     fetch some of what is still missing. Free accounts get 50 requests an hour, so a long list takes a few runs.
 
 The prices are for internal use only, so they are never written to the repo or the dashboard.
 """
@@ -43,7 +43,7 @@ def more(symbols, have, key, get=fetch, batch=BATCH):
 
 
 if __name__ == "__main__":
-    from .market import NAMES
+    from .market import WIDE as NAMES
     key, have = (os.environ.get("TIINGO_KEY") or "").strip(), saved()
     left = [s for s in NAMES if s not in have]
     if not key:

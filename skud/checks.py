@@ -3,11 +3,12 @@
 On the research years:
   costs    still makes money at double trading costs, and with penny fees on a small account, with at least 100 buys
   luck     beats its random control by a margin that grows with every strategy ever tried: p <= 1 / attempts, from 5% down to 0.01%
+  spy      earns more than just holding SPY for no more risk, or makes a half-and-half mix with SPY clearly steadier than SPY alone
   eras     ahead of its random control's average in at least 3 of 4 equal stretches
   exit     if it sells early, that must beat the same strategy without it: better return for its risk, and more money or a smaller worst drop
   nudge    move each number by a quarter: at least 3 in 4 versions keep half the edge
 On the sealed years, only if all of those pass, and only once per family (same signal, length and filter):
-  sealed   makes money at double costs and beats its random control. The first family to get here needs p <= 5%, the second 2.5%, the third
+  sealed   makes money at double costs, beats just holding SPY in the same way, and beats its random control. The first family to get here needs p <= 5%, the second 2.5%, the third
            1.7% and so on down to 0.5%, because every extra try is another chance to pass by luck
 Passing everything earns the word "good". It is not proof, and it is never a reason to use real money.
 
@@ -17,12 +18,12 @@ import math
 
 import numpy as np
 
-from . import engine as E
+from . import engine as E, team as T
 from .strategy import copy, neighbours, weights
 
-VERSION = "checks-2"
-ORDER = ["costs", "luck", "eras", "exit", "nudge", "sealed"]
-RESEARCH = 5
+VERSION = "checks-3"
+ORDER = ["costs", "luck", "spy", "eras", "exit", "nudge", "sealed"]
+RESEARCH = 6
 DRAWS = 300
 
 
@@ -42,6 +43,16 @@ def _versus_random(x, held, turn, R, seed, groups):
     null, base = E.shuffled(held, turn, R, DRAWS, seed, groups=groups)
     z = float((E.sharpe(x) - null.mean()) / null.std()) if null.std() > 0 else 0.0
     return z, tail(z), base
+
+
+def beats_spy(x, spy):
+    """Two ways to be worth having. Alone: more money than SPY, and more for its risk. Or as a partner: half in each gives at least a tenth
+    more return for the risk and a smaller worst drop. Plain cash passes neither, however calm it is."""
+    a, b, mix = E.stats(x), E.stats(spy), E.stats((x + spy) / 2)
+    alone = a["yearly"] > b["yearly"] and a["sharpe"] >= 1.05 * b["sharpe"]          # borrowing to buy more SPY is not skill
+    partner = b["sharpe"] > 0 and mix["sharpe"] >= 1.1 * b["sharpe"] and mix["worst_drop"] > b["worst_drop"]
+    return bool(alone or partner), {"got": a["yearly"], "need": b["yearly"], "how": "alone" if alone else "partner" if partner else None,
+                                    "mix_drop": mix["worst_drop"], "spy_drop": b["worst_drop"]}
 
 
 def eras(x, m, base):
@@ -78,6 +89,9 @@ def research(s, m, attempts, seed):
     parts, mood = eras(x, m, base)
     if not step("luck", p <= bar(attempts), p, bar(attempts), "luck" if z >= 0.5 else "no signal", z=z, mood=mood):
         return res
+    ok, said = beats_spy(x, m.yardstick())
+    if not step("spy", ok, said.pop("got"), said.pop("need"), "worse than SPY", **said):
+        return res
     ahead = sum(q > 0 for q in parts)
     if not step("eras", ahead >= 3, ahead, 3, mood):
         return res
@@ -97,10 +111,32 @@ def research(s, m, attempts, seed):
     return res
 
 
+def team(specs, m):
+    """The research checks for the team recipe. Luck is judged on the year-by-year walk, where nothing is known in advance."""
+    W, a, leads = T.walk(specs, m)
+    x, ahead = T.lead(W, m)
+    x, ahead, spy = x[a:], ahead[a:], m.yardstick()[a:]
+    st, c = E.stats(x), []
+    held = E.daily(W, m.returns)[1]
+    buys, sells = E.orders(held)
+    n, sold, years = int(buys[a:].sum()), int(sells[a:].sum()), len(x) / E.YEAR
+    two = E.stats(E.daily(W, m.returns, 2 * E.COST)[0][a:])["yearly"]
+    z = float(ahead.mean() / ahead.std() * math.sqrt(len(ahead))) if ahead.std() > 0 else 0.0
+    ok, said = beats_spy(x, spy)
+    parts = [float(q.mean()) for q in np.array_split(ahead, 4)]
+    c = [{"check": "costs", "ok": bool(two > 0), "got": two, "need": 0.0, "buys": n}, {"check": "luck", "ok": bool(tail(z) <= T.NEED), "got": tail(z), "need": T.NEED, "z": z},
+         {"check": "spy", "ok": ok, **said}, {"check": "eras", "ok": sum(q > 0 for q in parts) >= 3, "got": sum(q > 0 for q in parts), "need": 3}]
+    return {"stats": st, "checks": c, "sd": float(x.std()), "buys_year": n / years, "sells_year": sold / years, "spy_year": E.stats(spy)["yearly"],
+            "needs": E.smallest(st["yearly"], n / years, sold / years, 20), "cause": next((k["check"] for k in c if not k["ok"]), None),
+            "pick": T.pick(leads, leads.shape[1]), "first": a, "rough": float(np.percentile(x, 1)),
+            "line": [round(float(v), 4) for v in np.cumprod(1 + np.r_[np.zeros(a), x])[np.linspace(0, len(W) - 1, 90).astype(int)]]}
+
+
 def sealed(s, m, seed, looks=0):
     """Opens the sealed years. Signals may look back into research years; only sealed days are scored."""
     W, a = weights(s, m), int(m.prices.index.searchsorted(m.sealed_from))
     x, held, turn = E.daily(W, m.returns)
     two = E.stats(E.daily(W, m.returns, 2 * E.COST)[0][a:])["yearly"]
     z, p, _ = _versus_random(x[a:], held[a:], turn[a:], m.control[a:], seed, m.groups)
-    return {"check": "sealed", "ok": bool(p <= sealed_bar(looks) and two > 0), "got": p, "need": sealed_bar(looks), "z": z, "stats": E.stats(x[a:])}
+    better, said = beats_spy(x[a:], m.yardstick()[a:])
+    return {"check": "sealed", "ok": bool(p <= sealed_bar(looks) and two > 0 and better), "spy": said, "got": p, "need": sealed_bar(looks), "z": z, "stats": E.stats(x[a:])}

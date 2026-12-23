@@ -6,7 +6,7 @@ Looks for trading strategies, throws out the fakes, paper trades the rest, and l
 | Agent | Job |
 |---|---|
 | Scout | Five separate islands (trend, rebound, steady, wild, funds) each think up strategies in their own way |
-| Tester | Backtests each one, runs five checks and measures why each failure failed |
+| Tester | Backtests each one, runs six checks and measures why each failure failed |
 | Judge | Opens the sealed years, once per family of strategies |
 | Trader | Paper trades the best 15 on today's market, every trading day, and keeps tracking benched ones |
 | Coach | Benches what slips, brings back what recovers, and learns which fix cures which failure |
@@ -22,11 +22,12 @@ They run four times a day. An hourly check during market hours updates today's g
 - The fifteen paper slots go to **different bets**. Two strategies that mostly own the same things share one slot.
 - A paper slot goes to strategies that passed, then to the closest others. Those must still beat plain savings (4% a year) and work on $300.
 - Older prices come from Tiingo and stay in the runner's private cache, never in this repo.
+- **The team** shares one pot between up to eight strategies that earn at different times. The recipe is tested year by year using only earlier years, on ideas that were never bred from results, and only when the pool has doubled.
 - At least a quarter of ideas stay **random**, as a control group. If learned ideas stop beating them, the random share rises to half.
 - Sealed results never steer the search. A strategy bred from an opened family can only be called good by passing a paper exam: every 60 days, ahead of SPY and 99.8% of random picks.
 
 ## The checks
-Fixed in `skud/checks.py` before anything was scored: costs (double trading costs, and penny fees on a $300 account), luck, eras, exit (selling early must beat not doing so), nudge, sealed years. The luck bar rises with every idea tried, and the sealed bar with every family that sits it.
+Fixed in `skud/checks.py` before anything was scored: costs (double trading costs, and penny fees on a $300 account), luck, SPY (better than just holding it, or steadier when mixed with it), eras, exit (selling early must beat not doing so), nudge, sealed years. The luck bar rises with every idea tried, and the sealed bar with every family that sits it.
 
 ## Run it
 ```bash

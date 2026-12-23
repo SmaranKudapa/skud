@@ -23,14 +23,25 @@ GOODS = ["GLD", "SLV", "USO", "DBC"]
 STOCKS = ["AAPL", "MSFT", "AMZN", "GOOGL", "META", "NVDA", "JPM", "JNJ", "V", "PG", "UNH", "HD", "MA", "BAC", "XOM", "CVX",
           "KO", "PEP", "WMT", "COST", "DIS", "CSCO", "INTC", "PFE", "MRK", "T", "VZ", "NKE", "MCD", "CAT"]
 NAMES = ETFS + BONDS + GOODS + STOCKS
-SHORT, LONG = "alpaca-etf-large", "alpaca-tiingo-2005"
+
+# More funds: busy enough to trade cheaply, and old enough to have lived through a few kinds of market.
+MORE = {"us": ["IWF", "IWD", "IWO", "IWN", "RSP", "VIG", "DVY", "SDY", "USMV", "MTUM", "QUAL"],
+        "industries": ["ITB", "XHB", "XRT", "XME", "XOP", "OIH", "KIE", "KBE", "IYT", "ITA", "IGV", "FDN", "IHI", "IHF", "GDX", "GDXJ", "TAN", "MOO", "URA", "AMLP"],
+        "abroad": ["EWP", "EWQ", "EWI", "EWL", "EWD", "EWH", "EWW", "EZA", "TUR", "ILF", "EZU", "EWS"],
+        "bonds": ["SHV", "IEI", "AGG", "MBB", "MUB", "EMB", "BKLN", "CWB", "PFF"], "goods": ["UNG", "DBA", "DBB", "UUP", "FXE", "FXY"]}
+WIDE = NAMES + [s for v in MORE.values() for s in v]
+FOREIGN = ["EFA", "EEM", "VGK", "EWJ", "FXI", "EWG", "EWU", "EWC", "EWA", "EWZ", "EWY", "EWT", "INDA"] + MORE["abroad"]
+# Random picks stay within a kind. Foreign funds are their own kind: US shares did far better in these years, and leaning to them isn't skill.
+KINDS = [[s for s in ETFS if s not in FOREIGN] + MORE["us"] + MORE["industries"], BONDS + MORE["bonds"], GOODS + MORE["goods"], STOCKS, FOREIGN]
+SHORT, LONG, FULL = "alpaca-etf-large", "alpaca-tiingo-2005", "alpaca-tiingo-2005-wide"      # in the order they arrive
 
 # Some published strategies only choose among one kind of thing.
 POOLS = {"sectors": ["XLK", "XLF", "XLE", "XLV", "XLI", "XLP", "XLY", "XLU", "XLB", "VNQ"],
-         "countries": ["SPY", "VGK", "EWJ", "FXI", "EEM", "EWG", "EWU", "EWC", "EWA", "EWZ", "EWY", "EWT", "INDA"],
+         "countries": ["SPY", "VGK", "EWJ", "FXI", "EEM", "EWG", "EWU", "EWC", "EWA", "EWZ", "EWY", "EWT", "INDA"] + MORE["abroad"],
+         "industries": MORE["industries"] + ["SMH", "IBB", "KRE", "XBI"],
          "classes": ["SPY", "IWM", "EFA", "EEM", "VNQ", "TLT", "IEF", "LQD", "GLD", "DBC"], "stocks": STOCKS,
          "funds": ["SPY", "QQQ", "IWM", "DIA", "XLF", "XLE", "XLV", "EEM", "GLD", "TLT"],
-         "etfs": ETFS + BONDS + GOODS}
+         "etfs": [s for s in WIDE if s not in STOCKS]}
 BASKETS = [p for p in POOLS if p != "stocks"]                 # whole baskets of companies, bonds or goods, never one company
 
 
@@ -44,6 +55,10 @@ class Market:
         self.cache = {}
         dead, alive = self.prices.isna().to_numpy(), self.prices.pct_change(fill_method=None)
         self.day = np.nan_to_num(alive.mean(axis=1).to_numpy())             # the average name each day, counting only names that existed
+        self.kind = np.zeros_like(self.returns)                              # the average of each name's own kind that day
+        for q in np.unique(self.groups):
+            cols = np.flatnonzero(self.groups == q)
+            self.kind[:, cols] = np.nan_to_num(alive.iloc[:, cols].mean(axis=1).to_numpy())[:, None]
         self.control = self.returns
         if dead.any():
             # Random picks must not land on a fund that didn't exist yet and earn nothing: that would make them easy to beat.
@@ -54,6 +69,10 @@ class Market:
                 kind = alive.iloc[:, cols].mean(axis=1)
                 kind = kind.fillna(kind.mean()).fillna(0).to_numpy()
                 self.control[:, cols] = np.where(dead[:, cols], kind[:, None], self.returns[:, cols])
+
+    def yardstick(self):
+        """What doing nothing clever would have earned each day: holding SPY, or every name where there is no SPY."""
+        return self.returns[:, list(self.prices.columns).index("SPY")] if "SPY" in self.prices else self.day
 
     def research(self):
         """The same market with the sealed years physically removed, so nothing upstream can read them."""
@@ -130,8 +149,9 @@ def lengthen(df, older, start="2005-01-01"):
 
 def alpaca(symbols=None, get=fetch, now=None):
     key, secret = keys()
-    kind = {s: i for i, g in enumerate((ETFS, BONDS, GOODS, STOCKS)) for s in g}
-    symbols = symbols or list(kind)
+    kind = {s: i for i, g in enumerate(KINDS) for s in g}
+    older = tiingo.saved()
+    symbols = symbols or (WIDE if all(s in older for s in WIDE) else NAMES)
     now = now or datetime.now(timezone.utc)
     host, headers = sign_in(key, secret, get)
     got, pages = bars(get, host, headers, symbols=",".join(symbols), timeframe="1Day", start="2016-01-01", adjustment="all",
@@ -148,11 +168,10 @@ def alpaca(symbols=None, get=fetch, now=None):
     have = [s for s in symbols if s in df]
     print(f"{len(have)} of {len(symbols)} names, {len(df)} days, last {df.index[-1].date()}", "SPY", df["SPY"].iloc[-1] if "SPY" in df else "missing")
     name, joined = SHORT, []
-    older = tiingo.saved()
-    if all(s in older for s in NAMES):
+    if all(s in older for s in symbols):
         df, joined, odd = lengthen(df[have], older)
-        name = LONG
+        name = FULL if len(symbols) == len(WIDE) else LONG
         print(f"Older prices joined for {len(joined)} names, from {df.index[0].date()}" + (f". Left out, didn't match: {', '.join(odd)}" if odd else ""))
     note = {"names": len(have), "wanted": len(symbols), "days": len(df), "last": str(df.index[-1].date()), "requests": pages + 1,
-            "missing": [s for s in symbols if s not in df], "old": old, "source": host.split("//")[1], "older": len(joined), "older_got": len(older)}
+            "missing": [s for s in symbols if s not in df], "old": old, "source": host.split("//")[1], "older": len(joined), "older_got": len(older), "older_wanted": len(WIDE)}
     return Market(df[have], name, "2023-01-01", [kind.get(s, 0) for s in have], note)

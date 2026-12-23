@@ -1,20 +1,20 @@
 {
- "version": "checks-2",
+ "version": "checks-3",
  "nothing_there": {
-  "tried": 4810,
-  "sealed_looks": 17,
+  "tried": 4825,
+  "sealed_looks": 18,
   "passed": 1
  },
  "pattern_there": {
   "worlds": 10,
   "found_in": 9,
   "learned": [
-   3126,
-   0.4655
+   3102,
+   0.4845
   ],
   "random": [
-   1501,
-   0.2645
+   1544,
+   0.2843
   ],
   "random_share": 0.25
  },

@@ -9,7 +9,7 @@ BUY = {"momentum": "Buying the biggest risers", "smooth": "Buying names that cli
        "beta": "Buying names that barely follow the market"}
 WHEN = {"costs": "fees eat the profit", "too few trades": "it trades too rarely to judge", "luck": "the profit looks like luck",
         "falling market": "it loses in falling markets", "wild market": "it struggles in jumpy markets", "one good spell": "all the profit came from one good spell",
-        "useless exit": "selling early doesn’t help", "fragile": "a tiny change breaks it", "faded": "it stops working on paper"}
+        "worse than SPY": "just holding SPY does better", "useless exit": "selling early doesn’t help", "fragile": "a tiny change breaks it", "faded": "it stops working on paper"}
 DO = {"hold longer": "holding for longer", "hold shorter": "holding for less time", "fewer names": "buying fewer names", "more names": "spreading over more names",
       "average the spans": "averaging several time spans", "look further back": "looking further back in time", "look less far back": "looking at more recent prices",
       "only in rising markets": "buying only while the market is rising", "only in rising markets, with a buffer": "sitting out until the market has clearly turned up",
