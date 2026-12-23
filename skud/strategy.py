@@ -20,7 +20,7 @@ GRID = {"momentum": [20, 60, 120, 180, 250], "smooth": [60, 120, 180, 250], "res
         "above_average": [20, 50, 100, 200], "cross": [40, 100, 200], "consistent": [60, 120, 250], "seasonal": [250],
         "reversal": [2, 3, 5, 10, 20], "oversold": [2, 3, 5, 14], "bands": [10, 20, 50], "pullback": [120, 180, 250],
         "calm": [20, 60, 120, 250], "beta": [60, 120, 250]}
-FILTERS = {"none": [0], "above_average": [50, 100, 200], "market_above_average": [50, 100, 200], "calm_market": [20, 60], "month_turn": [4]}
+FILTERS = {"none": [0], "above_average": [50, 100, 200], "market_above_average": [50, 100, 200], "market_buffer": [200], "calm_market": [20, 60], "month_turn": [4]}
 # Studies find stops help ideas that ride a trend and tend to hurt ideas that buy a fall, so each kind only gets exits that suit it.
 RIDE, FALL = ("momentum", "smooth", "residual", "breakout", "above_average", "cross", "consistent"), ("reversal", "oversold", "bands")
 EXITS = {"none": [0], "drop": [0.08, 0.12, 0.2], "vol": [1.5, 2.0, 3.0], "bounce": [5, 10]}
@@ -49,6 +49,7 @@ KNOWN = [
     _published("Leaders, not followers", "trend", "residual", 250, 21, 5, "stocks"),
     _published("Last month's losers", "rebound", "reversal", 20, 21, 5, "stocks"),
     _published("Sharp dips in uptrends", "rebound", "oversold", 2, 5, 5, source="Connors and Alvarez 2008", min=-10, filter="above_average", fn=200, exit="bounce", x=5),
+    _published("Sharp dips, broad funds", "rebound", "oversold", 2, 5, 3, "funds", source="Connors and Alvarez 2008", min=-10, filter="above_average", fn=200, exit="bounce", x=5),
     _published("Below the bands", "rebound", "bands", 20, 5, 5, source="je-suis-tm/quant-trading", min=2.0, exit="bounce", x=5),
     _published("Winners on sale", "rebound", "pullback", 250, 21, 5, "stocks"),
     _published("Calm names", "steady", "calm", 250, 21, 5, "stocks"),
@@ -101,12 +102,13 @@ def words(s):
             "pullback": f"big risers over {n} days that slipped in the last month", "beta": f"names that move least with the rest, over {n} days"}[g["kind"]]
     out = f"Buys {what}" + (", averaged over shorter and longer spans" if g["blend"] else "")
     out += f". Holds up to {s['top']} for {s['hold']} trading day{'s' if s['hold'] > 1 else ''}, then picks again."
-    out += {"all": "", "sectors": " Chooses among US sectors.", "countries": " Chooses among countries.", "classes": " Chooses among stocks, bonds, property and gold.",
+    out += {"all": "", "sectors": " Chooses among US sectors.", "countries": " Chooses among countries.", "funds": " Chooses among ten broad funds.", "classes": " Chooses among stocks, bonds, property and gold.",
             "stocks": " Chooses among single stocks."}[s["pool"]]
     if g["min"] is not None:
         out += {"oversold": f" Only when RSI is under {-g['min']:g}.", "above_average": " Only when above it.", "cross": " Only when above it.", "bands": " Only when far below."}.get(g["kind"], " Only if they rose.")
     out += {"none": "", "above_average": f" Only names above their {f['n']}-day average.",
             "market_above_average": f" Only while the whole group is above its {f['n']}-day average.",
+            "market_buffer": f" Stops buying when the whole group falls 3% below its {f['n']}-day average, and starts again 4% above it.",
             "calm_market": " Only while the market is calmer than usual.", "month_turn": " Only for the four days around the start of a month."}[f["kind"]]
     out += {"none": "", "drop": f" Sells early after a {x['x']:.0%} fall from the high.", "vol": f" Sells early after a fall {x['x']:g} times what is normal for that name.",
             "bounce": f" Sells early once a name is back above its {x['x']:g}-day average."}[x["kind"]]
@@ -192,6 +194,15 @@ def _allowed(m, f):
             level = pd.Series(np.cumprod(1 + day))
             return (level > level.rolling(f["n"]).mean()).to_numpy()
         return _memo(m, ("mkt", f["n"]), up)[:, None]
+
+    if f["kind"] == "market_buffer":                        # two lines, not one, so a market hovering at its average isn't bought and sold over and over
+        def buffered():
+            level = pd.Series(np.cumprod(1 + day))
+            gap = (level / level.rolling(f["n"]).mean()).to_numpy()
+            state = pd.Series(np.where(gap > 1.04, 1.0, np.where(gap < 0.97, 0.0, np.nan))).ffill()
+            first = np.flatnonzero(~np.isnan(gap))          # no line crossed yet: go by the plain average
+            return (state.fillna(float(len(first) > 0 and gap[first[0]] > 1)).to_numpy() > 0) & ~np.isnan(gap)
+        return _memo(m, ("buffer", f["n"]), buffered)[:, None]
 
     if f["kind"] == "month_turn":                           # bought a day after deciding, so look two business days ahead on the calendar
         def turn():
@@ -315,7 +326,7 @@ FIXES = {
     "fewer names": _set(top=lambda t, g: _next(TOPS, t["top"], -1)), "more names": _set(top=lambda t, g: _next(TOPS, t["top"], 1)),
     "average the spans": _signal(blend=True), "look further back": _signal(n=lambda t, g: _next(GRID[t["signal"]["kind"]], t["signal"]["n"], 1)),
     "look less far back": _signal(n=lambda t, g: _next(GRID[t["signal"]["kind"]], t["signal"]["n"], -1)),
-    "only in rising markets": _set(filter={"kind": "market_above_average", "n": 200}), "only in calm markets": _set(filter={"kind": "calm_market", "n": 20}),
+    "only in rising markets": _set(filter={"kind": "market_above_average", "n": 200}), "only in rising markets, with a buffer": _set(filter={"kind": "market_buffer", "n": 200}), "only in calm markets": _set(filter={"kind": "calm_market", "n": 20}),
     "only rising names": _set(filter={"kind": "above_average", "n": 200}), "drop the filter": _set(filter={"kind": "none", "n": 0}),
     "drop the exit": _set(exit={"kind": "none", "x": 0}),
     "suit the exit": _set(exit=lambda t, g: {"kind": "bounce", "x": 5} if t["signal"]["kind"] in FALL else {"kind": "vol", "x": 2.0} if t["signal"]["kind"] in RIDE else {"kind": "none", "x": 0}),
@@ -328,7 +339,7 @@ CURES = {
     "too few trades": ["hold shorter", "more names", "take anything", "drop the filter"],
     "luck": ["average the spans", "even out risk", "more names", "suit the exit", "drop the filter", "only rising names", "look further back", "look less far back",
              "choose from everything", "stick to stocks"],
-    "falling market": ["only in rising markets", "only rising names", "suit the exit", "only in calm markets", "stick to asset classes"],
+    "falling market": ["only in rising markets", "only in rising markets, with a buffer", "only rising names", "suit the exit", "only in calm markets", "stick to asset classes"],
     "wild market": ["only in calm markets", "even out risk", "more names", "suit the exit"],
     "one good spell": ["average the spans", "more names", "drop the filter", "even out risk"],
     "useless exit": ["drop the exit", "suit the exit"],

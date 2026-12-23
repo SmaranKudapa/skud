@@ -6,6 +6,7 @@ import numpy as np
 from . import agents as A, checks, engine as E
 from .store import now
 from .strategy import weights, words
+from .words import learned
 
 SHOW = 150                 # newest failures of each cause sent to the page; the files keep them all
 STAGES = 8                 # ideas, costs, luck, eras, exit, nudge, sealed, paper
@@ -79,14 +80,15 @@ def build(st, m):
         good = A.is_good(i, seen, slots)
         cause = r["cause"] or ("sealed years" if s and not s["check"]["ok"] else "waiting for paper proof" if r.get("paper_only") else "a better twin")
         if not good and not slot:
-            if i in gone and gone[i]["why"] != "made room":
+            if i in gone and gone[i]["why"] not in ("made room", "too similar"):
                 cause = "failed on paper"
             failed.setdefault(cause, []).append({"i": i, "n": r["name"], "x": mix(r), "y": round(r["stats"]["yearly"], 3)})
             continue
         W, mk, k = weights(r["spec"], m), len(m.returns) if s else a, len(r["checks"])
+        x = E.daily(W, m.returns)[0][:mk]
         o = {"id": i, "name": r["name"], "island": r["island"], "mix": mix(r), "good": good, "words": words(r["spec"]), "year": round(r["stats"]["yearly"], 4),
-             "drop": round(r["stats"]["worst_drop"], 4), "needs": r["needs"], "cause": r["cause"], "origin": r["from"], "fix": r.get("fix"), "cured": r.get("cured"), "source": r.get("source"),
-             "line": _points(E.daily(W, m.returns)[0][:mk]), "cut": round(a / mk, 4),           # sealed years are drawn only once the judge has opened them
+             "drop": round(r["stats"]["worst_drop"], 4), "needs": r["needs"], "rough": round(float(np.percentile(x, 1)), 4), "a_year": [round(r["buys_year"], 1), round(r["sells_year"], 1)], "top": r["spec"]["top"], "cause": r["cause"], "origin": r["from"], "fix": r.get("fix"), "cured": r.get("cured"), "source": r.get("source"),
+             "line": _points(x), "cut": round(a / mk, 4),           # sealed years are drawn only once the judge has opened them
              "checks": [bool(c["ok"]) for c in r["checks"]] + [None] * (checks.RESEARCH - k) + [bool(s["check"]["ok"]) if s else None]}
         if slot:
             # held: bought already, earning now. next: decided at the last close, bought at the next one.
@@ -113,6 +115,6 @@ def build(st, m):
         "practice": m.name.startswith("practice"), "attempts": len(past), "bar": checks.bar(sum(r["market"] == m.name for r in st.read("attempts"))),
         "fees": [E.BUY_FEE, E.SELL_FEE], "sizes": E.SIZES, "spy": _points(spy), "spy_year": round(E.stats(spy[:a])["yearly"], 4),
         "agents": st.state["agents"], "flow": {"round": views(last, queue), "all": flow(past, seen, slots), "lanes": lanes, "lanes_all": every},
-        "failed": {k: [len(v), v[-SHOW:]] for k, v in failed.items()}, "strategies": out, "fixes": fixes, "learning": A.learning(past), "kinds": known["kinds"],
+        "failed": {k: [len(v), v[-SHOW:]] for k, v in failed.items()}, "strategies": out, "fixes": fixes, "learning": A.learning(past), "learned": learned(known), "kinds": known["kinds"],
         "lessons": st.read("lessons")[-40:][::-1], "journal": journal(log, {r["id"]: r["name"] for r in past}, past, st.read("lessons")), "activity": st.read("activity")[-60:][::-1], "errors": st.read("errors")[-20:][::-1],
         "feed": m.note, "health": json.loads(f.read_text()) if f.exists() else None}, separators=(",", ":")))

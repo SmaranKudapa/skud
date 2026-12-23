@@ -7,7 +7,8 @@ On the research years:
   exit     if it sells early, that must beat the same strategy without it: better return for its risk, and more money or a smaller worst drop
   nudge    move each number by a quarter: at least 3 in 4 versions keep half the edge
 On the sealed years, only if all of those pass, and only once per family (same signal, length and filter):
-  sealed   makes money at double costs and beats its random control at p <= 5%
+  sealed   makes money at double costs and beats its random control. The first family to get here needs p <= 5%, the second 2.5%, the third
+           1.7% and so on down to 0.5%, because every extra try is another chance to pass by luck
 Passing everything earns the word "good". It is not proof, and it is never a reason to use real money.
 
 Every failure also gets a cause, measured from the numbers, which is what the coaches learn from.
@@ -31,6 +32,10 @@ def tail(z):
 
 def bar(attempts):
     return max(1e-4, min(0.05, 1 / max(1, attempts)))
+
+
+def sealed_bar(looks):
+    return max(0.005, 0.05 / (looks + 1))
 
 
 def _versus_random(x, held, turn, R, seed, groups):
@@ -92,10 +97,10 @@ def research(s, m, attempts, seed):
     return res
 
 
-def sealed(s, m, seed):
+def sealed(s, m, seed, looks=0):
     """Opens the sealed years. Signals may look back into research years; only sealed days are scored."""
     W, a = weights(s, m), int(m.prices.index.searchsorted(m.sealed_from))
     x, held, turn = E.daily(W, m.returns)
     two = E.stats(E.daily(W, m.returns, 2 * E.COST)[0][a:])["yearly"]
     z, p, _ = _versus_random(x[a:], held[a:], turn[a:], m.returns[a:], seed, m.groups)
-    return {"check": "sealed", "ok": bool(p <= 0.05 and two > 0), "got": p, "need": 0.05, "z": z, "stats": E.stats(x[a:])}
+    return {"check": "sealed", "ok": bool(p <= sealed_bar(looks) and two > 0), "got": p, "need": sealed_bar(looks), "z": z, "stats": E.stats(x[a:])}

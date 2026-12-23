@@ -17,13 +17,14 @@ They run four times a day. An hourly check during market hours updates today's g
 - Every failure gets a measured **cause**: costs, luck, a falling market, a wild market, one good spell, a useless exit, fragile numbers.
 - Each cause has a list of possible **fixes**. Fixes are tried on real failures and scored, and the ones that work are used more.
 - Code is on `main`. Results are on the `data` branch, saved after every agent, and the dashboard reads them from there.
-- Scout starts from 16 published ideas, most of them found in public libraries ([QuantConnect](https://github.com/QuantConnect/Tutorials), [je-suis-tm](https://github.com/je-suis-tm/quant-trading)) and rewritten here from their descriptions. They get no head start in the checks.
+- Scout starts from 17 published ideas, most of them found in public libraries ([QuantConnect](https://github.com/QuantConnect/Tutorials), [je-suis-tm](https://github.com/je-suis-tm/quant-trading)) and rewritten here from their descriptions. They get no head start in the checks.
 - When a strategy slips on paper it is **benched**, not deleted. It is studied, up to three repaired copies are tested, and it comes back if it recovers.
+- The twelve paper slots go to **different bets**. Two strategies that mostly own the same things share one slot.
 - At least a quarter of ideas stay **random**, as a control group. If learned ideas stop beating them, the random share rises to half.
 - Sealed results never steer the search. A strategy bred from an opened family can only be called good by passing a paper exam: every 60 days, ahead of SPY and 99.8% of random picks.
 
 ## The checks
-Fixed in `skud/checks.py` before anything was scored: costs (double trading costs, and penny fees on a $300 account), luck, eras, exit (selling early must beat not doing so), nudge, sealed years.
+Fixed in `skud/checks.py` before anything was scored: costs (double trading costs, and penny fees on a $300 account), luck, eras, exit (selling early must beat not doing so), nudge, sealed years. The luck bar rises with every idea tried, and the sealed bar with every family that sits it.
 
 ## Run it
 ```bash

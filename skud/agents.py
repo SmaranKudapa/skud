@@ -20,11 +20,13 @@ import numpy as np
 
 from . import checks, engine as E
 from .strategy import CURES, FIXES, GRID, KNOWN, check, cross, family, fix, name, random_spec, sid, weights
+from .words import DO, WHEN
 from .store import now
 
 ISLANDS = {"trend": ["momentum", "smooth", "residual", "breakout", "above_average", "cross", "consistent"], "rebound": ["reversal", "oversold", "bands", "pullback"],
            "steady": ["calm", "beta", "residual", "smooth"], "wild": list(GRID)}
 LIVE, BENCH, PER_ISLAND = 12, 12, 5
+ALIKE = 0.5                             # past this overlap two strategies are one bet, and only the stronger gets a paper slot
 HAIRCUT = 0.74             # published strategies made 26% less once they left the years they were found in (McLean and Pontiff, 2016)
 MIN_DAYS, BACK_DAYS, BENCH_DAYS, PROOF_DAYS, PROOF = 20, 15, 120, 60, 0.002
 _m = None
@@ -213,7 +215,7 @@ def judge(st, m):
     past, seen = history(st, m), looks(st, m)
     opened = {family(r["spec"]) for r in past if r["id"] in seen}
     todo = [r for r in _best_per_family(r for r in past if far(r) == checks.RESEARCH and not r.get("paper_only")) if family(r["spec"]) not in opened]
-    rows = [{"id": r["id"], "check": checks.sealed(r["spec"], m, seed_of(r["id"]) + 1), "market": m.name, "version": checks.VERSION, "at": now()} for r in todo]
+    rows = [{"id": r["id"], "check": checks.sealed(r["spec"], m, seed_of(r["id"]) + 1, len(seen) + k), "market": m.name, "version": checks.VERSION, "at": now()} for k, r in enumerate(todo)]
     st.add("sealed", rows)
     return f"Judged {len(rows)}, {sum(r['check']['ok'] for r in rows)} passed" if rows else "Nothing to judge"
 
@@ -223,11 +225,26 @@ def _rank(r, seen, slots):
     return (is_good(r["id"], seen, slots), far(r), z_of(r))
 
 
+def overlap(a, b, m):
+    """How much two strategies are the same bet: the share of their money that sat in the same names on the same days. 1 is a twin."""
+    x, y = (weights(s, m) for s in (a, b))
+    most = np.maximum(x, y).sum()
+    return float(np.minimum(x, y).sum() / most) if most > 0 else 0.0
+
+
 def trader(st, m):
     past, seen = history(st, m), looks(st, m)
     by, days = {r["id"]: r for r in past}, [str(d.date()) for d in m.prices.index]
     slots, gone, today, added = st.state["slots"], st.state["gone"], days[-1], 0
     live = lambda: [i for i in slots if slots[i]["state"] == "live"]
+    past_only, kept = m.research(), []
+    alike = lambda r, others: [i for i in others if overlap(r["spec"], by[i]["spec"], past_only) > ALIKE]
+    for i in sorted(live(), key=lambda i: _rank(by[i], seen, slots), reverse=True):    # twelve slots should be twelve different bets
+        if alike(by[i], kept) and not is_good(i, seen, slots):
+            gone[i] = {"why": "too similar", "at": today}
+            del slots[i]
+        else:
+            kept.append(i)
     # A sealed fail sits out, unless it was still ahead of the average random pick there.
     ok = [r for r in past if r["id"] not in slots and r["id"] not in gone and far(r) >= 1 and z_of(r) > 1
           and (r["id"] not in seen or seen[r["id"]]["check"]["ok"] or seen[r["id"]]["check"]["z"] > 0)]
@@ -235,14 +252,17 @@ def trader(st, m):
         now_, fam = live(), family(r["spec"])
         twins = [i for i in slots if family(by[i]["spec"]) == fam]
         crowd = sum(by[i]["island"] == r["island"] for i in now_) >= PER_ISLAND
+        if not twins and (is_good(r["id"], seen, slots) or (len(now_) < LIVE and not crowd)):
+            twins = alike(r, now_)
         if twins or len(now_) >= LIVE or crowd:
             pool = [i for i in (twins or [i for i in now_ if not crowd or by[i]["island"] == r["island"]]) if not is_good(i, seen, slots)]
             if not is_good(r["id"], seen, slots) or not pool or len(twins) > len(pool):   # only a proven one may push another out
                 continue
             out = min(pool, key=lambda i: _rank(by[i], seen, slots))
             if twins:
-                gone[out] = {"why": "made room", "at": today}
-                del slots[out]
+                for i in pool:
+                    gone[i] = {"why": "made room", "at": today}
+                    del slots[i]
             else:
                 slots[out].update(state="bench", since=today, why="made room")
         slots[r["id"]] = {"start": today, "state": "live", "since": today, "returns": 0}
@@ -328,7 +348,7 @@ def coach(st, m):
                 s.update(state="bench", since=rows[-1]["day"], why=cause, proved=False)
                 st.state["repairs"].append({"id": i, "cause": cause})
                 said.append(f"Benched {by[i]['name']}: {cause}")
-                note(i, f"Benched. Cause: {cause}. Trying up to 3 repaired copies.")
+                note(i, f"Benched: {WHEN.get(cause, cause)}. Up to 3 repaired copies are being tested.")
             elif not is_good(i, seen, slots) and z > 0 and len(rows) // PROOF_DAYS > s.get("exam", 0):
                 s["exam"] = len(rows) // PROOF_DAYS          # an exam every 60 days, not every day: daily exams hand luck too many tries
                 W, cols, days = np.zeros(m.prices.shape), list(m.prices.columns), [str(d.date()) for d in m.prices.index]
@@ -362,5 +382,5 @@ def coach(st, m):
     best = sorted(((v[1] / v[0], v[0], k) for k, v in lessons(past)["fixes"].items() if v[0] >= 8), reverse=True)
     if best:
         cause, how = best[0][2].split("|")
-        return f"Best fix for “{cause}”: {how} ({best[0][0]:.0%})"
+        return f"When {WHEN[cause]}, {DO[how]} helped {best[0][0]:.0%} of the time"
     return "Not enough results to learn from yet"
