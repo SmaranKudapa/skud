@@ -128,7 +128,7 @@ def build(st, m):
         "practice": m.name.startswith("practice"), "attempts": len(past), "bar": checks.bar(len(A.tried(st, m))),
         "fees": [E.BUY_FEE, E.SELL_FEE], "sizes": E.SIZES, "spy": _points(spy), "spy_year": round(E.stats(spy[:a])["yearly"], 4),
         "agents": st.state["agents"], "flow": {"round": views(last, queue), "all": flow(past, seen, slots), "lanes": lanes, "lanes_all": every},
-        "failed": {k: [len(v), v[-SHOW:]] for k, v in failed.items()}, "strategies": out, "fixes": fixes, "learning": A.learning(past), "learned": learned(known), "team": {"pool": len(A.unbred(past)), "next": next((n for n in T.SIZES if n > max([t["size"] for t in A.teams(st, m)], default=0)), None),
+        "failed": {k: [len(v), v[-SHOW:]] for k, v in failed.items()}, "strategies": out, "fixes": fixes, "learning": A.learning(past), "learned": learned(known), "team": {"pool": len(A.unbred(past)), "next": next((n for n in T.SIZES if n > max([t["size"] for t in A.teams(st, m)] + [q for q in T.SIZES if q <= len(A.unbred(past))], default=0)), None),
                                                        "ready": not m.name.startswith("alpaca") or m.name == FULL}, "kinds": known["kinds"],
         "lessons": st.read("lessons")[-40:][::-1], "journal": journal(log, {r["id"]: r["name"] for r in past}, past, st.read("lessons")), "activity": st.read("activity")[-60:][::-1], "errors": st.read("errors")[-20:][::-1],
         "feed": m.note, "health": json.loads(f.read_text()) if f.exists() else None}, separators=(",", ":")))
