@@ -26,7 +26,7 @@ main{max-width:1280px;margin:auto;padding:22px clamp(14px,3vw,36px) 48px}
 @media(max-width:900px){.page{grid-template-columns:1fr}#next{margin-left:0;width:100%;order:3}}@media(max-width:480px){.card{padding:17px 15px}.seg a,.seg button{padding:0 11px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main>
-<div class="top"><h1>Skud</h1><nav class="seg" id="nav" aria-label="Pages"><a href="#now">Now</a><a href="#paper">Paper</a><a href="#journal">Journal</a><a href="#learning">Learning</a><a href="#health">Health<span class="dot" id="alarm" hidden></span></a></nav><p class="soft" id="next"></p></div>
+<div class="top"><h1>Skud</h1><nav class="seg" id="nav" aria-label="Pages"><a href="#now">Now</a><a href="#paper">Paper</a><a href="#journal">Journal</a><a href="#learning">Learning</a><a href="#lab">Lab</a><a href="#health">Health<span class="dot" id="alarm" hidden></span></a></nav><p class="soft" id="next"></p></div>
 
 <section data-p="now">
 <style>
@@ -81,6 +81,11 @@ time{color:var(--soft);font-size:14px;white-space:nowrap}.feed{max-height:400px;
 <div class="card" style="margin-top:16px"><h2>Failed <span id="nf"></span></h2><ul class="key" id="key" aria-label="Marble colours"></ul><div class="pile" id="failed"></div></div>
 </section>
 
+<section data-p="lab" hidden>
+<style>.exp h2{margin-bottom:4px}.lv{display:grid;gap:12px;margin:18px 0 6px}.lv li{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:14px;align-items:center}.lv i{display:block;height:12px;border-radius:6px;background:var(--good);min-width:3px}.lv i.l{background:var(--bad)}.lv small{display:block;font-size:14px;color:var(--soft)}@media(max-width:480px){.lv li{grid-template-columns:86px minmax(0,1fr) auto;gap:10px}}</style>
+<div id="lab"><div class="card wide"><p class="none">Strategies from things other than prices will show up here</p></div></div>
+</section>
+
 <section data-p="health" hidden>
 <style>.runs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px}.runs a{width:16px;height:30px;border-radius:5px;background:var(--good);opacity:.75}.runs a.f{background:var(--bad);opacity:1}.facts li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:10px 0}.facts b{text-align:right}.err li{padding:10px 0}.err p{overflow-wrap:anywhere;font-size:15px}</style>
 <div class="page"><div class="col"><div class="card"><h2>Usage</h2><ul class="facts lines" id="use"></ul></div></div><div class="col"><div class="card"><h2>Runs <span id="nr"></span></h2><div class="runs" id="runs"></div><ul class="err lines" id="fails"></ul></div><div class="card"><h2>Errors <span id="ne"></span></h2><ul class="err lines" id="errs"></ul></div></div></div>
@@ -127,6 +132,12 @@ function book(){const J=D.journal||{},keys=Object.keys(J),[y,m]=jmon.split('-').
  const g=dayGain(e);put('jm',[el('div',{},el('b',{className:tone(g),textContent:usd(g)}),el('span',{className:'soft',textContent:new Date(jday+'T12:00').toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})+`, ${e.n} strategies`}))])
  put('jd',[['SPY',D.practice?'':pc(e.spy,2)],['Best',`${e.best[1]}, ${pc(e.best[0])}`],['Worst',`${e.worst[1]}, ${pc(e.worst[0])}`],['Bought',e.buy.join(', ')],['Sold',e.sell.join(', ')],['Ideas',e.tried?nf(e.tried)+' tested':''],...e.events.map((t,i)=>[i?'':'Learned',t])].filter(x=>x[1]).flatMap(([a,b])=>[el('dt',{textContent:a}),el('dd',{textContent:b})]))}
 const shift=k=>{let[y,m]=jmon.split('-').map(Number);m+=k;if(m<1){m=12;y--}if(m>12){m=1;y++}jmon=y+'-'+String(m).padStart(2,'0');const inside=Object.keys(D.journal||{}).filter(x=>x.startsWith(jmon));if(inside.length)jday=inside.at(-1);book()}
+const CK={costs:['Costs','No money left after fees'],luck:['Luck','Not clearly better than similar stocks'],spy:['SPY','Holding SPY was the better deal'],eras:['Eras','Only worked some of the time']}
+let labRaw
+async function lab(){let t;try{t=await get('lab.json')}catch{return}if(t==labRaw)return;labRaw=t
+ put('lab',JSON.parse(t).map(x=>{const L=Object.entries(x.levels),top=Math.max(...L.map(([,l])=>Math.abs(l.ahead)),.001),bad=x.checks.find(c=>!c.ok),end=x.sealed?(x.sealed.ok?'Passed everything, hidden years included':'Passed the first checks, then failed on the hidden years'):bad?'Failed. '+CK[bad.check][1]:'Waiting for the hidden years'
+ return el('div',{className:'card wide exp'},el('h2',{textContent:x.name}),el('p',{className:'soft',textContent:end}),el('ul',{className:'lv'},...L.map(([n,l])=>{const b=el('i',{className:l.ahead<0?'l':''});b.style.width=Math.round(100*Math.abs(l.ahead)/top)+'%';return el('li',{},el('span',{},n==1?'1 boss':n>2?n+' or more':n+' bosses',el('small',{textContent:nf(l.n)+' times'})),el('span',{},b),el('b',{className:tone(l.ahead),textContent:pc(l.ahead)}))})),
+ el('p',{className:'soft',style:'font-size:15px',textContent:'Average gain over similar stocks in the three months after, before fees'}),el('ol',{className:'ck',style:'grid-template-columns:repeat(5,minmax(0,1fr))'},...[...x.checks.map(c=>[CK[c.check][0],c.ok]),['Hidden years',x.sealed?x.sealed.ok:null]].map(([n,ok])=>el('li',{className:ok==null?'':ok?'y':'n'},n,el('span',{className:'soft',textContent:ok==null?' –':ok?' passed':' failed'})))))}))}
 const busy=n=>{const a=D.agents[n];return a?.state=='working'&&Date.now()-new Date(a.since)<36e5}
 const ISLES={trend:'Buys what is rising',rebound:'Buys what has fallen',steady:'Buys what is calm',wild:'Anything goes, and mixes the others',funds:'Buys only ETFs: whole baskets, not one company'}
 function track(f,pressed,all){return STOPS.map(([n,a],i)=>{const fresh=i==8&&view=='round'&&all?.n&&f.n[8]!=null,v=fresh?all.n[8]:f.n[i],lost=i&&i<8&&v!=null?f.n[i-1]-v:0,run=busy(a),o=el('div',{className:'out'}),show=i==8?(fresh?all.on:f.on):f.lost[i];if(lost||(i==8&&show.length))o.append(el('span',{},...show.map(x=>ball(x,i==8?'':'dim'))),i==8?(fresh?f.n[8]+' new':''):'−'+nf(lost))
@@ -170,11 +181,11 @@ function chart(){if(!cur||!$('d').open)return;const v=$('big'),W=v.clientWidth,H
 const ro=new ResizeObserver(chart);ro.observe($('big'));$('x').onclick=()=>$('d').close();$('d').onclick=e=>{if(e.target==$('d'))$('d').close()}
 document.querySelectorAll('#how button').forEach(b=>b.onclick=()=>{how=b.dataset.f;try{localStorage.skudView=how}catch{}line()})
 document.querySelectorAll('#view button').forEach(b=>b.onclick=()=>{view=b.dataset.f;document.querySelectorAll('#view button').forEach(x=>x.setAttribute('aria-pressed',x==b));line()})
-function route(){const h=location.hash.slice(1),p=['now','paper','journal','learning','health'].includes(h)?h:'now';document.querySelectorAll('[data-p]').forEach(s=>s.hidden=s.dataset.p!=p);document.querySelectorAll('#nav a').forEach(a=>a.hash=='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+function route(){const h=location.hash.slice(1),p=['now','paper','journal','learning','lab','health'].includes(h)?h:'now';document.querySelectorAll('[data-p]').forEach(s=>s.hidden=s.dataset.p!=p);document.querySelectorAll('#nav a').forEach(a=>a.hash=='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});route()
 const FROM=location.hostname.endsWith('.vercel.app')?'https://raw.githubusercontent.com/SmaranKudapa/skud/data/site/':'' // results are read from the repo, so new ones never need a deploy
 const get=f=>fetch(FROM+f+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject())
 const EMPTY={fees:[.01,.02],sizes:[10,50,100,300,1000,10000],strategies:[],activity:[],agents:{}}
-const load=()=>Promise.all([get('data.json'),get('live.json').catch(()=>'')]).then(([t,l])=>{if(t+l!=raw){D={...EMPTY,...JSON.parse(t)};L=l?JSON.parse(l):null;raw=t+l}draw()}).catch(e=>{if(!D)$('next').textContent='Waiting for the first run'})
+const load=()=>lab()&&Promise.all([get('data.json'),get('live.json').catch(()=>'')]).then(([t,l])=>{if(t+l!=raw){D={...EMPTY,...JSON.parse(t)};L=l?JSON.parse(l):null;raw=t+l}draw()}).catch(e=>{if(!D)$('next').textContent='Waiting for the first run'})
 load();setInterval(()=>document.hidden||load(),2e4)
 }</script></body></html>
