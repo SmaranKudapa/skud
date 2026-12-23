@@ -147,7 +147,7 @@ def test_cold_and_pale_are_judged_by_earlier_years_only():
 
 def bets_world(seed, edge=0.0):
     g, days = np.random.default_rng(seed), pd.bdate_range("2004-01-01", "2026-06-30")
-    tuesdays, ranks, price = days[days.weekday == 1], {}, {}
+    tuesdays, ranks, price = days[days.day_of_week == 1], {}, {}
     for k, f in enumerate(["gld", "uso", "corn", "fxe", "fxy", "fxb"]):
         net = np.zeros(len(tuesdays))
         for i in range(1, len(net)):
@@ -166,7 +166,7 @@ def test_following_bets_is_judged_fairly_and_reports_are_not_known_early():
     seen = bettors.after(ranks, close)
     assert r["checks"][1]["got"] < .002 and r["checks"][3]["ok"] and seen["Leaning up"]["ahead"] > .01 > seen["Leaning down"]["ahead"]
     k = ranks["gld"].index
-    assert not len(k[(k > "2018-12-31") & (k < "2019-03-08")]) and set(k[k < "2013-01-01"].weekday) == {0}
+    assert not len(k[(k > "2018-12-31") & (k < "2019-03-08")]) and set(k[k < "2013-01-01"].day_of_week) == {0}
 
 
 def test_surprises_need_good_numbers_and_a_jump_on_the_right_day():
@@ -191,3 +191,17 @@ def test_reports_are_compared_by_their_words():
     assert list(p.filed) == [at("2017-03-01")]
     p = pd.DataFrame({"cik": "1", "symbol": "A", "filed": [at("2016-03-01")] * 5 + [at("2017-03-01")] * 3 + [at("2017-11-01")], "alike": [.1, .3, .5, .7, .9, .05, .5, .99, .99]})
     assert [len(v) for v in wording.signals(p, 2017).values()] == [1, 1, 1]
+
+
+def test_only_main_reports_of_known_companies_are_read(tmp_path, monkeypatch):
+    pa, pq = pytest.importorskip("pyarrow"), pytest.importorskip("pyarrow.parquet")
+    g, day = np.random.default_rng(0), datetime(2018, 3, 1).date()
+    rows = [("10-K", "10-K", day, ["1", "9"]), ("10-K", "EX-31.1", day, ["1"]), ("10-K/A", "10-K/A", day, ["1"]), ("10-K", "10-K", day, ["7"]), ("10-K", "10-K", datetime(2010, 3, 1).date(), ["1"]),
+            ("10-K", "10-K", day, ["2"])]
+    words = [g.integers(0, 900, 5000) for _ in rows]
+    t = pa.table({"form": [r[0] for r in rows], "document_type": [r[1] for r in rows], "filing_date": [r[2] for r in rows], "ciks": [r[3] for r in rows], "tokens": [w.tolist() for w in words]})
+    pq.write_table(t, tmp_path / "x.parquet", row_group_size=4)
+    monkeypatch.setattr(L, "CACHE", tmp_path)
+    monkeypatch.setattr(wording.hub, "grab", lambda name, path, to: to.write_bytes((tmp_path / path).read_bytes()) and to)
+    got = wording.read(("x.parquet", {"1", "2"}, np.ones(900, bool)))
+    assert [r[0] for r in got] == ["1", "2"] and wording.alike(got[0][2], wording.sketch(words[0], np.ones(900, bool))) == 1 and not list(tmp_path.glob("tmp-*"))

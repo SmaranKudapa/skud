@@ -61,7 +61,7 @@ def read(job):
     for g in range(f.num_row_groups):
         m = f.read_row_group(g, columns=["form", "document_type", "filing_date", "ciks"]).to_pandas()
         ok = m.form.isin(["10-K", "10-K405"]) & (m.document_type == "10-K") & (pd.to_datetime(m.filing_date) >= SINCE)
-        ok &= [any(c in wanted for c in x) for x in m.ciks]
+        ok &= np.array([any(c in wanted for c in x) for x in m.ciks], bool)
         if not ok.any():
             continue
         rows = np.flatnonzero(ok)
@@ -103,6 +103,8 @@ def main():
     for w, i in vocab.items():
         words[i] = any(c.isascii() and c.isalpha() for c in w)
     save = L.CACHE / "fingerprints.pkl"
+    for old in L.CACHE.glob("tmp-*"):
+        old.unlink()
     done = pd.read_pickle(save) if save.exists() else {}
     wanted, todo = set(names.cik), [f for f in hub.files(REPORTS.removeprefix("datasets/")) if f not in done]
     print(int(words.sum()), "of", len(vocab), "word pieces have letters;", len(todo), "files to read", flush=True)
