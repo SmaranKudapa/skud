@@ -12,6 +12,7 @@ jobs:
     env:
       ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
       ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      TIINGO_KEY: ${{ secrets.TIINGO_KEY }}
       GITHUB_TOKEN: ${{ github.token }}
       OMP_NUM_THREADS: 1
       OPENBLAS_NUM_THREADS: 1
@@ -25,6 +26,12 @@ jobs:
       - name: Tests
         if: github.event_name != 'schedule'
         run: python -m pytest -q tests
+      - uses: actions/cache/restore@v4
+        with: {path: cache, key: "history-${{ github.run_id }}", restore-keys: history-}
+      - {name: Older prices, id: older, run: python -m skud.tiingo}
+      - uses: actions/cache/save@v4
+        if: steps.older.outputs.new == 'yes'
+        with: {path: cache, key: "history-${{ github.run_id }}"}
       - {name: Scout, run: python -m skud.run scout && ./save.sh Scout}
       - {name: Tester, run: python -m skud.run tester && ./save.sh Tester}
       - {name: Judge, run: python -m skud.run judge && ./save.sh Judge}

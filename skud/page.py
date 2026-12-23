@@ -80,7 +80,7 @@ def build(st, m):
         good = A.is_good(i, seen, slots)
         cause = r["cause"] or ("sealed years" if s and not s["check"]["ok"] else "waiting for paper proof" if r.get("paper_only") else "a better twin")
         if not good and not slot:
-            if i in gone and gone[i]["why"] not in ("made room", "too similar"):
+            if i in gone and gone[i]["why"] not in ("made room", "too similar", "too weak"):
                 cause = "failed on paper"
             failed.setdefault(cause, []).append({"i": i, "n": r["name"], "x": mix(r), "y": round(r["stats"]["yearly"], 3)})
             continue
@@ -113,12 +113,12 @@ def build(st, m):
     every = {k: flow([r for r in past if r["island"] == k], seen, slots) for k in A.ISLANDS}
     known = A.lessons(past)
     fixes = sorted(([*k.split("|"), *v] for k, v in known["fixes"].items() if v[0] >= 3), key=lambda f: (f[3] + 1) / (f[2] + 2), reverse=True)
-    spy = m.returns[:, list(m.prices.columns).index("SPY")] if "SPY" in m.prices else m.returns.mean(1)
+    spy = m.returns[:, list(m.prices.columns).index("SPY")] if "SPY" in m.prices else m.day
     st.page.parent.mkdir(parents=True, exist_ok=True)
     f = st.root / "health.json"
     st.page.write_text(json.dumps({
         "at": now(), "prices": str(m.prices.index[-1].date()), "from": str(m.prices.index[0].date()), "sealed": str(m.sealed_from.date()),
-        "practice": m.name.startswith("practice"), "attempts": len(past), "bar": checks.bar(sum(r["market"] == m.name for r in st.read("attempts"))),
+        "practice": m.name.startswith("practice"), "attempts": len(past), "bar": checks.bar(len(A.tried(st, m))),
         "fees": [E.BUY_FEE, E.SELL_FEE], "sizes": E.SIZES, "spy": _points(spy), "spy_year": round(E.stats(spy[:a])["yearly"], 4),
         "agents": st.state["agents"], "flow": {"round": views(last, queue), "all": flow(past, seen, slots), "lanes": lanes, "lanes_all": every},
         "failed": {k: [len(v), v[-SHOW:]] for k, v in failed.items()}, "strategies": out, "fixes": fixes, "learning": A.learning(past), "learned": learned(known), "kinds": known["kinds"],

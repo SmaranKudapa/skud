@@ -9,3 +9,6 @@ data/*
 !data/proof.json
 site/data.json
 site/live.json
+
+# licensed prices never go in the repo
+cache/

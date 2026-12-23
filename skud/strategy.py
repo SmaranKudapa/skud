@@ -188,7 +188,7 @@ def _score(m, g):
 def _allowed(m, f):
     if f["kind"] == "above_average":
         return m.prices.to_numpy() > _sma(m, f["n"])
-    day = m.returns.mean(1)
+    day = m.day
     if f["kind"] == "market_above_average":
         def up():
             level = pd.Series(np.cumprod(1 + day))
