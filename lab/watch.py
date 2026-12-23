@@ -6,6 +6,10 @@ branch BEFORE the day it would be bought, and are never changed after. What happ
 december   december.py: down 30% or more on the fifth-last trading day of the year, followed for 20 trading days.
 spinoffs   spinoffs.py: split-off companies that have traded for 60 days, followed for 126.
 monthend   monthend.py: whichever of SPY and TLT did worse, from the fifth-last close of the month to the last.
+switch     Always holds SPY, except that it moves to TLT for those four days in months when month-end picks TLT. Added 23 December 2026, starting
+           at the close of 24 December. Costs 0.1% for every sale and purchase, so 0.4% a round trip, and is compared with just holding SPY.
+           It was thought of after seeing month-end's results, so the past can't test it. From 2003 to 2022 it would have made about 0.8% a year
+           more than SPY after costs. That needs years of watching to tell from luck.
 
 python -m lab.watch   safe to run as often as you like
 """
@@ -24,6 +28,7 @@ from . import december, hub, insiders as L, monthend, spinoffs, timing as T
 
 BEGAN, BOOK, SHOWN = pd.Timestamp("2026-12-23"), ROOT / "data" / "watch.json", ROOT / "site" / "watch.json"
 HOLD = {"december": december.HOLD, "spinoffs": spinoffs.HOLD}
+SWITCH = pd.Timestamp("2026-12-24")
 CATALOGUE, NEW = "datasets/open-edgar-sec/filing-catalog", "0002040000"                         # companies the SEC first numbered in 2024 or later
 
 
@@ -92,6 +97,24 @@ def month_end(book, close, today):
             p |= {"days": len(got) - 1, "gain": round(float(mine), 4), "ahead": round(float(mine - other), 4), "done": bool(len(got) == len(held))}
 
 
+def switching(book, close):
+    """The switch idea since it began: its gain and SPY's. Worked out again each time from month-end picks that were written down in advance."""
+    c = close[close.index >= SWITCH]
+    if len(c) < 2:
+        return None
+    r, mine, used = c.pct_change().fillna(0), None, 0
+    on = pd.Series(0, c.index)
+    for p in book:
+        if p["idea"] == "monthend" and p["symbol"] == "TLT":
+            held = month(p["decided"])[-monthend.LAST + 1:]
+            on[(c.index > held[0]) & (c.index <= held[-1])] = 1                                 # earns bonds' return after the first of these closes
+            used += int((c.index >= held[0]).any())
+    fee = 2 * monthend.C.COST * on.diff().abs().fillna(0)
+    mine = float((1 + r["spy"].where(on == 0, r["tlt"]) - fee).prod() - 1)
+    spy = float((1 + r["spy"]).prod() - 1)
+    return {"days": len(c) - 1, "gain": round(mine, 4), "ahead": round(mine - spy, 4), "used": used}
+
+
 def forms():
     """{ticker: day of its Form 10-12B} for companies the SEC first numbered since 2024."""
     import pyarrow.parquet as pq
@@ -117,7 +140,7 @@ def waiting(close, form):
     return sorted(out, key=lambda x: x[1])
 
 
-def summary(book, wait, today):
+def summary(book, wait, today, switch=None):
     """What the dashboard shows."""
     out = []
     for idea, name, vs in (("december", "Stocks dumped in December", "similar stocks"), ("spinoffs", "Companies split off", "similar stocks"), ("monthend", "Month-end pension buying", "the other one")):
@@ -126,6 +149,9 @@ def summary(book, wait, today):
         out.append({"id": idea, "name": name, "vs": vs, "picks": len(mine), "following": sum(not p.get("done") for p in mine), "done": sum(bool(p.get("done")) for p in mine),
                     "ahead": float(np.mean([p["ahead"] for p in moved])) if moved else None, "gain": float(np.mean([p["gain"] for p in moved])) if moved else None,
                     "names": [[p["symbol"], p["decided"], p.get("ahead")] for p in mine[-12:]], "next": plan(idea, book, wait, today)})
+    w = switch or {"used": 0, "ahead": None, "gain": None}
+    out.append({"id": "switch", "name": "SPY, switching at month-end", "vs": "SPY", "unit": "switch" if w["used"] == 1 else "switches", "picks": w["used"], "following": 1, "done": 0, "ahead": w["ahead"], "gain": w["gain"], "names": [],
+                "next": f"Starts at the close on {SWITCH:%B} {SWITCH.day}" if today < SWITCH else "Switches if bonds fall 2% behind by late in the month"})
     return {"at": now(), "since": str(BEGAN.date()), "ideas": out}
 
 
@@ -154,7 +180,7 @@ def main():
     L.CACHE.mkdir(exist_ok=True)
     state = json.loads(BOOK.read_text()) if BOOK.exists() else {"picks": [], "waiting": []}
     book = state["picks"]
-    close = pd.concat({k: T.tiingo(k, os.environ["TIINGO_KEY"].strip(), str((today - pd.Timedelta(days=100)).date())) for k in ("spy", "tlt")}, axis=1).dropna()
+    close = pd.concat({k: T.tiingo(k, os.environ["TIINGO_KEY"].strip(), str(min(today - pd.Timedelta(days=100), BEGAN - pd.Timedelta(days=60)).date())) for k in ("spy", "tlt")}, axis=1).dropna()
     month_end(book, close, today)
     print("latest close from Tiingo:", close.index[-1].date(), "| month end:", [p for p in book if p["idea"] == "monthend"])
 
@@ -179,7 +205,7 @@ def main():
             state["waiting"] = waiting(c, form)
         follow([p for p in book if int(p["decided"][:4]) == y], c)
     BOOK.write_text(json.dumps(state, separators=(",", ":")))
-    SHOWN.write_text(json.dumps(summary(book, state["waiting"], today), separators=(",", ":")))
+    SHOWN.write_text(json.dumps(summary(book, state["waiting"], today, switching(book, close)), separators=(",", ":")))
     print(SHOWN.read_text()[:3000])
 
 

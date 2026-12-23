@@ -378,3 +378,14 @@ def test_the_watch_list_follows_the_month_end_like_the_test_did():
     assert np.isclose(book[0]["gain"], (1 + c.pct_change()["tlt"][held.index[held.tlt > 0]]).prod() - 1, atol=1e-4)
     say = watch.summary(book, [["ABC", 7]], pd.Timestamp("2026-12-24"))["ideas"]
     assert say[2]["next"].startswith("This month: TLT, from December 24 to December 31") and say[1]["next"] == "Next: ABC in 7 trading days" and say[0]["next"] == "Picks after the close on December 24"
+
+
+def test_switching_earns_bonds_for_four_days_and_pays_for_it():
+    days = pd.bdate_range("2026-12-01", "2027-02-10").difference(watch.closed(2026)).difference(watch.closed(2027))
+    c = pd.DataFrame({"spy": 100.0, "tlt": 100.0}, days)
+    c.loc["2027-01-26":, "tlt"] = 101                                                           # January ends 25, 26, 27, 28, 29: bought on the 25th
+    c.loc["2027-02-01":, "tlt"] = 200
+    c.loc["2027-01-27":"2027-01-28", "spy"] = 90                                                # missed, but back before the switch back
+    assert watch.switching([], c[:"2026-12-24"]) is None and watch.switching([], c)["ahead"] == 0
+    got = watch.switching([{"idea": "monthend", "symbol": "TLT", "decided": "2027-01-22"}, {"idea": "monthend", "symbol": "SPY", "decided": "2026-12-23"}], c)
+    assert got["used"] == 1 and np.isclose(got["ahead"], 1.008 * .998 - 1, atol=2e-4)
