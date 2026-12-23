@@ -24,7 +24,8 @@ STOCKS = ["AAPL", "MSFT", "AMZN", "GOOGL", "META", "NVDA", "JPM", "JNJ", "V", "P
 # Some published strategies only choose among one kind of thing.
 POOLS = {"sectors": ["XLK", "XLF", "XLE", "XLV", "XLI", "XLP", "XLY", "XLU", "XLB", "VNQ"],
          "countries": ["SPY", "VGK", "EWJ", "FXI", "EEM", "EWG", "EWU", "EWC", "EWA", "EWZ", "EWY", "EWT", "INDA"],
-         "classes": ["SPY", "IWM", "EFA", "EEM", "VNQ", "TLT", "IEF", "LQD", "GLD", "DBC"], "stocks": STOCKS}
+         "classes": ["SPY", "IWM", "EFA", "EEM", "VNQ", "TLT", "IEF", "LQD", "GLD", "DBC"], "stocks": STOCKS,
+         "funds": ["SPY", "QQQ", "IWM", "DIA", "XLF", "XLE", "XLV", "EEM", "GLD", "TLT"]}
 
 
 class Market:
@@ -70,6 +71,21 @@ def synthetic(seed, days=5000, names=20, edge_bps=0.0):
     return Market(pd.DataFrame(p, idx, [f"S{i:02d}" for i in range(names)]), f"synthetic-{seed}-{edge_bps:g}", idx[int(days * 0.75)])
 
 
+def inspect(df):
+    """Bad prices make fake profits. A few names with no price today keep their last one and are listed. Anything stranger, such as a
+    share split the feed got wrong, stops the run before it can reach the paper results."""
+    old = [c for c in df if pd.isna(df[c].iloc[-1])]
+    if len(old) > 3:
+        raise SystemExit(f"No new price for {len(old)} names, such as {', '.join(old[:3])}. Waiting for the next run.")
+    df = df.copy()
+    df[old] = df[old].ffill(limit=3)
+    move = df.pct_change(fill_method=None).iloc[-3:].abs().max()
+    odd = [c for c in df if move[c] > 0.4]
+    if odd:
+        raise SystemExit(f"{', '.join(odd)} moved over 40% in a day. That is usually a data mistake, so nothing was tested or traded.")
+    return df, old
+
+
 def alpaca(symbols=None, get=fetch, now=None):
     key, secret = keys()
     kind = {s: i for i, g in enumerate((ETFS, BONDS, GOODS, STOCKS)) for s in g}
@@ -86,8 +102,9 @@ def alpaca(symbols=None, get=fetch, now=None):
         df = df[df.index < today]
     if len(df) < 1000:
         raise SystemExit(f"Alpaca returned only {len(df)} days. Refusing to test on that.")
+    df, old = inspect(df)
     have = [s for s in symbols if s in df]
     print(f"{len(have)} of {len(symbols)} names, {len(df)} days, last {df.index[-1].date()}", "SPY", df["SPY"].iloc[-1] if "SPY" in df else "missing")
     note = {"names": len(have), "wanted": len(symbols), "days": len(df), "last": str(df.index[-1].date()), "requests": pages + 1,
-            "missing": [s for s in symbols if s not in df], "source": host.split("//")[1]}
+            "missing": [s for s in symbols if s not in df], "old": old, "source": host.split("//")[1]}
     return Market(df[have], "alpaca-etf-large", "2023-01-01", [kind.get(s, 0) for s in have], note)

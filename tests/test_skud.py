@@ -7,7 +7,7 @@ import pytest
 
 from skud import agents as A, alpaca, checks, engine as E, health, market, page, run, tick
 from skud.store import Store
-from skud.strategy import CURES, FALL, FIXES, GRID, KNOWN, check, cross, exits_for, family, fix, random_spec, sid, weights
+from skud.strategy import _allowed, CURES, FALL, FIXES, GRID, KNOWN, check, cross, exits_for, family, fix, random_spec, sid, weights
 
 M = market.synthetic(1, days=1500, names=10)
 SPECS = [k["spec"] for k in KNOWN] + [random_spec(np.random.default_rng(i)) for i in range(250)]
@@ -183,6 +183,44 @@ def test_pools_only_pick_their_own_names():
         assert W.sum() > 0 and set(np.array(names)[W.sum(0) > 0]) <= set(allowed) <= set(names)
 
 
+def test_buffer_waits_for_a_real_turn():
+    path = np.concatenate([np.linspace(100, 150, 300), np.full(200, 150.0) + np.tile([1.0, -1.0], 100), np.linspace(150, 100, 60), np.linspace(100, 160, 260)])
+    p = pd.DataFrame({c: path for c in "ABCDEF"}, pd.bdate_range("2020-01-01", periods=len(path)))
+    m = market.Market(p, "x", "2030-01-01")
+    flips = lambda kind: int(np.abs(np.diff(_allowed(m, {"kind": kind, "n": 200})[205:, 0].astype(int))).sum())
+    assert flips("market_buffer") == 2 < flips("market_above_average")
+
+
+def test_lessons_are_plain_words_with_their_counts():
+    from skud.words import BUY, DO, WHEN, learned
+    assert set(BUY) == set(GRID) and set(DO) == set(FIXES) and set(WHEN) == set(CURES)
+    got = learned({"kinds": {"smooth": [40, 20], "breakout": [40, 1], "calm": [3, 3]}, "fixes": {"luck|more names": [20, 12], "luck|drop the filter": [20, 1]}})
+    assert [(o["mark"], o["up"]) for o in got if o["mark"]] == [("smooth", True), ("breakout", False)] and all(o["of"] >= 6 for o in got)
+    assert "spreading over more names often helps" in " ".join(o["what"] for o in got) and learned({"kinds": {}, "fixes": {}}) == []
+
+
+def test_sealed_exam_gets_harder_each_time():
+    assert [round(checks.sealed_bar(k), 4) for k in (0, 1, 4, 50)] == [0.05, 0.025, 0.01, 0.005]
+
+
+def test_twins_share_one_slot():
+    m = market.synthetic(9002, days=1500)
+    twin = {**EASY, "top": 4}
+    far_off = {**EASY, "signal": {**EASY["signal"], "kind": "reversal", "n": 5}}
+    assert A.overlap(EASY, EASY, m) == 1 and A.overlap(EASY, twin, m) > A.ALIKE > A.overlap(EASY, far_off, m)
+
+
+def test_bad_prices_stop_the_run():
+    p = pd.DataFrame(100.0, pd.bdate_range("2024-01-01", periods=30), list("ABCDEFGH"))
+    gap, split, many = p.copy(), p.copy(), p.copy()
+    gap.iloc[-1, 0], split.iloc[-1, 1], many.iloc[-1, :5] = np.nan, 50.0, np.nan
+    got, old = market.inspect(gap)
+    assert old == ["A"] and got.iloc[-1, 0] == 100 and market.inspect(p)[1] == []
+    for bad in (split, many):
+        with pytest.raises(SystemExit):
+            market.inspect(bad)
+
+
 def test_journal_matches_the_paper_log(tmp_path):
     m = market.synthetic(9001, days=2000, edge_bps=8)
     st = planted(tmp_path, m)
@@ -215,7 +253,8 @@ def planted(tmp_path, m, **more):
     return st
 
 
-def test_a_proven_strategy_takes_a_slot_once(tmp_path):
+def test_a_proven_strategy_takes_a_slot_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(A, "ALIKE", 1.0)                 # these stand-ins differ by a day each; twins have their own test
     m = market.synthetic(9001, days=2000, edge_bps=8)
     st, isl = store(tmp_path), list(A.ISLANDS)
     specs = [{**EASY, "signal": {**EASY["signal"], "n": n}} for n in range(30, 30 + A.LIVE)]
