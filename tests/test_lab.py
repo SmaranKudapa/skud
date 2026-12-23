@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lab import attention as AT, auctions, bettors, clock, congress, crops, december, dropped, fear, gas, get_filings as G, insiders as L, monthend, moon, spinoffs, storms, surprise, timing as T, wording
+from lab import attention as AT, auctions, bettors, clock, congress, crops, december, dropped, fear, gas, get_filings as G, insiders as L, monthend, moon, spinoffs, storms, surprise, timing as T, watch, wording
 from skud import due
 
 
@@ -338,3 +338,43 @@ def test_the_month_end_is_judged_against_other_times_of_the_month():
     h = monthend.holding(c)["all"].to_numpy()
     c2 = pd.DataFrame(np.cumprod(1 + r + .004 * h * end[:, None], 0), days, ["spy", "tlt"])
     assert monthend.fair_luck(c2, "2003-01-02", clock.SEALED, 2000)[0] < .01
+
+
+def test_the_watch_list_is_written_before_and_never_rewritten():
+    assert [str(d.date()) for d in watch.month("2026-12-10")[-6:]] == ["2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31"]
+    assert len(watch.month("2027-01-10")) == 19 and len(watch.month("2026-11-10")) == 20 and len(watch.month("2026-06-10")) == 21      # New Year and MLK, Thanksgiving, Juneteenth
+    years, _ = world(5)
+    _, close, dollars = years[2018]
+    shift = pd.Timestamp("2026-12-24") - close.index[200]
+    close.index = dollars.index = close.index + shift
+    day, book = close.index[200], []
+    e = pd.DataFrame({"symbol": ["S1", "S2"], "filed": [day, day]})
+    watch.write_down(book, "december", close.iloc[:202], dollars.iloc[:202], e)
+    assert book == []                                                                           # the day to buy has passed: too late to write it down
+    watch.write_down(book, "december", close.iloc[:201], dollars.iloc[:201], e, ["S3"])
+    n, was = len(book), [list(p["like"]) for p in book]
+    assert n and all("S3" not in p["like"] for p in book)
+    watch.write_down(book, "december", close.iloc[:201], dollars.iloc[:201], e)
+    assert len(book) == n and [p["like"] for p in book] == was
+    watch.follow(book, close.iloc[:202])
+    assert "gain" not in book[0]
+    watch.follow(book, close.iloc[:210])
+    assert book[0]["days"] == 8 and not book[0]["done"]
+    watch.follow(book, close)
+    d, mine, like = L.trades(e[e.symbol == book[0]["symbol"]], close, dollars, 20, shun=["S3"])[0][0]
+    assert book[0]["done"] and book[0]["days"] == 20 and np.isclose(book[0]["ahead"], np.prod(1 + mine) - np.prod(1 + like), atol=2e-4)
+
+
+def test_the_watch_list_follows_the_month_end_like_the_test_did():
+    days = pd.bdate_range("2026-11-02", "2027-02-26").difference(watch.closed(2026)).difference(watch.closed(2027))
+    g = np.random.default_rng(0)
+    c = pd.DataFrame(100 * np.cumprod(1 + g.normal(0, .012, (len(days), 2)), 0), days, ["spy", "tlt"])
+    c.loc["2026-12-10":, "spy"] *= 1.2
+    book = []
+    for k in range(25, len(days) + 1):
+        watch.month_end(book, c.iloc[:k], days[k - 1])
+    assert [p["decided"] for p in book][:2] == ["2026-12-23", "2027-01-22"] and book[0]["symbol"] == "TLT" and book[0]["done"] and book[0]["days"] == 4
+    held = monthend.holding(c)["all"]["2026-12-01":"2026-12-31"]
+    assert np.isclose(book[0]["gain"], (1 + c.pct_change()["tlt"][held.index[held.tlt > 0]]).prod() - 1, atol=1e-4)
+    say = watch.summary(book, [["ABC", 7]], pd.Timestamp("2026-12-24"))["ideas"]
+    assert say[2]["next"].startswith("This month: TLT, from December 24 to December 31") and say[1]["next"] == "Next: ABC in 7 trading days" and say[0]["next"] == "Picks after the close on December 24"

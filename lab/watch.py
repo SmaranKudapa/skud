@@ -1,0 +1,187 @@
+"""The watch list: ideas that came close, followed from today on with the rules they were tested with.
+
+Started on 23 December 2026. Nothing here is bought, not even on paper. Each pick and its lookalikes are written down and saved on the data
+branch BEFORE the day it would be bought, and are never changed after. What happens next can't have been fitted to anything.
+
+december   december.py: down 30% or more on the fifth-last trading day of the year, followed for 20 trading days.
+spinoffs   spinoffs.py: split-off companies that have traded for 60 days, followed for 126.
+monthend   monthend.py: whichever of SPY and TLT did worse, from the fifth-last close of the month to the last.
+
+python -m lab.watch   safe to run as often as you like
+"""
+import json
+import os
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+import numpy as np
+import pandas as pd
+
+from skud.alpaca import keys, sign_in
+from skud.store import ROOT, now
+
+from . import december, hub, insiders as L, monthend, spinoffs, timing as T
+
+BEGAN, BOOK, SHOWN = pd.Timestamp("2026-12-23"), ROOT / "data" / "watch.json", ROOT / "site" / "watch.json"
+HOLD = {"december": december.HOLD, "spinoffs": spinoffs.HOLD}
+CATALOGUE, NEW = "datasets/open-edgar-sec/filing-catalog", "0002040000"                         # companies the SEC first numbered in 2024 or later
+
+
+def closed(year):
+    """Days the New York exchange is closed."""
+    from pandas.tseries.holiday import AbstractHolidayCalendar, GoodFriday, Holiday, USLaborDay, USMartinLutherKingJr, USMemorialDay, USPresidentsDay, USThanksgivingDay, nearest_workday, sunday_to_monday
+
+    class NYSE(AbstractHolidayCalendar):
+        rules = [Holiday("New Year", month=1, day=1, observance=sunday_to_monday), USMartinLutherKingJr, USPresidentsDay, GoodFriday, USMemorialDay, Holiday("Juneteenth", month=6, day=19, observance=nearest_workday),
+                 Holiday("July 4", month=7, day=4, observance=nearest_workday), USLaborDay, USThanksgivingDay, Holiday("Christmas", month=12, day=25, observance=nearest_workday)]
+    return NYSE().holidays(f"{year}-01-01", f"{year}-12-31")
+
+
+def month(day):
+    """Every trading day of that day's month."""
+    a = pd.Timestamp(day).replace(day=1)
+    b = pd.bdate_range(a, a + pd.offsets.MonthEnd(0))
+    return b.difference(closed(a.year))
+
+
+def write_down(book, idea, close, dollars, events, shun=None):
+    """Adds picks with their lookalikes, once, and only while the day they would be bought is still ahead."""
+    m, days = L.measures(close, dollars), close.index
+    have, cols, avoid = {(p["symbol"], p["decided"]) for p in book if p["idea"] == idea}, {s: j for j, s in enumerate(close.columns)}, None if shun is None else np.asarray(close.columns.isin(shun))
+    for s, day in zip(events.symbol, events.filed):
+        t, j = days.get_loc(day), cols[s]
+        if day < BEGAN or t != len(days) - 1 or (s, str(day.date())) in have or t < 60 or not m[4][t, j] >= L.LIQUID:
+            continue
+        near = L.lookalikes(m, t, j, L.LIQUID, avoid)
+        if len(near) >= 10:
+            book.append({"idea": idea, "symbol": s, "decided": str(day.date()), "written": now(), "like": [close.columns[k] for k in near]})
+
+
+def follow(book, close):
+    """Fills in how every pick has done since it would have been bought."""
+    R = close.pct_change(fill_method=None).clip(-.5, .5)
+    for p in book:
+        if p["idea"] not in HOLD or p.get("done") or p["symbol"] not in close:
+            continue
+        t = close.index.get_indexer([pd.Timestamp(p["decided"])])[0]
+        if t < 0 or t + 2 >= len(close):
+            continue
+        r = R.iloc[t + 2:t + 2 + HOLD[p["idea"]]]
+        mine = r[p["symbol"]]
+        end = len(mine) if mine.notna().all() else int(np.argmax(mine.isna().to_numpy()))          # gone from the market: out at the last price
+        like = r[[s for s in p["like"] if s in r]].iloc[:end].mean(axis=1)
+        p |= {"days": end, "gain": round(float(np.prod(1 + mine.iloc[:end]) - 1), 4), "ahead": round(float(np.prod(1 + mine.iloc[:end]) - np.prod(1 + like)), 4),
+              "done": bool(len(mine) == HOLD[p["idea"]] or end < len(mine))}
+
+
+def month_end(book, close, today):
+    """close: SPY and TLT up to the latest close. Writes down the choice on the sixth-last trading day and follows it to the last."""
+    last = close.index[-1]
+    m = month(last)
+    if len(m) >= 15 and last == m[-monthend.LAST] and last >= BEGAN and not any(p["idea"] == "monthend" and p["decided"] == str(last.date()) for p in book):
+        worse, gap = monthend.choice(close[close.index < m[0]].iloc[-1], close.iloc[-1])
+        book.append({"idea": "monthend", "symbol": worse.upper() if gap >= monthend.GAP else None, "decided": str(last.date()), "written": now(), "gap": round(gap, 4)})
+    for p in book:
+        if p["idea"] != "monthend" or p.get("done") or not p["symbol"]:
+            continue
+        held = month(p["decided"])[-monthend.LAST + 1:]                                         # bought at the first of these closes
+        got = close[close.index.isin(held)]
+        if len(got) > 1:
+            g = got.iloc[-1] / got.iloc[0] - 1
+            mine, other = g[p["symbol"].lower()], g["tlt" if p["symbol"] == "SPY" else "spy"]
+            p |= {"days": len(got) - 1, "gain": round(float(mine), 4), "ahead": round(float(mine - other), 4), "done": bool(len(got) == len(held))}
+
+
+def forms():
+    """{ticker: day of its Form 10-12B} for companies the SEC first numbered since 2024."""
+    import pyarrow.parquet as pq
+    name, got = CATALOGUE.removeprefix("datasets/"), []
+    for f in reversed([f for f in hub.files(name) if f.startswith("filing_targets/")]):
+        d = pq.read_table(hub.grab(CATALOGUE, f, L.CACHE / "forms.parquet"), columns=["source_cik", "form", "filing_date"]).to_pandas()
+        got.append(d[d.form == "10-12B"])
+        if d.source_cik.min() < NEW:
+            break
+    d = pd.concat(got).groupby("source_cik").filing_date.min()
+    who = pq.read_table(hub.grab(CATALOGUE, "company_profiles.parquet", L.CACHE / "who.parquet"), columns=["cik", "listings"]).to_pandas().set_index("cik").listings
+    return pd.Series({t: pd.Timestamp(day) for c, day in d.items() if c in who.index for x in who[c][:1] if x["exchange"] in ("NYSE", "Nasdaq", "CBOE") and (t := hub.ticker(x["ticker"]))}, dtype="datetime64[ns]")
+
+
+def waiting(close, form):
+    """Split-off companies still in their first 60 trading days: [ticker, trading days to go]."""
+    out = []
+    for s in form.index.intersection(close.columns):
+        there = close[s].notna().to_numpy()
+        k = int(np.argmax(there))
+        if there[k] and k >= 5 and pd.Timedelta(0) <= close.index[k] - form[s] <= pd.Timedelta(days=spinoffs.SOON) and k + spinoffs.WAIT > len(close) - 1:
+            out.append([s, int(k + spinoffs.WAIT - len(close) + 1)])
+    return sorted(out, key=lambda x: x[1])
+
+
+def summary(book, wait, today):
+    """What the dashboard shows."""
+    out = []
+    for idea, name, vs in (("december", "Stocks dumped in December", "similar stocks"), ("spinoffs", "Companies split off", "similar stocks"), ("monthend", "Month-end pension buying", "the other one")):
+        mine = [p for p in book if p["idea"] == idea and p["symbol"]]
+        moved = [p for p in mine if p.get("days")]
+        out.append({"id": idea, "name": name, "vs": vs, "picks": len(mine), "following": sum(not p.get("done") for p in mine), "done": sum(bool(p.get("done")) for p in mine),
+                    "ahead": float(np.mean([p["ahead"] for p in moved])) if moved else None, "gain": float(np.mean([p["gain"] for p in moved])) if moved else None,
+                    "names": [[p["symbol"], p["decided"], p.get("ahead")] for p in mine[-12:]], "next": plan(idea, book, wait, today)})
+    return {"at": now(), "since": str(BEGAN.date()), "ideas": out}
+
+
+def plan(idea, book, wait, today):
+    """One plain line about what comes next."""
+    say = lambda d: f"{d:%B} {d.day}"
+    if idea == "spinoffs":
+        return "Next: " + ", ".join(f"{s} in {n} trading days" for s, n in wait[:3]) if wait else "None waiting"
+    if idea == "december":
+        y = today.year if today <= month(f"{today.year}-12-01")[-december.DAY] else today.year + 1
+        d = month(f"{y}-12-01")
+        return f"Picks after the close on {say(d[-december.DAY])}" + ("" if y == today.year else f", {y}")
+    m = month(today)
+    if len(m) >= monthend.LAST and today > m[-monthend.LAST]:
+        now_ = [p for p in book if p["idea"] == "monthend" and p["decided"] == str(m[-monthend.LAST].date())]
+        if now_ and today <= m[-1]:
+            p = now_[0]
+            return f"This month: {p['symbol']}, from {say(m[-monthend.LAST + 1])} to {say(m[-1])}" if p["symbol"] else "This month: too close to call, so nothing"
+        m = month(m[0] + pd.offsets.MonthBegin(1))
+    return f"Decides after the close on {say(m[-monthend.LAST])}"
+
+
+def main():
+    here = datetime.now(ZoneInfo("America/New_York"))
+    today = pd.Timestamp(here.date())
+    L.CACHE.mkdir(exist_ok=True)
+    state = json.loads(BOOK.read_text()) if BOOK.exists() else {"picks": [], "waiting": []}
+    book = state["picks"]
+    close = pd.concat({k: T.tiingo(k, os.environ["TIINGO_KEY"].strip(), str((today - pd.Timedelta(days=100)).date())) for k in ("spy", "tlt")}, axis=1).dropna()
+    month_end(book, close, today)
+    print("latest close from Tiingo:", close.index[-1].date(), "| month end:", [p for p in book if p["idea"] == "monthend"])
+
+    host, headers = sign_in(*keys())
+    names, form = hub.calendar("announcements"), forms()
+    when = pd.to_datetime(names.announced_date_et).dt.year
+    last = today + pd.Timedelta(days=here.hour >= 17)                                           # today's prices only once the day is over
+    for y in sorted({today.year, *(int(p["decided"][:4]) for p in book if p["idea"] in HOLD and not p.get("done"))}):
+        f = L.CACHE / f"prices-{y}.pkl"
+        f.unlink(missing_ok=True)
+        mine = set(names.symbol[when == y])
+        c, d = L.prices(y, sorted(mine | set(names.symbol[when == y - 1]) | set(form.index) | {s for p in book if p["idea"] in HOLD for s in [p["symbol"], *p["like"]]}), host, headers, last, (7, 31))
+        full = c.notna().sum(axis=1) > .5 * c.notna().sum(axis=1).max()
+        c, d = c[full], d[full]
+        print(y, c.shape, "latest close", c.index[-1].date(), flush=True)
+        if y == today.year or c.index[-1].year == y:
+            b = month(f"{y}-12-01")[-december.DAY]
+            if c.index[-1] == b:
+                ev, losers = december.signals(c[[s for s in c if s in mine]], y, b)
+                write_down(book, "december", c, d, ev[december.LEVELS[2]], losers)
+            write_down(book, "spinoffs", c, d, spinoffs.signals(c, y, form)["Split off"])
+            state["waiting"] = waiting(c, form)
+        follow([p for p in book if int(p["decided"][:4]) == y], c)
+    BOOK.write_text(json.dumps(state, separators=(",", ":")))
+    SHOWN.write_text(json.dumps(summary(book, state["waiting"], today), separators=(",", ":")))
+    print(SHOWN.read_text()[:3000])
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,25 @@
+name: watch
+on:
+  # Several times a day, because GitHub skips some. Running it twice changes nothing.
+  schedule: [{cron: "26 1 * * *"}, {cron: "26 10 * * *"}, {cron: "26 15 * * *"}, {cron: "56 22 * * *"}]
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: watch}
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      TIINGO_KEY: ${{ secrets.TIINGO_KEY }}
+      OMP_NUM_THREADS: 1
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v5
+        with: {ref: main}
+      - run: ./load.sh
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -q -r requirements.txt pyarrow
+      - run: python -m lab.watch && lab/save_watch.sh

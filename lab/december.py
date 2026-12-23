@@ -30,10 +30,10 @@ DOWN, SOME, HOLD, DAY = -0.30, -0.10, 20, 5
 LEVELS = ("Up for the year", "Down 10 to 30%", "Down 30% or more")
 
 
-def signals(close, year):
-    """({level: events}, names down 10% or more), decided on the fifth-last trading day of the year."""
+def signals(close, year, day=None):
+    """({level: events}, names down 10% or more), decided on the fifth-last trading day of the year, or on `day` if the year isn't over."""
     days = close.index[close.index.year == year]
-    day, past = days[-DAY], close.index[close.index.year < year]
+    day, past = day or days[-DAY], close.index[close.index.year < year]
     before = past[-1] if len(past) else days[0]                                                # Alpaca's prices begin on the first day of 2016
     c = close.ffill(limit=3)
     gain = (c.loc[day] / c.loc[before] - 1).dropna()

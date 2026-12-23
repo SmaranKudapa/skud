@@ -29,6 +29,12 @@ from .insiders import publish
 START, REACH, GAP, LAST = "2003-01-02", 8, 0.02, 6
 
 
+def choice(before, m):
+    """(which one did worse so far this month, how far apart they are) at the sixth-last close. before: the last close of the month before."""
+    gain = m / before - 1
+    return ("tlt" if gain["spy"] > gain["tlt"] else "spy"), float(abs(gain["spy"] - gain["tlt"]))
+
+
 def holding(close):
     """{name: days held} for each version. close: columns spy and tlt."""
     out = {k: pd.DataFrame(0.0, close.index, close.columns) for k in ("close", "stocks", "bonds", "all")}
@@ -36,10 +42,9 @@ def holding(close):
     for before, m in zip(months, months[1:-1]):                                                 # the newest month isn't over
         if len(m) < 15:
             continue
-        gain = m.iloc[-LAST] / before.iloc[-1] - 1
-        gap, worse = gain["spy"] - gain["tlt"], "tlt" if gain["spy"] > gain["tlt"] else "spy"
+        worse, gap = choice(before.iloc[-1], m.iloc[-LAST])
         held = m.index[-LAST + 2:]
-        for k in (["all", "stocks" if worse == "spy" else "bonds"] if abs(gap) >= GAP else ["close"]):
+        for k in (["all", "stocks" if worse == "spy" else "bonds"] if gap >= GAP else ["close"]):
             out[k].loc[held, worse] = 1
     return out
 

@@ -70,15 +70,35 @@ def signals(buys, need):
 
 # ---------- the test
 
-def trades(events, close, dollars, hold=HOLD, liquid=LIQUID, shun=None):
-    """Follows each signal and its lookalikes. shun: names that may not serve as lookalikes. Returns one row per trade: (first day, its daily returns, the lookalikes' daily average)."""
-    days, cols = close.index, {s: j for j, s in enumerate(close.columns)}
+def measures(close, dollars):
+    """What lookalikes are matched on: daily returns, 60-day return, jumpiness and usual trading volume."""
     P = close.to_numpy(float)
     R = np.full(P.shape, np.nan)
     R[1:] = np.clip(P[1:] / P[:-1] - 1, -0.5, 0.5)
-    logs = pd.DataFrame(np.log1p(np.where(np.isnan(R), np.nan, R)))
-    sixty, jumpy = logs.rolling(60, min_periods=55).sum().to_numpy(), logs.rolling(60, min_periods=55).std().to_numpy()
-    volume = dollars.rolling(60, min_periods=55).median().to_numpy()
+    logs = pd.DataFrame(np.log1p(R))
+    return (P, R, logs.rolling(60, min_periods=55).sum().to_numpy(), logs.rolling(60, min_periods=55).std().to_numpy(), dollars.rolling(60, min_periods=55).median().to_numpy())
+
+
+def lookalikes(m, t, j, liquid, shun=None):
+    """Columns of the stocks most like j at the close of day t. shun: True for columns that may not serve."""
+    P, _, sixty, jumpy, volume = m
+    ok = (volume[t] >= liquid) & np.isfinite(sixty[t]) & np.isfinite(jumpy[t]) & ~np.isnan(P[t])
+    X = np.column_stack([np.log(np.where(ok, volume[t], 1)), np.where(ok, sixty[t], 0), np.log(np.where(ok & (jumpy[t] > 0), jumpy[t], 1))])
+    X = (X - X[ok].mean(0)) / (X[ok].std(0) + 1e-12)
+    gap = np.where(ok, ((X - X[j]) ** 2).sum(1), np.inf)
+    gap[j] = np.inf
+    if shun is not None:
+        gap[shun] = np.inf
+    near = np.argsort(gap)[:LIKE]
+    return near[np.isfinite(gap[near])]
+
+
+def trades(events, close, dollars, hold=HOLD, liquid=LIQUID, shun=None):
+    """Follows each signal and its lookalikes. shun: names that may not serve as lookalikes. Returns one row per trade: (first day, its daily
+    returns, the lookalikes' daily average)."""
+    days, cols = close.index, {s: j for j, s in enumerate(close.columns)}
+    m = P, R, _, _, volume = measures(close, dollars)
+    avoid = None if shun is None else np.asarray(close.columns.isin(shun))
     out, no_price, thin = [], 0, 0
     for s, filed in zip(events.symbol, events.filed):
         t = days.searchsorted(filed, side="right") - 1                                 # last close on or before the filing day
@@ -89,15 +109,7 @@ def trades(events, close, dollars, hold=HOLD, liquid=LIQUID, shun=None):
         if not (volume[t, j] >= liquid):
             thin += 1
             continue
-        ok = (volume[t] >= liquid) & np.isfinite(sixty[t]) & np.isfinite(jumpy[t]) & ~np.isnan(P[t])
-        X = np.column_stack([np.log(np.where(ok, volume[t], 1)), np.where(ok, sixty[t], 0), np.log(np.where(ok & (jumpy[t] > 0), jumpy[t], 1))])
-        X = (X - X[ok].mean(0)) / (X[ok].std(0) + 1e-12)
-        gap = np.where(ok, ((X - X[j]) ** 2).sum(1), np.inf)
-        gap[j] = np.inf
-        if shun is not None:
-            gap[close.columns.isin(shun)] = np.inf
-        near = np.argsort(gap)[:LIKE]
-        near = near[np.isfinite(gap[near])]
+        near = lookalikes(m, t, j, liquid, avoid)
         a, b = t + 2, min(t + 2 + hold, len(days))                                     # bought at the close of t+1
         mine = R[a:b, j]
         alive = ~np.isnan(mine)
