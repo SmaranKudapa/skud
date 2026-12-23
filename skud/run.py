@@ -21,7 +21,7 @@ from .store import ROOT, Store, now
 ORDER = ["scout", "tester", "judge", "trader", "coach"]
 DOING = {"scout": "Thinking up strategies", "tester": "Backtesting {q} strategies", "judge": "Opening the sealed years", "trader": "Paper trading",
          "coach": "Reviewing results"}
-IDEAS = 60
+IDEAS = 200               # more than this mostly raises the luck bar. At 200, tests on empty markets let no more fakes through than 60 did
 PRICES = Path(tempfile.gettempdir()) / "skud-prices.pkl"      # one download shared by the five steps of a run, never saved to the repo
 
 

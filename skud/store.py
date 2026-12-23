@@ -20,6 +20,9 @@ def now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+FULL = 50_000_000            # bytes
+
+
 class Store:
     def __init__(self, root=ROOT / "data", page=ROOT / "site" / "data.json"):
         self.root, self.page = Path(root), Path(page)
@@ -30,12 +33,20 @@ class Store:
             self.state = {"format": FORMAT, "queue": [], "slots": {}, "gone": {}, "repairs": [], "agents": self.state.get("agents", {}),
                           "round": self.state.get("round", 0), "learning": {}, "prices": {}}
 
+    def files(self, name):
+        """name.jsonl, then name.2.jsonl and so on: GitHub refuses files over 100 MB, so a full one is followed by a new one."""
+        out = [self.root / f"{name}.jsonl"]
+        while (nxt := self.root / f"{name}.{len(out) + 1}.jsonl").exists():
+            out.append(nxt)
+        return [f for f in out if f.exists()]
+
     def read(self, name):
-        f = self.root / f"{name}.jsonl"
-        return [json.loads(x) for x in f.read_text().splitlines() if x.strip()] if f.exists() else []
+        return [json.loads(x) for f in self.files(name) for x in f.read_text().splitlines() if x.strip()]
 
     def add(self, name, rows):
-        with (self.root / f"{name}.jsonl").open("a") as f:
+        old = self.files(name)
+        full = old and old[-1].stat().st_size > FULL
+        with (self.root / f"{name}.{len(old) + 1}.jsonl" if full else old[-1] if old else self.root / f"{name}.jsonl").open("a") as f:
             for r in rows:
                 f.write(json.dumps(r, sort_keys=True, separators=(",", ":")) + "\n")
 
