@@ -1,9 +1,9 @@
 {
  "agents": {
   "judge": {
-   "doing": "Opening the sealed years",
-   "since": "2026-12-23T04:52:04Z",
-   "state": "working"
+   "at": "2026-12-23T04:52:06Z",
+   "last": "Nothing to judge",
+   "state": "idle"
   },
   "scout": {
    "at": "2026-12-23T04:52:01Z",
@@ -14,6 +14,11 @@
    "at": "2026-12-23T04:52:04Z",
    "last": "Tested 60, 0 passed",
    "state": "idle"
+  },
+  "trader": {
+   "doing": "Paper trading",
+   "since": "2026-12-23T04:52:06Z",
+   "state": "working"
   }
  },
  "format": 2,
