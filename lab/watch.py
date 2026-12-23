@@ -139,11 +139,11 @@ def plan(idea, book, wait, today):
         d = month(f"{y}-12-01")
         return f"Picks after the close on {say(d[-december.DAY])}" + ("" if y == today.year else f", {y}")
     m = month(today)
-    if len(m) >= monthend.LAST and today > m[-monthend.LAST]:
-        now_ = [p for p in book if p["idea"] == "monthend" and p["decided"] == str(m[-monthend.LAST].date())]
+    now_ = [p for p in book if p["idea"] == "monthend" and p["decided"] == str(m[-monthend.LAST].date())]
+    if today > m[-monthend.LAST] or now_:
         if now_ and today <= m[-1]:
             p = now_[0]
-            return f"This month: {p['symbol']}, from {say(m[-monthend.LAST + 1])} to {say(m[-1])}" if p["symbol"] else "This month: too close to call, so nothing"
+            return f"This month: {p['symbol']}, from {say(m[-monthend.LAST + 1])} to {say(m[-1])}" if p["symbol"] else "No pick this month: stocks and bonds are too close"
         m = month(m[0] + pd.offsets.MonthBegin(1))
     return f"Decides after the close on {say(m[-monthend.LAST])}"
 
