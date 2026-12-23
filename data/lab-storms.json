@@ -1,0 +1,65 @@
+{
+ "id": "storms",
+ "name": "Solar storms and gloomy investors",
+ "labels": [
+  "Weak storms",
+  "Real storms",
+  "Severe storms"
+ ],
+ "note": "What small companies did in the week after, compared with usual",
+ "at": "2026-12-23T22:38:39Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.05711223800736609
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.3506059339740911
+  },
+  {
+   "check": "spy",
+   "ok": false,
+   "got": 0.06974285051283058,
+   "need": 0.09532432746594077,
+   "how": null,
+   "mix_drop": -0.5609608987483832,
+   "spy_drop": -0.552011045721401
+  },
+  {
+   "check": "eras",
+   "ok": false,
+   "got": 2
+  }
+ ],
+ "stats": {
+  "yearly": 0.06974285051283058,
+  "sharpe": 0.4137648906016773,
+  "worst_drop": -0.5880775770061042
+ },
+ "spy": {
+  "yearly": 0.09532432746594077,
+  "sharpe": 0.5723114140580003,
+  "worst_drop": -0.552011045721401
+ },
+ "held": 0.8355511420059583,
+ "sealed": null,
+ "from": "2003-01-02",
+ "unit": "spells",
+ "levels": {
+  "weak": {
+   "n": 213,
+   "ahead": 0.0011726767889781954
+  },
+  "real": {
+   "n": 117,
+   "ahead": -0.0015824211321994158
+  },
+  "severe": {
+   "n": 43,
+   "ahead": -0.002937740640340781
+  }
+ }
+}
