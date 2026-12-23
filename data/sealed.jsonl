@@ -1,0 +1,1 @@
+{"at":"2026-12-23T03:24:10Z","check":{"check":"sealed","got":0.8533698952925876,"need":0.05,"ok":false,"stats":{"sharpe":0.2567040961013533,"worst_drop":-0.3829132135436216,"yearly":0.031650600439181},"yearly_2x":0.006502820889598748,"z":-1.0509964736814794},"id":"e45cf29911","market":"alpaca-etf-large","version":"checks-1"}
