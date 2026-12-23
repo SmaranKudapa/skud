@@ -1,0 +1,60 @@
+{
+ "id": "moon",
+ "name": "New moon, full moon",
+ "labels": [
+  "Around full moons",
+  "Around new moons"
+ ],
+ "note": "What SPY did in each half of the lunar month, compared with usual",
+ "at": "2026-12-23T22:39:00Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.005492519589926248
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.28193590320483974
+  },
+  {
+   "check": "spy",
+   "ok": false,
+   "got": 0.03081241189403694,
+   "need": 0.09532432746594077,
+   "how": null,
+   "mix_drop": -0.47164345653546824,
+   "spy_drop": -0.552011045721401
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 3
+  }
+ ],
+ "stats": {
+  "yearly": 0.03081241189403694,
+  "sharpe": 0.2990953615106011,
+  "worst_drop": -0.41194408221344925
+ },
+ "spy": {
+  "yearly": 0.09532432746594077,
+  "sharpe": 0.5723114140580003,
+  "worst_drop": -0.552011045721401
+ },
+ "held": 0.5016881827209533,
+ "sealed": null,
+ "from": "2003-01-02",
+ "unit": "moons",
+ "levels": {
+  "full": {
+   "n": 248,
+   "ahead": -0.0007007246807453212
+  },
+  "new": {
+   "n": 248,
+   "ahead": 0.0007007246807453244
+  }
+ }
+}
