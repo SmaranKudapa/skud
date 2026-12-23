@@ -98,8 +98,9 @@ def main():
     last = pd.Timestamp(datetime.now(timezone.utc).date())
     names = hub.calendar("announcements")[["cik", "announced_date_et", "symbol"]]
     names = names.assign(filed=pd.to_datetime(names.announced_date_et)).sort_values("filed")[["cik", "filed", "symbol"]]
-    vocab = json.loads(hub.grab("alea-institute/kl3m-004-128k-cased", "tokenizer.json", L.CACHE / "words.json").read_text())["model"]["vocab"]
-    words = np.zeros(max(vocab.values()) + 1000, bool)
+    vocab = json.loads(hub.grab("alea-institute/kl3m-004-128k-cased", "tokenizer.json", L.CACHE / "words.json").read_text())
+    vocab = vocab["model"]["vocab"] | {a["content"]: a["id"] for a in vocab.get("added_tokens", [])}
+    words = np.zeros(1 << 18, bool)
     for w, i in vocab.items():
         words[i] = any(c.isascii() and c.isalpha() for c in w)
     save = L.CACHE / "fingerprints.pkl"
