@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lab import attention as AT, crops, gas, get_filings as G, insiders as L, timing as T
+from lab import attention as AT, bettors, crops, gas, get_filings as G, insiders as L, surprise, timing as T, wording
 from skud import due
 
 
@@ -143,3 +143,51 @@ def test_cold_and_pale_are_judged_by_earlier_years_only():
     pics = {(str(p), y): {f"{y}-07-{d}": .8 + g.normal(0, .02) - (.2 if y == 2012 else 0) for d in ("11", "27")} for p in range(15) for y in range(2003, 2014)}
     pale = crops.paler(pics)
     assert pale.index[0].year == 2008 and pale["2012"].min() > 2 and pale["2011"].abs().max() < 1.5
+
+
+def bets_world(seed, edge=0.0):
+    g, days = np.random.default_rng(seed), pd.bdate_range("2004-01-01", "2026-06-30")
+    tuesdays, ranks, price = days[days.weekday == 1], {}, {}
+    for k, f in enumerate(["gld", "uso", "corn", "fxe", "fxy", "fxb"]):
+        net = np.zeros(len(tuesdays))
+        for i in range(1, len(net)):
+            net[i] = .9 * net[i - 1] + g.normal()
+        ranks[f] = bettors.lean([{"day": str(d.date()), "long": 500 + 20 * v, "short": 400, "all": 1000} for d, v in zip(tuesdays, net)])
+        r = g.normal(3e-4 * k, .006 + .003 * k, len(days)) + edge * T.position(ranks[f] >= bettors.TOP, days)
+        price[f] = pd.Series(np.cumprod(1 + r), days)
+    return ranks, pd.DataFrame(price), pd.Series(np.cumprod(1 + g.normal(3e-4, .01, len(days))), days)
+
+
+def test_following_bets_is_judged_fairly_and_reports_are_not_known_early():
+    p = [bettors.judge(*bets_world(s))["checks"][1]["got"] for s in range(24)]
+    assert .3 < np.mean(p) < .7 and sum(q <= .05 for q in p) <= 4
+    ranks, close, spy = bets_world(1, .002)
+    r = bettors.judge(ranks, close, spy)
+    seen = bettors.after(ranks, close)
+    assert r["checks"][1]["got"] < .002 and r["checks"][3]["ok"] and seen["Leaning up"]["ahead"] > .01 > seen["Leaning down"]["ahead"]
+    k = ranks["gld"].index
+    assert not len(k[(k > "2018-12-31") & (k < "2019-03-08")]) and set(k[k < "2013-01-01"].weekday) == {0}
+
+
+def test_surprises_need_good_numbers_and_a_jump_on_the_right_day():
+    days = pd.bdate_range("2018-01-01", periods=30)
+    close = pd.DataFrame({s: 100.0 for s in ("AAA", "BBB", "CCC")}, days)
+    close.loc[days[10]:, ["AAA", "CCC"]] = 106
+    e = pd.DataFrame({"symbol": ["AAA", "BBB", "CCC", "AAA", "GONE"], "filed": [days[10]] * 3 + [days[11], days[10]], "beat": [3, 3, 0, 3, 3.0]})
+    got = surprise.signals(e, close, pd.Series(0.0, days))
+    assert [len(got[k]) for k in surprise.LEVELS] == [4, 2, 1] and got["Both"].iloc[0].tolist()[:2] == ["AAA", days[10]]
+
+
+def test_reports_are_compared_by_their_words():
+    g, words = np.random.default_rng(0), np.ones(5000, bool)
+    words[4000:] = False                                                                        # numbers
+    a = g.integers(0, 4000, 30000)
+    new_numbers = np.insert(a, g.integers(0, 30000, 3000), g.integers(4000, 5000, 3000))
+    half = np.concatenate([a[:15000], g.integers(0, 4000, 15000)])
+    s = [wording.sketch(x, words) for x in (a, new_numbers, half)]
+    assert wording.alike(s[0], s[1]) == 1 and abs(wording.alike(s[0], s[2]) - 1 / 3) < .07 and wording.sketch(a[:100], words) is None
+    at = pd.Timestamp
+    p = wording.pairs([("1", at("2016-03-01"), s[0]), ("1", at("2017-03-01"), s[2]), ("1", at("2019-03-01"), s[0]), ("2", at("2017-03-01"), s[0])])
+    assert list(p.filed) == [at("2017-03-01")]
+    p = pd.DataFrame({"cik": "1", "symbol": "A", "filed": [at("2016-03-01")] * 5 + [at("2017-03-01")] * 3 + [at("2017-11-01")], "alike": [.1, .3, .5, .7, .9, .05, .5, .99, .99]})
+    assert [len(v) for v in wording.signals(p, 2017).values()] == [1, 1, 1]
