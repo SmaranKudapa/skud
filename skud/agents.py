@@ -153,6 +153,8 @@ def trader(st, m):
     cols, rows, new = list(m.prices.columns), [], set()
     for i, s in slots.items():
         W, mine = weights(by[i]["spec"], m), log.get(i, [])
+        if mine and mine[-1]["day"] not in days:            # prices are behind what is already written: wait
+            continue
         start = days.index(mine[-1]["day"]) + 1 if mine else days.index(s["start"])
         for t in range(start, len(days)):
             held, before = (_vec(mine, -2, cols), _vec(mine, -3, cols)) if mine else (np.zeros(len(cols)),) * 2

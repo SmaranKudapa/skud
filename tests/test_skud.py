@@ -187,6 +187,23 @@ def test_alpaca_pages_and_drops_the_unfinished_day(monkeypatch):
     assert len(calls) == 2 and m.prices.index[-1] == pd.Timestamp("2020-12-30")
 
 
+def test_rejected_keys_are_reported_without_being_shown(monkeypatch, capsys):
+    import urllib.error
+
+    def no(url, headers):
+        raise urllib.error.HTTPError(url, 401, "no", {}, None)
+    monkeypatch.setenv("ALPACA_KEY_ID", " PKabcdef1 ")
+    monkeypatch.setenv("ALPACA_SECRET_KEY", "supersecretvalue")
+    with pytest.raises(market.KeysRejected):
+        market.alpaca(["SPY"], no)
+    said = capsys.readouterr().out
+    assert "abcdef1" not in said and "supersecret" not in said
+    monkeypatch.setenv("ALPACA_KEY_ID", "supersecretvalue")
+    monkeypatch.setenv("ALPACA_SECRET_KEY", "PKabcdef1")
+    with pytest.raises(market.KeysRejected, match="swapped"):
+        market.alpaca(["SPY"], no)
+
+
 def test_no_code_can_place_an_order():
     src = "".join(p.read_text() for p in (run.ROOT / "skud").glob("*.py"))
     assert "/v2/orders" not in src and "api.alpaca.markets" not in src

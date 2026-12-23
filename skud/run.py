@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 
 from . import agents as A, checks, market, page
-from .store import ROOT, Store
+from .store import ROOT, Store, now
 
 ORDER = ["scout", "tester", "judge", "trader", "coach"]
 DOING = {"scout": "Thinking up strategies", "tester": "Backtesting {q} strategies", "judge": "Opening the sealed years", "trader": "Paper trading",
@@ -73,6 +73,16 @@ def prove(worlds=10, rounds=5, per=100, finds=20):
     print(json.dumps(out, indent=1))
 
 
+def stop(st):
+    for a in st.state["agents"].values():
+        if a.get("state") == "working":
+            a.update(state="stopped")
+    st.save()
+    d = json.loads(st.page.read_text()) if st.page.exists() else {"at": now(), "practice": False, "activity": [], "failed": {}, "strategies": []}
+    st.page.parent.mkdir(exist_ok=True)
+    st.page.write_text(json.dumps({**d, "agents": st.state["agents"]}, separators=(",", ":")))
+
+
 def main(args):
     practice = "--practice" in args
     what = [a for a in args if not a.startswith("--")]
@@ -82,15 +92,14 @@ def main(args):
         return prove()
     st = Store()
     if what[0] == "stopped":
-        for a in st.state["agents"].values():
-            if a.get("state") == "working":
-                a.update(state="stopped")
-        st.save()
-        if st.page.exists():
-            d = json.loads(st.page.read_text())
-            st.page.write_text(json.dumps({**d, "agents": st.state["agents"]}, separators=(",", ":")))
-        return
-    m = prices(practice)
+        return stop(st)
+    try:
+        m = prices(practice)
+    except market.KeysRejected as e:
+        who = what[0] if what[0] in ORDER else "scout"
+        st.state["agents"][who] = {"state": "stopped", "doing": str(e), "since": now()}
+        stop(st)
+        raise SystemExit(str(e))
     for who in ORDER if what[0] == "all" else what:
         print(f"{who}: {turn(st, m, who)}", flush=True)
     page.build(st, m)

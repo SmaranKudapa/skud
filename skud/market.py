@@ -7,6 +7,7 @@ alpaca()     split and dividend adjusted closes since 2016 from Alpaca's free pl
 """
 import json
 import os
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -71,10 +72,16 @@ def _get(url, headers):
         return json.load(f)
 
 
+class KeysRejected(Exception):
+    """Says what looks wrong without ever showing a key."""
+
+
 def alpaca(symbols=None, get=_get, now=None):
-    key, secret = os.environ.get("ALPACA_KEY_ID"), os.environ.get("ALPACA_SECRET_KEY")
+    key, secret = ((os.environ.get(k) or "").strip().strip("\"'") for k in ("ALPACA_KEY_ID", "ALPACA_SECRET_KEY"))
     if not key or not secret:
-        raise SystemExit("Set ALPACA_KEY_ID and ALPACA_SECRET_KEY (a paper account's keys are enough).")
+        raise KeysRejected("Alpaca keys missing")
+    if secret.startswith(("PK", "AK")) and not key.startswith(("PK", "AK")):
+        raise KeysRejected("Alpaca keys swapped")
     kind = {s: i for i, g in enumerate((ETFS, BONDS, GOODS, STOCKS)) for s in g}
     symbols = symbols or list(kind)
     now = now or datetime.now(timezone.utc)
@@ -83,7 +90,13 @@ def alpaca(symbols=None, get=_get, now=None):
     rows, token = {}, None
     while True:
         url = "https://data.alpaca.markets/v2/stocks/bars?" + urllib.parse.urlencode({**q, **({"page_token": token} if token else {})})
-        page = get(url, {"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret})
+        try:
+            page = get(url, {"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret})
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403):
+                print(f"Alpaca answered {e.code}. Key ID starts like one: {key.startswith(('PK', 'AK'))}. Longer secret than ID: {len(secret) > len(key)}.")
+                raise KeysRejected("Alpaca rejected the keys") from None
+            raise
         for s, bars in (page.get("bars") or {}).items():
             rows.setdefault(s, {}).update({b["t"][:10]: b["c"] for b in bars})
         token = page.get("next_page_token")
