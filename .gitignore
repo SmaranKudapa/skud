@@ -12,3 +12,5 @@ site/live.json
 
 # licensed prices never go in the repo
 cache/
+cache-lab/
+site/lab.json

@@ -1,12 +1,22 @@
 name: run
 on:
-  push: {branches: [main], paths-ignore: ["data/**", "site/**", "README.md"]}
-  schedule: [{cron: "17 1,7,13,22 * * *"}]     # 22:17 UTC is after the US close all year. The dashboard lists the same hours.
+  push: {branches: [main], paths-ignore: ["data/**", "site/**", "lab/**", ".github/workflows/lab.yml", "README.md"]}
+  schedule: [{cron: "17 * * * *"}, {cron: "41 * * * *"}]     # GitHub skips and delays these, so it is asked often and skud/due.py decides
   workflow_dispatch:
 permissions: {contents: write, actions: read}
 concurrency: {group: run}
 jobs:
+  due:
+    runs-on: ubuntu-latest
+    outputs: {go: "${{ steps.due.outputs.go }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {ref: main}
+      - run: ./load.sh
+      - {id: due, run: python3 -m skud.due}
   run:
+    needs: due
+    if: needs.due.outputs.go == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
