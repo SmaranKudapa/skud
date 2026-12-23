@@ -96,6 +96,12 @@ def build(st, m):
                   "held": mine[-2]["w"] if len(mine) > 1 else {}, "next": mine[-1]["w"] if mine else {},
                   "days": [[q["day"], q["r"], q["b"], q["s"], q["spy"] or 0] for q in mine][-250:]}
         out.append(o)
+    same = [o["name"] for o in out]
+    for o in out:                                          # two strategies can share a name and differ only in when they buy or sell
+        if same.count(o["name"]) > 1:
+            q = next(r["spec"] for r in past if r["id"] == o["id"])
+            o["name"] += ", " + {"none": "any market", "above_average": "rising names", "market_above_average": "rising market", "market_buffer": "clear uptrend",
+                                 "calm_market": "calm market", "month_turn": "month start"}[q["filter"]["kind"]] + ("" if q["exit"]["kind"] == "none" else ", sells early")
     busy, queue = {k for k, v in st.state["agents"].items() if v.get("state") == "working"}, st.state["queue"]
     last = [r for r in past if r["round"] == past[-1]["round"]] if past else []
 
