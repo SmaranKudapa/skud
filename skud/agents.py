@@ -1,24 +1,32 @@
 """Five agents, always in this order. Each reads the files, does one job and writes down what it did.
 
-  scout   thinks up strategies: some random, some leaning on what has worked, some bred from strong ones
-  tester  backtests them and runs the four research checks
+  scout   thinks up strategies, on four separate islands that search in their own way
+  tester  backtests them, runs the research checks, and measures why each failure failed
   judge   opens the sealed years for the best new one in each family
-  trader  paper trades the best strategies, one decision per trading day
-  coach   retires paper strategies that broke, and works out where Scout should look next
+  trader  paper trades the best strategies, one decision per trading day, benched ones included
+  coach   benches what slips, brings back what recovers, and learns which fix cures which failure
 
-What the coach learns comes only from research years and paper results. Sealed results never steer the search.
+How it learns. Every failure has a measured cause, every cause has a list of possible fixes, and each fix is tried on real failures and
+scored: did the fixed copy do better than the original? Fixes that work get used more. A quarter of all ideas stay purely random, as a
+control group, because published tests found that "self-improving" searches often don't beat plain ones. If the learned ideas stop
+beating the random ones, the random share goes up.
+
+What the coach learns comes only from research years and paper results. Sealed results never steer the search: a strategy bred from one
+whose family has been opened can only earn "good" by proving itself on paper.
 """
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
 from . import checks, engine as E
-from .strategy import GRID, KNOWN, check, child, family, name, random_spec, sid, weights
+from .strategy import CURES, FIXES, GRID, KNOWN, check, cross, family, fix, name, random_spec, sid, weights
 from .store import now
 
-SLOTS = 12                 # paper strategies running at once
-CASH = 10_000              # pretend dollars each
-MIN_DAYS = 40              # paper days before being slow can retire a strategy
+ISLANDS = {"trend": ["momentum", "smooth", "residual", "breakout", "above_average"], "rebound": ["reversal", "oversold"],
+           "steady": ["calm", "residual", "smooth"], "wild": list(GRID)}
+LIVE, BENCH, PER_ISLAND = 12, 12, 5
+HAIRCUT = 0.74             # published strategies made 26% less once they left the years they were found in (McLean and Pontiff, 2016)
+MIN_DAYS, BACK_DAYS, BENCH_DAYS, PROOF_DAYS, PROOF = 20, 15, 120, 60, 0.002
 _m = None
 
 
@@ -43,7 +51,7 @@ def far(r):
 
 
 def z_of(r):
-    return r["checks"][1]["z"] if len(r["checks"]) > 1 else -9.0
+    return r["checks"][1]["z"] if len(r["checks"]) > 1 else -1.0
 
 
 def history(st, m):
@@ -54,38 +62,136 @@ def looks(st, m):
     return {r["id"]: r for r in st.read("sealed") if r["market"] == m.name and r["version"] == checks.VERSION}
 
 
+def paper_log(st):
+    log = {}
+    for r in st.read("paper"):
+        log.setdefault(r["id"], []).append(r)
+    return log
+
+
+def is_good(i, seen, slots):
+    return bool(i in seen and seen[i]["check"]["ok"]) or bool(slots.get(i, {}).get("proved"))
+
+
+# ------------------------------------------------------------------------------------------------ what has been learned
+def lessons(past):
+    """Worked out from the files each time, so it can always be checked: how often each fix helped, and which signals do best."""
+    by, fixes, kinds = {r["id"]: r for r in past}, {}, {}
+    for r in past:
+        p = by.get(r.get("parent"))
+        if r["from"] == "fixed" and p:
+            better = far(r) > far(p) or z_of(r) > z_of(p) + 0.25
+            t = fixes.setdefault(f"{r['cured']}|{r['fix']}", [0, 0])
+            t[0] += 1
+            t[1] += better
+        if r["from"] in ("random", "leaning"):
+            t = kinds.setdefault(r["spec"]["signal"]["kind"], [0, 0])
+            t[0] += 1
+            t[1] += z_of(r) > 1.64
+    return {"fixes": fixes, "kinds": kinds}
+
+
+def learning(past, recent=1500):
+    """Learned ideas against the random control group, most recent first."""
+    past = past[-recent:]
+    out = {}
+    for label, group in (("learned", ("fixed", "crossed", "leaning")), ("random", ("random",))):
+        mine = [r for r in past if r["from"] in group]
+        out[label] = [len(mine), round(sum(z_of(r) > 1.64 for r in mine) / len(mine), 4) if mine else 0]
+    enough = out["learned"][0] >= 150 and out["random"][0] >= 50
+    out["random_share"] = 0.5 if enough and out["learned"][1] <= out["random"][1] else 0.25
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ scout
+def _best_per_family(rows):
+    best = {}
+    for r in rows:
+        f = family(r["spec"])
+        if f not in best or (far(r), z_of(r)) > (far(best[f]), z_of(best[f])):
+            best[f] = r
+    return sorted(best.values(), key=lambda r: (far(r), z_of(r)), reverse=True)
+
+
+def _choose_fix(cause, learned, g):
+    """Thompson sampling: usually the fix with the best record, sometimes one that hasn't had a fair go."""
+    options = [h for h in CURES[cause]]
+    draw = lambda h: g.beta(1 + learned.get(f"{cause}|{h}", [0, 0])[1], 1 + learned.get(f"{cause}|{h}", [0, 0])[0] - learned.get(f"{cause}|{h}", [0, 0])[1])
+    return sorted(options, key=draw, reverse=True)
+
+
 def scout(st, m, count):
-    g = np.random.default_rng([st.state["round"], 17])
-    past = history(st, m)
-    have = {r["id"] for r in past} | {i["id"] for i in st.state["queue"]}
-    opened = {family(r["spec"]) for r in past if r["id"] in looks(st, m)}
-    strong = sorted((r for r in past if far(r) >= 1 and z_of(r) > 1 and family(r["spec"]) not in opened), key=z_of, reverse=True)[:30]
-    lean, kinds = st.state["lessons"].get("lean", {}), list(GRID)
-    p = np.array([lean.get(k, 1.0) for k in kinds])
-    p = p / p.sum()
-    fresh = [{"spec": k["spec"], "name": k["name"], "from": "published"} for k in KNOWN] if not past else []
-    out = [{**f, "id": sid(f["spec"])} for f in fresh]
-    have |= {o["id"] for o in out}
-    made, tries = {"bred": 0, "leaning": 0, "random": 0}, 0
-    while len(out) < count and tries < count * 100:
-        tries += 1
-        roll = g.random()
-        if strong and roll < 0.4:
-            how, parent = "bred", strong[int(g.integers(len(strong)))]
-            s = child(parent["spec"], g)
-        else:
-            how, parent = ("leaning", None) if lean and roll < 0.7 else ("random", None)
-            s = random_spec(g, kinds[int(g.choice(len(kinds), p=p))] if how == "leaning" else None)
-        i = sid(check(s))
-        if i not in have:
-            have.add(i)
-            made[how] += 1
-            out.append({"id": i, "spec": s, "name": name(s), "from": how, **({"parent": parent["id"]} if parent else {})})
+    g = np.random.default_rng([st.state["round"], 29])
+    past, seen = history(st, m), looks(st, m)
+    by, known = {r["id"]: r for r in past}, lessons(past)
+    have = set(by) | {q["id"] for q in st.state["queue"]}
+    opened = {family(r["spec"]) for r in past if r["id"] in seen}
+    share, out = learning(past)["random_share"], []
+
+    def put(spec, how, island, **more):
+        i = sid(check(spec))
+        if i in have:
+            return False
+        have.add(i)
+        out.append({"id": i, "spec": spec, "name": more.pop("name", None) or name(spec), "from": how, "island": island, **more})
+        return True
+    if not past:
+        for k in KNOWN:
+            put(k["spec"], "published", k["island"], name=k["name"])
+    # Paper failures come first: these are lessons from days nobody had seen.
+    for job in st.state["repairs"]:
+        p = by.get(job["id"])
+        made = 0
+        for how in _choose_fix(job["cause"], known["fixes"], g) if p else []:
+            s = fix(p["spec"], how, g)
+            if s and made < 3:
+                made += put(s, "fixed", p["island"], parent=p["id"], fix=how, cured=job["cause"],
+                            **({"paper_only": True} if family(p["spec"]) in opened or p.get("paper_only") else {}))
+    st.state["repairs"] = []
+    # Islands that find more get somewhat more room. None gets less than half a fair share.
+    rate = {k: (1 + sum(z_of(r) > 1.64 for r in past if r["island"] == k)) / (12 + sum(r["island"] == k for r in past)) for k in ISLANDS}
+    size = {k: 0.5 / len(ISLANDS) + 0.5 * rate[k] / sum(rate.values()) for k in ISLANDS}
+    pools = {}
+    for k in ISLANDS:
+        ok = [r for r in past if r["island"] == k and family(r["spec"]) not in opened and not r.get("paper_only")]
+        pools[k] = ([r for r in _best_per_family(ok) if z_of(r) > 0.8][:15], [r for r in ok if r["cause"] in ("costs", "too few trades") and r["stats"]["yearly"] > 0][-40:])
+    everyone = [r for k in ISLANDS for r in pools[k][0][:5]]
+    start = len(out)
+    for k, kinds in ISLANDS.items():
+        want, tries = round((count - start) * size[k]), 0
+        w = np.array([(1 + known["kinds"].get(x, [0, 0])[1]) / (15 + known["kinds"].get(x, [0, 0])[0]) for x in kinds])
+        strong, near = pools[k]
+        made = 0
+        while made < want and tries < want * 60:
+            tries += 1
+            roll = g.random()
+            if roll < share or not past:
+                made += put(random_spec(g, kinds), "random", k)
+            elif roll < share + 0.2:
+                made += put(random_spec(g, [kinds[int(g.choice(len(kinds), p=w / w.sum()))]]), "leaning", k)
+            elif roll < share + (0.4 if k == "wild" else 0.3) and len(everyone) > 1:
+                a = (everyone if k == "wild" or not strong else strong)[int(g.integers(len(everyone if k == "wild" or not strong else strong)))]
+                b = everyone[int(g.integers(len(everyone)))]
+                if a["id"] != b["id"]:
+                    made += put(cross(a["spec"], b["spec"], g), "crossed", k, parent=a["id"], other=b["id"])
+            else:
+                pool = near if near and (not strong or g.random() < 0.25) else strong
+                if not pool:
+                    continue
+                p = pool[int(g.integers(len(pool)))]
+                cause = p["cause"] if p["cause"] in CURES else p["checks"][1].get("mood", "luck") if len(p["checks"]) > 1 and g.random() < 0.5 else "luck"
+                for how in _choose_fix(cause, known["fixes"], g):
+                    s = fix(p["spec"], how, g)
+                    if s and sid(s) not in have:
+                        made += put(s, "fixed", k, parent=p["id"], fix=how, cured=cause)
+                        break
     st.state["queue"] += out
     st.state["round"] += 1
-    return f"{len(out)} ideas" + (f", {made['bred']} bred" if made["bred"] else "")
+    n = sum(o["from"] == "fixed" for o in out)
+    return f"{len(out)} ideas" + (f", {n} repairing failures" if n else "")
 
 
+# ------------------------------------------------------------------------------------------------ tester and judge
 def tester(st, m, workers=2):
     seen = {r["id"] for r in history(st, m)}
     todo = [q for q in st.state["queue"] if q["id"] not in seen]
@@ -98,80 +204,71 @@ def tester(st, m, workers=2):
     else:
         _init(r)
         done = [_research(j) for j in jobs]
-    st.add("attempts", [{**q, **d, "market": m.name, "version": checks.VERSION, "attempts": total, "at": now()} for q, d in zip(todo, done)])
+    st.add("attempts", [{**q, **d, "market": m.name, "version": checks.VERSION, "attempts": total, "round": st.state["round"], "at": now()} for q, d in zip(todo, done)])
     st.state["queue"] = []
-    return f"Tested {len(todo)}, {sum(far(d) == 4 for d in done)} passed"
+    return f"Tested {len(todo)}, {sum(far(d) == checks.RESEARCH for d in done)} passed"
 
 
 def judge(st, m):
     past, seen = history(st, m), looks(st, m)
     opened = {family(r["spec"]) for r in past if r["id"] in seen}
-    best = {}
-    for r in past:
-        f = family(r["spec"])
-        if far(r) == 4 and f not in opened and (f not in best or z_of(r) > z_of(best[f])):
-            best[f] = r
-    rows = []
-    for r in best.values():
-        c, _ = checks.sealed(r["spec"], m, seed_of(r["id"]) + 1)
-        rows.append({"id": r["id"], "check": c, "market": m.name, "version": checks.VERSION, "at": now()})
+    todo = [r for r in _best_per_family(r for r in past if far(r) == checks.RESEARCH and not r.get("paper_only")) if family(r["spec"]) not in opened]
+    rows = [{"id": r["id"], "check": checks.sealed(r["spec"], m, seed_of(r["id"]) + 1), "market": m.name, "version": checks.VERSION, "at": now()} for r in todo]
     st.add("sealed", rows)
-    good = sum(r["check"]["ok"] for r in rows)
-    return f"Judged {len(rows)}, {good} passed" if rows else "Nothing to judge"
+    return f"Judged {len(rows)}, {sum(r['check']['ok'] for r in rows)} passed" if rows else "Nothing to judge"
 
 
-def _rank(r, seen):
-    s = seen.get(r["id"])
-    return (bool(s and s["check"]["ok"]), far(r), z_of(r))
+# ------------------------------------------------------------------------------------------------ trader
+def _rank(r, seen, slots):
+    return (is_good(r["id"], seen, slots), far(r), z_of(r))
 
 
 def trader(st, m):
     past, seen = history(st, m), looks(st, m)
     by, days = {r["id"]: r for r in past}, [str(d.date()) for d in m.prices.index]
-    slots, retired, today = st.state["slots"], st.state["retired"], days[-1]
+    slots, gone, today, added = st.state["slots"], st.state["gone"], days[-1], 0
+    live = lambda: [i for i in slots if slots[i]["state"] == "live"]
     # A sealed fail sits out, unless it was still ahead of the average random pick there.
-    ok = [r for r in past if r["id"] not in slots and r["id"] not in retired and far(r) >= 1 and z_of(r) > 1
+    ok = [r for r in past if r["id"] not in slots and r["id"] not in gone and far(r) >= 1 and z_of(r) > 1
           and (r["id"] not in seen or seen[r["id"]]["check"]["ok"] or seen[r["id"]]["check"]["z"] > 0)]
-    fams, added = {family(by[i]["spec"]) for i in slots if i in by}, 0
-    for r in sorted(ok, key=lambda r: _rank(r, seen), reverse=True):
-        good = bool(r["id"] in seen and seen[r["id"]]["check"]["ok"])
-        weak = [i for i in slots if not (i in seen and seen[i]["check"]["ok"])]
-        twins = [i for i in weak if family(by[i]["spec"]) == family(r["spec"])]
-        if family(r["spec"]) in fams or len(slots) >= SLOTS:
-            pool = twins if family(r["spec"]) in fams else weak
-            if not good or not pool:                      # only a strategy that passed everything may push another out
+    for r in sorted(ok, key=lambda r: _rank(r, seen, slots), reverse=True):
+        now_, fam = live(), family(r["spec"])
+        twins = [i for i in slots if family(by[i]["spec"]) == fam]
+        crowd = sum(by[i]["island"] == r["island"] for i in now_) >= PER_ISLAND
+        if twins or len(now_) >= LIVE or crowd:
+            pool = [i for i in (twins or [i for i in now_ if not crowd or by[i]["island"] == r["island"]]) if not is_good(i, seen, slots)]
+            if not is_good(r["id"], seen, slots) or not pool or len(twins) > len(pool):   # only a proven one may push another out
                 continue
-            out = min(pool, key=lambda i: _rank(by[i], seen))
-            retired[out] = {"why": "made room", "at": today}
-            del slots[out]
-        slots[r["id"]] = {"start": today}
-        fams.add(family(r["spec"]))
+            out = min(pool, key=lambda i: _rank(by[i], seen, slots))
+            if twins:
+                gone[out] = {"why": "made room", "at": today}
+                del slots[out]
+            else:
+                slots[out].update(state="bench", since=today, why="made room")
+        slots[r["id"]] = {"start": today, "state": "live", "since": today, "returns": 0}
         added += 1
-    log = {}
-    for r in st.read("paper"):
-        log.setdefault(r["id"], []).append(r)
-    cols, rows, new = list(m.prices.columns), [], set()
+    log, cols, rows = paper_log(st), list(m.prices.columns), []
     for i, s in slots.items():
         W, mine = weights(by[i]["spec"], m), log.get(i, [])
         if mine and mine[-1]["day"] not in days:            # prices are behind what is already written: wait
             continue
         start = days.index(mine[-1]["day"]) + 1 if mine else days.index(s["start"])
         for t in range(start, len(days)):
+            # Two rows back is what was decided two trading days ago, bought a day later and held today.
             held, before = (_vec(mine, -2, cols), _vec(mine, -3, cols)) if mine else (np.zeros(len(cols)),) * 2
-            r = float(held @ m.returns[t] - np.abs(held - before).sum() * E.COST)
-            w = {cols[j]: round(float(W[t, j]), 5) for j in np.flatnonzero(W[t])}
-            row = {"id": i, "day": days[t], "w": w, "r": round(r, 7), "spy": round(float(m.returns[t, cols.index("SPY")]), 7) if "SPY" in cols else None,
-                   "late": t < len(days) - 1, "at": now()}
+            d = held - before
+            row = {"id": i, "day": days[t], "w": {cols[j]: round(float(W[t, j]), 5) for j in np.flatnonzero(W[t])},
+                   "r": round(float(held @ m.returns[t] - np.abs(d).sum() * E.COST), 7), "b": int((d > 1e-6).sum()), "s": int((d < -1e-6).sum()),
+                   "spy": round(float(m.returns[t, cols.index("SPY")]), 7) if "SPY" in cols else None, "late": t < len(days) - 1, "state": s["state"], "at": now()}
             mine.append(row)
             rows.append(row)
-            new.add(days[t])
     st.add("paper", rows)
-    did = f"{len(slots)} on paper" if new else "Waiting for new prices"
+    n, b = len(live()), len(slots) - len(live())
+    did = f"{n} on paper" + (f", {b} on the bench" if b else "") if rows else "Waiting for new prices"
     return did + (f", {added} started" if added else "")
 
 
 def _vec(rows, k, cols):
-    """Weights decided k rows back. On the row being written, -2 is two trading days ago: decided, then bought a day later."""
     v = np.zeros(len(cols))
     if len(rows) >= -k:
         for s, w in rows[k]["w"].items():
@@ -180,39 +277,90 @@ def _vec(rows, k, cols):
     return v
 
 
+# ------------------------------------------------------------------------------------------------ coach
+def small_account(rows):
+    """Paper returns with penny fees, at the small account size every strategy must survive."""
+    return np.array([r["r"] - (r["b"] * E.BUY_FEE + r["s"] * E.SELL_FEE) / E.SMALL for r in rows])
+
+
+def health(rows, r):
+    """How paper is going against a realistic version of the backtest. Returns (word, score, worst drop so far)."""
+    x = small_account(rows)
+    want = r["stats"]["yearly"] / E.YEAR * HAIRCUT
+    sd = max(r["sd"], 0.002)
+    z = float((x.mean() - want) / (sd / len(x) ** 0.5)) if len(x) else 0.0
+    fell = E.stats(x)["worst_drop"] if len(x) else 0.0
+    limit = min(-0.05, 1.25 * r["stats"]["worst_drop"])
+    word = "new" if len(x) < MIN_DAYS and fell > limit else "broken" if fell <= limit or z < -2 else "slipping" if z < -1 else "ahead" if z > 1 else "on track"
+    return word, z, fell
+
+
+def autopsy(rows, m):
+    """Why a paper strategy slipped: fees, a falling market, a wild one, or the pattern itself fading."""
+    days = m.prices.index.searchsorted([np.datetime64(r["day"]) for r in rows])
+    days = days[days < len(m.returns)]
+    day = m.returns.mean(1)
+    raw, net = float(np.sum([r["r"] for r in rows])), float(small_account(rows).sum())
+    if raw > 0 >= net or (net < 0 and (raw - net) > 0.5 * abs(net)):
+        return "costs"
+    if float(np.prod(1 + day[days]) - 1) < -0.03:
+        return "falling market"
+    if day[days].std() > 1.3 * np.median(np.abs(day)) * 1.4826:
+        return "wild market"
+    return "faded"
+
+
 def coach(st, m):
-    past = history(st, m)
-    by, log = {r["id"]: r for r in past}, {}
-    for r in st.read("paper"):
-        log.setdefault(r["id"], []).append(r)
-    slots, dropped = st.state["slots"], []
+    past, seen, log = history(st, m), looks(st, m), paper_log(st)
+    by, slots, gone, notes, said = {r["id"]: r for r in past}, st.state["slots"], st.state["gone"], [], []
+    note = lambda i, what: notes.append({"id": i, "name": by[i]["name"], "what": what, "at": now()})
     for i in list(slots):
-        x = np.array([r["r"] for r in log.get(i, [])])
-        if i not in by or len(x) < 3:
-            continue
-        s = by[i]["stats"]
-        fell, limit = E.stats(x)["worst_drop"], min(-0.05, 1.25 * s["worst_drop"])
-        day_mean, day_sd = s["yearly"] / E.YEAR, max(s["yearly"] / max(s["sharpe"], 0.05), 0.01) / E.YEAR ** 0.5
-        slow = len(x) >= MIN_DAYS and (x.mean() - day_mean) / (day_sd / len(x) ** 0.5) < -2
-        if fell < limit or slow:
-            st.state["retired"][i] = {"why": "fell too far" if fell < limit else "slower than its backtest", "at": log[i][-1]["day"]}
-            dropped.append(i)
+        if i not in by:
             del slots[i]
-    lean, broke = {}, {}
-    for i, r in st.state["retired"].items():
-        if i in by and r["why"] != "made room":
-            k = by[i]["spec"]["signal"]["kind"]
-            broke[k] = broke.get(k, 0) + 1
-    for k in GRID:
-        mine = [r for r in past if r["spec"]["signal"]["kind"] == k and r["from"] != "bred"]
-        hit = sum(far(r) >= 2 or z_of(r) > 2 for r in mine)
-        lean[k] = round((hit + 1) / (len(mine) + 20) * 0.5 ** broke.get(k, 0), 4)
-    st.state["lessons"] = {"lean": lean}
-    if dropped:
-        return f"Retired {len(dropped)}: " + ", ".join(f"{by[i]['name']} ({st.state['retired'][i]['why']})" for i in dropped[:3])
-    top = max(lean, key=lean.get)
-    return f"Leaning towards {LABEL[top]}"
-
-
-LABEL = {"momentum": "risers", "reversal": "fallers", "oversold": "oversold names", "breakout": "names near highs", "calm": "calm names",
-         "above_average": "trends"}
+            continue
+        s, rows = slots[i], log.get(i, [])
+        since = [r for r in rows if r["day"] > s["since"]]
+        if s["state"] == "live":
+            word, z, _ = health(since if s["returns"] else rows, by[i])
+            s["health"] = word
+            if word == "broken":
+                cause = autopsy(rows[-60:], m)
+                s.update(state="bench", since=rows[-1]["day"], why=cause, proved=False)
+                st.state["repairs"].append({"id": i, "cause": cause})
+                said.append(f"Benched {by[i]['name']}: {cause}")
+                note(i, f"Benched. Cause: {cause}. Trying up to 3 repaired copies.")
+            elif not is_good(i, seen, slots) and z > 0 and len(rows) // PROOF_DAYS > s.get("exam", 0):
+                s["exam"] = len(rows) // PROOF_DAYS          # an exam every 60 days, not every day: daily exams hand luck too many tries
+                W, cols, days = np.zeros(m.prices.shape), list(m.prices.columns), [str(d.date()) for d in m.prices.index]
+                for r in rows:
+                    if r["day"] in days:
+                        W[days.index(r["day"])] = _vec([r], -1, cols)
+                a = days.index(rows[0]["day"])
+                p = E.names_only(W[a:], m.returns[a:], m.groups, 2000, seed_of(i))
+                if p <= PROOF and small_account(rows).sum() > max(0, sum(r["spy"] or 0 for r in rows[1:])):
+                    s["proved"] = True
+                    said.append(f"{by[i]['name']} proved itself on paper")
+                    note(i, f"Proved itself: {len(rows)} paper days, ahead of SPY and 99.8% of random picks.")
+        else:
+            x = small_account(since)
+            if len(x) >= BACK_DAYS and x.sum() > 0 and x.mean() >= 0.5 * by[i]["stats"]["yearly"] / E.YEAR and sum(v["state"] == "live" for v in slots.values()) < LIVE:
+                s.update(state="live", since=rows[-1]["day"], returns=s["returns"] + 1, why=None, health="new")
+                said.append(f"{by[i]['name']} is back")
+                note(i, f"Back from the bench after {len(x)} days: it recovered.")
+            elif len(x) >= BENCH_DAYS:
+                gone[i] = {"why": s["why"], "at": rows[-1]["day"]}
+                del slots[i]
+                note(i, f"Let go after {len(x)} days on the bench without recovering. Its repairs live on.")
+    bench = sorted((i for i in slots if slots[i]["state"] == "bench"), key=lambda i: _rank(by[i], seen, slots))
+    for i in bench[:max(0, len(bench) - BENCH)]:
+        gone[i] = {"why": slots[i]["why"], "at": slots[i]["since"]}
+        del slots[i]
+    st.add("lessons", notes)
+    st.state["learning"] = learning(past)
+    if said:
+        return "; ".join(said[:3])
+    best = sorted(((v[1] / v[0], v[0], k) for k, v in lessons(past)["fixes"].items() if v[0] >= 8), reverse=True)
+    if best:
+        cause, how = best[0][2].split("|")
+        return f"Best fix for “{cause}”: {how} ({best[0][0]:.0%})"
+    return "Not enough results to learn from yet"

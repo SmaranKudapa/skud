@@ -5,14 +5,15 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from skud import agents as A, checks, engine as E, market, page, run
+from skud import agents as A, alpaca, checks, engine as E, health, market, page, run, tick
 from skud.store import Store
-from skud.strategy import KNOWN, check, child, family, random_spec, sid, weights
+from skud.strategy import CURES, FALL, FIXES, GRID, KNOWN, check, cross, exits_for, family, fix, random_spec, sid, weights
 
 M = market.synthetic(1, days=1500, names=10)
-SPECS = [k["spec"] for k in KNOWN] + [random_spec(np.random.default_rng(i)) for i in range(60)]
-EASY = {"signal": {"kind": "momentum", "n": 60, "skip": 0, "min": None}, "filter": {"kind": "none", "n": 0},
-        "exit": {"kind": "none", "pct": 0}, "hold": 5, "top": 5, "size": "equal"}
+SPECS = [k["spec"] for k in KNOWN] + [random_spec(np.random.default_rng(i)) for i in range(120)]
+EASY = {"signal": {"kind": "momentum", "n": 60, "skip": 0, "min": None, "blend": False}, "filter": {"kind": "none", "n": 0},
+        "exit": {"kind": "none", "x": 0}, "hold": 5, "top": 5, "size": "equal"}
+ISLAND = {"island": "trend", "round": 1, "attempts": 1, "at": "2020-01-01T"}
 
 
 def cut(m, n):
@@ -21,6 +22,13 @@ def cut(m, n):
 
 def store(tmp_path):
     return Store(tmp_path, tmp_path / "page.json")
+
+
+def fake(s, m, z=4.0, n=checks.RESEARCH, **more):
+    """A strategy that has passed n research checks, without the wait."""
+    c = [{"check": k, "ok": i < n, "z": z} for i, k in enumerate(checks.ORDER[:min(n + 1, checks.RESEARCH)])]
+    return {"id": sid(s), "spec": s, "name": "x", "from": "random", "checks": c, "cause": None if n == checks.RESEARCH else "luck", "market": m.name,
+            "version": checks.VERSION, "stats": {"yearly": .1, "sharpe": 1, "worst_drop": -.5}, "sd": .01, "needs": 50, **ISLAND, **more}
 
 
 def test_no_decision_uses_a_later_price():
@@ -47,7 +55,7 @@ def test_never_more_than_fully_invested():
 
 def test_drop_exit_stays_out_until_the_next_pick():
     p = pd.DataFrame({"A": [10, 11, 12, 13, 14, 15, 13, 16, 17, 18.0]}, pd.bdate_range("2020-01-01", periods=10))
-    s = {**EASY, "signal": {**EASY["signal"], "n": 2}, "exit": {"kind": "drop", "pct": .1}, "hold": 4, "top": 1}
+    s = {**EASY, "signal": {**EASY["signal"], "n": 2}, "exit": {"kind": "drop", "x": .1}, "hold": 4, "top": 1}
     assert weights(s, market.Market(p, "x", "2030-01-01"))[:, 0].tolist() == [0, 0, 0, 0, 1, 1, 0, 0, 1, 1]
 
 
@@ -67,52 +75,6 @@ def test_format_refuses_anything_unexpected():
             check(bad)
 
 
-def test_children_are_valid_and_different():
-    g = np.random.default_rng(3)
-    for s in SPECS:
-        assert sid(check(child(s, g))) != sid(s)
-
-
-def test_loop_counts_every_attempt_and_never_repeats(tmp_path):
-    st = store(tmp_path)
-    for _ in range(3):
-        A.scout(st, M, 30)
-        A.tester(st, M, workers=1)
-        A.judge(st, M)
-        A.coach(st, M)
-    rows = st.read("attempts")
-    assert len(rows) == 90 == len({r["id"] for r in rows}) and rows[-1]["attempts"] == 90
-    assert all(r["checks"][1]["need"] == pytest.approx(1 / 90) for r in rows[-30:] if len(r["checks"]) > 1)
-    assert any(r["from"] == "bred" for r in rows)
-
-
-def test_one_sealed_look_per_family(tmp_path):
-    st = store(tmp_path)
-    good = [{"check": k, "ok": True, "z": 4.0} for k in checks.ORDER[:4]]
-    rows = [{"id": sid(s), "spec": s, "name": "x", "from": "random", "checks": good, "market": M.name, "version": checks.VERSION}
-            for s in (EASY, {**EASY, "top": 3}, {**EASY, "hold": 3})]
-    st.add("attempts", rows)
-    assert A.judge(st, M).startswith("Judged 1,") and A.judge(st, M) == "Nothing to judge"
-    assert len({family(r["spec"]) for r in rows}) == 1
-
-
-def test_scout_never_breeds_from_a_family_whose_sealed_years_were_opened(tmp_path):
-    st = store(tmp_path)
-    good = [{"check": k, "ok": True, "z": 4.0} for k in checks.ORDER[:4]]
-    st.add("attempts", [{"id": sid(EASY), "spec": EASY, "name": "x", "from": "random", "checks": good, "market": M.name, "version": checks.VERSION}])
-    A.judge(st, M)
-    A.scout(st, M, 40)
-    assert not [q for q in st.state["queue"] if q["from"] == "bred"]
-
-
-def planted(tmp_path, m):
-    st = store(tmp_path)
-    r = {**checks.research(EASY, m.research(), 1, 1)}
-    r.pop("curve")
-    st.add("attempts", [{"id": sid(EASY), "spec": EASY, "name": "x", "from": "random", "market": m.name, "version": checks.VERSION, "at": "2020-01-01T", "attempts": 1, **r}])
-    return st
-
-
 def test_paper_day_by_day_matches_the_engine(tmp_path):
     m = market.synthetic(9001, days=2000, edge_bps=8)
     st, first = planted(tmp_path, m), 1900
@@ -126,51 +88,12 @@ def test_paper_day_by_day_matches_the_engine(tmp_path):
     np.testing.assert_allclose([r["r"] for r in rows], E.daily(W, m.returns[:1959])[0][first - 1:], atol=2e-5)
 
 
-def test_a_proven_strategy_takes_a_slot_once(tmp_path):
-    m = market.synthetic(9001, days=2000, edge_bps=8)
-    st = store(tmp_path)
-    ok = [{"check": k, "ok": True, "z": 3.0} for k in checks.ORDER[:4]]
-    specs = [{**EASY, "signal": {**EASY["signal"], "n": n}} for n in range(30, 30 + A.SLOTS)] + [{**EASY, "signal": {**EASY["signal"], "n": 30}, "top": 2}]
-    st.add("attempts", [{"id": sid(s), "spec": s, "name": "x", "from": "random", "checks": ok, "market": m.name, "version": checks.VERSION,
-                         "stats": {"yearly": .1, "sharpe": 1, "worst_drop": -.5}} for s in specs[:-1]])
-    A.trader(st, cut(m, 1990))
-    st.add("attempts", [{"id": sid(specs[-1]), "spec": specs[-1], "name": "x", "from": "random", "checks": ok, "market": m.name, "version": checks.VERSION}])
-    st.add("sealed", [{"id": sid(specs[-1]), "check": {"ok": True, "z": 3}, "market": m.name, "version": checks.VERSION}])
-    for n in range(1991, 1996):
-        A.trader(st, cut(m, n))
-    assert len(st.state["slots"]) == A.SLOTS and sid(specs[-1]) in st.state["slots"] and list(st.state["retired"]) == [sid(specs[0])]
-
-
 def test_missed_days_are_filled_in_and_marked_late(tmp_path):
     m = market.synthetic(9001, days=2000, edge_bps=8)
     st = planted(tmp_path, m)
     A.trader(st, cut(m, 1900))
     A.trader(st, cut(m, 1904))
     assert [r["late"] for r in st.read("paper")] == [False, True, True, True, False]
-
-
-def test_coach_retires_what_breaks_and_it_never_returns(tmp_path):
-    m = market.synthetic(9001, days=2000, edge_bps=8)
-    st = planted(tmp_path, m)
-    A.trader(st, m)
-    i = sid(EASY)
-    st.add("paper", [{"id": i, "day": f"d{k}", "w": {}, "r": -0.2, "spy": 0, "late": False} for k in range(5)])
-    assert "Retired 1" in A.coach(st, m) and st.state["retired"][i]["why"] == "fell too far"
-    A.trader(st, m)
-    assert i not in st.state["slots"]
-
-
-def test_page_hides_sealed_years_until_they_are_opened(tmp_path):
-    m = market.synthetic(9001, edge_bps=8)
-    st = planted(tmp_path, m)
-    A.trader(st, m)
-    page.build(st, m)
-    s = json.loads(st.page.read_text())["strategies"][0]
-    assert s["cut"] == 1 and s["group"] == "trial"
-    A.judge(st, m)
-    page.build(st, m)
-    s = json.loads(st.page.read_text())["strategies"][0]
-    assert s["cut"] == 0.75 and s["group"] == "good"
 
 
 def test_alpaca_pages_and_drops_the_unfinished_day(monkeypatch):
@@ -189,17 +112,171 @@ def test_alpaca_pages_and_drops_the_unfinished_day(monkeypatch):
     assert len(calls) == 2 and m.prices.index[-1] == pd.Timestamp("2020-12-30")
 
 
-def test_pipeline_fills_in_as_each_agent_finishes(tmp_path):
+def test_every_fix_and_mix_gives_a_valid_strategy():
+    g = np.random.default_rng(3)
+    for s in SPECS:
+        for how in FIXES:
+            t = fix(s, how, g)
+            assert t is None or (check(t) and sid(t) != sid(s))
+        check(cross(s, SPECS[int(g.integers(len(SPECS)))], g))
+    assert {h for c in CURES.values() for h in c} <= set(FIXES)
+
+
+def test_exits_suit_the_idea_and_useless_ones_fail():
+    assert all("drop" not in exits_for(k) and "vol" not in exits_for(k) for k in FALL)
+    m = market.synthetic(9001, edge_bps=8)
+    r = checks.research({**EASY, "exit": {"kind": "drop", "x": 0.02}}, m.research(), 1, 1)
+    e = [c for c in r["checks"] if c["check"] == "exit"]
+    assert not e or not e[0]["ok"]
+    assert r["cause"] in ("costs", "luck", "useless exit", "falling market", "wild market", "one good spell")
+
+
+def test_small_accounts_pay_pennies():
+    x, b, s = np.zeros(252), np.full(252, 5), np.full(252, 5)
+    assert E.with_fees(x, b, s, 10).sum() == pytest.approx(-252 * .15 / 10) and abs(E.with_fees(x, b, s, 10000).sum()) < .01
+    assert E.smallest(.2, 1000, 1000, 5) == 1000 and E.smallest(.2, 10, 10, 5) == 10 and E.smallest(-.1, 1, 1, 1) is None
+
+
+def test_loop_counts_every_attempt_and_never_repeats(tmp_path):
     st = store(tmp_path)
-    seen = {}
+    for _ in range(4):
+        A.scout(st, M, 30)
+        A.tester(st, M, workers=1)
+        A.judge(st, M)
+        A.coach(st, M)
+    rows = st.read("attempts")
+    assert len(rows) == len({r["id"] for r in rows}) == rows[-1]["attempts"] and {r["island"] for r in rows} == set(A.ISLANDS)
+    assert {"random", "fixed"} <= {r["from"] for r in rows} and all(r["cause"] or A.far(r) == checks.RESEARCH for r in rows)
+    luck = [c for r in rows if r["round"] == 4 for c in r["checks"] if c["check"] == "luck"]
+    assert luck and all(c["need"] == pytest.approx(checks.bar(len(rows))) for c in luck)
+
+
+def test_coaches_learn_which_fix_works(tmp_path):
+    """Give it a history where one fix always helps and the rest never do. It must come to prefer that one."""
+    past, g = [], np.random.default_rng(0)
+    for k in range(60):
+        s = {**EASY, "top": 1 + k % 20, "hold": 5 + k // 20}
+        p = fake(s, M, z=1.0, n=1)
+        for how, z in (("more names", 3.0), ("even out risk", 0.0)):
+            past.append({**fake({**s, "size": "steady", "top": 1 + (k * 7 + len(how)) % 20}, M, z=z, n=1), "id": f"{k}{how}", "parent": p["id"], "from": "fixed", "fix": how, "cured": "luck"})
+        past.append(p)
+    learned = A.lessons(past)["fixes"]
+    assert learned["luck|more names"] == [60, 60] and learned["luck|even out risk"] == [60, 0]
+    first = [A._choose_fix("luck", learned, g)[0] for _ in range(100)]
+    assert first.count("more names") > 80 and first.count("even out risk") == 0
+
+
+def test_random_share_rises_when_learning_does_not_help():
+    rows = lambda how, n, z: [{"from": how, "checks": [{"ok": True}, {"ok": False, "z": z}]} for _ in range(n)]
+    assert A.learning(rows("fixed", 200, 0) + rows("random", 60, 2))["random_share"] == 0.5
+    assert A.learning(rows("fixed", 200, 2) + rows("random", 60, 0))["random_share"] == 0.25
+
+
+def test_one_sealed_look_per_family_and_no_steering(tmp_path):
+    st = store(tmp_path)
+    st.add("attempts", [fake(s, M) for s in (EASY, {**EASY, "top": 3}, {**EASY, "hold": 3})])
+    assert A.judge(st, M).startswith("Judged 1,") and A.judge(st, M) == "Nothing to judge"
+    A.scout(st, M, 60)
+    assert not [q for q in st.state["queue"] if q.get("parent")]
+
+
+def planted(tmp_path, m, **more):
+    st = store(tmp_path)
+    r = checks.research(EASY, m.research(), 1, 1)
+    r.pop("curve")
+    st.add("attempts", [{**fake(EASY, m), **r, **more}])
+    return st
+
+
+def test_a_proven_strategy_takes_a_slot_once(tmp_path):
+    m = market.synthetic(9001, days=2000, edge_bps=8)
+    st, isl = store(tmp_path), list(A.ISLANDS)
+    specs = [{**EASY, "signal": {**EASY["signal"], "n": n}} for n in range(30, 30 + A.LIVE)]
+    st.add("attempts", [fake(s, m, z=3, island=isl[k % 4]) for k, s in enumerate(specs)])
+    A.trader(st, cut(m, 1990))
+    twin = {**specs[0], "top": 2}
+    st.add("attempts", [fake(twin, m, z=3)])
+    st.add("sealed", [{"id": sid(twin), "check": {"ok": True, "z": 3}, "market": m.name, "version": checks.VERSION}])
+    for n in range(1991, 1996):
+        A.trader(st, cut(m, n))
+    assert len(st.state["slots"]) == A.LIVE and sid(twin) in st.state["slots"] and list(st.state["gone"]) == [sid(specs[0])]
+
+
+def bad_days(st, m, first, n, r):
+    st.add("paper", [{"id": sid(EASY), "day": str(m.prices.index[first + k].date()), "w": {}, "r": r, "b": 0, "s": 0, "spy": 0, "late": False} for k in range(n)])
+
+
+def test_a_strategy_that_slips_is_benched_studied_repaired_and_can_come_back(tmp_path):
+    m, i = market.synthetic(9001, days=2000, edge_bps=8), sid(EASY)
+    st = planted(tmp_path, m)
+    A.trader(st, cut(m, 1900))
+    bad_days(st, m, 1900, 5, -0.2)
+    assert "Benched" in A.coach(st, cut(m, 1905))
+    slot = st.state["slots"][i]
+    assert slot["state"] == "bench" and st.state["repairs"] == [{"id": i, "cause": slot["why"]}] and slot["why"] in CURES
+    A.scout(st, m, 30)
+    mended = [q for q in st.state["queue"] if q.get("parent") == i and q["from"] == "fixed"]
+    assert mended and st.state["repairs"] == [] and all(q["cured"] == slot["why"] for q in mended[:3])
+    before = len(st.read("paper"))
+    A.trader(st, cut(m, 1906))
+    assert len(st.read("paper")) == before + 1                                     # still tracked while benched
+    bad_days(st, m, 1906, 20, 0.01)
+    assert "is back" in A.coach(st, cut(m, 1926)) and st.state["slots"][i]["state"] == "live"
+
+
+def test_page_hides_sealed_years_until_they_are_opened(tmp_path):
+    m = market.synthetic(9001, edge_bps=8)
+    st = planted(tmp_path, m)
+    A.trader(st, m)
+    page.build(st, m)
+    s = json.loads(st.page.read_text())["strategies"][0]
+    assert s["cut"] == 1 and not s["good"] and s["checks"][5] is None
+    A.judge(st, m)
+    page.build(st, m)
+    s = json.loads(st.page.read_text())["strategies"][0]
+    assert s["cut"] == 0.75 and s["good"]
+
+
+def test_pipeline_fills_in_as_each_agent_finishes(tmp_path):
+    st, seen = store(tmp_path), {}
     for who in run.ORDER:
         run.turn(st, M, who, 40, 1)
         page.build(st, M)
-        seen[who] = json.loads(st.page.read_text())["flow"]["round"]
-    assert seen["scout"] == [40] + [None] * 6
-    assert seen["tester"][0] == 40 and None not in seen["tester"][:5] and seen["tester"][5:] == [None, None]
-    assert seen["judge"][5] is not None and seen["judge"][6] is None and None not in seen["trader"]
-    assert seen["coach"][:6] == sorted(seen["coach"][:6], reverse=True)
+        seen[who] = json.loads(st.page.read_text())["flow"]["round"]["n"]
+    assert seen["scout"][0] >= 38 and seen["scout"][1:] == [None] * 7
+    assert None not in seen["tester"][:6] and seen["tester"][6:] == [None, None]
+    assert seen["judge"][6] is not None and seen["judge"][7] is None and None not in seen["trader"]
+    assert seen["coach"][:7] == sorted(seen["coach"][:7], reverse=True)
+
+
+def test_live_prices_compare_with_the_last_close(monkeypatch):
+    monkeypatch.setenv("ALPACA_KEY_ID", "k")
+    monkeypatch.setenv("ALPACA_SECRET_KEY", "s")
+
+    def get(url, headers, form=None):
+        if "start=2020-01-02" in url:
+            return {}
+        if "15Min" in url:
+            return {"bars": {"SPY": [{"t": "2026-12-23T15:00:00Z", "c": 101}, {"t": "2026-12-23T15:15:00Z", "c": 102}], "KO": []}}
+        return {"bars": {k: [{"t": "2026-12-22T05:00:00Z", "c": 100}, {"t": "2026-12-23T05:00:00Z", "c": 999}] for k in ("SPY", "KO")}}
+    got = tick.moves({"strategies": [{"state": "live", "held": {"KO": 1}}]}, get, datetime(2026, 12, 23, 15, 40, tzinfo=timezone.utc))
+    assert got["moves"] == {"SPY": 0.02} and got["day"] == "2026-12-23"
+
+
+def test_health_counts_minutes_and_names_the_failed_step():
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:")
+    runs = [{"id": k, "status": "completed", "conclusion": c, "name": "run", "run_started_at": now + "00:00Z", "updated_at": now + f"0{k}:10Z", "html_url": "u"} for k, c in ((1, "success"), (2, "failure"))]
+    h = health.summarise(runs, lambda i: "Trader")
+    assert h["minutes"] == 5 and h["runs"][1]["step"] == "Trader" and h["runs"][0]["step"] is None
+
+
+def test_errors_reach_the_dashboard(tmp_path, monkeypatch):
+    monkeypatch.setattr(run, "Store", lambda: store(tmp_path))
+    monkeypatch.setattr(run, "prices", lambda p: (_ for _ in ()).throw(RuntimeError("the feed is down")))
+    with pytest.raises(RuntimeError):
+        run.main(["trader"])
+    d = json.loads((tmp_path / "page.json").read_text())
+    assert d["agents"]["trader"]["state"] == "stopped" and "the feed is down" in d["errors"][0]["what"]
 
 
 def test_rejected_keys_are_reported_without_being_shown(monkeypatch, capsys):
@@ -209,26 +286,26 @@ def test_rejected_keys_are_reported_without_being_shown(monkeypatch, capsys):
         raise urllib.error.HTTPError(url, 401, "no", {}, None)
     monkeypatch.setenv("ALPACA_KEY_ID", " PKabcdef1 ")
     monkeypatch.setenv("ALPACA_SECRET_KEY", "supersecretvalue")
-    with pytest.raises(market.KeysRejected):
+    with pytest.raises(alpaca.KeysRejected):
         market.alpaca(["SPY"], no)
     said = capsys.readouterr().out
     assert "abcdef1" not in said and "supersecret" not in said
     monkeypatch.setenv("ALPACA_KEY_ID", "supersecretvalue")
     monkeypatch.setenv("ALPACA_SECRET_KEY", "PKabcdef1")
-    with pytest.raises(market.KeysRejected, match="swapped"):
+    with pytest.raises(alpaca.KeysRejected, match="swapped"):
         market.alpaca(["SPY"], no)
 
 
-def test_broker_accounts_sign_in_with_a_token(monkeypatch):
+def test_broker_accounts_sign_in_with_a_token():
     import urllib.error
 
     def get(url, headers, form=None):
         if "authx.sandbox" in url:
-            return {"access_token": "T"} if form["client_id"] == "C" else None
+            return {"access_token": "T"}
         if url.startswith("https://data.sandbox") and headers == {"Authorization": "Bearer T"}:
             return {}
         raise urllib.error.HTTPError(url, 401, "no", {}, None)
-    assert market._sign_in("C", "S", get) == ("https://data.sandbox.alpaca.markets", {"Authorization": "Bearer T"})
+    assert alpaca.sign_in("C", "S", get) == ("https://data.sandbox.alpaca.markets", {"Authorization": "Bearer T"})
 
 
 def test_no_code_can_place_an_order():

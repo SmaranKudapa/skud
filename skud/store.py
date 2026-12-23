@@ -1,16 +1,19 @@
 """Plain files in data/. The .jsonl files are append only, so nothing that failed can be quietly forgotten.
 
-  attempts.jsonl  every strategy ever tested, with its research checks
+  attempts.jsonl  every strategy ever tested, with its checks and the cause of its failure
   sealed.jsonl    every look at the sealed years
   paper.jsonl     one line per paper strategy per trading day, written before the next day's prices exist
   activity.jsonl  what each agent did
-  state.json      idea queue, paper slots, lessons, who is working
+  lessons.jsonl   what went wrong or right on paper, and what is being tried because of it
+  errors.jsonl    anything that broke
+  state.json      idea queue, paper slots, repairs to try, who is working
 """
 import json
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+FORMAT = 2
 
 
 def now():
@@ -22,7 +25,10 @@ class Store:
         self.root, self.page = Path(root), Path(page)
         self.root.mkdir(parents=True, exist_ok=True)
         f = self.root / "state.json"
-        self.state = json.loads(f.read_text()) if f.exists() else {"queue": [], "slots": {}, "retired": {}, "lessons": {}, "agents": {}, "round": 0}
+        self.state = json.loads(f.read_text()) if f.exists() else {}
+        if self.state.get("format") != FORMAT:                # a new format starts its paper slots over; the old files stay
+            self.state = {"format": FORMAT, "queue": [], "slots": {}, "gone": {}, "repairs": [], "agents": self.state.get("agents", {}),
+                          "round": self.state.get("round", 0), "learning": {}, "prices": {}}
 
     def read(self, name):
         f = self.root / f"{name}.jsonl"
@@ -42,3 +48,7 @@ class Store:
     def finish(self, agent, did):
         self.state["agents"][agent] = {"state": "idle", "last": did, "at": now()}
         self.add("activity", [{"agent": agent, "did": did, "at": now()}])
+
+    def broke(self, agent, what):
+        self.state["agents"][agent] = {"state": "stopped", "doing": what[:120], "since": now()}
+        self.add("errors", [{"agent": agent, "what": what[:300], "at": now()}])

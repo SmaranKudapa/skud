@@ -3,7 +3,7 @@ on:
   push: {branches: [main], paths-ignore: ["data/**", "site/**", "README.md"]}
   schedule: [{cron: "17 1,7,13,22 * * *"}]     # 22:17 UTC is after the US close all year. The dashboard lists the same hours.
   workflow_dispatch:
-permissions: {contents: write}
+permissions: {contents: write, actions: read}
 concurrency: {group: run}
 jobs:
   run:
@@ -12,6 +12,7 @@ jobs:
     env:
       ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
       ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      GITHUB_TOKEN: ${{ github.token }}
       OMP_NUM_THREADS: 1
       OPENBLAS_NUM_THREADS: 1
     steps:
@@ -27,7 +28,7 @@ jobs:
       - {name: Tester, run: python -m skud.run tester && ./save.sh Tester}
       - {name: Judge, run: python -m skud.run judge && ./save.sh Judge}
       - {name: Trader, run: python -m skud.run trader && ./save.sh Trader}
-      - {name: Coach, run: python -m skud.run coach && ./save.sh Coach}
+      - {name: Coach, run: python -m skud.health || true; python -m skud.run coach && ./save.sh Coach}
       - name: Mark as stopped
         if: failure()
         run: python -m skud.run stopped && ./save.sh Stopped

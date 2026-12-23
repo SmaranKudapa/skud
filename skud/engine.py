@@ -25,8 +25,28 @@ def stats(x):
     return {"yearly": float(eq[-1] ** (YEAR / len(x)) - 1), "sharpe": float(sharpe(x)), "worst_drop": float((eq / top - 1).min())}
 
 
-def entries(held):
-    return int(((held[1:] > 0) & (held[:-1] == 0)).sum() + (held[0] > 0).sum())
+def orders(held):
+    """Buy and sell orders placed each day."""
+    d = np.diff(held, axis=0, prepend=np.zeros((1, held.shape[1])))
+    return (d > 1e-6).sum(1), (d < -1e-6).sum(1)
+
+
+# Account size matters because of pennies. On every sale two US regulators charge a tiny fee that brokers round up to a cent each,
+# and an audit fee can add one to a buy. That is nothing on $10,000 and a lot on $10. Alpaca also refuses orders under $1.
+SELL_FEE, BUY_FEE, SMALL = 0.02, 0.01, 300
+SIZES = [10, 50, 100, 300, 1000, 10000]
+
+
+def with_fees(x, buys, sells, account):
+    return x - (buys * BUY_FEE + sells * SELL_FEE) / account
+
+
+def smallest(yearly, buys, sells, top):
+    """The smallest account that keeps at least three quarters of the return. None if no size on the list does."""
+    for a in SIZES:
+        if a / top >= 2 and yearly > 0 and (buys * BUY_FEE + sells * SELL_FEE) / a <= yearly / 4:
+            return a
+    return None
 
 
 def shuffled(held, turn, returns, draws, seed, cost=COST, groups=None):
@@ -48,3 +68,16 @@ def shuffled(held, turn, returns, draws, seed, cost=COST, groups=None):
         x = np.einsum("ij,ij->i", HH[k:k + T], R[:, perm]) - CC[k:k + T]
         out[i], mean[i] = sharpe(x), x.mean()
     return out, float(mean.mean())
+
+
+def names_only(W, returns, groups, draws, seed):
+    """How often random names of the same types, on the same days, would have done at least this well. For paper results."""
+    g = np.random.default_rng(seed)
+    x, held, turn = daily(W, returns)
+    beat, sets = 0, [np.flatnonzero(groups == q) for q in np.unique(groups)]
+    for _ in range(draws):
+        perm = np.empty(W.shape[1], int)
+        for q in sets:
+            perm[q] = g.permutation(q)
+        beat += ((held * returns[:, perm]).sum(1) - turn * COST).mean() >= x.mean()
+    return (1 + beat) / (1 + draws)

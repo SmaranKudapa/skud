@@ -3,7 +3,7 @@
 set -e
 git config user.name skud
 git config user.email SmaranKudapa@users.noreply.github.com
-git add data site/data.json
+git add data site
 git diff --cached --quiet && exit 0
 git commit -qm "$1"
 git pull -q --rebase && git push -q

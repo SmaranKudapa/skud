@@ -5,16 +5,12 @@ practice()   real closes for 20 US stocks, 1990-2022, bundled with the skfolio p
 synthetic()  a made-up market with fat tails and calm/wild spells. `edge` plants a real pattern to be found.
 alpaca()     split and dividend adjusted closes since 2016 from Alpaca's free plan. Needs two keys. Reads data only.
 """
-import base64
-import json
-import os
-import urllib.error
-import urllib.parse
-import urllib.request
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
 import pandas as pd
+
+from .alpaca import bars, fetch, keys, sign_in
 
 ETFS = ["SPY", "QQQ", "IWM", "DIA", "MDY", "EFA", "EEM", "VGK", "EWJ", "FXI", "XLK", "XLF", "XLE", "XLV", "XLI", "XLP",
         "XLY", "XLU", "XLB", "VNQ", "SMH", "IBB", "KRE", "XBI"]
@@ -27,9 +23,10 @@ STOCKS = ["AAPL", "MSFT", "AMZN", "GOOGL", "META", "NVDA", "JPM", "JNJ", "V", "P
 
 
 class Market:
-    def __init__(self, prices, name, sealed_from, groups=None):
+    def __init__(self, prices, name, sealed_from, groups=None, note=None):
         self.prices = prices.astype(float)
         self.groups = np.zeros(prices.shape[1], int) if groups is None else np.asarray(groups)
+        self.note = note or {}
         self.name, self.sealed_from = name, pd.Timestamp(sealed_from)
         self.returns = np.nan_to_num(self.prices.pct_change(fill_method=None).to_numpy())
         self.cache = {}
@@ -68,67 +65,15 @@ def synthetic(seed, days=5000, names=20, edge_bps=0.0):
     return Market(pd.DataFrame(p, idx, [f"S{i:02d}" for i in range(names)]), f"synthetic-{seed}-{edge_bps:g}", idx[int(days * 0.75)])
 
 
-def _get(url, headers, form=None):
-    data = urllib.parse.urlencode(form).encode() if form else None
-    with urllib.request.urlopen(urllib.request.Request(url, data, {"User-Agent": "skud/1.0", "Accept": "application/json", **headers}), timeout=60) as f:
-        return json.load(f)
-
-
-class KeysRejected(Exception):
-    """Says what looks wrong without ever showing a key."""
-
-
-def _sign_in(key, secret, get):
-    """Alpaca has two kinds of account. Trading accounts send the keys with each request. Broker accounts, sandbox or live,
-    swap them for a token that lasts 15 minutes. Returns (price host, headers) for whichever kind these keys are."""
-    ways = [("https://data.alpaca.markets", {"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret}, None),
-            ("https://data.sandbox.alpaca.markets", None, "https://authx.sandbox.alpaca.markets/v1/oauth2/token"),
-            ("https://data.alpaca.markets", None, "https://authx.alpaca.markets/v1/oauth2/token")]
-    basic = {"Authorization": "Basic " + base64.b64encode(f"{key}:{secret}".encode()).decode()}
-    ways[2:2] = [("https://data.sandbox.alpaca.markets", basic, None)]          # broker keys from before tokens existed
-    said = []
-    for host, headers, login in ways:
-        try:
-            if login:
-                t = get(login, {"Content-Type": "application/x-www-form-urlencoded"},
-                        {"grant_type": "client_credentials", "client_id": key, "client_secret": secret})
-                headers = {"Authorization": f"Bearer {t['access_token']}"}
-            get(f"{host}/v2/stocks/bars?symbols=SPY&timeframe=1Day&start=2020-01-02&end=2020-01-10&feed=sip", headers)
-            print("Prices from", host)
-            return host, headers
-        except urllib.error.HTTPError as e:
-            if e.code not in (400, 401, 403, 404):
-                raise
-            try:                                        # Alpaca's own reason, if it gives one; never the keys
-                why = json.loads(e.read()).get("message", "")[:80]
-            except (ValueError, AttributeError):
-                why = ""
-            said.append(f"{login or host} answered {e.code} {why}".strip())
-    print("; ".join(said))
-    raise KeysRejected("Alpaca rejected the keys")
-
-
-def alpaca(symbols=None, get=_get, now=None):
-    key, secret = ((os.environ.get(k) or "").strip().strip("\"'") for k in ("ALPACA_KEY_ID", "ALPACA_SECRET_KEY"))
-    if not key or not secret:
-        raise KeysRejected("Alpaca keys missing")
-    if secret.startswith(("PK", "AK")) and not key.startswith(("PK", "AK")):
-        raise KeysRejected("Alpaca keys swapped")
+def alpaca(symbols=None, get=fetch, now=None):
+    key, secret = keys()
     kind = {s: i for i, g in enumerate((ETFS, BONDS, GOODS, STOCKS)) for s in g}
     symbols = symbols or list(kind)
     now = now or datetime.now(timezone.utc)
-    q = {"symbols": ",".join(symbols), "timeframe": "1Day", "start": "2016-01-01", "adjustment": "all", "feed": "sip",
-         "limit": 10000, "end": (now - timedelta(minutes=20)).strftime("%Y-%m-%dT%H:%M:%SZ")}   # free plan: 15 min delay
-    host, headers = _sign_in(key, secret, get)
-    rows, token = {}, None
-    while True:
-        url = f"{host}/v2/stocks/bars?" + urllib.parse.urlencode({**q, **({"page_token": token} if token else {})})
-        page = get(url, headers)
-        for s, bars in (page.get("bars") or {}).items():
-            rows.setdefault(s, {}).update({b["t"][:10]: b["c"] for b in bars})
-        token = page.get("next_page_token")
-        if not token:
-            break
+    host, headers = sign_in(key, secret, get)
+    got, pages = bars(get, host, headers, symbols=",".join(symbols), timeframe="1Day", start="2016-01-01", adjustment="all",
+                      end=(now - timedelta(minutes=20)).strftime("%Y-%m-%dT%H:%M:%SZ"))                      # free plan: 15 min delay
+    rows = {s: {b["t"][:10]: b["c"] for b in v} for s, v in got.items()}
     df = pd.DataFrame(rows).sort_index()
     df.index = pd.to_datetime(df.index)
     today = pd.Timestamp(now.date())
@@ -138,4 +83,6 @@ def alpaca(symbols=None, get=_get, now=None):
         raise SystemExit(f"Alpaca returned only {len(df)} days. Refusing to test on that.")
     have = [s for s in symbols if s in df]
     print(f"{len(have)} of {len(symbols)} names, {len(df)} days, last {df.index[-1].date()}", "SPY", df["SPY"].iloc[-1] if "SPY" in df else "missing")
-    return Market(df[have], "alpaca-etf-large", "2023-01-01", [kind.get(s, 0) for s in have])
+    note = {"names": len(have), "wanted": len(symbols), "days": len(df), "last": str(df.index[-1].date()), "requests": pages + 1,
+            "missing": [s for s in symbols if s not in df], "source": host.split("//")[1]}
+    return Market(df[have], "alpaca-etf-large", "2023-01-01", [kind.get(s, 0) for s in have], note)

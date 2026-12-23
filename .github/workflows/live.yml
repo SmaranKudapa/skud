@@ -1,0 +1,17 @@
+name: live prices
+on:
+  schedule: [{cron: "35 14-20 * * 1-5"}]     # hourly while the US market is open. Needs nothing installed, so it takes seconds.
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: run}
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+        with: {ref: main}
+      - run: python3 -m skud.tick && ./save.sh "Live prices"

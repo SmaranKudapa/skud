@@ -1,31 +1,47 @@
 # Skud
 
-Five agents that look for trading strategies, throw out the fakes and paper trade the rest. Paper only: no code here can place an order. Not financial advice.
+Looks for trading strategies, throws out the fakes, paper trades the rest, and learns from what goes wrong. Paper only: no code here can place an order. Not financial advice.
 
+## The agents
 | Agent | Job |
 |---|---|
-| Scout | Thinks up strategies: random ones, ones like what has worked, and changed copies of strong ones |
-| Tester | Backtests each one and runs four checks |
+| Scout | Four separate islands (trend, rebound, steady, wild) each think up strategies in their own way |
+| Tester | Backtests each one, runs five checks and measures why each failure failed |
 | Judge | Opens the sealed years, once per family of strategies |
-| Trader | Paper trades the best 12, $10,000 each |
-| Coach | Retires what breaks and tells Scout where to look next |
+| Trader | Paper trades the best 12 on today's market, every trading day, and keeps tracking benched ones |
+| Coach | Benches what slips, brings back what recovers, and learns which fix cures which failure |
 
-They run four times a day on GitHub Actions. Each saves its work when it finishes, and `site/` shows it.
+They run four times a day. An hourly check during market hours updates today's gains.
 
+## How it learns
+- Every failure gets a measured **cause**: costs, luck, a falling market, a wild market, one good spell, a useless exit, fragile numbers.
+- Each cause has a list of possible **fixes**. Fixes are tried on real failures and scored, and the ones that work are used more.
+- When a strategy slips on paper it is **benched**, not deleted. It is studied, up to three repaired copies are tested, and it comes back if it recovers.
+- At least a quarter of ideas stay **random**, as a control group. If learned ideas stop beating them, the random share rises to half.
+- Sealed results never steer the search. A strategy bred from an opened family can only be called good by passing a paper exam: every 60 days, ahead of SPY and 99.8% of random picks.
+
+## The checks
+Fixed in `skud/checks.py` before anything was scored: costs (double trading costs, and penny fees on a $300 account), luck, eras, exit (selling early must beat not doing so), nudge, sealed years.
+
+## Run it
 ```bash
 pip install -r requirements.txt
 python -m pytest -q tests
 python -m skud.run all --practice    # bundled prices, no keys
-python -m skud.run prove             # made-up markets: does it tell real from fake?
+python -m skud.run prove             # made-up markets: does it tell real from fake, and does learning help?
 ```
-
 Real runs need `ALPACA_KEY_ID` and `ALPACA_SECRET_KEY` as Actions secrets. A Trading account's paper keys work, and so do a Broker sandbox's client ID and secret.
 
-## The checks
-Fixed in `skud/checks.py` before anything was scored: makes money at double costs, beats random picks by a margin that grows with every attempt, works in most eras, survives small changes, and works in sealed years it never saw.
+## Built on
+- Fixing the part that failed, rather than starting over: QuantaAlpha (2026).
+- A control group, because self-improving searches often don't beat fixed ones: EverMine (2026).
+- Islands that rarely mix, to keep ideas different: QuantEvolve (2025), MadEvolve (2026).
+- Expecting 26% less than the backtest: McLean and Pontiff (2016).
+- Exits only where they suit the idea: Kaminski and Lo (2014).
 
 ## Limits
+- Prices start in 2016, so there are only seven research years. That is the biggest weakness.
 - The stock list was picked today, so it leans towards winners. Random controls swap like for like, which removes most of that.
-- Paper fills are simulated at the next day's close plus 0.05% a side. No orders are sent.
+- Paper fills are simulated at the next day's close plus 0.05% a side and penny fees. No orders are sent.
 - Small real edges are usually rejected. See `data/proof.json`.
-- "On trial" means not proven. Those have failed or not yet faced at least one check.
+- "On trial" means not proven.
