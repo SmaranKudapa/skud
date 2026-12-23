@@ -1,5 +1,10 @@
 {
  "agents": {
+  "coach": {
+   "doing": "Reviewing results",
+   "since": "2026-12-23T04:52:08Z",
+   "state": "working"
+  },
   "judge": {
    "at": "2026-12-23T04:52:06Z",
    "last": "Nothing to judge",
@@ -16,9 +21,9 @@
    "state": "idle"
   },
   "trader": {
-   "doing": "Paper trading",
-   "since": "2026-12-23T04:52:06Z",
-   "state": "working"
+   "at": "2026-12-23T04:52:08Z",
+   "last": "8 on paper, 8 started",
+   "state": "idle"
   }
  },
  "format": 2,
@@ -36,5 +41,54 @@
  "queue": [],
  "repairs": [],
  "round": 2,
- "slots": {}
+ "slots": {
+  "1431617787": {
+   "returns": 0,
+   "since": "2026-12-22",
+   "start": "2026-12-22",
+   "state": "live"
+  },
+  "1dfe984705": {
+   "returns": 0,
+   "since": "2026-12-22",
+   "start": "2026-12-22",
+   "state": "live"
+  },
+  "53da3997e3": {
+   "returns": 0,
+   "since": "2026-12-22",
+   "start": "2026-12-22",
+   "state": "live"
+  },
+  "65005dcc65": {
+   "returns": 0,
+   "since": "2026-12-22",
+   "start": "2026-12-22",
+   "state": "live"
+  },
+  "89aea28dd4": {
+   "returns": 0,
+   "since": "2026-12-22",
+   "start": "2026-12-22",
+   "state": "live"
+  },
+  "b6fa1a383b": {
+   "returns": 0,
+   "since": "2026-12-22",
+   "start": "2026-12-22",
+   "state": "live"
+  },
+  "d4b427c31f": {
+   "returns": 0,
+   "since": "2026-12-22",
+   "start": "2026-12-22",
+   "state": "live"
+  },
+  "e25aa6490f": {
+   "returns": 0,
+   "since": "2026-12-22",
+   "start": "2026-12-22",
+   "state": "live"
+  }
+ }
 }
