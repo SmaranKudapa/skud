@@ -5,6 +5,7 @@ practice()   real closes for 20 US stocks, 1990-2022, bundled with the skfolio p
 synthetic()  a made-up market with fat tails and calm/wild spells. `edge` plants a real pattern to be found.
 alpaca()     split and dividend adjusted closes since 2016 from Alpaca's free plan. Needs two keys. Reads data only.
 """
+import base64
 import json
 import os
 import urllib.error
@@ -69,7 +70,7 @@ def synthetic(seed, days=5000, names=20, edge_bps=0.0):
 
 def _get(url, headers, form=None):
     data = urllib.parse.urlencode(form).encode() if form else None
-    with urllib.request.urlopen(urllib.request.Request(url, data, headers), timeout=60) as f:
+    with urllib.request.urlopen(urllib.request.Request(url, data, {"User-Agent": "skud/1.0", "Accept": "application/json", **headers}), timeout=60) as f:
         return json.load(f)
 
 
@@ -83,6 +84,8 @@ def _sign_in(key, secret, get):
     ways = [("https://data.alpaca.markets", {"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret}, None),
             ("https://data.sandbox.alpaca.markets", None, "https://authx.sandbox.alpaca.markets/v1/oauth2/token"),
             ("https://data.alpaca.markets", None, "https://authx.alpaca.markets/v1/oauth2/token")]
+    basic = {"Authorization": "Basic " + base64.b64encode(f"{key}:{secret}".encode()).decode()}
+    ways[2:2] = [("https://data.sandbox.alpaca.markets", basic, None)]          # broker keys from before tokens existed
     said = []
     for host, headers, login in ways:
         try:
@@ -96,7 +99,11 @@ def _sign_in(key, secret, get):
         except urllib.error.HTTPError as e:
             if e.code not in (400, 401, 403, 404):
                 raise
-            said.append(f"{login or host} answered {e.code}")
+            try:                                        # Alpaca's own reason, if it gives one; never the keys
+                why = json.loads(e.read()).get("message", "")[:80]
+            except (ValueError, AttributeError):
+                why = ""
+            said.append(f"{login or host} answered {e.code} {why}".strip())
     print("; ".join(said))
     raise KeysRejected("Alpaca rejected the keys")
 
