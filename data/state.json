@@ -1,11 +1,9 @@
 {
  "agents": {
   "coach": {
-   "at": "2026-12-23T04:55:01Z",
-   "doing": "Reviewing results",
+   "at": "2026-12-23T05:25:50Z",
    "last": "Not enough results to learn from yet",
-   "since": "2026-12-23T05:25:46Z",
-   "state": "working"
+   "state": "idle"
   },
   "judge": {
    "at": "2026-12-23T05:25:43Z",
@@ -37,12 +35,12 @@
  },
  "learning": {
   "learned": [
-   46,
-   0.087
+   87,
+   0.0805
   ],
   "random": [
-   58,
-   0.0345
+   77,
+   0.0779
   ],
   "random_share": 0.25
  },
@@ -89,6 +87,7 @@
    "state": "live"
   },
   "7feb65e5fe": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
