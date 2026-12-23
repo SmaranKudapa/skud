@@ -1,0 +1,100 @@
+"""python -m skud.run <what>
+
+  scout | tester | judge | trader | coach    one agent's turn, on Alpaca prices
+  all                                        every agent once
+  stopped                                    marks whoever was working as stopped, after a crash
+  prove                                      made-up markets: does it tell real from fake?
+Add --practice to use bundled prices and no keys.
+"""
+import json
+import pickle
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+
+from . import agents as A, checks, market, page
+from .store import ROOT, Store
+
+ORDER = ["scout", "tester", "judge", "trader", "coach"]
+DOING = {"scout": "Thinking up strategies", "tester": "Backtesting {q} strategies", "judge": "Opening the sealed years", "trader": "Paper trading",
+         "coach": "Reviewing results"}
+IDEAS = 100
+PRICES = Path(tempfile.gettempdir()) / "skud-prices.pkl"      # one download shared by the five steps of a run, never saved to the repo
+
+
+def prices(practice):
+    if practice:
+        return market.practice()
+    if not PRICES.exists():
+        PRICES.write_bytes(pickle.dumps(market.alpaca()))
+    return pickle.loads(PRICES.read_bytes())
+
+
+def turn(st, m, who, ideas=IDEAS, workers=2):
+    st.begin(who, DOING[who].format(q=len(st.state["queue"])))
+    did = {"scout": lambda: A.scout(st, m, ideas), "tester": lambda: A.tester(st, m, workers), "judge": lambda: A.judge(st, m),
+           "trader": lambda: A.trader(st, m), "coach": lambda: A.coach(st, m)}[who]()
+    st.finish(who, did)
+    k = ORDER.index(who) + 1
+    if k < len(ORDER):                       # the dashboard shows the next agent at work while its step runs
+        st.begin(ORDER[k], DOING[ORDER[k]].format(q=len(st.state["queue"])))
+    st.save()
+    return did
+
+
+def prove(worlds=10, rounds=5, per=100, finds=20):
+    """The whole loop, learning included, let loose on markets with nothing in them; then a known pattern to find."""
+    tried = passed = looked = 0
+    for w in range(worlds):
+        with tempfile.TemporaryDirectory() as d:
+            st, m = Store(d, Path(d) / "p.json"), market.synthetic(1000 + w)
+            for _ in range(rounds):
+                for who in ("scout", "tester", "judge", "coach"):
+                    turn(st, m, who, per)
+            tried += len(st.read("attempts"))
+            looked += len(st.read("sealed"))
+            passed += sum(r["check"]["ok"] for r in st.read("sealed"))
+    s = {"signal": {"kind": "momentum", "n": 60, "skip": 0, "min": None}, "filter": {"kind": "none", "n": 0},
+         "exit": {"kind": "none", "pct": 0}, "hold": 5, "top": 5, "size": "equal"}
+    found = []
+    for e in (0, 2, 4, 6, 8):
+        hit, ahead = 0, []
+        for w in range(finds):
+            m = market.synthetic(9000 + w, edge_bps=e)
+            r = checks.research(s, m.research(), rounds * per, 77 + w)
+            x = r["curve"]
+            ahead.append((x.mean() - m.returns[:len(x)].mean()) * 252)
+            hit += A.far(r) == 4 and checks.sealed(s, m, 78 + w)[0]["ok"]
+        found.append({"ahead_per_year": round(float(np.mean(ahead)), 3), "found": int(hit), "of": finds})
+    out = {"version": checks.VERSION, "nothing_there": {"tried": tried, "sealed_looks": looked, "passed": passed}, "real_pattern": found}
+    (ROOT / "data" / "proof.json").write_text(json.dumps(out, indent=1))
+    print(json.dumps(out, indent=1))
+
+
+def main(args):
+    practice = "--practice" in args
+    what = [a for a in args if not a.startswith("--")]
+    if len(what) != 1 or what[0] not in ORDER + ["all", "stopped", "prove"]:
+        raise SystemExit(__doc__)
+    if what[0] == "prove":
+        return prove()
+    st = Store()
+    if what[0] == "stopped":
+        for a in st.state["agents"].values():
+            if a.get("state") == "working":
+                a.update(state="stopped")
+        st.save()
+        if st.page.exists():
+            d = json.loads(st.page.read_text())
+            st.page.write_text(json.dumps({**d, "agents": st.state["agents"]}, separators=(",", ":")))
+        return
+    m = prices(practice)
+    for who in ORDER if what[0] == "all" else what:
+        print(f"{who}: {turn(st, m, who)}", flush=True)
+    page.build(st, m)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

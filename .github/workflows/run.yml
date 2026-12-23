@@ -1,0 +1,33 @@
+name: run
+on:
+  push: {branches: [main], paths-ignore: ["data/**", "site/**", "README.md"]}
+  schedule: [{cron: "17 1,7,13,22 * * *"}]     # 22:17 UTC is after the US close all year. The dashboard lists the same hours.
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: run}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      OMP_NUM_THREADS: 1
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -q -r requirements.txt
+      - name: Tests
+        if: github.event_name != 'schedule'
+        run: python -m pytest -q tests
+      - {name: Scout, run: python -m skud.run scout && ./save.sh Scout}
+      - {name: Tester, run: python -m skud.run tester && ./save.sh Tester}
+      - {name: Judge, run: python -m skud.run judge && ./save.sh Judge}
+      - {name: Trader, run: python -m skud.run trader && ./save.sh Trader}
+      - {name: Coach, run: python -m skud.run coach && ./save.sh Coach}
+      - name: Mark as stopped
+        if: failure()
+        run: python -m skud.run stopped && ./save.sh Stopped

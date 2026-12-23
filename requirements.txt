@@ -1,0 +1,4 @@
+numpy>=2
+pandas>=2.2
+skfolio>=0.10
+pytest

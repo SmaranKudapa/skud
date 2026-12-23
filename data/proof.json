@@ -1,0 +1,35 @@
+{
+ "version": "checks-1",
+ "nothing_there": {
+  "tried": 5000,
+  "sealed_looks": 5,
+  "passed": 0
+ },
+ "real_pattern": [
+  {
+   "ahead_per_year": -0.015,
+   "found": 0,
+   "of": 20
+  },
+  {
+   "ahead_per_year": 0.045,
+   "found": 1,
+   "of": 20
+  },
+  {
+   "ahead_per_year": 0.104,
+   "found": 17,
+   "of": 20
+  },
+  {
+   "ahead_per_year": 0.166,
+   "found": 19,
+   "of": 20
+  },
+  {
+   "ahead_per_year": 0.23,
+   "found": 20,
+   "of": 20
+  }
+ ]
+}
