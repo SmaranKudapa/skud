@@ -18,8 +18,10 @@ Also shown          The same for one boss and for two. This is for understanding
 
 Filings: SEC insider transactions data sets. Prices: Alpaca, kept in the runner's private cache.
 """
+import gzip
 import io
 import json
+import re
 import time
 import urllib.error
 import urllib.request
@@ -37,7 +39,7 @@ from skud.store import ROOT, now
 NEED, WINDOW, LEAST, LOWEST, WAIT, HOLD, LIQUID, COST, LIKE, MOST = 3, 30, 10_000, 3.0, 90, 63, 2e6, 0.0025, 50, 20
 SEALED = pd.Timestamp("2023-01-01")
 CACHE, OUT = ROOT / "cache-lab", ROOT / "data" / "lab-insiders.json"
-SEC = "https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/{}_form345.zip"
+SEC = "https://www.sec.gov/files/{}/data/insider-transactions-data-sets/{}_form345.zip"     # the folder changed in mid 2026
 
 
 # ---------- filings
@@ -193,7 +195,8 @@ def experiment(years, spy, opened=None):
 
 def download(last):
     CACHE.mkdir(exist_ok=True)
-    who = {"User-Agent": "Skud research SmaranKudapa@users.noreply.github.com"}           # the SEC asks to be told who is calling
+    # What the SEC asks automated tools to send: https://www.sec.gov/os/accessing-edgar-data
+    who = {"User-Agent": "Skud Research SmaranKudapa@users.noreply.github.com", "Accept-Encoding": "gzip, deflate", "Host": "www.sec.gov"}
     buys, seen = [], []
     for y in range(2015, last.year + 1):
         for q in range(1, 5):
@@ -203,13 +206,15 @@ def download(last):
                 continue
             if not f.exists():
                 try:
-                    with urllib.request.urlopen(urllib.request.Request(SEC.format(tag), headers=who), timeout=120) as r:
-                        pd.to_pickle(read_quarter(r.read()), f)
+                    with urllib.request.urlopen(urllib.request.Request(SEC.format("structureddata" if tag < "2026q2" else "datastandardsinnovation", tag), headers=who), timeout=120) as r:
+                        blob = r.read()
+                        pd.to_pickle(read_quarter(gzip.decompress(blob) if r.headers.get("Content-Encoding") == "gzip" else blob), f)
                 except urllib.error.HTTPError as e:
                     if e.code == 404 and y >= last.year - 1:
                         print(tag, "isn't out yet")
                         continue
-                    raise
+                    said = e.read()[:3000].decode("utf8", "ignore")
+                    raise SystemExit(f"The SEC answered {e.code} for {tag}: " + " ".join(re.sub(r"<[^>]+>|\s+", " ", said).split())[:600])
                 time.sleep(0.5)
             b, s = pd.read_pickle(f)
             print(tag, len(b), "purchases by bosses,", len(s), "companies filing")
