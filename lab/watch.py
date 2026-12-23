@@ -161,7 +161,7 @@ def main():
     host, headers = sign_in(*keys())
     names, form = hub.calendar("announcements"), forms()
     when = pd.to_datetime(names.announced_date_et).dt.year
-    last = today + pd.Timedelta(days=int(here.hour >= 17))                                           # today's prices only once the day is over
+    last = today                                                                                # prices up to yesterday: the same day's are refused
     for y in sorted({today.year, *(int(p["decided"][:4]) for p in book if p["idea"] in HOLD and not p.get("done"))}):
         f = L.CACHE / f"prices-{y}.pkl"
         f.unlink(missing_ok=True)
