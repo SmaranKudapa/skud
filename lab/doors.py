@@ -16,19 +16,22 @@ def grab(url, path):
 
 
 if __name__ == "__main__":
-    for name in ("ZipLime/sec-8k-events", "ZipLime/earnings-calendar", "alea-institute/kl3m-data-edgar-8-k", "open-edgar-sec/filing-catalog"):
-        ask = lambda path: json.loads(urllib.request.urlopen(urllib.request.Request("https://huggingface.co/api/datasets/" + name + path, headers=WHO), timeout=60).read())
+    ask = lambda path: json.loads(urllib.request.urlopen(urllib.request.Request("https://huggingface.co/api/datasets" + path, headers=WHO), timeout=60).read())
+    for x in ask("?author=alea-institute&search=edgar&limit=100"):
+        print("LOOK has", x["id"], x.get("lastModified"))
+    for name in ("alea-institute/kl3m-data-edgar-10-k", "alea-institute/kl3m-index-edgar-filings-10-k"):
         try:
-            about, files = ask(""), ask("/tree/main?recursive=true&limit=1000")
-            print("LOOK about", name, about.get("gated"), about.get("lastModified"), about.get("tags"), str(about.get("description"))[:2500].replace("\n", " "))
-            files = [x for x in files if x["type"] == "file"]
-            print("LOOK files", len(files), sum(x["size"] for x in files) // 10**6, "MB", [(x["path"], x["size"]) for x in files[:12]])
-            first = next((x for x in files if x["path"].endswith(".parquet") and x["size"] < 4e8), None)
-            if first:
-                f = pq.ParquetFile(grab(HUB.format(name, first["path"]), "/tmp/a.parquet"))
-                print("LOOK rows", f.metadata.num_rows, [(c.name, str(c.type)[:80]) for c in f.schema_arrow])
-                g = f.read_row_group(f.metadata.num_row_groups // 2)
-                for r in g.slice(0, 3).to_pylist():
-                    print("LOOK row", json.dumps(r, default=str)[:900])
+            files = [x for x in ask(f"/{name}/tree/main?recursive=true&limit=1000") if x["type"] == "file"]
+            print("LOOK files", name, len(files), sum(x["size"] for x in files) // 10**6, "MB", [(x["path"], x["size"]) for x in files[:5]])
         except Exception as e:
             print("LOOK problem", name, e)
+    name = "ZipLime/earnings-calendar"
+    text = urllib.request.urlopen(HUB.format(name, "README.md"), timeout=60).read().decode()
+    for line in text.splitlines()[60:230]:
+        print("LOOK readme", line[:600])
+    for part in ("earnings", "announcements"):
+        f = pq.ParquetFile(grab(HUB.format(name, f"data/{part}/part-00000.parquet"), "/tmp/a.parquet"))
+        print("LOOK rows", part, f.metadata.num_rows, [(c.name, str(c.type)[:80]) for c in f.schema_arrow])
+        t = f.read_row_group(f.metadata.num_row_groups // 2)
+        for r in t.slice(5000, 3).to_pylist():
+            print("LOOK row", json.dumps(r, default=str)[:1800])
