@@ -16,18 +16,19 @@ def grab(url, path):
 
 
 if __name__ == "__main__":
-    listing = json.loads(urllib.request.urlopen("https://huggingface.co/api/datasets/open-edgar-sec/filing-catalog/tree/main/filing_targets?limit=1000", timeout=60).read())
-    print("LOOK parts", len(listing), sum(x["size"] for x in listing) // 10**6, "MB")
-    f = pq.ParquetFile(grab(HUB.format("open-edgar-sec/filing-catalog", "filing_targets/part-00000.parquet"), "/tmp/a.parquet"))
-    print("LOOK rows", f.metadata.num_rows, "groups", f.metadata.num_row_groups)
-    for c in f.schema_arrow:
-        print("LOOK column", c.name, str(c.type)[:300])
-    t = f.read_row_group(0)
-    for r in t.slice(0, 2).to_pylist():
-        print("LOOK row", json.dumps(r, default=str)[:3000])
-    for y, part in ((2014, "test"), (2019, "test"), (2020, "test")):
-        url = HUB.format("eloukas/edgar-corpus", f"{y}/{part}.jsonl")
-        with urllib.request.urlopen(urllib.request.Request(url, headers=WHO), timeout=300) as r:
-            for _ in range(3):
-                d = json.loads(r.readline())
-                print("LOOK report", y, {k: (v if len(str(v)) < 60 else len(v)) for k, v in d.items()})
+    for name in ("ZipLime/sec-8k-events", "ZipLime/earnings-calendar", "alea-institute/kl3m-data-edgar-8-k", "open-edgar-sec/filing-catalog"):
+        ask = lambda path: json.loads(urllib.request.urlopen(urllib.request.Request("https://huggingface.co/api/datasets/" + name + path, headers=WHO), timeout=60).read())
+        try:
+            about, files = ask(""), ask("/tree/main?recursive=true&limit=1000")
+            print("LOOK about", name, about.get("gated"), about.get("lastModified"), about.get("tags"), str(about.get("description"))[:2500].replace("\n", " "))
+            files = [x for x in files if x["type"] == "file"]
+            print("LOOK files", len(files), sum(x["size"] for x in files) // 10**6, "MB", [(x["path"], x["size"]) for x in files[:12]])
+            first = next((x for x in files if x["path"].endswith(".parquet") and x["size"] < 4e8), None)
+            if first:
+                f = pq.ParquetFile(grab(HUB.format(name, first["path"]), "/tmp/a.parquet"))
+                print("LOOK rows", f.metadata.num_rows, [(c.name, str(c.type)[:80]) for c in f.schema_arrow])
+                g = f.read_row_group(f.metadata.num_row_groups // 2)
+                for r in g.slice(0, 3).to_pylist():
+                    print("LOOK row", json.dumps(r, default=str)[:900])
+        except Exception as e:
+            print("LOOK problem", name, e)
