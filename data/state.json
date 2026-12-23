@@ -1,11 +1,9 @@
 {
  "agents": {
   "coach": {
-   "at": "2026-12-23T05:25:50Z",
-   "doing": "Reviewing results",
-   "last": "Not enough results to learn from yet",
-   "since": "2026-12-23T05:48:07Z",
-   "state": "working"
+   "at": "2026-12-23T05:48:11Z",
+   "last": "When the profit looks like luck, adding a sell-early rule that fits helped 33% of the time",
+   "state": "idle"
   },
   "judge": {
    "at": "2026-12-23T05:48:04Z",
@@ -49,12 +47,12 @@
  },
  "learning": {
   "learned": [
-   87,
-   0.0805
+   127,
+   0.0866
   ],
   "random": [
-   77,
-   0.0779
+   97,
+   0.0722
   ],
   "random_share": 0.25
  },
@@ -82,6 +80,7 @@
    "state": "live"
   },
   "28b61464cd": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
@@ -130,6 +129,7 @@
    "state": "live"
   },
   "c7bdbee528": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
@@ -150,6 +150,7 @@
    "state": "live"
   },
   "ed6cb47d11": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
