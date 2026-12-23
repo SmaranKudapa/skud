@@ -8,7 +8,7 @@
   "Either"
  ],
  "note": "What the one that did worse then made in four days, compared with usual",
- "at": "2026-12-23T22:38:56Z",
+ "at": "2026-12-23T22:43:30Z",
  "checks": [
   {
    "check": "costs",
@@ -18,7 +18,8 @@
   {
    "check": "luck",
    "ok": true,
-   "got": 4.999750012499375e-05
+   "got": 4.999750012499375e-05,
+   "first": 4.999750012499375e-05
   },
   {
    "check": "spy",
@@ -56,7 +57,8 @@
    {
     "check": "luck",
     "ok": true,
-    "got": 0.007799610019499025
+    "got": 0.014099295035248238,
+    "first": 0.007799610019499025
    },
    {
     "check": "spy",
@@ -84,9 +86,11 @@
    "worst_drop": -0.18755388287430863
   },
   "held": 0.12424849699398798,
-  "ok": false
+  "ok": false,
+  "corrected": true
  },
  "from": "2003-01-02",
+ "corrected": true,
  "unit": "months",
  "levels": {
   "close": {
