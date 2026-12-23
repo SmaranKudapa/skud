@@ -165,7 +165,8 @@ document.querySelectorAll('#how button').forEach(b=>b.onclick=()=>{how=b.dataset
 document.querySelectorAll('#view button').forEach(b=>b.onclick=()=>{view=b.dataset.f;document.querySelectorAll('#view button').forEach(x=>x.setAttribute('aria-pressed',x==b));line()})
 function route(){const h=location.hash.slice(1),p=['now','paper','journal','learning','health'].includes(h)?h:'now';document.querySelectorAll('[data-p]').forEach(s=>s.hidden=s.dataset.p!=p);document.querySelectorAll('#nav a').forEach(a=>a.hash=='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});route()
-const get=f=>fetch(f+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject())
+const FROM=location.hostname.endsWith('.vercel.app')?'https://raw.githubusercontent.com/SmaranKudapa/skud/data/site/':'' // results are read from the repo, so new ones never need a deploy
+const get=f=>fetch(FROM+f+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject())
 const EMPTY={fees:[.01,.02],sizes:[10,50,100,300,1000,10000],strategies:[],activity:[],agents:{}}
 const load=()=>Promise.all([get('data.json'),get('live.json').catch(()=>'')]).then(([t,l])=>{if(t+l!=raw){D={...EMPTY,...JSON.parse(t)};L=l?JSON.parse(l):null;raw=t+l}draw()}).catch(e=>{if(!D)$('next').textContent='Waiting for the first run'})
 load();setInterval(()=>document.hidden||load(),2e4)

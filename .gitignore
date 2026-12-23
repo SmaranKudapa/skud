@@ -3,3 +3,9 @@ __pycache__/
 *.env
 venv/
 .vercel
+
+# results, kept on the data branch
+data/*
+!data/proof.json
+site/data.json
+site/live.json
