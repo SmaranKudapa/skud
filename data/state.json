@@ -2,8 +2,10 @@
  "agents": {
   "coach": {
    "at": "2026-12-23T04:55:01Z",
+   "doing": "Reviewing results",
    "last": "Not enough results to learn from yet",
-   "state": "idle"
+   "since": "2026-12-23T05:25:46Z",
+   "state": "working"
   },
   "judge": {
    "at": "2026-12-23T05:25:43Z",
@@ -21,15 +23,18 @@
    "state": "idle"
   },
   "trader": {
-   "at": "2026-12-23T04:54:57Z",
-   "doing": "Paper trading",
-   "last": "12 on paper, 4 started",
-   "since": "2026-12-23T05:25:43Z",
-   "state": "working"
+   "at": "2026-12-23T05:25:46Z",
+   "last": "12 on paper, 1 started",
+   "state": "idle"
   }
  },
  "format": 2,
- "gone": {},
+ "gone": {
+  "645705bcfb": {
+   "at": "2026-12-22",
+   "why": "too similar"
+  }
+ },
  "learning": {
   "learned": [
    46,
@@ -76,15 +81,14 @@
    "start": "2026-12-22",
    "state": "live"
   },
-  "645705bcfb": {
+  "65005dcc65": {
    "health": "new",
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
-  "65005dcc65": {
-   "health": "new",
+  "7feb65e5fe": {
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",

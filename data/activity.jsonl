@@ -16,3 +16,4 @@
 {"agent":"scout","at":"2026-12-23T05:25:36Z","did":"60 ideas, 23 repairing failures"}
 {"agent":"tester","at":"2026-12-23T05:25:40Z","did":"Tested 60, 0 passed"}
 {"agent":"judge","at":"2026-12-23T05:25:43Z","did":"Nothing to judge"}
+{"agent":"trader","at":"2026-12-23T05:25:46Z","did":"12 on paper, 1 started"}
