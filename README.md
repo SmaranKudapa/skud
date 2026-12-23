@@ -19,7 +19,7 @@ python -m skud.run all --practice    # bundled prices, no keys
 python -m skud.run prove             # made-up markets: does it tell real from fake?
 ```
 
-Real runs need `ALPACA_KEY_ID` and `ALPACA_SECRET_KEY` as Actions secrets.
+Real runs need `ALPACA_KEY_ID` and `ALPACA_SECRET_KEY` as Actions secrets. A Trading account's paper keys work, and so do a Broker sandbox's client ID and secret.
 
 ## The checks
 Fixed in `skud/checks.py` before anything was scored: makes money at double costs, beats random picks by a margin that grows with every attempt, works in most eras, survives small changes, and works in sealed years it never saw.

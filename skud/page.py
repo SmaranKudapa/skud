@@ -37,7 +37,8 @@ def build(st, m):
         group = "good" if passed and not broke else "trial" if i in slots else "failed"
         why = gone if broke else "" if group != "failed" else "sealed years" if s else ["costs", "luck", "one good spell", "nudging", "a better sibling"][n]
         o = {"id": i, "name": r["name"], "group": group, "why": why, "year": round(r["stats"]["yearly"], 4), "drop": round(r["stats"]["worst_drop"], 4),
-             "at": r["at"][:10], "live": i in slots}
+             "at": r["at"][:10], "live": i in slots,
+             "mix": [r["spec"]["signal"]["kind"], r["spec"]["filter"]["kind"] != "none", r["spec"]["exit"]["kind"] != "none"]}
         mine = paper.get(i, [])
         if mine:
             o["paper"] = {"days": len(mine), "gain": round(float(np.prod([1 + q["r"] for q in mine]) - 1), 5),

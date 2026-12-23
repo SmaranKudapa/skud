@@ -67,13 +67,38 @@ def synthetic(seed, days=5000, names=20, edge_bps=0.0):
     return Market(pd.DataFrame(p, idx, [f"S{i:02d}" for i in range(names)]), f"synthetic-{seed}-{edge_bps:g}", idx[int(days * 0.75)])
 
 
-def _get(url, headers):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as f:
+def _get(url, headers, form=None):
+    data = urllib.parse.urlencode(form).encode() if form else None
+    with urllib.request.urlopen(urllib.request.Request(url, data, headers), timeout=60) as f:
         return json.load(f)
 
 
 class KeysRejected(Exception):
     """Says what looks wrong without ever showing a key."""
+
+
+def _sign_in(key, secret, get):
+    """Alpaca has two kinds of account. Trading accounts send the keys with each request. Broker accounts, sandbox or live,
+    swap them for a token that lasts 15 minutes. Returns (price host, headers) for whichever kind these keys are."""
+    ways = [("https://data.alpaca.markets", {"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret}, None),
+            ("https://data.sandbox.alpaca.markets", None, "https://authx.sandbox.alpaca.markets/v1/oauth2/token"),
+            ("https://data.alpaca.markets", None, "https://authx.alpaca.markets/v1/oauth2/token")]
+    said = []
+    for host, headers, login in ways:
+        try:
+            if login:
+                t = get(login, {"Content-Type": "application/x-www-form-urlencoded"},
+                        {"grant_type": "client_credentials", "client_id": key, "client_secret": secret})
+                headers = {"Authorization": f"Bearer {t['access_token']}"}
+            get(f"{host}/v2/stocks/bars?symbols=SPY&timeframe=1Day&start=2020-01-02&end=2020-01-10&feed=sip", headers)
+            print("Prices from", host)
+            return host, headers
+        except urllib.error.HTTPError as e:
+            if e.code not in (400, 401, 403, 404):
+                raise
+            said.append(f"{login or host} answered {e.code}")
+    print("; ".join(said))
+    raise KeysRejected("Alpaca rejected the keys")
 
 
 def alpaca(symbols=None, get=_get, now=None):
@@ -87,16 +112,11 @@ def alpaca(symbols=None, get=_get, now=None):
     now = now or datetime.now(timezone.utc)
     q = {"symbols": ",".join(symbols), "timeframe": "1Day", "start": "2016-01-01", "adjustment": "all", "feed": "sip",
          "limit": 10000, "end": (now - timedelta(minutes=20)).strftime("%Y-%m-%dT%H:%M:%SZ")}   # free plan: 15 min delay
+    host, headers = _sign_in(key, secret, get)
     rows, token = {}, None
     while True:
-        url = "https://data.alpaca.markets/v2/stocks/bars?" + urllib.parse.urlencode({**q, **({"page_token": token} if token else {})})
-        try:
-            page = get(url, {"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret})
-        except urllib.error.HTTPError as e:
-            if e.code in (401, 403):
-                print(f"Alpaca answered {e.code}. Key ID starts like one: {key.startswith(('PK', 'AK'))}. Longer secret than ID: {len(secret) > len(key)}.")
-                raise KeysRejected("Alpaca rejected the keys") from None
-            raise
+        url = f"{host}/v2/stocks/bars?" + urllib.parse.urlencode({**q, **({"page_token": token} if token else {})})
+        page = get(url, headers)
         for s, bars in (page.get("bars") or {}).items():
             rows.setdefault(s, {}).update({b["t"][:10]: b["c"] for b in bars})
         token = page.get("next_page_token")
@@ -110,4 +130,5 @@ def alpaca(symbols=None, get=_get, now=None):
     if len(df) < 1000:
         raise SystemExit(f"Alpaca returned only {len(df)} days. Refusing to test on that.")
     have = [s for s in symbols if s in df]
+    print(f"{len(have)} of {len(symbols)} names, {len(df)} days, last {df.index[-1].date()}", "SPY", df["SPY"].iloc[-1] if "SPY" in df else "missing")
     return Market(df[have], "alpaca-etf-large", "2023-01-01", [kind.get(s, 0) for s in have])

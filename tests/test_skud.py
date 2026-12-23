@@ -178,7 +178,9 @@ def test_alpaca_pages_and_drops_the_unfinished_day(monkeypatch):
     monkeypatch.setenv("ALPACA_SECRET_KEY", "s")
     days, calls = pd.bdate_range("2016-01-04", "2020-12-31"), []
 
-    def get(url, headers):
+    def get(url, headers, form=None):
+        if "start=2020-01-02" in url:
+            return {}
         calls.append(url)
         part = days[:700] if "page_token" not in url else days[700:]
         return {"bars": {"SPY": [{"t": f"{d:%Y-%m-%d}T05:00:00Z", "c": 100.0 + i} for i, d in enumerate(part)]},
@@ -203,7 +205,7 @@ def test_pipeline_fills_in_as_each_agent_finishes(tmp_path):
 def test_rejected_keys_are_reported_without_being_shown(monkeypatch, capsys):
     import urllib.error
 
-    def no(url, headers):
+    def no(url, headers, form=None):
         raise urllib.error.HTTPError(url, 401, "no", {}, None)
     monkeypatch.setenv("ALPACA_KEY_ID", " PKabcdef1 ")
     monkeypatch.setenv("ALPACA_SECRET_KEY", "supersecretvalue")
@@ -217,6 +219,18 @@ def test_rejected_keys_are_reported_without_being_shown(monkeypatch, capsys):
         market.alpaca(["SPY"], no)
 
 
+def test_broker_accounts_sign_in_with_a_token(monkeypatch):
+    import urllib.error
+
+    def get(url, headers, form=None):
+        if "authx.sandbox" in url:
+            return {"access_token": "T"} if form["client_id"] == "C" else None
+        if url.startswith("https://data.sandbox") and headers == {"Authorization": "Bearer T"}:
+            return {}
+        raise urllib.error.HTTPError(url, 401, "no", {}, None)
+    assert market._sign_in("C", "S", get) == ("https://data.sandbox.alpaca.markets", {"Authorization": "Bearer T"})
+
+
 def test_no_code_can_place_an_order():
     src = "".join(p.read_text() for p in (run.ROOT / "skud").glob("*.py"))
-    assert "/v2/orders" not in src and "api.alpaca.markets" not in src
+    assert "/v2/orders" not in src and "api.alpaca.markets" not in src and "broker-api" not in src
