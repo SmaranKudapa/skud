@@ -26,3 +26,4 @@
 {"agent":"scout","at":"2026-12-23T06:40:00Z","did":"240 tested again on longer history, 61 ideas"}
 {"agent":"tester","at":"2026-12-23T06:40:18Z","did":"Tested 301, 1 passed"}
 {"agent":"judge","at":"2026-12-23T06:40:21Z","did":"Judged 1, 0 passed"}
+{"agent":"trader","at":"2026-12-23T06:40:27Z","did":"15 on paper, 11 started"}

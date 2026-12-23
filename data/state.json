@@ -2,8 +2,10 @@
  "agents": {
   "coach": {
    "at": "2026-12-23T05:48:11Z",
+   "doing": "Reviewing results",
    "last": "When the profit looks like luck, adding a sell-early rule that fits helped 33% of the time",
-   "state": "idle"
+   "since": "2026-12-23T06:40:27Z",
+   "state": "working"
   },
   "judge": {
    "at": "2026-12-23T06:40:21Z",
@@ -21,11 +23,9 @@
    "state": "idle"
   },
   "trader": {
-   "at": "2026-12-23T05:48:07Z",
-   "doing": "Paper trading",
-   "last": "12 on paper, 3 started",
-   "since": "2026-12-23T06:40:21Z",
-   "state": "working"
+   "at": "2026-12-23T06:40:27Z",
+   "last": "15 on paper, 11 started",
+   "state": "idle"
   }
  },
  "format": 2,
@@ -34,11 +34,43 @@
    "at": "2026-12-22",
    "why": "too weak"
   },
+  "53da3997e3": {
+   "at": "2026-12-22",
+   "why": "too weak"
+  },
   "645705bcfb": {
    "at": "2026-12-22",
    "why": "too similar"
   },
+  "65005dcc65": {
+   "at": "2026-12-22",
+   "why": "too weak"
+  },
+  "7feb65e5fe": {
+   "at": "2026-12-22",
+   "why": "too weak"
+  },
   "89aea28dd4": {
+   "at": "2026-12-22",
+   "why": "too weak"
+  },
+  "8d8c6ee84c": {
+   "at": "2026-12-22",
+   "why": "too weak"
+  },
+  "95d47e26d6": {
+   "at": "2026-12-22",
+   "why": "too weak"
+  },
+  "c7bdbee528": {
+   "at": "2026-12-22",
+   "why": "too weak"
+  },
+  "d4b427c31f": {
+   "at": "2026-12-22",
+   "why": "too weak"
+  },
+  "e25aa6490f": {
    "at": "2026-12-22",
    "why": "too weak"
   },
@@ -74,6 +106,24 @@
  "repairs": [],
  "round": 6,
  "slots": {
+  "01c22cfc7a": {
+   "returns": 0,
+   "since": "2026-12-22",
+   "start": "2026-12-22",
+   "state": "live"
+  },
+  "0ed1e6a411": {
+   "returns": 0,
+   "since": "2026-12-22",
+   "start": "2026-12-22",
+   "state": "live"
+  },
+  "1b5ff68fb2": {
+   "returns": 0,
+   "since": "2026-12-22",
+   "start": "2026-12-22",
+   "state": "live"
+  },
   "1dfe984705": {
    "health": "new",
    "returns": 0,
@@ -88,36 +138,31 @@
    "start": "2026-12-22",
    "state": "live"
   },
-  "53da3997e3": {
-   "health": "new",
+  "4ef3c6a0a8": {
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
-  "65005dcc65": {
-   "health": "new",
+  "543989676d": {
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
-  "7feb65e5fe": {
-   "health": "new",
+  "8e972e4194": {
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
-  "8d8c6ee84c": {
-   "health": "new",
+  "939908e7b5": {
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
-  "95d47e26d6": {
-   "health": "new",
+  "a97e61f702": {
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
@@ -130,22 +175,19 @@
    "start": "2026-12-22",
    "state": "live"
   },
-  "c7bdbee528": {
-   "health": "new",
+  "c494b7ae4c": {
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
-  "d4b427c31f": {
-   "health": "new",
+  "cbd9bcd62a": {
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
    "state": "live"
   },
-  "e25aa6490f": {
-   "health": "new",
+  "db661c61db": {
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
