@@ -1,30 +1,66 @@
-"""Looks inside a public data source before anything is built on it.   python -m lab.doors"""
+"""Looks inside a data source before anything is built on it.   python -m lab.doors"""
 import json
 import urllib.request
 
-import pyarrow.parquet as pq
+import pandas as pd
 
-HUB = "https://huggingface.co/datasets/{}/resolve/main/{}"
-WHO = {"User-Agent": "Skud Research/1.0 (https://github.com/SmaranKudapa/skud)"}
+from . import hub
+
+WHO = hub.WHO
 
 
-def grab(url, path):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=WHO), timeout=300) as r, open(path, "wb") as f:
-        while b := r.read(1 << 20):
-            f.write(b)
-    return path
+def ask(url, data=None, **more):
+    r = urllib.request.Request(url, data=json.dumps(data).encode() if data else None, headers={**WHO, **more})
+    with urllib.request.urlopen(r, timeout=90) as f:
+        return f.read()
+
+
+def look(name, get):
+    try:
+        print("LOOK OPEN  ", name, str(get())[:1500].replace("\n", " / "), flush=True)
+    except Exception as e:
+        print("LOOK CLOSED", name, repr(e)[:200], flush=True)
+
+
+def catalogue():
+    import pyarrow.parquet as pq
+    fs = [f for f in hub.files("open-edgar-sec/filing-catalog") if f.startswith("filing_targets/")]
+    out = []
+    for f in fs[-3:]:
+        d = pq.read_table(hub.grab("datasets/open-edgar-sec/filing-catalog", f, "/tmp/c.parquet"), columns=["source_cik", "form", "filing_date"]).to_pandas()
+        out.append((f[-13:], len(d), d.source_cik.min(), d.source_cik.max(), d.filing_date.max()))
+    for f in fs[:: max(1, len(fs) // 12)]:
+        d = pq.read_table(hub.grab("datasets/open-edgar-sec/filing-catalog", f, "/tmp/c.parquet"), columns=["source_cik", "form", "filing_date"]).to_pandas()
+        out.append((f[-13:], d.source_cik.min(), d.source_cik.max()))
+    return len(fs), out
+
+
+def hubs(q):
+    return [(x["id"], x.get("lastModified", "")[:10], x.get("downloads")) for x in json.loads(ask(f"https://huggingface.co/api/datasets?search={q}&sort=downloads&direction=-1&limit=20&full=true"))]
+
+
+def peek(name, only=None):
+    fs = hub.files(name)
+    say = [name, len(fs), fs[:12]]
+    import pyarrow.parquet as pq
+    for f in [x for x in fs if only is None or only in x][:3]:
+        p = pq.ParquetFile(hub.grab("datasets/" + name, f, "/tmp/p.parquet"))
+        d = p.read_row_group(0).to_pandas()
+        say += ["ROWS", f, p.metadata.num_rows, [(c.name, str(c.type)[:20]) for c in p.schema_arrow], d.iloc[len(d) // 2].astype(str).str[:60].to_dict()]
+        when = [c for c in d.columns if "date" in c.lower()]
+        full = p.read(columns=when).to_pandas()
+        say += [{c: (str(full[c].min())[:10], str(full[c].max())[:10]) for c in when}]
+    return say
 
 
 if __name__ == "__main__":
-    import time
-    name = "alea-institute/kl3m-data-edgar-10-k"
-    text = urllib.request.urlopen(HUB.format(name, "README.md"), timeout=60).read().decode()
-    for line in text.splitlines()[70:]:
-        print("LOOK readme", line[:700])
-    t0 = time.time()
-    f = pq.ParquetFile(grab(HUB.format(name, "data/train-00060-of-00092.parquet"), "/tmp/a.parquet"))
-    print("LOOK took", time.time() - t0, "rows", f.metadata.num_rows, "groups", f.metadata.num_row_groups)
-    m = f.read(columns=["form", "filing_date", "document_type", "n_tokens", "ciks", "sequence"]).to_pandas()
-    print("LOOK forms", m.form.value_counts().to_dict(), "| types", m.document_type.value_counts().head(8).to_dict())
-    print("LOOK dates", m.filing_date.min(), m.filing_date.max(), m.filing_date.head(3).tolist(), "| main", m[m.document_type == "10-K"].n_tokens.describe().to_dict())
-    print("LOOK some", m[m.document_type == "10-K"].head(3).to_dict("records"))
+    for n in ("ZipLime/congress-trading", "austin-starks/congressional-stock-trades", "ZipLime/us-short-interest", "FinzData/finra-short-interest"):
+        try:
+            print("LOOK", str(peek(n))[:4500], flush=True)
+        except Exception as e:
+            print("LOOK CLOSED", n, repr(e)[:300])
+        try:
+            print("LOOK about", ask(f"https://huggingface.co/datasets/{n}/raw/main/README.md").decode()[:3500].replace("\n", " / "))
+        except Exception as e:
+            print("LOOK CLOSED", e)
+    print("LOOK parts", [q["partitions"][0] for q in json.loads(ask("https://api.finra.org/partitions/group/otcMarket/name/consolidatedShortInterest", Accept="application/json"))["availablePartitions"]][-3:])

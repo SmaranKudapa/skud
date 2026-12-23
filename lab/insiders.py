@@ -70,8 +70,8 @@ def signals(buys, need):
 
 # ---------- the test
 
-def trades(events, close, dollars, hold=HOLD, liquid=LIQUID):
-    """Follows each signal and its lookalikes. Returns one row per trade: (first day, its daily returns, the lookalikes' daily average)."""
+def trades(events, close, dollars, hold=HOLD, liquid=LIQUID, shun=None):
+    """Follows each signal and its lookalikes. shun: names that may not serve as lookalikes. Returns one row per trade: (first day, its daily returns, the lookalikes' daily average)."""
     days, cols = close.index, {s: j for j, s in enumerate(close.columns)}
     P = close.to_numpy(float)
     R = np.full(P.shape, np.nan)
@@ -94,6 +94,8 @@ def trades(events, close, dollars, hold=HOLD, liquid=LIQUID):
         X = (X - X[ok].mean(0)) / (X[ok].std(0) + 1e-12)
         gap = np.where(ok, ((X - X[j]) ** 2).sum(1), np.inf)
         gap[j] = np.inf
+        if shun is not None:
+            gap[close.columns.isin(shun)] = np.inf
         near = np.argsort(gap)[:LIKE]
         near = near[np.isfinite(gap[near])]
         a, b = t + 2, min(t + 2 + hold, len(days))                                     # bought at the close of t+1
@@ -140,13 +142,13 @@ def per_trade(done):
 
 
 def experiment(years, spy, opened=None, levels=(1, 2, NEED), main=NEED, hold=HOLD, liquid=LIQUID, cost=COST):
-    """years: {year: ({level: events}, close, dollars)}. spy: daily returns as a Series. Sealed years are only touched on a pass. Only the
+    """years: {year: ({level: events}, close, dollars, maybe names to shun as lookalikes)}. spy: daily returns as a Series. Sealed years are only touched on a pass. Only the
     main level is tested; the others are there to look at."""
     def run(need, keep):
         done, tally = [], {}
-        for y, (ev, close, dollars) in years.items():
+        for y, (ev, close, dollars, *shun) in years.items():
             if keep(y):
-                d, t = trades(ev[need], close, dollars, hold, liquid)
+                d, t = trades(ev[need], close, dollars, hold, liquid, *shun)
                 done += d
                 tally = {k: tally.get(k, 0) + v for k, v in t.items()}
         return done, tally
@@ -173,7 +175,7 @@ def experiment(years, spy, opened=None, levels=(1, 2, NEED), main=NEED, hold=HOL
 
 # ---------- getting the data
 
-def prices(year, symbols, host, headers, last):
+def prices(year, symbols, host, headers, last, until=(4, 20)):
     f = CACHE / f"prices-{year}.pkl"
     if f.exists() and year < last.year:
         return pd.read_pickle(f)
@@ -186,7 +188,7 @@ def prices(year, symbols, host, headers, last):
                 if getattr(e, "code", 429) not in (429, 500, 502, 503, 504) or k == 5:
                     raise
                 time.sleep(3 * (k + 1))
-    a, b = f"{year - 1}-09-15", min(pd.Timestamp(year + 1, 4, 20), last - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+    a, b = f"{year - 1}-09-15", min(pd.Timestamp(year + 1, *until), last - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
     asof = min(pd.Timestamp(year, 12, 31), last - pd.Timedelta(days=1)).strftime("%Y-%m-%d")      # who had this ticker back then, not now
     parts = [symbols[i:i + 100] for i in range(0, len(symbols), 100)]
     one = lambda s: bars(get, host, headers, symbols=",".join(s), timeframe="1Day", start=a, end=b, asof=asof, adjustment="all")[0]
