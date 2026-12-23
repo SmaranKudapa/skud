@@ -402,6 +402,14 @@ def test_fund_strategies_live_on_the_funds_island(tmp_path):
     assert not weights(funds["spec"], m)[:, [names.index(s) for s in market.STOCKS]].any()
 
 
+def test_full_files_roll_over(tmp_path, monkeypatch):
+    monkeypatch.setattr("skud.store.FULL", 30)
+    st = store(tmp_path)
+    for k in range(9):
+        st.add("lessons", [{"k": k, "pad": "x" * 10}])
+    assert [r["k"] for r in st.read("lessons")] == list(range(9)) and len(st.files("lessons")) > 2
+
+
 def test_random_picks_never_land_on_a_name_that_did_not_exist():
     m = late()
     dead = m.prices.isna().to_numpy()
