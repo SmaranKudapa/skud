@@ -1,11 +1,9 @@
 {
  "agents": {
   "coach": {
-   "at": "2026-12-23T06:54:13Z",
-   "doing": "Reviewing results",
+   "at": "2026-12-23T07:55:20Z",
    "last": "When fees eat the profit, holding for longer helped 100% of the time",
-   "since": "2026-12-23T07:55:15Z",
-   "state": "working"
+   "state": "idle"
   },
   "judge": {
    "at": "2026-12-23T07:55:11Z",
@@ -82,13 +80,13 @@
  "learning": {
   "learned": [
    279,
-   0.19
+   0.1362
   ],
   "random": [
-   204,
-   0.1569
+   404,
+   0.1436
   ],
-  "random_share": 0.25
+  "random_share": 0.5
  },
  "prices": {
   "days": 5528,
