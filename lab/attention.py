@@ -19,7 +19,6 @@ import json
 import time
 import urllib.error
 import urllib.parse
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 import numpy as np
@@ -44,7 +43,7 @@ def patient(url, tries=5):
                 return None
             if k == tries - 1:
                 raise
-            time.sleep(5 * (k + 1))
+            time.sleep((60 if getattr(e, "code", 0) == 429 else 5) * (k + 1))
 
 
 def companies():
@@ -84,10 +83,16 @@ def main():
     if f.exists():
         reads = pd.read_pickle(f)
     else:
-        pages = companies()
-        print(len(pages), "companies with a page")
-        with ThreadPoolExecutor(6) as x:
-            got = dict(zip(pages, x.map(lambda p: views(p, last), pages.values())))
+        part = L.CACHE / "views-so-far.pkl"
+        pages, got = pd.read_pickle(part) if part.exists() else (companies(), {})
+        print(len(pages), "companies with a page,", len(got), "already here", flush=True)
+        try:
+            for s in pages:                                                                     # one at a time and slowly: Wikimedia asks bots to go easy
+                if s not in got:
+                    got[s] = views(pages[s], last)
+                    time.sleep(0.4)
+        finally:
+            pd.to_pickle((pages, got), part)
         reads = pd.DataFrame({s: v for s, v in got.items() if len(v) > 100}, dtype=np.float32)
         reads.index = pd.to_datetime(reads.index)
         reads = reads.sort_index()
