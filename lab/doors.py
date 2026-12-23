@@ -6,13 +6,14 @@ import urllib.request
 
 WHO = {"User-Agent": "Skud Research/1.0 (https://github.com/SmaranKudapa/skud)", "Accept": "application/json"}
 DOORS = {
-    "speculators": "https://publicreporting.cftc.gov/resource/6dca-aqww.json?$limit=2&cftc_contract_market_code=088691&$order=report_date_as_yyyy_mm_dd%20DESC",
-    "speculators, first": "https://publicreporting.cftc.gov/resource/6dca-aqww.json?$select=cftc_contract_market_code,market_and_exchange_names,min(report_date_as_yyyy_mm_dd),max(report_date_as_yyyy_mm_dd),count(*)"
-                          "&$group=cftc_contract_market_code,market_and_exchange_names&$where=cftc_contract_market_code%20in('088691','084691','067651','023651','002602','005602','001602','085692')&$limit=60",
-    "reports, info": "https://huggingface.co/api/datasets/eloukas/edgar-corpus",
-    "reports, files": "https://huggingface.co/api/datasets/eloukas/edgar-corpus/tree/main?recursive=true",
-    "reports, search": "https://huggingface.co/api/datasets?search=edgar&sort=lastModified&direction=-1&limit=40",
-    "reports, search 10-K": "https://huggingface.co/api/datasets?search=10-k&sort=downloads&direction=-1&limit=40",
+    "catalogue": "https://huggingface.co/api/datasets/open-edgar-sec/filing-catalog",
+    "catalogue files": "https://huggingface.co/api/datasets/open-edgar-sec/filing-catalog/tree/main?recursive=true",
+    "catalogue rows": "https://datasets-server.huggingface.co/first-rows?dataset=open-edgar-sec%2Ffiling-catalog&config=default&split=train",
+    "catalogue splits": "https://datasets-server.huggingface.co/splits?dataset=open-edgar-sec%2Ffiling-catalog",
+    "same people": "https://huggingface.co/api/datasets?author=open-edgar-sec&full=false",
+    "8-K": "https://huggingface.co/api/datasets?search=8-k&sort=downloads&direction=-1&limit=25",
+    "earnings": "https://huggingface.co/api/datasets?search=earnings&sort=downloads&direction=-1&limit=30",
+    "a yearly report": "https://datasets-server.huggingface.co/first-rows?dataset=eloukas%2Fedgar-corpus&config=year_2018&split=test",
 }
 
 
