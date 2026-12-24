@@ -662,7 +662,7 @@ def test_the_whole_loop_with_companies(tmp_path):
         run.turn(st, m, who, 60, 1)
     rows = st.read("attempts")
     mine = [r for r in rows if r["island"] == "companies"]
-    assert len(mine) > 12 and all((r["spec"]["pool"] == "companies") == (r["island"] == "companies") for r in rows)
+    assert len(mine) > 12 and all((r["spec"]["pool"] == "companies") == (r["island"] == "companies") for r in rows) and min(r["spec"]["top"] for r in mine) >= 5
     assert not any(r["spec"]["pool"] == "companies" for r in A.unbred(A.history(st, m)))
     page.build(st, m)
     d = json.loads(st.page.read_text())

@@ -19,7 +19,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from . import checks, engine as E
-from .strategy import COMPANIES, CURES, FIXES, GRID, KNOWN, check, cross, family, fix, name, on, random_spec, sid, weights
+from .strategy import COMPANIES, CURES, FIXES, GRID, KNOWN, check, cross, family, fix, name, on, random_spec, sid, tops, weights
 from .words import DO, WHEN
 from . import team as T
 from .market import BASKETS, FULL
@@ -27,7 +27,7 @@ from .store import now
 
 ISLANDS = {"trend": ["momentum", "smooth", "residual", "breakout", "above_average", "cross", "consistent"], "rebound": ["reversal", "oversold", "bands", "pullback"],
            "steady": ["calm", "beta", "residual", "smooth"], "wild": list(GRID), "funds": list(GRID), COMPANIES: list(GRID)}
-LIVE, BENCH, PER_ISLAND = 15, 12, 5           # the islands: six ways of searching
+LIVE, BENCH, PER_ISLAND = 20, 12, 5
 WORTH = 0.04                            # a trial must at least beat what plain savings pay, or paper has nothing to prove
 ALIKE = 0.5                             # past this overlap two strategies are one bet, and only the stronger gets a paper slot
 HAIRCUT = 0.74             # published strategies made 26% less once they left the years they were found in (McLean and Pontiff, 2016)
@@ -163,7 +163,7 @@ def scout(st, m, count):
         if island == "funds" and spec["pool"] not in BASKETS:
             spec, more = {**spec, "pool": "etfs"}, {k: v for k, v in more.items() if k != "name"}
         if island == COMPANIES and spec["pool"] != COMPANIES:
-            spec, more = {**spec, "pool": COMPANIES}, {k: v for k, v in more.items() if k != "name"}
+            spec, more = {**spec, "pool": COMPANIES, "top": max(spec["top"], tops({"pool": COMPANIES})[0])}, {k: v for k, v in more.items() if k != "name"}
         if spec["pool"] == COMPANIES and m.big is None:
             return False
         island = home(spec["pool"], island)
@@ -329,7 +329,7 @@ def trader(st, m):
     live = lambda: [i for i in slots if slots[i]["state"] == "live" and by[i]["island"] != "team"]
     past_only, kept = m.research(), []
     alike = lambda r, others: [i for i in others if overlap(r["spec"], by[i]["spec"], past_only) > ALIKE]
-    for i in sorted(live(), key=lambda i: _rank(by[i], seen, slots), reverse=True):    # fifteen slots should be fifteen different bets
+    for i in sorted(live(), key=lambda i: _rank(by[i], seen, slots), reverse=True):    # every slot should be a different bet
         why = None if is_good(i, seen, slots) else "too weak" if not fit(by[i]) else "too similar" if alike(by[i], kept) else None
         if why:
             gone[i] = {"why": why, "at": today}
