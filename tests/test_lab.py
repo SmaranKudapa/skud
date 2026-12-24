@@ -1,5 +1,6 @@
 import gzip
 import io
+import json
 import urllib.error
 import zipfile
 from datetime import datetime, timezone
@@ -8,8 +9,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lab import (attention as AT, auctions, bettors, breakout, buybacks, clock, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, insiders as L, minutes, monthend, moon,
-                 opening, spinoffs, storms, surprise, teams, timing as T, watch, wording, worldquant as Q)
+from lab import (airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, live, minutes, monthend, moon, mortgages, words, rain,
+                 opening, spinoffs, storms, surprise, teams, themes, timing as T, watch, wording, worldquant as Q)
 from skud import big, bills, checks, market, strategy, team
 from skud import due
 
@@ -563,3 +564,242 @@ def test_the_list_is_ranked_by_what_was_known():
     bar = lambda c, v, n=60: [{"t": str(d.date()) + "T05:00:00Z", "c": c, "v": v} for d in pd.bdate_range("2019-10-01", periods=n)]
     got = {"BUSY": bar(20, 1000), "SMALL": bar(20, 10), "CHEAP": bar(2, 99999), "GONE": bar(20, 5000, 30), "MID": bar(50, 100)}
     assert big.choose(got) == ["BUSY", "MID", "SMALL"] and big.choose(got, 2) == ["BUSY", "MID"]
+
+
+def themed(seed=0, edge=0.0, split=False):
+    """Made-up prices, monthly unadjusted prices and reports for one year's list."""
+    t = made_up_year(seed, 240, "2017-07-03", "2020-01-31")
+    names = [f"N{k}" for k in range(240)]
+    g = np.random.default_rng(seed)
+    good = g.normal(size=240)
+    c = pd.DataFrame(t["close"].to_numpy() * np.exp(edge * good * np.arange(len(t["close"]))[:, None]), t["close"].index, names)
+    raw = c.copy()
+    if split:                                                                                  # name 0 splits four for one in June 2019: earlier prices were four times higher
+        raw.iloc[:raw.index.searchsorted(pd.Timestamp("2019-06-03")), 0] *= 4
+    raw = raw.groupby(raw.index.to_period("M")).last()
+    raw.index = raw.index.to_timestamp()
+    rows = [{"cik": k, "filing_date": pd.Timestamp(d) + pd.Timedelta(days=40), "period_end_date": pd.Timestamp(d), "total_assets": 1e10, "stockholders_equity": 4e9, "total_debt": 1e9, "revenue": 1e9,
+             "gross_profit": 3e8 * (1 + .1 * good[k]), "operating_income": 1e8 * (1 + .1 * good[k]), "net_income": 1e8 * (1 + .1 * good[k]), "operating_cash_flow": 1e8, "free_cash_flow": 5e7, "shares_outstanding": 1e8 / (4 if split and k == 0 and d < "2019-06-30" else 1)}
+            for k in range(240) for d in pd.date_range("2017-03-31", "2019-12-31", freq="QE").strftime("%Y-%m-%d")]
+    own = pd.DataFrame({"symbol": np.repeat(names, 6), "cik": np.repeat(range(240), 6), "day": list(pd.to_datetime(["2017-08-01", "2018-02-01", "2018-08-01", "2019-02-01", "2019-08-01", "2019-12-01"])) * 240})
+    return {"close": c}, raw, pd.DataFrame(rows), own.sort_values("day")
+
+
+def test_themes_see_only_filed_reports_and_survive_a_split():
+    t, raw, rep, own = themed(1)
+    a = themes.scores(t, raw, rep, own, 2019)
+    assert len(a) == 13 and all(v[0].notna().mean() > .95 for v in a.values())
+    late = rep.copy()
+    late.loc[late.filing_date >= "2019-06-28", ["net_income", "gross_profit", "shares_outstanding"]] *= 9
+    p = {"close": t["close"].copy()}
+    p["close"].loc["2019-07-01":] *= np.random.default_rng(1).uniform(.5, 2, 240)
+    b = themes.scores(p, raw, late, own, 2019)
+    for d in a:
+        same = np.allclose(a[d][0].fillna(-1), b[d][0].fillna(-1))
+        assert same == (d < pd.Timestamp("2019-07-01")), d
+    u, raw2, rep2, _ = themed(1, split=True)
+    s = themes.scores(u, raw2, rep2, own, 2019)
+    assert max(abs(s[d][0]["N0"] - a[d][0]["N0"]) for d in a) < .05                            # only the share count theme sits out: at four times the shares, it would be off by far more
+
+
+def test_themes_trading_is_fair_and_finds_a_planted_edge():
+    def z(seed, edge):
+        t, raw, rep, own = themed(seed, edge)
+        s = themes.scores(t, raw, rep, own, 2019)
+        good = pd.Series(np.random.default_rng(seed).normal(size=240), t["close"].columns)
+        assert v0(s).corr(good) > .2 or edge
+        d = themes.held(t, {k: list((good if edge else v[0]).sort_values(ascending=False).index[:50]) for k, v in s.items()}, 2019)
+        assert d["in"].max() <= 1 + 1e-9 and d["in"].iloc[-10:].sum() == 0
+        d = d[d["in"] > 0]
+        return d.lead.mean() / d.lead.std() * len(d) ** .5
+    assert abs(np.mean([z(k, 0) for k in range(6)])) < 1.1 and z(3, 1e-3) > 3
+
+
+def v0(s):
+    return list(s.values())[5][0]
+
+
+# ---------- prediction markets
+
+def crowd(tmp_path, monkeypatch, seed=0, wrong=0.0, events=600):
+    """Made-up yes-or-no questions, three answers each. Prices are the true chance, or off by `wrong` in a way our data can see."""
+    g, m, h, table = np.random.default_rng(seed), [], [], []
+    for e in range(events):
+        day = pd.Timestamp("2022-01-03", tz="UTC") + pd.Timedelta(days=e // 2)
+        p = g.dirichlet([2, 2, 2])
+        win = g.choice(3, p=p)
+        for k in range(3):
+            t, seen = f"Q-{e}-{k}", int(np.clip(round(100 * (p[k] + g.choice([-wrong, wrong]))), 1, 99))
+            m.append((t, f"Q-{e}", "Q", "x", "yes" if k == win else "no", day, day + pd.Timedelta(hours=30), 100))
+            table.append({"ticker": t, "event": f"Q-{e}", "at": day + pd.Timedelta(hours=10), "chance": p[k]})
+            for hour in (8, 9, 11, 13, 25):
+                late = hour == 25                                                               # near the end the price gives the answer away
+                h += [(t, day + pd.Timedelta(hours=hour), s, (99 if k == win else 1) if late else seen, (99 if k == win else 1) if late else seen, 50) for s in ("yes", "no")]
+    M, H = tmp_path / "m.parquet", tmp_path / "h.parquet"
+    pd.DataFrame(m, columns=["ticker", "event_ticker", "series", "yes_sub_title", "result", "open_time", "close_time", "volume"]).to_parquet(M)
+    pd.DataFrame(h, columns=["ticker", "hour", "side", "first", "last", "n"]).to_parquet(H)
+    monkeypatch.setattr(bets, "MARKETS", M)
+    monkeypatch.setattr(bets, "HOURS", H)
+    import duckdb
+    c = duckdb.connect()
+    c.execute("SET TimeZone='UTC'")
+    return c, pd.DataFrame(table)
+
+
+FLAT = [["2020-01-01", 0.02]]
+
+
+def test_a_fair_crowd_cannot_be_beaten_and_a_wrong_one_can(tmp_path, monkeypatch):
+    monkeypatch.setattr(bills, "daily", lambda rates, days: np.full(len(days), .02 / 252))
+    c, t = crowd(tmp_path, monkeypatch)
+    assert len(bets.choose(c, t)) == 0
+    g = np.random.default_rng(1)
+    noise = bets.fill(c, bets.choose(c, t.assign(chance=np.clip(t.chance + g.normal(0, .15, len(t)), .01, .99))))
+    r = bets.judge(noise, FLAT)
+    assert len(noise) > 150 and noise.event.is_unique and not r["checks"][1]["ok"] and r["ahead"] < .02
+    c, t = crowd(tmp_path, monkeypatch, 2, .15)
+    d = bets.fill(c, bets.choose(c, t))
+    r = bets.judge(d, FLAT)
+    assert all(k["ok"] for k in r["checks"]) and .06 < r["ahead"] < .2 and (d.bought >= d["at"]).all() and (d.paid <= d.limit + 1e-9).all()
+    assert (d.bought.dt.hour == 11).all()                                                       # the first trade after deciding, never the giveaway at the end
+
+
+def test_bets_need_somebody_to_have_paid_that_price(tmp_path, monkeypatch):
+    c, t = crowd(tmp_path, monkeypatch, 3, .15, 60)
+    w = t.assign(side="yes", limit=1.0)
+    d = bets.fill(c, w.assign(at=w["at"] + pd.Timedelta(hours=4)))
+    assert len(d) == 0                                                                         # next trades come too late
+    assert len(bets.fill(c, w.assign(limit=.0))) == 0
+    day = lambda x: pd.Timestamp(x, tz="UTC")
+    rows = [("A", day("2022-03-01 16:00"), "yes", 30, 30, 50), ("A", day("2022-03-01 18:00"), "yes", 99, 99, 50), ("A", day("2022-03-02 15:00"), "no", 60, 60, 50), ("A", day("2022-03-02 17:00"), "yes", 98, 98, 50)]
+    pd.DataFrame(rows, columns=["ticker", "hour", "side", "first", "last", "n"]).to_parquet(tmp_path / "h.parquet")
+    pd.DataFrame([("A", "A", "Q", "x", "yes", day("2022-02-28"), day("2022-03-05"), 100)], columns=["ticker", "event_ticker", "series", "yes_sub_title", "result", "open_time", "close_time", "volume"]).to_parquet(tmp_path / "m.parquet")
+    look = bets.daily_look(c).set_index("at")
+    assert look.seen[day("2022-03-02 17:00")] == .6 and look.before[day("2022-03-02 17:00")] == .3      # now, and 24 hours earlier. Nothing from later
+    assert bets.last_price(c, pd.DataFrame({"ticker": ["A"], "at": [day("2022-03-02 16:30")]})).seen[0] == .6
+
+
+def test_luck_check_for_bets_is_fair():
+    g, p = np.random.default_rng(0), []
+    for s in range(60):
+        n, paid = 300, g.uniform(.05, .95, 300)
+        at = pd.date_range("2022-01-01", periods=n, freq="D", tz="UTC")
+        d = pd.DataFrame({"at": at, "bought": at, "closed": at + pd.Timedelta(days=1), "paid": paid, "won": (g.random(n) < paid).astype(float)})
+        monkey = bets.judge(d, bills_flat(), s, cost=lambda q: q * 0)
+        p.append(monkey["checks"][1]["got"])
+    assert .4 < np.mean(p) < .65 and np.mean(np.array(p) < .05) < .12
+
+
+def bills_flat():
+    return {"2020-01-31": 2.0}
+
+
+def test_weather_questions_are_read_right():
+    assert heat.span("85° to 86°") == (85, 86) and heat.span("84° or below") == (-np.inf, 84) and heat.span("67.0° or higher") == (67, np.inf)
+    assert heat.when("KXHIGHNY-25AUG05-B85.5") == pd.Timestamp("2025-08-05")
+    e = np.random.default_rng(0).normal(0, 2, 365)
+    parts = [heat.chance(80, e, lo, hi) for lo, hi in ((-np.inf, 76), (77, 78), (79, 80), (81, 82), (83, np.inf))]
+    assert abs(sum(parts) - 1) < 1e-6 and max(parts) == parts[2]
+    d = pd.DataFrame({"runtime": pd.to_datetime(["2021-08-09 19:00"] * 3, utc=True), "ftime": pd.to_datetime(["2021-08-10 12:00", "2021-08-11 00:00", "2021-08-12 00:00"], utc=True), "txn": [72, 85, 91], "p12": [31, 37, 25]})
+    assert heat.highs(d).to_dict() == {pd.Timestamp("2021-08-10"): 85}
+    d = pd.DataFrame({"runtime": pd.to_datetime(["2021-08-09 19:00"] * 2, utc=True), "ftime": pd.to_datetime(["2021-08-11 00:00", "2021-08-11 12:00"], utc=True), "p12": [50.0, 20.0]})
+    assert np.isclose(rain.wet(d)[pd.Timestamp("2021-08-10")], 60)
+
+
+def test_airport_week_is_guessed_from_known_days_only():
+    days = pd.date_range("2022-01-01", "2024-12-31")
+    s = pd.Series(2e6 + 1e5 * days.dayofweek + np.where(days >= "2023-06-01", 1e5, 0), days)
+    sunday = pd.Timestamp("2024-08-18")
+    a = airports.guess(s, sunday)
+    t = s.copy()
+    t[t.index >= "2024-08-15"] = 9e9
+    assert np.isclose(a, airports.guess(t, sunday)) and abs(a / s["2024-08-12":"2024-08-18"].mean() - 1) < .01
+    assert airports.read('<td class="x">12/22/2026</td><td class="x">2,767,735</td>').to_dict() == {pd.Timestamp("2026-12-22"): 2767735}
+
+
+def test_inflation_page_is_read_right():
+    page = '[{"chart":{"subcaption":"2023-12"},"dataset":[{"seriesname":"CPI Inflation","data":[{"value":"0.2","tooltext":"CPI{br}12/29{br}"},{"value":"0.31","tooltext":"CPI{br}01/10{br}"},{"value":"","tooltext":"CPI{br}01/11{br}"}]},{"seriesname":"Actual CPI Inflation","data":[{"value":"0.30","tooltext":"a{br}01/11{br}"}]}]}]'
+    n = inflation.nowcasts(page)["CPI Inflation", pd.Timestamp("2023-12-01")]
+    assert list(n[0].index) == [pd.Timestamp("2023-12-29"), pd.Timestamp("2024-01-10")] and n[1] == .3
+    assert inflation.month_of("KXCPI-24DEC-T0.2") == pd.Timestamp("2024-12-01")
+
+
+def test_live_bets_use_offers_on_the_table_and_settle_once(monkeypatch):
+    assert np.isclose(live.cost([{"price": "0.40", "size": "10"}, {"price": "0.30", "size": "5"}, {"price": "0.50", "size": "99"}]), (5 * .3 + 10 * .4 + 5 * .5) / 20)
+    assert live.cost([{"price": "0.40", "size": "10"}]) is None
+    a = [{"answer": "46°F to 47°F", "yes": .37, "no": .66}, {"answer": "48°F to 49°F", "yes": .59, "no": .45}, {"answer": "50°F or higher", "yes": .04, "no": .97}]
+    got = live.best(a, {"46°F to 47°F": .62, "48°F to 49°F": .33, "50°F or higher": .05})
+    assert got["answer"] == "46°F to 47°F" and got["side"] == "yes" and got["paid"] == .37
+    assert live.best(a, {"46°F to 47°F": .37, "48°F to 49°F": .58, "50°F or higher": .05}) is None
+    assert live.slug("nyc", pd.Timestamp("2026-12-26")) == "highest-temperature-in-nyc-on-december-26-2026" and heat.span("37°F or below") == (-np.inf, 37)
+    book = [{"city": "nyc", "day": "2026-12-26", **got}, {"city": "miami", "day": "2026-12-26", "answer": None}]
+    e = {"markets": [{"groupItemTitle": "46°F to 47°F", "closed": False, "outcomePrices": '["0.9", "0.1"]'}]}
+    monkeypatch.setattr(live, "event", lambda c, d: e)
+    live.settle(book)
+    assert book[0].get("won") is None
+    e["markets"][0] |= {"closed": True, "outcomePrices": '["1", "0"]'}
+    live.settle(book)
+    assert book[0]["won"] == 1 and np.isclose(book[0]["gain"], 1 - .37 - bets.fee(.37), atol=1e-4)
+    s = live.summary(book)
+    assert s["bets"] == 1 and s["done"] == 1 and s["looked"] == 2 and s["open"] == []
+
+
+def test_the_champion_is_never_known_early():
+    days = pd.date_range("2025-01-01", periods=120)
+    champ = ["a" if (i // 10) % 2 == 0 else "b" for i in range(120)]
+    m = pd.DataFrame([{"event": f"E{i}", "ticker": f"E{i}-{a}", "day": d, "answer": a, "result": "yes" if a == champ[i] else "no", "closed": (d + pd.Timedelta(hours=28)).tz_localize("UTC")} for i, d in enumerate(days) for a in "ab"])
+    d = charts.cases(m, 0).set_index("event")
+    assert d.champion["E11"] == "a" and d.champion["E12"] == "b" and bool(d.run["E9"]) and not d.run["E12"]            # E10's winner is known only from E12 on
+    later = m.copy(); later.loc[later.day > days[60], "result"] = "no"
+    a, b = charts.chances(charts.cases(m, 0), least=10).set_index("event").chance, charts.chances(charts.cases(later, 0), least=10).set_index("event").chance
+    both = [e for e in a.index if int(e[1:]) <= 60]
+    assert len(both) > 10 and np.allclose(a[both], b[both])
+
+
+def test_mortgage_forecast_uses_only_yields_up_to_tuesday():
+    g = np.random.default_rng(0); idx = pd.bdate_range("2019-01-01", "2024-12-31")
+    y = pd.Series(3 + g.normal(0, .05, len(idx)).cumsum(), idx); thu = idx[idx.dayofweek == 3]
+    rate = pd.Series([2 + y[(y.index >= t - pd.Timedelta(days=7)) & (y.index < t - pd.Timedelta(days=1))].mean() for t in thu], thu)[5:]
+    a = mortgages.guesses(mortgages.moves(rate, y)); t = thu[250]
+    assert (rate - a).abs().mean() < .4 * rate.diff().abs().mean()
+    y2 = y.copy(); y2[y2.index >= t - pd.Timedelta(days=1)] += 5
+    r2 = rate.copy(); r2[r2.index >= t] += 5
+    assert np.isclose(mortgages.guesses(mortgages.moves(r2, y2))[t], a[t])
+
+
+def test_one_no_bet_per_speech():
+    at = pd.Timestamp("2025-01-01 17:00", tz="UTC")
+    d = words.pick(pd.DataFrame({"ticker": ["a", "b", "c"], "event": "E", "at": [at, at, at + pd.Timedelta(days=1)], "seen": [.4, .55, .5]}))
+    assert list(d.ticker) == ["b"] and d.side.iloc[0] == "no" and np.isclose(d.limit.iloc[0], .46)
+
+
+def test_luck_bar_rises_with_every_idea():
+    assert bets.bar(1) == bets.bar(10) == .01 and np.isclose(bets.bar(40), .0025)
+
+
+def test_private_bets_stay_private_and_totals_survive_a_lost_ledger(tmp_path, monkeypatch):
+    monkeypatch.setenv("TIINGO_KEY", "not a real key")
+    b = lambda k, won: {"idea": "rain", "key": str(k), "answer": "KXRAIN-SECRET", "side": "yes", "paid": .4, "won": won, "gain": None if won is None else won - .4}
+    book, f, shown = {"base": {}, "bets": [b(i, i % 2) for i in range(4)] + [b(9, None)]}, tmp_path / "x" / "club.bin", tmp_path / "club.json"
+    t = club.totals(book)["ideas"][0]
+    assert t["bets"] == 5 and t["done"] == 4 and t["gain"] is None and t["won"] is None                 # too few to show without giving prices away
+    book["bets"].append(b(10, 1)); club.save(f, book)
+    assert b"SECRET" not in f.read_bytes() and club.load(f, shown) == book
+    shown.write_text(json.dumps(club.totals(book))); assert "SECRET" not in shown.read_text()
+    f.unlink(); again = club.load(f, shown); again["bets"].append(b(11, 0)); u = club.totals(again)["ideas"][0]
+    assert u["bets"] == 7 and u["done"] == 6 and np.isclose(u["gain"], (3 * .6 - 3 * .4) / 6, atol=1e-3)
+
+
+def test_offers_are_the_other_sides_bids(monkeypatch):
+    monkeypatch.setattr(club, "ask", lambda p: {"orderbook_fp": {"yes_dollars": [["0.30", "100"]], "no_dollars": [["0.50", "5"], ["0.60", "15"]]}})
+    got = club.offers("X")
+    assert np.isclose(got["no"], .70) and np.isclose(got["yes"], (15 * .4 + 5 * .5) / 20)
+    assert club.place({"rules_primary": "precipitation at Central Park (KNYC) in"}) == "NYC" and club.place({"rules_primary": "precipitation at CLIBOS in Boston"}) == "BOS"
+
+
+def test_live_mortgage_and_airport_bets_only_in_their_hours(monkeypatch):
+    t = lambda s: pd.Timestamp(s, tz="UTC").to_pydatetime()
+    assert [k for k, _ in club.airports_now(t("2026-12-24 18:00"))] == ["2026-12-27"] and [k for k, _ in club.airports_now(t("2026-12-25 16:00"))] == ["2026-12-27"]
+    assert not list(club.airports_now(t("2026-12-24 16:00"))) and not list(club.airports_now(t("2026-12-25 18:00")))
+    assert [k for k, _ in club.mortgages_now(t("2026-12-30 21:30"))] == ["2026-12-31"] and not list(club.mortgages_now(t("2026-12-31 14:00")))
+    assert not list(club.rain_now(t("2026-12-24 21:00")))

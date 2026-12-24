@@ -1,7 +1,7 @@
 name: lab
 on:
   workflow_dispatch:
-    inputs: {what: {default: insiders, type: choice, options: [insiders, attention, gas, crops, surprise, bettors, wording, december, dropped, spinoffs, auctions, monthend, storms, moon, fear, congress, breakout, opening, double, curve, expiry, dips, buybacks, dividends, teams, worldquant, doors]}}
+    inputs: {what: {default: insiders, type: choice, options: [insiders, attention, gas, crops, surprise, bettors, wording, december, dropped, spinoffs, auctions, monthend, storms, moon, fear, congress, breakout, opening, double, curve, expiry, dips, buybacks, dividends, teams, worldquant, themes, bets, sure, house, jumps, heat, rain, airports, inflation, charts, mortgages, words, doors]}}
 permissions: {contents: write}
 concurrency: {group: 'lab-${{ inputs.what }}'}
 jobs:
@@ -16,11 +16,11 @@ jobs:
       OPENBLAS_NUM_THREADS: 1
     steps:
       - uses: actions/checkout@v5
-        with: {ref: main}
+        with: {ref: '${{ github.ref_name }}'}
       - run: ./load.sh
       - uses: actions/setup-python@v6
         with: {python-version: "3.13", cache: pip}
-      - run: pip install -q -r requirements.txt pyarrow
+      - run: pip install -q -r requirements.txt pyarrow duckdb cryptography
       - run: python -m pytest -q tests/test_lab.py
       - uses: actions/cache/restore@v4
         with: {path: cache-lab, key: "lab-${{ inputs.what }}-${{ github.run_id }}", restore-keys: 'lab-${{ inputs.what }}-'}
@@ -28,12 +28,15 @@ jobs:
         if: inputs.what == 'teams'
         with: {path: cache, key: "history-${{ github.run_id }}", restore-keys: history-}
       - uses: actions/cache/restore@v4
-        if: inputs.what == 'worldquant'
+        if: contains('worldquant themes', inputs.what)
         with: {path: cache-big, key: "list-${{ github.run_id }}", restore-keys: list-}
-      - {name: Experiment, run: 'python -m lab.${{ inputs.what }} && (test ${{ inputs.what }} = doors || lab/save.sh ${{ inputs.what }})'}
+      - uses: actions/cache/restore@v4
+        if: contains('doors bets sure house jumps heat rain airports inflation charts mortgages words', inputs.what)
+        with: {path: cache-lab, key: "lab-bets-any", restore-keys: lab-bets-}
+      - {name: Experiment, run: 'python -m lab.${{ inputs.what }} && (test ${{ inputs.what }} = doors || test ${{ inputs.what }} = bets || lab/save.sh ${{ inputs.what }})'}
       - uses: actions/cache/save@v4
         if: always()
         with: {path: cache-lab, key: "lab-${{ inputs.what }}-${{ github.run_id }}"}
       - uses: actions/cache/save@v4
-        if: always() && inputs.what == 'worldquant'
+        if: always() && contains('worldquant themes', inputs.what)
         with: {path: cache-big, key: "list-${{ github.run_id }}"}

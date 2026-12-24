@@ -1,0 +1,26 @@
+name: bets
+on:
+  # Tomorrow's bets are made in the evening. Several tries, because GitHub skips some. Running it twice changes nothing.
+  schedule: [{cron: "34 20 * * *"}, {cron: "18 21 * * *"}, {cron: "7 22 * * *"}, {cron: "41 22 * * *"}, {cron: "3 23 * * *"}, {cron: "33 23 * * *"}, {cron: "22 13 * * *"}, {cron: "11 17 * * 4"}, {cron: "52 18 * * 4"}]
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: bets}
+jobs:
+  bets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env: {TIINGO_KEY: '${{ secrets.TIINGO_KEY }}'}
+    steps:
+      - uses: actions/checkout@v5
+        with: {ref: '${{ github.ref_name }}'}
+      - run: ./load.sh
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -q -r requirements.txt pyarrow duckdb cryptography
+      - uses: actions/cache/restore@v4
+        with: {path: cache-lab, key: "evening-${{ github.run_id }}", restore-keys: evening-}
+      - run: python -m lab.live && lab/save_bets.sh
+      - {if: always(), run: python -m lab.club && lab/save_bets.sh}
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: cache-lab, key: "evening-${{ github.run_id }}"}

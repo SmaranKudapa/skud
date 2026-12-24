@@ -1,1 +1,1 @@
-{"git": {"deploymentEnabled": {"data": false}}}
+{"git": {"deploymentEnabled": {"data": false, "try": false}}}

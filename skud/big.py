@@ -35,9 +35,9 @@ def table(got, field):
     return d
 
 
-def pull(host, headers, symbols, start, end, asof):
+def pull(host, headers, symbols, start, end, asof, timeframe="1Day", adjustment="all"):
     """Daily bars for many names. asof: whoever had the ticker on that day."""
-    part = lambda s: bars(fetch, host, headers, symbols=",".join(s), timeframe="1Day", start=start, end=end, asof=asof, adjustment="all")[0]
+    part = lambda s: bars(fetch, host, headers, symbols=",".join(s), timeframe=timeframe, start=start, end=end, asof=asof, adjustment=adjustment)[0]
     out = {}
     with ThreadPoolExecutor(3) as x:
         for got in x.map(part, [symbols[i:i + 100] for i in range(0, len(symbols), 100)]):
