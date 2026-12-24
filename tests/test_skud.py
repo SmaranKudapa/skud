@@ -681,3 +681,12 @@ def test_the_whole_loop_with_companies(tmp_path):
     for a, b, c in zip(log, log[1:], log[2:]):                                             # bought a day after deciding, first earning the day after that
         fees = (c["b"] + c["s"]) * E.COST
         assert abs(c["r"] - sum(w * R.loc[c["day"], n] for n, w in a["w"].items())) <= fees + 1e-5
+
+
+def test_saved_years_come_back_the_same(tmp_path):
+    t = tables()[0][2019].astype(np.float32)
+    t.iloc[3, 2] = np.nan
+    big.pack({k: t * (n + 1) for n, k in enumerate(big.FIELDS)}, tmp_path / "2019.npz")
+    got = big.unpack(tmp_path / "2019.npz")
+    assert list(got) == list(big.FIELDS)
+    pd.testing.assert_frame_equal(got["vwap"], t * 6, check_freq=False, check_column_type=False)

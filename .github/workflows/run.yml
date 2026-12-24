@@ -43,10 +43,10 @@ jobs:
         if: steps.older.outputs.new == 'yes'
         with: {path: cache, key: "history-${{ github.run_id }}"}
       - uses: actions/cache/restore@v4
-        with: {path: cache-big, key: "big-${{ github.run_id }}", restore-keys: big-}
+        with: {path: cache-big, key: "list-${{ github.run_id }}", restore-keys: list-}
       - {name: Scout, run: python -m skud.run scout && ./save.sh Scout}
       - uses: actions/cache/save@v4
-        with: {path: cache-big, key: "big-${{ hashFiles('cache-big/*.pkl') }}"}      # finished years never change, so this only saves when one is added
+        with: {path: cache-big, key: "list-${{ hashFiles('cache-big/*.npz') }}"}      # finished years never change, so this only saves when one is added
       - {name: Tester, run: python -m skud.run tester && ./save.sh Tester}
       - {name: Judge, run: python -m skud.run judge && ./save.sh Judge}
       - {name: Trader, run: python -m skud.run trader && ./save.sh Trader}
