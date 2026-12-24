@@ -1,34 +1,39 @@
-"""Looks inside a data source before anything is built on it.   python -m lab.doors"""
+"""Knocks on possible data sources and prints what answers. Saves nothing."""
 import json
+import urllib.error
 import urllib.request
 
-import pandas as pd
+import pyarrow.parquet as pq
 
-from skud.alpaca import bars, fetch, keys, sign_in
-
-from . import hub
-
-
-def ask(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=hub.WHO), timeout=60) as f:
-        return f.read().decode()
+from .hub import WHO, files, grab
+from .insiders import CACHE
 
 
-def look(name, get):
+def ask(url, n=700):
     try:
-        print("LOOK OPEN  ", name, str(get())[:1400].replace("\n", " / "), flush=True)
-    except Exception as e:
-        print("LOOK CLOSED", name, repr(e)[:200], flush=True)
+        with urllib.request.urlopen(urllib.request.Request(url, headers=WHO), timeout=60) as r:
+            return r.read(200_000).decode("utf-8", "replace")[:n]
+    except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+        return f"NO: {getattr(e, 'code', '')} {e}"
+
+
+def main():
+    for name in ("datasets/TrevorJS/kalshi-trades", "datasets/ZipLime/sec-fundamentals-pit", "datasets/SimpleFunctions/settled-markets"):
+        print("\n==", name)
+        print(ask(f"https://huggingface.co/{name}/raw/main/README.md", 7000))
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"https://huggingface.co/api/{name}/tree/main?recursive=true&limit=1000", headers=WHO), timeout=60) as r:
+                t = json.loads(r.read())
+            print(len(t), "files", round(sum(x.get("size", 0) for x in t) / 1e9, 2), "GB")
+            print([(x["path"], round(x.get("size", 0) / 1e6, 1)) for x in t if x["type"] == "file"][:60])
+        except Exception as e:
+            print("NO", e)
+    for u in ("https://mesonet.agron.iastate.edu/api/1/mos.json?station=KNYC&model=NBS&runtime=2025-06-10T12:00Z", "https://mesonet.agron.iastate.edu/cgi-bin/request/mos.py?station=KNYC&model=NBS&sts=2025-06-10T00:00Z&ets=2025-06-11T00:00Z&format=csv",
+              "https://mesonet.agron.iastate.edu/json/cli.py?station=KNYC&year=2025", "https://gamma-api.polymarket.com/markets?limit=1&closed=false&order=volume24hr&ascending=false", "https://clob.polymarket.com/",
+              "https://www.tsa.gov/travel/passenger-volumes", "https://gasprices.aaa.com/", "https://www.netflix.com/tudum/top10/data/all-weeks-global.tsv", "https://www.clevelandfed.org/-/media/files/webcharts/inflationnowcasting/nowcast_month.json",
+              "https://earthquake.usgs.gov/fdsnws/event/1/count?starttime=2025-01-01&endtime=2025-02-01&minmagnitude=5", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GASREGW", "https://api.eia.gov/v2/"):
+        print("\n--", u, "\n", ask(u))
 
 
 if __name__ == "__main__":
-    look("bills", lambda: (lambda d: (len(d), d[0], d[-1]))(json.loads(ask("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates?fields=record_date,avg_interest_rate_amt&filter=security_desc:eq:Treasury%20Bills&sort=record_date&page[size]=1000"))["data"]))
-    for x in ("VIX", "VIX3M"):
-        look(x, lambda: (lambda t: (len(t), t[:3], t[-2:]))(ask(f"https://cdn.cboe.com/api/global/us_indices/daily_prices/{x}_History.csv").splitlines()))
-    d = hub.calendar("earnings")
-    print("LOOK earnings", {c: str(t)[:12] for c, t in d.dtypes.items()})
-    print("LOOK row", d[d.sue.notna()].sample(1, random_state=3).astype(str).iloc[0].to_dict())
-    host, h = sign_in(*keys())
-    for day in ("2016-03-01", "2025-03-04"):
-        got, pages = bars(fetch, host, h, symbols="SPY,QQQ", timeframe="1Min", start=day, end=day, adjustment="raw")
-        print("LOOK minutes", day, pages, {s: (len(v), v[len(v) // 2]) for s, v in got.items()})
+    main()
