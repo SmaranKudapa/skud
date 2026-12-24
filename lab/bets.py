@@ -28,7 +28,7 @@ def db():
 def prepare():
     CACHE.mkdir(exist_ok=True)
     c = db()
-    names = files(DATA)
+    names = files(DATA.split("/", 1)[1])
     if not MARKETS.exists():
         got = [grab(DATA, n, CACHE / n) for n in names if n.startswith("markets")]
         c.execute(f"""COPY (SELECT ticker, event_ticker, {SERIES} AS series, title, yes_sub_title, result, open_time, close_time, volume FROM read_parquet({[str(g) for g in got]})
