@@ -27,7 +27,7 @@ from .store import now
 
 ISLANDS = {"trend": ["momentum", "smooth", "residual", "breakout", "above_average", "cross", "consistent"], "rebound": ["reversal", "oversold", "bands", "pullback"],
            "steady": ["calm", "beta", "residual", "smooth"], "wild": list(GRID), "funds": list(GRID), COMPANIES: list(GRID)}
-LIVE, BENCH, PER_ISLAND = 20, 12, 5
+LIVE, BENCH, PER_ISLAND, ROOM = 20, 12, 5, 3          # every island may hold ROOM paper slots, however strong the others look
 WORTH = 0.04                            # a trial must at least beat what plain savings pay, or paper has nothing to prove
 ALIKE = 0.5                             # past this overlap two strategies are one bet, and only the stronger gets a paper slot
 HAIRCUT = 0.74             # published strategies made 26% less once they left the years they were found in (McLean and Pontiff, 2016)
@@ -343,8 +343,15 @@ def trader(st, m):
         now_, fam = live(), family(r["spec"])
         twins = [i for i in slots if family(by[i]["spec"]) == fam]
         crowd = sum(by[i]["island"] == r["island"] for i in now_) >= PER_ISLAND
-        if not twins and (is_good(r["id"], seen, slots) or (len(now_) < LIVE and not crowd)):
+        count = lambda k: sum(by[i]["island"] == k for i in now_)
+        new = count(r["island"]) < ROOM
+        if not twins and (is_good(r["id"], seen, slots) or new or (len(now_) < LIVE and not crowd)):
             twins = alike(r, now_)
+        if new and not twins and len(now_) >= LIVE:         # the weakest from a crowded island makes room
+            pool = [i for i in now_ if count(by[i]["island"]) > ROOM and not is_good(i, seen, slots)]
+            if pool:
+                slots[min(pool, key=lambda i: _rank(by[i], seen, slots))].update(state="bench", since=today, why="made room")
+                now_ = live()
         if twins or len(now_) >= LIVE or crowd:
             pool = [i for i in (twins or [i for i in now_ if not crowd or by[i]["island"] == r["island"]]) if not is_good(i, seen, slots)]
             if not is_good(r["id"], seen, slots) or not pool or len(twins) > len(pool):   # only a proven one may push another out
