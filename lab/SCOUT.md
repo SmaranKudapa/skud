@@ -15,7 +15,7 @@ Two kinds of evidence count, and an idea needs **both**:
 Look for boring numbers from official sources that are mostly decided before they are announced: averages, totals, things measured with a lag, things a neighbour already reported. So far that is where Skud came closest (rain, airport passengers, mortgage rates). Big, watched questions (index levels, Bitcoin, elections, sports) have professionals in them.
 
 ## 3. Check before writing the test
-- Are there at least 60 past questions with prices before July 2025? `lab/bets.py` holds the archive. Fewer can never pass the luck check.
+- Are there at least 60 past questions with prices? `lab/bets.py` holds the archive up to January 2026, and `lab/later.py` fetches what came after (`young` for questions with no older history). A pass needs 100 bets, so prefer questions asked often.
 - Is the question still asked today? A dead question can't be bet on.
 - Is the data free, allowed for this use, and available **as it stood then**? Revised numbers are a trap.
 - How does the question settle, word by word? Compare our data with past answers and print the agreement. Below 97%, find out why before trusting anything.

@@ -1,6 +1,6 @@
 name: run
 on:
-  push: {branches: [main], paths-ignore: ["data/**", "site/**", "lab/**", ".github/workflows/lab.yml", "README.md"]}
+  push: {branches: [main], paths-ignore: ["data/**", "site/**", "lab/**", "tests/test_lab.py", ".github/workflows/*.yml", "README.md"]}
   schedule: [{cron: "17 * * * *"}, {cron: "41 * * * *"}]     # GitHub skips and delays these, so it is asked often and skud/due.py decides
   workflow_dispatch:
 permissions: {contents: write, actions: read}
@@ -35,7 +35,7 @@ jobs:
       - run: pip install -q -r requirements.txt
       - name: Tests
         if: github.event_name != 'schedule'
-        run: python -m pytest -q tests
+        run: python -m pytest -q tests/test_skud.py
       - uses: actions/cache/restore@v4
         with: {path: cache, key: "history-${{ github.run_id }}", restore-keys: history-}
       - {name: Older prices, id: older, run: python -m skud.tiingo}

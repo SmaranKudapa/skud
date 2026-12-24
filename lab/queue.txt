@@ -1,3 +1,9 @@
 charts
 mortgages
 words
+airports_again
+mortgages_again
+quakes
+ships
+screened
+polls

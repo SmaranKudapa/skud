@@ -114,6 +114,16 @@ def wet_history(station, today):
     return rain.wet(d)
 
 
+def warm(today):
+    """Two years of forecasts for twenty cities take a quarter of an hour, so they are fetched on the first run of the day that finds them missing, not in the evening."""
+    for c in CITY:
+        if not (CACHE / f"wet-K{c}.parquet").exists():
+            try:
+                wet_history("K" + c, today)
+            except Exception as e:
+                print("history", c, type(e).__name__, flush=True)
+
+
 def rained(station, today):
     rows = [r for y in range(today.year - 2, today.year + 1) for r in json.loads(heat.get(f"{heat.IEM}/json/cli.py?station={station}&year={y}"))["results"]]
     d = pd.DataFrame(rows).drop_duplicates("valid", keep="last")
@@ -204,6 +214,8 @@ def main(t=None):
     t, file = t or datetime.now(timezone.utc), CACHE / "club.bin"
     book = load(file, SHOWN)
     settle(book)
+    if t.hour < 22:
+        warm(pd.Timestamp(t.date()))
     looked = set(map(tuple, book.setdefault("looked", [])))
     for idea, todo in (("rain", rain_now), ("airports", airports_now), ("mortgages", mortgages_now)):
         tried = made = trouble = 0
