@@ -117,7 +117,11 @@ def cities(files, ms, places=club.CITY):
             if not mine:
                 continue
             k = "K" + {"DJT": "PBI"}.get(st, st)                                                    # Palm Beach has a new code there and the old one in the archive
-            f, r = rain.wet(heat.forecasts(k, first=2024)), club.rained(k, END.tz_convert(None))
+            r = club.rained(k, END.tz_convert(None))
+            f = rain.wet(heat.forecasts(k, first=2024)) if len(r) else None
+            if r.empty:
+                print(st, "has no reports in the archive", flush=True)                              # left out: nothing to learn its chances from
+                continue
             both = pd.concat([f.rename("f"), r.rename("r")], axis=1).dropna()
             for m in mine:
                 day = heat.when(m["ticker"])
