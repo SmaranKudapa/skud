@@ -11,6 +11,10 @@ switch     Always holds SPY, except that it moves to TLT for those four days in 
            It was thought of after seeing month-end's results, so the past can't test it. From 2003 to 2022 it would have made about 0.8% a year
            more than SPY after costs. That needs years of watching to tell from luck.
 
+dips       dips.py: sharp dips in ten big funds, bought the next morning, at most three at once. Added 23 December 2026 after it passed every check
+           but luck (2 in 100, and it needs 1). Starts with buys from the morning of 28 December. After its 0.05% costs each way, with interest
+           left out, and compared with holding SPY for a quarter of the money, since that is how much it uses on average.
+
 python -m lab.watch   safe to run as often as you like
 """
 import json
@@ -24,11 +28,12 @@ import pandas as pd
 from skud.alpaca import keys, sign_in
 from skud.store import ROOT, now
 
-from . import december, hub, insiders as L, monthend, spinoffs, timing as T
+from . import december, dips, hub, insiders as L, monthend, spinoffs, timing as T
 
 BEGAN, BOOK, SHOWN = pd.Timestamp("2026-12-23"), ROOT / "data" / "watch.json", ROOT / "site" / "watch.json"
 HOLD = {"december": december.HOLD, "spinoffs": spinoffs.HOLD}
 SWITCH = pd.Timestamp("2026-12-24")
+DIPS, SHARE = pd.Timestamp("2026-12-28"), 0.25
 CATALOGUE, NEW = "datasets/open-edgar-sec/filing-catalog", "0002040000"                         # companies the SEC first numbered in 2024 or later
 
 
@@ -115,6 +120,20 @@ def switching(book, close):
     return {"days": len(c) - 1, "gain": round(mine, 4), "ahead": round(mine - spy, 4), "used": used}
 
 
+def dipping(o, c):
+    """The dips rule since it began. o, c: opens and closes of its funds, with a year before the start for the averages."""
+    W, r = dips.book(c), o.pct_change(fill_method=None).fillna(0)
+    now_ = [s.upper() for s in W.columns[W.iloc[-1] > 0]] if W.index[-1] >= DIPS else []
+    W = W.where(W.index.to_series() >= DIPS, 0)
+    E_ = W.shift(1).fillna(0)                                                                  # what is earned from one opening to the next
+    after = o.index > DIPS
+    if not after.any():
+        return {"used": 0, "ahead": None, "gain": None, "now": now_}
+    own = (E_ * r).sum(axis=1) - W.diff().abs().sum(axis=1).shift(1).fillna(0) * dips.COST
+    g, spy = float((1 + own[after]).prod() - 1), float((1 + SHARE * r["spy"][after]).prod() - 1)
+    return {"used": int(((W > 0) & (W.shift(1).fillna(0) == 0)).sum().sum()), "gain": round(g, 4), "ahead": round(g - spy, 4), "now": now_}
+
+
 def forms():
     """{ticker: day of its Form 10-12B} for companies the SEC first numbered since 2024."""
     import pyarrow.parquet as pq
@@ -140,7 +159,7 @@ def waiting(close, form):
     return sorted(out, key=lambda x: x[1])
 
 
-def summary(book, wait, today, switch=None):
+def summary(book, wait, today, switch=None, dip=None):
     """What the dashboard shows."""
     out = []
     for idea, name, vs in (("december", "Stocks dumped in December", "similar stocks"), ("spinoffs", "Companies split off", "similar stocks"), ("monthend", "Month-end pension buying", "the other one")):
@@ -152,6 +171,9 @@ def summary(book, wait, today, switch=None):
     w = switch or {"used": 0, "ahead": None, "gain": None}
     out.append({"id": "switch", "name": "SPY, switching at month-end", "vs": "SPY", "unit": "switch" if w["used"] == 1 else "switches", "picks": w["used"], "following": 1, "done": 0, "ahead": w["ahead"], "gain": w["gain"], "names": [],
                 "next": f"Starts at the close on {SWITCH:%B} {SWITCH.day}" if today < SWITCH else "Switches if bonds fall 2% behind by late in the month"})
+    v = dip or {"used": 0, "ahead": None, "gain": None, "now": []}
+    out.append({"id": "dips", "name": "Sharp dips in big funds", "vs": "a quarter in SPY", "unit": "buy" if v["used"] == 1 else "buys", "picks": v["used"], "following": 1, "done": 0, "ahead": v["ahead"], "gain": v["gain"], "names": [],
+                "next": "Holding " + ", ".join(v["now"]) if v["now"] else f"Starts on {DIPS:%B} {DIPS.day}" if today < DIPS else "Waiting for a dip"})
     return {"at": now(), "since": str(BEGAN.date()), "ideas": out}
 
 
@@ -204,8 +226,11 @@ def main():
             write_down(book, "spinoffs", c, d, spinoffs.signals(c, y, form)["Split off"])
             state["waiting"] = waiting(c, form)
         follow([p for p in book if int(p["decided"][:4]) == y], c)
+    key, start = os.environ["TIINGO_KEY"].strip(), str((min(today, DIPS) - pd.Timedelta(days=420)).date())
+    got = {f: dips.both(f, key, start) for f in dips.FUNDS}
+    o, c = (pd.DataFrame({f: got[f][k] for f in dips.FUNDS}).dropna() for k in (0, 1))
     BOOK.write_text(json.dumps(state, separators=(",", ":")))
-    SHOWN.write_text(json.dumps(summary(book, state["waiting"], today, switching(book, close)), separators=(",", ":")))
+    SHOWN.write_text(json.dumps(summary(book, state["waiting"], today, switching(book, close), dipping(o, c)), separators=(",", ":")))
     print(SHOWN.read_text()[:3000])
 
 

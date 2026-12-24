@@ -30,9 +30,9 @@ from .insiders import publish
 FUNDS, SLOTS, COST, START, LATE = ["spy", "qqq", "iwm", "dia", "xlf", "xle", "xlv", "eem", "gld", "tlt"], 3, 0.0005, "2003-01-02", .01
 
 
-def both(symbol, key):
+def both(symbol, key, start="2001-06-01"):
     """(adjusted opens, adjusted closes)."""
-    r = urllib.request.Request(f"https://api.tiingo.com/tiingo/daily/{symbol}/prices?startDate=2001-06-01&columns=date,adjOpen,adjClose", headers={"Authorization": f"Token {key}"})
+    r = urllib.request.Request(f"https://api.tiingo.com/tiingo/daily/{symbol}/prices?startDate={start}&columns=date,adjOpen,adjClose", headers={"Authorization": f"Token {key}"})
     with urllib.request.urlopen(r, timeout=120) as f:
         d = pd.DataFrame(json.load(f))
     i = pd.to_datetime(d.date.str[:10])

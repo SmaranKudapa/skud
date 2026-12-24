@@ -472,3 +472,18 @@ def test_share_counts_and_dividend_guesses():
     k = days.get_loc(at("2020-06-03"))                                                           # the same weekday a year on
     t = days.get_loc(s["Before the date"].filed[0])
     assert t + 2 + dividends.HOLD == k and days.get_loc(s["After the date"].filed[0]) + 2 == k
+
+
+def test_the_dips_on_the_watch_list_start_on_time_and_match_the_test():
+    days = pd.bdate_range("2025-10-01", "2027-02-26")
+    g = np.random.default_rng(2)
+    c = pd.DataFrame(100 * np.cumprod(1 + g.normal(1e-3, .012, (len(days), 4)), 0), days, ["spy", "qqq", "gld", "tlt"])
+    o = c.shift(1).bfill() * 1.001
+    assert watch.dipping(o[:"2026-12-24"], c[:"2026-12-24"])["gain"] is None
+    got = watch.dipping(o, c)
+    W = dips.book(c)
+    W[W.index < watch.DIPS] = 0
+    own = (W.shift(1) * o.pct_change()).fillna(0).sum(axis=1)
+    assert got["used"] > 2 and own[W.index <= watch.DIPS].sum() == 0
+    fees = W.diff().abs().sum(axis=1).iloc[:-1].sum() * dips.COST
+    assert np.isclose(got["gain"], np.prod(1 + own) - 1 - fees, atol=2e-3)
