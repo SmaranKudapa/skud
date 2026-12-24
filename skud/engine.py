@@ -14,6 +14,11 @@ def daily(W, returns, cost=COST):
     return (held * returns).sum(1) - turn * cost, held, turn
 
 
+def idle(held, cash):
+    """Interest on the money that isn't in anything that day."""
+    return np.maximum(1 - held.sum(1), 0) * cash
+
+
 def sharpe(x, axis=-1):
     sd = x.std(axis)
     return np.where(sd > 0, x.mean(axis) / np.where(sd > 0, sd, 1) * np.sqrt(YEAR), 0.0)

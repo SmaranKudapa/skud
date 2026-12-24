@@ -3,7 +3,7 @@
 On the research years:
   costs    still makes money at double trading costs, and with penny fees on a small account, with at least 100 buys
   luck     beats its random control by a margin that grows with every strategy ever tried: p <= 1 / attempts, from 5% down to 0.01%
-  spy      earns more than just holding SPY for no more risk, or makes a half-and-half mix with SPY clearly steadier than SPY alone
+  spy      with interest on its idle money, earns more than just holding SPY for no more risk, or makes a half-and-half mix with SPY clearly steadier than SPY alone
   eras     ahead of its random control's average in at least 3 of 4 equal stretches
   exit     if it sells early, that must beat the same strategy without it: better return for its risk, and more money or a smaller worst drop
   nudge    move each number by a quarter: at least 3 in 4 versions keep half the edge
@@ -21,7 +21,7 @@ import numpy as np
 from . import engine as E, team as T
 from .strategy import copy, neighbours, weights
 
-VERSION = "checks-3"
+VERSION = "checks-4"          # 4: idle money earns what short government bills pay
 ORDER = ["costs", "luck", "spy", "eras", "exit", "nudge", "sealed"]
 RESEARCH = 6
 DRAWS = 300
@@ -45,10 +45,15 @@ def _versus_random(x, held, turn, R, seed, groups):
     return z, tail(z), base
 
 
-def beats_spy(x, spy):
+def beats_spy(x, spy, cash=None):
     """Two ways to be worth having. Alone: more money than SPY, and more for its risk. Or as a partner: half in each gives at least a tenth
-    more return for the risk and a smaller worst drop. Plain cash passes neither, however calm it is."""
+    more return for the risk and a smaller worst drop. Plain cash passes neither, however calm it is.
+    cash: daily interest on short government bills. x should already hold the interest on its idle money. Return for risk then counts only what
+    comes on top of the bills, for SPY as well, so nobody is praised for collecting interest."""
     a, b, mix = E.stats(x), E.stats(spy), E.stats((x + spy) / 2)
+    if cash is not None:
+        for s, y in ((a, x), (b, spy), (mix, (x + spy) / 2)):
+            s["sharpe"] = float(E.sharpe(y - cash))
     alone = a["yearly"] > b["yearly"] and a["sharpe"] >= 1.05 * b["sharpe"]          # borrowing to buy more SPY is not skill
     partner = b["sharpe"] > 0 and mix["sharpe"] >= 1.1 * b["sharpe"] and mix["worst_drop"] > b["worst_drop"]
     return bool(alone or partner), {"got": a["yearly"], "need": b["yearly"], "how": "alone" if alone else "partner" if partner else None,
@@ -71,8 +76,9 @@ def research(s, m, attempts, seed):
     x, held, turn = E.daily(W, R)
     buys, sells = E.orders(held)
     n, years = int(buys.sum()), len(x) / E.YEAR
-    st, c = E.stats(x), []
-    res = {"stats": st, "checks": c, "curve": x, "sd": float(x.std()), "buys_year": n / years, "sells_year": float(sells.sum()) / years,
+    st, c = E.stats(x), []                                       # trading alone. Interest only enters the comparison with SPY and the totals shown
+    full = x + E.idle(held, m.cash)
+    res = {"stats": E.stats(full), "alone": st["yearly"], "checks": c, "curve": x, "sd": float(x.std()), "buys_year": n / years, "sells_year": float(sells.sum()) / years,
            "needs": E.smallest(st["yearly"], n / years, float(sells.sum()) / years, s["top"]), "cause": None}
 
     def step(name, ok, got, need, cause, **more):
@@ -89,7 +95,7 @@ def research(s, m, attempts, seed):
     parts, mood = eras(x, m, base)
     if not step("luck", p <= bar(attempts), p, bar(attempts), "luck" if z >= 0.5 else "no signal", z=z, mood=mood):
         return res
-    ok, said = beats_spy(x, m.yardstick())
+    ok, said = beats_spy(full, m.yardstick(), m.cash)
     if not step("spy", ok, said.pop("got"), said.pop("need"), "worse than SPY", **said):
         return res
     ahead = sum(q > 0 for q in parts)
@@ -119,10 +125,12 @@ def team(specs, m):
     st, c = E.stats(x), []
     held = E.daily(W, m.returns)[1]
     buys, sells = E.orders(held)
+    x = x + E.idle(held, m.cash)[a:]
+    st = E.stats(x)
     n, sold, years = int(buys[a:].sum()), int(sells[a:].sum()), len(x) / E.YEAR
     two = E.stats(E.daily(W, m.returns, 2 * E.COST)[0][a:])["yearly"]
     z = float(ahead.mean() / ahead.std() * math.sqrt(len(ahead))) if ahead.std() > 0 else 0.0
-    ok, said = beats_spy(x, spy)
+    ok, said = beats_spy(x, spy, m.cash[a:])
     parts = [float(q.mean()) for q in np.array_split(ahead, 4)]
     c = [{"check": "costs", "ok": bool(two > 0), "got": two, "need": 0.0, "buys": n}, {"check": "luck", "ok": bool(tail(z) <= T.NEED), "got": tail(z), "need": T.NEED, "z": z},
          {"check": "spy", "ok": ok, **said}, {"check": "eras", "ok": sum(q > 0 for q in parts) >= 3, "got": sum(q > 0 for q in parts), "need": 3}]
@@ -138,5 +146,6 @@ def sealed(s, m, seed, looks=0):
     x, held, turn = E.daily(W, m.returns)
     two = E.stats(E.daily(W, m.returns, 2 * E.COST)[0][a:])["yearly"]
     z, p, _ = _versus_random(x[a:], held[a:], turn[a:], m.control[a:], seed, m.groups)
-    better, said = beats_spy(x[a:], m.yardstick()[a:])
-    return {"check": "sealed", "ok": bool(p <= sealed_bar(looks) and two > 0 and better), "spy": said, "got": p, "need": sealed_bar(looks), "z": z, "stats": E.stats(x[a:])}
+    full = x + E.idle(held, m.cash)
+    better, said = beats_spy(full[a:], m.yardstick()[a:], m.cash[a:])
+    return {"check": "sealed", "ok": bool(p <= sealed_bar(looks) and two > 0 and better), "spy": said, "got": p, "need": sealed_bar(looks), "z": z, "stats": E.stats(full[a:])}

@@ -15,7 +15,6 @@ Also shown          Good numbers alone, and a price jump alone. For understandin
 
 Release times and results: ZipLime's earnings calendar (Apache 2.0), from SEC filings. Prices: Alpaca, in the runner's private cache.
 """
-from datetime import datetime, timezone
 
 import pandas as pd
 
@@ -44,7 +43,7 @@ def signals(e, close, spy):
 
 
 def main():
-    last = pd.Timestamp(datetime.now(timezone.utc).date())
+    last = L.today()
     e = releases(hub.calendar("earnings"))
     print(len(e), "results with a surprise score,", e.filed.min().date(), "to", e.filed.max().date())
     host, headers = sign_in(*keys())

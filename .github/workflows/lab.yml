@@ -1,7 +1,7 @@
 name: lab
 on:
   workflow_dispatch:
-    inputs: {what: {default: insiders, type: choice, options: [insiders, attention, gas, crops, surprise, bettors, wording, december, dropped, spinoffs, doors]}}
+    inputs: {what: {default: insiders, type: choice, options: [insiders, attention, gas, crops, surprise, bettors, wording, december, dropped, spinoffs, auctions, monthend, storms, moon, fear, congress, breakout, opening, double, curve, expiry, dips, buybacks, dividends, doors]}}
 permissions: {contents: write}
 concurrency: {group: 'lab-${{ inputs.what }}'}
 jobs:

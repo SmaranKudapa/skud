@@ -23,13 +23,14 @@ import json
 import time
 import urllib.error
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from skud import checks, engine as E
+from skud import bills, checks, engine as E
 from skud.alpaca import bars, fetch, keys, sign_in
 from skud.store import ROOT, now
 
@@ -70,15 +71,35 @@ def signals(buys, need):
 
 # ---------- the test
 
-def trades(events, close, dollars, hold=HOLD, liquid=LIQUID, shun=None):
-    """Follows each signal and its lookalikes. shun: names that may not serve as lookalikes. Returns one row per trade: (first day, its daily returns, the lookalikes' daily average)."""
-    days, cols = close.index, {s: j for j, s in enumerate(close.columns)}
+def measures(close, dollars):
+    """What lookalikes are matched on: daily returns, 60-day return, jumpiness and usual trading volume."""
     P = close.to_numpy(float)
     R = np.full(P.shape, np.nan)
     R[1:] = np.clip(P[1:] / P[:-1] - 1, -0.5, 0.5)
-    logs = pd.DataFrame(np.log1p(np.where(np.isnan(R), np.nan, R)))
-    sixty, jumpy = logs.rolling(60, min_periods=55).sum().to_numpy(), logs.rolling(60, min_periods=55).std().to_numpy()
-    volume = dollars.rolling(60, min_periods=55).median().to_numpy()
+    logs = pd.DataFrame(np.log1p(R))
+    return (P, R, logs.rolling(60, min_periods=55).sum().to_numpy(), logs.rolling(60, min_periods=55).std().to_numpy(), dollars.rolling(60, min_periods=55).median().to_numpy())
+
+
+def lookalikes(m, t, j, liquid, shun=None):
+    """Columns of the stocks most like j at the close of day t. shun: True for columns that may not serve."""
+    P, _, sixty, jumpy, volume = m
+    ok = (volume[t] >= liquid) & np.isfinite(sixty[t]) & np.isfinite(jumpy[t]) & ~np.isnan(P[t])
+    X = np.column_stack([np.log(np.where(ok, volume[t], 1)), np.where(ok, sixty[t], 0), np.log(np.where(ok & (jumpy[t] > 0), jumpy[t], 1))])
+    X = (X - X[ok].mean(0)) / (X[ok].std(0) + 1e-12)
+    gap = np.where(ok, ((X - X[j]) ** 2).sum(1), np.inf)
+    gap[j] = np.inf
+    if shun is not None:
+        gap[shun] = np.inf
+    near = np.argsort(gap)[:LIKE]
+    return near[np.isfinite(gap[near])]
+
+
+def trades(events, close, dollars, hold=HOLD, liquid=LIQUID, shun=None):
+    """Follows each signal and its lookalikes. shun: names that may not serve as lookalikes. Returns one row per trade: (first day, its daily
+    returns, the lookalikes' daily average)."""
+    days, cols = close.index, {s: j for j, s in enumerate(close.columns)}
+    m = P, R, _, _, volume = measures(close, dollars)
+    avoid = None if shun is None else np.asarray(close.columns.isin(shun))
     out, no_price, thin = [], 0, 0
     for s, filed in zip(events.symbol, events.filed):
         t = days.searchsorted(filed, side="right") - 1                                 # last close on or before the filing day
@@ -89,15 +110,7 @@ def trades(events, close, dollars, hold=HOLD, liquid=LIQUID, shun=None):
         if not (volume[t, j] >= liquid):
             thin += 1
             continue
-        ok = (volume[t] >= liquid) & np.isfinite(sixty[t]) & np.isfinite(jumpy[t]) & ~np.isnan(P[t])
-        X = np.column_stack([np.log(np.where(ok, volume[t], 1)), np.where(ok, sixty[t], 0), np.log(np.where(ok & (jumpy[t] > 0), jumpy[t], 1))])
-        X = (X - X[ok].mean(0)) / (X[ok].std(0) + 1e-12)
-        gap = np.where(ok, ((X - X[j]) ** 2).sum(1), np.inf)
-        gap[j] = np.inf
-        if shun is not None:
-            gap[close.columns.isin(shun)] = np.inf
-        near = np.argsort(gap)[:LIKE]
-        near = near[np.isfinite(gap[near])]
+        near = lookalikes(m, t, j, liquid, avoid)
         a, b = t + 2, min(t + 2 + hold, len(days))                                     # bought at the close of t+1
         mine = R[a:b, j]
         alive = ~np.isnan(mine)
@@ -123,12 +136,14 @@ def portfolio(done, days, cost=COST):
     return np.divide(lead, n, out=np.zeros_like(lead), where=n > 0), own / np.maximum(n, MOST), n
 
 
-def judge(done, days, spy, cost=COST):
+def judge(done, days, spy, cost=COST, cash=None):
     lead, own, n = portfolio(done, days, cost)
+    idle = None if cash is None else bills.daily(cash, days)
+    own = own if idle is None else own + idle * np.maximum(1 - n / MOST, 0)
     on = n > 0
     z = float(lead[on].mean() / lead[on].std() * on.sum() ** 0.5) if on.sum() > 20 and lead[on].std() > 0 else 0.0
     two = E.stats(portfolio(done, days, 2 * cost)[1])["yearly"]
-    ok, said = checks.beats_spy(own, spy)
+    ok, said = checks.beats_spy(own, spy, idle)
     parts = [float(q.mean()) for q in np.array_split(lead[on], 4)] if on.sum() > 4 else [0.0] * 4
     c = [{"check": "costs", "ok": bool(two > 0), "got": two}, {"check": "luck", "ok": bool(checks.tail(z) <= 0.01), "got": checks.tail(z), "z": z},
          {"check": "spy", "ok": ok, **said}, {"check": "eras", "ok": sum(q > 0 for q in parts) >= 3, "got": sum(q > 0 for q in parts)}]
@@ -141,9 +156,9 @@ def per_trade(done):
     return {"n": len(x), "ahead": float(x.mean()) if len(x) else 0.0, "margin": float(2 * x.std() / max(len(x), 1) ** 0.5), "won": float((x > 0).mean()) if len(x) else 0.0}
 
 
-def experiment(years, spy, opened=None, levels=(1, 2, NEED), main=NEED, hold=HOLD, liquid=LIQUID, cost=COST):
+def experiment(years, spy, opened=None, levels=(1, 2, NEED), main=NEED, hold=HOLD, liquid=LIQUID, cost=COST, cash=None, late=0.05):
     """years: {year: ({level: events}, close, dollars, maybe names to shun as lookalikes)}. spy: daily returns as a Series. Sealed years are only touched on a pass. Only the
-    main level is tested; the others are there to look at."""
+    main level is tested; the others are there to look at. cash: rates from skud.bills, paid on idle money. late: how small p must be in the hidden years."""
     def run(need, keep):
         done, tally = [], {}
         for y, (ev, close, dollars, *shun) in years.items():
@@ -152,7 +167,7 @@ def experiment(years, spy, opened=None, levels=(1, 2, NEED), main=NEED, hold=HOL
                 done += d
                 tally = {k: tally.get(k, 0) + v for k, v in t.items()}
         return done, tally
-    early, late = lambda y: y < SEALED.year, lambda y: y >= SEALED.year
+    early, hidden = lambda y: y < SEALED.year, lambda y: y >= SEALED.year
     # A trade opened late in 2022 would run into the hidden years, so it is cut off there.
     trim = lambda done: [(d[d < SEALED], m[d < SEALED], l[d < SEALED]) for d, m, l in done if (d < SEALED).any()]
     said = {}
@@ -161,37 +176,45 @@ def experiment(years, spy, opened=None, levels=(1, 2, NEED), main=NEED, hold=HOL
         said[need] = {**per_trade(trim(done)), **tally}
     done = trim(run(main, early)[0])
     days = spy.index[(spy.index >= f"{min(years)}-01-01") & (spy.index < SEALED)]
-    res, own = judge(done, days, spy[days].to_numpy(), cost)
+    res, own = judge(done, days, spy[days].to_numpy(), cost, cash)
     pts = np.linspace(0, len(days) - 1, 90).astype(int)
     res |= {"levels": said, "from": str(days[0].date()), "line": [round(float(v), 4) for v in np.cumprod(1 + own)[pts]],
             "spy_line": [round(float(v), 4) for v in np.cumprod(1 + spy[days].to_numpy())[pts]], "sealed": opened}
     if all(k["ok"] for k in res["checks"]) and opened is None:
-        done, tally = run(main, late)
+        done, tally = run(main, hidden)
         days = spy.index[spy.index >= SEALED]
-        r, _ = judge(done, days, spy[days].to_numpy(), cost)
-        res["sealed"] = {**r, **tally, "ok": bool(r["checks"][1]["got"] <= 0.05 and r["checks"][2]["ok"]), "at": now()}
+        r, _ = judge(done, days, spy[days].to_numpy(), cost, cash)
+        res["sealed"] = {**r, **tally, "ok": bool(r["checks"][1]["got"] <= late and r["checks"][2]["ok"]), "at": now()}
     return res
 
 
 # ---------- getting the data
+
+def today():
+    """Today in New York. In the evening it is already tomorrow in UTC, and Alpaca refuses prices that are less than a day old."""
+    return pd.Timestamp(datetime.now(ZoneInfo("America/New_York")).date())
+
+
+def steady(url, h, form=None):
+    """Asks again, more slowly each time, when Alpaca is busy or says to slow down."""
+    for k in range(9):
+        try:
+            return fetch(url, h, form)
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if getattr(e, "code", 429) not in (429, 500, 502, 503, 504) or k == 8:
+                raise
+            time.sleep(4 * (k + 1))
+
 
 def prices(year, symbols, host, headers, last, until=(4, 20)):
     f = CACHE / f"prices-{year}.pkl"
     if f.exists() and year < last.year:
         return pd.read_pickle(f)
 
-    def get(url, h, form=None):
-        for k in range(6):
-            try:
-                return fetch(url, h, form)
-            except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as e:
-                if getattr(e, "code", 429) not in (429, 500, 502, 503, 504) or k == 5:
-                    raise
-                time.sleep(3 * (k + 1))
     a, b = f"{year - 1}-09-15", min(pd.Timestamp(year + 1, *until), last - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
     asof = min(pd.Timestamp(year, 12, 31), last - pd.Timedelta(days=1)).strftime("%Y-%m-%d")      # who had this ticker back then, not now
     parts = [symbols[i:i + 100] for i in range(0, len(symbols), 100)]
-    one = lambda s: bars(get, host, headers, symbols=",".join(s), timeframe="1Day", start=a, end=b, asof=asof, adjustment="all")[0]
+    one = lambda s: bars(steady, host, headers, symbols=",".join(s), timeframe="1Day", start=a, end=b, asof=asof, adjustment="all")[0]
     rows = {}
     with ThreadPoolExecutor(3) as x:
         for got in x.map(one, parts):
@@ -204,12 +227,12 @@ def prices(year, symbols, host, headers, last, until=(4, 20)):
 
 
 def spy_returns(host, headers, last):
-    got, _ = bars(fetch, host, headers, symbols="SPY", timeframe="1Day", start="2015-12-01", end=(last - pd.Timedelta(days=1)).strftime("%Y-%m-%d"), adjustment="all")
+    got, _ = bars(steady, host, headers, symbols="SPY", timeframe="1Day", start="2015-12-01", end=(last - pd.Timedelta(days=1)).strftime("%Y-%m-%d"), adjustment="all")
     return pd.Series({pd.Timestamp(b["t"][:10]): b["c"] for b in got["SPY"]}).pct_change().dropna()
 
 
 def main():
-    last = pd.Timestamp(datetime.now(timezone.utc).date())
+    last = today()
     CACHE.mkdir(exist_ok=True)
     buys, seen = load(FILINGS.read_bytes())
     print(len(buys), "purchases by bosses,", buys.filed.min().date(), "to", buys.filed.max().date())

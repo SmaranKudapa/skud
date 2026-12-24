@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from skud import agents as A, alpaca, checks, engine as E, health, market, page, run, team, tick
+from skud import agents as A, alpaca, bills, checks, engine as E, health, market, page, run, team, tick
 from skud.store import Store
 from skud.strategy import _allowed, CURES, FALL, FIXES, GRID, KNOWN, check, cross, exits_for, family, fix, random_spec, sid, weights
 
@@ -498,3 +498,39 @@ def test_longer_history_tests_everything_again_and_keeps_the_paper_record(tmp_pa
     again = {r["id"] for r in A.history(st, long)}
     assert tested < again and len(A.tried(st, long)) == len(again) and len(st.read("paper")) >= before
     assert all(A.is_good(i, A.looks(st, long), st.state["slots"]) or A.fit({r["id"]: r for r in A.history(st, long)}[i]) for i in st.state["slots"])
+
+
+def test_the_price_check_never_asks_about_tomorrow():
+    data = {"strategies": []}
+
+    def get(url, headers, form=None):
+        raise AssertionError("asked for prices with the market shut")
+    for when in ("2026-12-24T00:43:00+00:00", "2026-12-23T14:35:00+00:00", "2026-12-26T18:00:00+00:00"):
+        asked = []
+        try:
+            got = tick.moves(data, lambda u, h, f=None: asked.append(u) or get(u, h), datetime.fromisoformat(when))
+        except Exception:
+            got = "asked"
+        assert (got == "asked") == (when == "2026-12-24T00:43:00+00:00"), when                  # 7:43 PM in New York: still that day's prices
+
+
+def test_idle_money_earns_interest_but_interest_is_not_skill():
+    m = market.synthetic(3)
+    half = np.full((len(m.returns), m.returns.shape[1]), .5 / m.returns.shape[1])
+    m.cash = np.full(len(m.returns), 2e-4)
+    assert np.allclose(E.idle(half, m.cash), 1e-4) and len(m.research().cash) == len(m.research().prices)
+    s = random_spec(np.random.default_rng(4), ["momentum"], ["all"])
+    with_, without = checks.research(s, m.research(), 10, 1), checks.research(s, market.synthetic(3).research(), 10, 1)
+    assert with_["stats"]["yearly"] >= without["stats"]["yearly"] and with_["alone"] == without["stats"]["yearly"]
+    assert [c for c in with_["checks"] if c["check"] in ("costs", "luck")] == [c for c in without["checks"] if c["check"] in ("costs", "luck")]
+
+
+def test_bill_rates_fall_back_to_the_saved_ones(tmp_path, monkeypatch):
+    keep = tmp_path / "bills.json"
+    monkeypatch.setattr(bills, "rates", lambda: {"2020-01-31": 1.0})
+    assert bills.latest(keep) == {"2020-01-31": 1.0}
+
+    def down():
+        raise OSError
+    monkeypatch.setattr(bills, "rates", down)
+    assert bills.latest(keep) == {"2020-01-31": 1.0}

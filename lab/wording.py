@@ -19,7 +19,6 @@ Reports: KL3M by the ALEA Institute (CC BY 4.0), from SEC filings. Tickers: ZipL
 import json
 import os
 from concurrent.futures import ProcessPoolExecutor
-from datetime import datetime, timezone
 
 import numpy as np
 import pandas as pd
@@ -95,7 +94,7 @@ def signals(p, year):
 
 
 def main():
-    last = pd.Timestamp(datetime.now(timezone.utc).date())
+    last = L.today()
     names = hub.calendar("announcements")[["cik", "announced_date_et", "symbol"]]
     names = names.assign(filed=pd.to_datetime(names.announced_date_et)).sort_values("filed")[["cik", "filed", "symbol"]]
     vocab = json.loads(hub.grab("alea-institute/kl3m-004-128k-cased", "tokenizer.json", L.CACHE / "words.json").read_text())

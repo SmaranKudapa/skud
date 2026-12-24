@@ -46,8 +46,9 @@ BASKETS = [p for p in POOLS if p != "stocks"]                 # whole baskets of
 
 
 class Market:
-    def __init__(self, prices, name, sealed_from, groups=None, note=None):
+    def __init__(self, prices, name, sealed_from, groups=None, note=None, cash=None):
         self.prices = prices.astype(float)
+        self.cash = np.zeros(len(prices)) if cash is None else np.asarray(cash, float)      # what idle money earns each day, from bills.py
         self.groups = np.zeros(prices.shape[1], int) if groups is None else np.asarray(groups)
         self.note = note or {}
         self.name, self.sealed_from = name, pd.Timestamp(sealed_from)
@@ -76,7 +77,8 @@ class Market:
 
     def research(self):
         """The same market with the sealed years physically removed, so nothing upstream can read them."""
-        return Market(self.prices[self.prices.index < self.sealed_from], self.name, self.sealed_from, self.groups)
+        old = self.prices.index < self.sealed_from
+        return Market(self.prices[old], self.name, self.sealed_from, self.groups, cash=self.cash[old])
 
 
 def practice():

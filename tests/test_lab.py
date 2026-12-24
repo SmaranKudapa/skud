@@ -8,7 +8,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lab import attention as AT, bettors, crops, december, dropped, gas, get_filings as G, insiders as L, spinoffs, surprise, timing as T, wording
+from lab import (attention as AT, auctions, bettors, breakout, buybacks, clock, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, insiders as L, minutes, monthend, moon,
+                 opening, spinoffs, storms, surprise, timing as T, watch, wording)
+from skud import bills, checks
 from skud import due
 
 
@@ -258,3 +260,230 @@ def test_new_listings_wait_sixty_days_and_need_the_form():
     assert got["Split off"].filed[0] == days[days.get_loc(pd.Timestamp("2018-03-02")) + 60]
     n = pd.DataFrame({"cik": ["1", "1", "2"], "symbol": ["EARLY", "SPUN", "FAR"], "day": pd.to_datetime(["2017-01-01", "2018-05-01", "2022-01-01"])})
     assert dict(spinoffs.match(pd.Series({"1": pd.Timestamp("2017-11-01"), "2": pd.Timestamp("2017-11-01")}), n)) == {"SPUN": pd.Timestamp("2017-11-01")}
+
+
+def test_moving_the_days_is_a_fair_judge_of_timing():
+    days = pd.bdate_range("2003-01-01", "2026-06-30")
+    for reach in (None, 10):
+        p, at = [], days[10::21]
+        for s in range(60):
+            g = np.random.default_rng(s)
+            c = pd.DataFrame({"f": np.cumprod(1 + g.normal(3e-4, .01, len(days)))}, days)
+            pos = clock.window(days, at if reach else days[np.sort(g.choice(len(days), 200, False))], 1, 5, "f")
+            p.append(clock.judge(pos, c, c["f"], "2003-01-02", reach)["checks"][1]["got"])
+        assert .38 < np.mean(p) < .62 and sum(q <= .05 for q in p) <= 8, reach
+    pos = clock.window(days, at, 1, 5, "f")
+    r = np.random.default_rng(1).normal(2e-4, .008, len(days)) + .002 * pos["f"].to_numpy()
+    c = pd.DataFrame({"f": np.cumprod(1 + r)}, days)
+    spy = pd.Series(np.cumprod(1 + np.random.default_rng(2).normal(3e-4, .01, len(days))), days)
+    got = clock.judge(pos, c, spy, "2003-01-02", 10)
+    assert got["checks"][1]["got"] <= .001 and got["sealed"]["ok"] and clock.seen(pos, c, "2003-01-02")["ahead"] > .005
+    assert clock.judge(pos, c, spy, "2003-01-02", 10, {"ok": False})["sealed"] == {"ok": False}
+
+
+def test_each_timing_idea_earns_only_after_it_could_know():
+    days = pd.bdate_range("2020-01-01", "2020-06-30")
+    p = clock.window(days, [pd.Timestamp("2020-02-05")], 1, 5, "t")["t"]
+    assert list(p.index[p > 0].astype(str)) == ["2020-02-06", "2020-02-07", "2020-02-10", "2020-02-11", "2020-02-12"]
+    assert [auctions.long(t) for t in ("10-Year", "9-Year 10-Month", "29-Year 11-Month", "30-Year", "20-Year", "7-Year", "9-Year 3-Month", "2-Year")] == [True, True, True, True, False, False, False, False]
+    storm = pd.Series(False, pd.date_range("2020-01-01", "2020-06-30"))
+    storm["2020-03-04"] = True                                                                  # a Wednesday: sold at Thursday's close
+    o = storms.out(storm, days)
+    assert list(o.index[o > 0].astype(str)) == ["2020-03-06", "2020-03-09", "2020-03-10", "2020-03-11", "2020-03-12"]
+    f = fear.holding(storm, days)["spy"]
+    assert list(f.index[f > 0].astype(str)) == ["2020-03-09", "2020-03-10", "2020-03-11", "2020-03-12", "2020-03-13"]
+    m = moon.new(days)["spy"]
+    assert m["2020-02-24"] == 1 and m["2020-03-09"] == 0 and .4 < m.mean() < .6                 # new moon 23 February, full moon 9 March
+
+
+def test_the_month_end_buys_whatever_did_worse():
+    days = pd.bdate_range("2020-01-01", "2020-05-15")
+    c = pd.DataFrame(100.0, days, ["spy", "tlt"])
+    c.loc["2020-02-10":, "spy"] = 105                                                           # stocks win February
+    c.loc["2020-03-30":, "tlt"] = 150                                                           # too late in March to count
+    h = monthend.holding(c)
+    assert list(h["bonds"].index[h["bonds"].tlt > 0].astype(str)) == ["2020-02-25", "2020-02-26", "2020-02-27", "2020-02-28"] and h["all"].spy.sum() == 0
+    assert h["close"].loc["2020-03"].to_numpy().sum() == 4 and h["all"].loc["2020-05":].to_numpy().sum() == 0
+
+
+def test_worry_is_measured_against_the_same_weekday():
+    days = pd.date_range("2020-01-01", periods=200)
+    v = pd.DataFrame({k: 100.0 + 300 * (days.day_of_week < 5) for k in "abc"}, days)
+    v.iloc[150] *= 3
+    v.loc[days[120], "a"] = 9999
+    r = fear.reading(v)
+    assert np.isclose(r[days[150]], 3) and np.isclose(r.drop(days[150]), 1).all()
+
+
+def test_only_public_congress_purchases_of_stock_count():
+    row = {"source_form": "ptr", "transaction_type": "purchase", "asset_category": "stock", "is_option": False, "date_quality": "ok", "superseded_by": None, "ticker": "abc", "bioguide_id": "A", "member_name": "x",
+           "filing_date": "2020-03-02", "transaction_date": "2020-02-01"}
+    more = [{}, {"bioguide_id": None, "member_name": "B"}, {"bioguide_id": "C", "filing_date": "2020-03-20"}, {"bioguide_id": "D", "source_form": "annual_b"}, {"bioguide_id": "E", "transaction_type": "sale_full"},
+            {"bioguide_id": "F", "is_option": True}, {"bioguide_id": "G", "ticker": None}, {"bioguide_id": "H", "filing_date": "2020-01-01"}, {"bioguide_id": "A", "filing_date": "2020-03-03"}]
+    b = congress.purchases(pd.DataFrame([{**row, **m} for m in more]))
+    assert sorted(b.boss) == ["A", "A", "B", "C"] and [str(L.signals(b, n).filed[0].date()) for n in (1, 2, 3)] == ["2020-03-02", "2020-03-02", "2020-03-20"]
+
+
+def test_the_month_end_is_judged_against_other_times_of_the_month():
+    days, p, q = pd.bdate_range("2003-01-01", "2023-06-30"), [], []
+    for s in range(30):
+        g = np.random.default_rng(s)
+        r = g.normal(2e-4, .011, (len(days), 2))
+        for t in range(20, len(days)):                                                          # losers always win a little back, whatever the date
+            gap = r[t - 15:t, 0].sum() - r[t - 15:t, 1].sum()
+            r[t, int(gap > 0)] += .0015 * (abs(gap) > .02)
+        c = pd.DataFrame(np.cumprod(1 + r, 0), days, ["spy", "tlt"])
+        p.append(monthend.fair_luck(c, "2003-01-02", clock.SEALED, 2000)[0])
+        q.append(clock.judge(monthend.holding(c)["all"], c, c["spy"], "2003-01-02", 8)["checks"][1]["got"])
+    assert .3 < np.mean(p) < .7 and np.mean(q) < .2                                              # the first check was fooled by this, the new one isn't
+    end = days.to_series().groupby(days.to_period("M")).rank(ascending=False).to_numpy() <= 4
+    h = monthend.holding(c)["all"].to_numpy()
+    c2 = pd.DataFrame(np.cumprod(1 + r + .004 * h * end[:, None], 0), days, ["spy", "tlt"])
+    assert monthend.fair_luck(c2, "2003-01-02", clock.SEALED, 2000)[0] < .01
+
+
+def test_the_watch_list_is_written_before_and_never_rewritten():
+    assert [str(d.date()) for d in watch.month("2026-12-10")[-6:]] == ["2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31"]
+    assert len(watch.month("2027-01-10")) == 19 and len(watch.month("2026-11-10")) == 20 and len(watch.month("2026-06-10")) == 21      # New Year and MLK, Thanksgiving, Juneteenth
+    years, _ = world(5)
+    _, close, dollars = years[2018]
+    shift = pd.Timestamp("2026-12-24") - close.index[200]
+    close.index = dollars.index = close.index + shift
+    day, book = close.index[200], []
+    e = pd.DataFrame({"symbol": ["S1", "S2"], "filed": [day, day]})
+    watch.write_down(book, "december", close.iloc[:202], dollars.iloc[:202], e)
+    assert book == []                                                                           # the day to buy has passed: too late to write it down
+    watch.write_down(book, "december", close.iloc[:201], dollars.iloc[:201], e, ["S3"])
+    n, was = len(book), [list(p["like"]) for p in book]
+    assert n and all("S3" not in p["like"] for p in book)
+    watch.write_down(book, "december", close.iloc[:201], dollars.iloc[:201], e)
+    assert len(book) == n and [p["like"] for p in book] == was
+    watch.follow(book, close.iloc[:202])
+    assert "gain" not in book[0]
+    watch.follow(book, close.iloc[:210])
+    assert book[0]["days"] == 8 and not book[0]["done"]
+    watch.follow(book, close)
+    d, mine, like = L.trades(e[e.symbol == book[0]["symbol"]], close, dollars, 20, shun=["S3"])[0][0]
+    assert book[0]["done"] and book[0]["days"] == 20 and np.isclose(book[0]["ahead"], np.prod(1 + mine) - np.prod(1 + like), atol=2e-4)
+
+
+def test_the_watch_list_follows_the_month_end_like_the_test_did():
+    days = pd.bdate_range("2026-11-02", "2027-02-26").difference(watch.closed(2026)).difference(watch.closed(2027))
+    g = np.random.default_rng(0)
+    c = pd.DataFrame(100 * np.cumprod(1 + g.normal(0, .012, (len(days), 2)), 0), days, ["spy", "tlt"])
+    c.loc["2026-12-10":, "spy"] *= 1.2
+    book = []
+    for k in range(25, len(days) + 1):
+        watch.month_end(book, c.iloc[:k], days[k - 1])
+    assert [p["decided"] for p in book][:2] == ["2026-12-23", "2027-01-22"] and book[0]["symbol"] == "TLT" and book[0]["done"] and book[0]["days"] == 4
+    held = monthend.holding(c)["all"]["2026-12-01":"2026-12-31"]
+    assert np.isclose(book[0]["gain"], (1 + c.pct_change()["tlt"][held.index[held.tlt > 0]]).prod() - 1, atol=1e-4)
+    say = watch.summary(book, [["ABC", 7]], pd.Timestamp("2026-12-24"))["ideas"]
+    assert say[2]["next"].startswith("This month: TLT, from December 24 to December 31") and say[1]["next"] == "Next: ABC in 7 trading days" and say[0]["next"] == "Picks after the close on December 24"
+
+
+def test_switching_earns_bonds_for_four_days_and_pays_for_it():
+    days = pd.bdate_range("2026-12-01", "2027-02-10").difference(watch.closed(2026)).difference(watch.closed(2027))
+    c = pd.DataFrame({"spy": 100.0, "tlt": 100.0}, days)
+    c.loc["2027-01-26":, "tlt"] = 101                                                           # January ends 25, 26, 27, 28, 29: bought on the 25th
+    c.loc["2027-02-01":, "tlt"] = 200
+    c.loc["2027-01-27":"2027-01-28", "spy"] = 90                                                # missed, but back before the switch back
+    assert watch.switching([], c[:"2026-12-24"]) is None and watch.switching([], c)["ahead"] == 0
+    got = watch.switching([{"idea": "monthend", "symbol": "TLT", "decided": "2027-01-22"}, {"idea": "monthend", "symbol": "SPY", "decided": "2026-12-23"}], c)
+    assert got["used"] == 1 and np.isclose(got["ahead"], 1.008 * .998 - 1, atol=2e-4)
+
+
+def test_idle_money_earns_last_months_rate_and_nobody_is_praised_for_it():
+    days = pd.bdate_range("2020-01-02", "2023-12-29")
+    r = bills.daily({"2020-01-31": 1.1, "2020-02-29": 3.1}, days)
+    s = pd.Series(r * 252 * 100, days)
+    assert np.isclose(s["2020-02-14"], 1) and np.isclose(s["2020-03-05"], 1) and np.isclose(s["2020-03-11"], 3) and bills.daily({}, days).sum() == 0
+    g = np.random.default_rng(0)
+    spy, cash = g.normal(9e-4, .01, 1000), np.full(1000, 4e-4)
+    assert not checks.beats_spy(cash, spy, cash)[0]                    # living off interest is not a strategy
+    pos = pd.DataFrame({"f": 0.0}, days)
+    c = pd.DataFrame({"f": 100.0}, days)
+    assert np.isclose(clock.judge(pos, c, c["f"], "2020-01-02", cash={"2019-12-31": 5.1})["stats"]["yearly"], np.exp(.05) - 1, atol=1e-3)
+
+
+def flat_day(n=30, p=100.0):
+    d = pd.bdate_range("2020-01-01", periods=n)
+    return {k: pd.DataFrame(p, d, range(390)) for k in "ohlcw"} | {"v": pd.DataFrame(1.0, d, range(390))}
+
+
+def test_day_trades_use_only_finished_minutes():
+    t = flat_day()
+    for k in "ohlcw":
+        t[k].iloc[:20:2, 1:], t[k].iloc[1:20:2, 1:] = 100.5, 99.5                               # the usual move is half a percent
+    for k in "ohlcw":
+        t[k].iloc[20, 45:] = 102.0                                                               # breaks out at 10:15, seen at 10:30
+        t[k].iloc[20, 100:] = 104.0
+        t[k].iloc[21, 0:] = 104.0
+    g, turn = breakout.days_results(t)
+    assert np.isclose(g.iloc[20], 104 / 102 - 1) and turn.iloc[20] == 2 and turn.iloc[:14].sum() == 0
+    t["o"].iloc[20, 60] = 103.0                                                                 # filled at the next minute's opening price
+    assert np.isclose(breakout.days_results(t)[0].iloc[20], 104 / 103 - 1)
+
+
+def test_the_first_five_minutes_rule():
+    t = flat_day(4)
+    for d, (first, later) in enumerate([(101, 103), (101, 99), (99, 80), (100, 120)]):
+        t["o"].iloc[d, 0] = 100
+        for k in "ohlcw":
+            t[k].iloc[d, 1:5] = first
+            t[k].iloc[d, 5:60] = first
+            t[k].iloc[d, 60:] = later
+    g, turn = opening.days_results(t)
+    assert np.allclose(g, [103 / 101 - 1, 99 / 101 - 1, .1 / .99, 0], atol=2e-3) and list(turn) == [2, 2, 2, 0]      # held, stopped at a jumped price, goal at ten times one dollar, no move
+    d = pd.bdate_range("2016-01-04", "2026-06-30")
+    p = [minutes.judge(pd.Series(np.random.default_rng(s).normal(0, .008, len(d)), d), pd.Series(2.0, d), pd.Series(np.random.default_rng(99 + s).normal(4e-4, .01, len(d)), d))["checks"][1]["got"] for s in range(12)]
+    assert .25 < np.mean(p) < .75
+
+
+def test_the_week_options_run_out():
+    w = expiry.week(pd.bdate_range("2020-05-01", "2020-06-30"))["spy"]
+    assert [str(d.date()) for d in w.index[w > 0]] == ["2020-05-11", "2020-05-12", "2020-05-13", "2020-05-14", "2020-05-15", "2020-06-15", "2020-06-16", "2020-06-17", "2020-06-18", "2020-06-19"]
+    assert expiry.week(pd.bdate_range("2020-05-18", "2020-05-22"), 1)["spy"].all()
+
+
+def test_dips_are_bought_the_next_morning_and_at_most_three():
+    days = pd.bdate_range("2019-01-01", periods=300)
+    c = pd.DataFrame({f"F{k}": 100 * 1.001 ** np.arange(300) for k in range(5)}, days)
+    c.iloc[250:252] *= .95
+    W = dips.book(c)
+    assert W.iloc[250].sum() == 0 and list(W.iloc[251].to_numpy() > 0) == [True, True, True, False, False] and W.iloc[252].sum() > 0 and W.iloc[253:].to_numpy().sum() == 0
+
+
+def test_share_counts_and_dividend_guesses():
+    at = pd.Timestamp
+    row = {"form": "8-K", "quarters": 1, "eps_quality": "ok", "cik": "1", "symbol": "A"}
+    d = pd.DataFrame([{**row, "announced_at": at("2019-05-01"), "first_tradeable_session": "2019-05-01", "period_end": "2019-03-31", "eps_diluted": 1.0, "net_income": 100.0},
+                      {**row, "announced_at": at("2020-05-01"), "first_tradeable_session": "2020-05-01", "period_end": "2020-03-31", "eps_diluted": 1.0, "net_income": 90.0},
+                      {**row, "announced_at": at("2020-08-01"), "first_tradeable_session": "2020-08-01", "period_end": "2020-06-30", "eps_diluted": 1.0, "net_income": 90.0}])
+    m = buybacks.counts(d)
+    assert len(m) == 1 and np.isclose(m.change[0], -.1) and [len(v) for v in buybacks.signals(m).values()] == [0, 0, 1]
+    days = pd.bdate_range("2019-01-01", "2020-12-31")
+    plain = pd.DataFrame({"A": 100.0, "B": 100.0}, days)
+    plain.loc["2019-06-05":, "A"] = 99
+    full = plain.assign(A=99.0)
+    ex = dividends.paid(full, plain)
+    assert ex.to_dict("records") == [{"symbol": "A", "ex": at("2019-06-05")}]
+    s = dividends.signals(ex, days)
+    k = days.get_loc(at("2020-06-03"))                                                           # the same weekday a year on
+    t = days.get_loc(s["Before the date"].filed[0])
+    assert t + 2 + dividends.HOLD == k and days.get_loc(s["After the date"].filed[0]) + 2 == k
+
+
+def test_the_dips_on_the_watch_list_start_on_time_and_match_the_test():
+    days = pd.bdate_range("2025-10-01", "2027-02-26")
+    g = np.random.default_rng(2)
+    c = pd.DataFrame(100 * np.cumprod(1 + g.normal(1e-3, .012, (len(days), 4)), 0), days, ["spy", "qqq", "gld", "tlt"])
+    o = c.shift(1).bfill() * 1.001
+    assert watch.dipping(o[:"2026-12-24"], c[:"2026-12-24"])["gain"] is None
+    got = watch.dipping(o, c)
+    W = dips.book(c)
+    W[W.index < watch.DIPS] = 0
+    own = (W.shift(1) * o.pct_change()).fillna(0).sum(axis=1)
+    assert got["used"] > 2 and own[W.index <= watch.DIPS].sum() == 0
+    fees = W.diff().abs().sum(axis=1).iloc[:-1].sum() * dips.COST
+    assert np.isclose(got["gain"], np.prod(1 + own) - 1 - fees, atol=2e-3)

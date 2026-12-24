@@ -11,9 +11,9 @@
    "state": "idle"
   },
   "scout": {
-   "at": "2026-12-23T22:30:42Z",
-   "last": "200 ideas, 81 repairing failures",
-   "state": "idle"
+   "doing": "HTTPError: HTTP Error 429: Too Many Requests",
+   "since": "2026-12-24T03:34:54Z",
+   "state": "stopped"
   },
   "tester": {
    "at": "2026-12-23T22:31:21Z",
