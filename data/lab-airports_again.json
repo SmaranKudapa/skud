@@ -1,0 +1,62 @@
+{
+ "id": "airports_again",
+ "name": "Airport passengers, with new months",
+ "labels": [
+  "Old months, 2021 to June 2025",
+  "New months, February to December 2026"
+ ],
+ "note": "Average gain on a question that pays $1, after fees",
+ "at": "2026-12-24T11:31:13Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.21760630748039184,
+   "buys": 114
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.009849507524623768,
+   "z": 2.376170824944059,
+   "need": 0.009090909090909092
+  },
+  {
+   "check": "cash",
+   "ok": true,
+   "got": 32.27527354073326,
+   "need": 0.041834035087719296
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 4
+  }
+ ],
+ "bets": 114,
+ "won": 0.40350877192982454,
+ "paid": 0.3026315789473685,
+ "ahead": 0.08959356140350877,
+ "per_dollar": 0.285406881856074,
+ "line": [],
+ "kind": "bets",
+ "unit": "bets",
+ "from": "2022-06-02",
+ "levels": {
+  "0": {
+   "n": 85,
+   "ahead": 0.10138162352941174
+  },
+  "1": {
+   "n": 29,
+   "ahead": 0.055042344827586194
+  }
+ },
+ "alone": {
+  "bets": 29,
+  "luck": 0.24013799310034498,
+  "won": 0.3103448275862069,
+  "paid": 0.2448275862068965
+ },
+ "sealed": null
+}
