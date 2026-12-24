@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lab import (airports, attention as AT, auctions, bets, bettors, breakout, buybacks, clock, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, minutes, monthend, moon, rain,
+from lab import (airports, attention as AT, auctions, bets, bettors, breakout, buybacks, clock, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, live, minutes, monthend, moon, rain,
                  opening, spinoffs, storms, surprise, teams, themes, timing as T, watch, wording, worldquant as Q)
 from skud import big, bills, checks, market, strategy, team
 from skud import due
@@ -721,3 +721,23 @@ def test_inflation_page_is_read_right():
     n = inflation.nowcasts(page)["CPI Inflation", pd.Timestamp("2023-12-01")]
     assert list(n[0].index) == [pd.Timestamp("2023-12-29"), pd.Timestamp("2024-01-10")] and n[1] == .3
     assert inflation.month_of("KXCPI-24DEC-T0.2") == pd.Timestamp("2024-12-01")
+
+
+def test_live_bets_use_offers_on_the_table_and_settle_once(monkeypatch):
+    assert np.isclose(live.cost([{"price": "0.40", "size": "10"}, {"price": "0.30", "size": "5"}, {"price": "0.50", "size": "99"}]), (5 * .3 + 10 * .4 + 5 * .5) / 20)
+    assert live.cost([{"price": "0.40", "size": "10"}]) is None
+    a = [{"answer": "46°F to 47°F", "yes": .37, "no": .66}, {"answer": "48°F to 49°F", "yes": .59, "no": .45}, {"answer": "50°F or higher", "yes": .04, "no": .97}]
+    got = live.best(a, {"46°F to 47°F": .62, "48°F to 49°F": .33, "50°F or higher": .05})
+    assert got["answer"] == "46°F to 47°F" and got["side"] == "yes" and got["paid"] == .37
+    assert live.best(a, {"46°F to 47°F": .37, "48°F to 49°F": .58, "50°F or higher": .05}) is None
+    assert live.slug("nyc", pd.Timestamp("2026-12-26")) == "highest-temperature-in-nyc-on-december-26-2026" and heat.span("37°F or below") == (-np.inf, 37)
+    book = [{"city": "nyc", "day": "2026-12-26", **got}, {"city": "miami", "day": "2026-12-26", "answer": None}]
+    e = {"markets": [{"groupItemTitle": "46°F to 47°F", "closed": False, "outcomePrices": '["0.9", "0.1"]'}]}
+    monkeypatch.setattr(live, "event", lambda c, d: e)
+    live.settle(book)
+    assert book[0].get("won") is None
+    e["markets"][0] |= {"closed": True, "outcomePrices": '["1", "0"]'}
+    live.settle(book)
+    assert book[0]["won"] == 1 and np.isclose(book[0]["gain"], 1 - .37 - bets.fee(.37), atol=1e-4)
+    s = live.summary(book)
+    assert s["bets"] == 1 and s["done"] == 1 and s["looked"] == 2 and s["open"] == []

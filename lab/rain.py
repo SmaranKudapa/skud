@@ -5,6 +5,8 @@ Written down on 24 December 2026, before any of this was run. Nothing below may 
 Corrected           after a first run, because our rain records agreed with how the questions were settled only 91% of the time in New York and 80% in Seattle.
                     In New York a trace of rain counts as rain, and read that way they agree 99% of the time. Seattle was settled on something we cannot
                     match, so it is left out. No other rule changed. The first run showed +2.7 cents on 150 bets and failed on luck (22%).
+                    Careful: that a trace counts was learned from settled questions, the ones tested here included. Somebody betting in 2021
+                    would have had to read it in the rules.
 Question            "Will it rain in New York City on Friday?"
 Data                The same archived government forecast as in heat.py, this time its chance of rain, and the daily climate reports.
 Why it might work   "40% chance of rain" is easy to misread. It is given for 12 hours, while the question is about the whole day.

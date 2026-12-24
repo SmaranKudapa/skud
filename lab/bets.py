@@ -13,7 +13,7 @@ How a bet is counted, the same in every experiment:
   held to the end          Every bet is kept until the question is settled.
 The checks:
   costs     money left at double fees plus a cent
-  luck      p <= 1%, and it must hold two ways: from the daily results, and against 20,000 made-up histories in which every price paid was exactly fair
+  luck      at least 100 bets and p <= 1%, and it must hold two ways: from the daily results, and against 20,000 made-up histories in which every price paid was exactly fair
   cash      earns more on the money tied up than government bills would have
   eras      ahead in at least 3 of 4 equal stretches
   hidden    July 2025 to January 2026, opened once and only on a pass: luck p <= 1% and the cash rule again
