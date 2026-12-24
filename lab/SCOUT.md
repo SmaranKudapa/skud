@@ -10,7 +10,7 @@ One round a day. A round with no idea good enough to test is a fine round.
 ## 2. Research
 Two kinds of evidence count, and an idea needs **both**:
 1. **The world is predictable here.** A study, an official method note, or a measurement of our own on data from outside, showing that something public says a lot about the answer before betting ends.
-2. **A reason the crowd may miss it.** A known bias, a slow or awkward data source, a calculation most people skip, or thin interest. "Nobody has thought of it" is not a reason.
+2. **A reason the crowd may miss it.** A known bias, a slow or awkward data source, a calculation most people skip, or thin interest. "Nobody has thought of it" is not a reason. If the pattern can be read off the page the question settles on, it is already in the price (`pump.py`).
 
 Look for boring numbers from official sources that are mostly decided before they are announced: averages, totals, things measured with a lag, things a neighbour already reported. So far that is where Skud came closest (rain, airport passengers, mortgage rates). Big, watched questions (index levels, Bitcoin, elections, sports) have professionals in them.
 

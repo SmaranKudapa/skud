@@ -106,17 +106,18 @@ def verdict(id, name, old, new):
     publish(id, name, ["Old months, 2021 to June 2025", "New months, February to December 2026"], "Average gain on a question that pays $1, after fees", test)
 
 
-def cities(files, ms):
+def cities(files, ms, places=club.CITY):
     """The many-city rain question, bet on the way club.py does live."""
     c, was = B.db(), (B.MARKETS, B.HOURS)
     B.MARKETS, B.HOURS = files
     try:
         rows, agree = [], []
-        for st in club.CITY:
+        for st in places:
             mine = [m for m in ms if m["ticker"].startswith("KXRAIN-") and club.place(m) == st]
             if not mine:
                 continue
-            f, r = rain.wet(heat.forecasts("K" + st, first=2024)), club.rained("K" + st, END.tz_convert(None))
+            k = "K" + {"DJT": "PBI"}.get(st, st)                                                    # Palm Beach has a new code there and the old one in the archive
+            f, r = rain.wet(heat.forecasts(k, first=2024)), club.rained(k, END.tz_convert(None))
             both = pd.concat([f.rename("f"), r.rename("r")], axis=1).dropna()
             for m in mine:
                 day = heat.when(m["ticker"])

@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
  
-from lab import (airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, later, live, minutes, monthend, moon, mortgages, polls, pump, quakes, screened, ships, words, rain,
+from lab import (airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, later, live, minutes, monthend, moon, mortgages, polls, pump, quakes, screened, ships, wet_month, words, rain,
                  opening, spinoffs, storms, surprise, teams, themes, timing as T, watch, wording, worldquant as Q)
 from skud import big, bills, checks, market, strategy, team
 from skud import due
@@ -856,3 +856,10 @@ def test_poll_ranges_use_only_answers_already_known():
     assert abs(one.chance.sum() - 1) < .02 and (one["at"] == (days[39] + pd.Timedelta(days=1, hours=17)).tz_localize("UTC")).all()
     late = m.copy(); late.loc[late.day >= days[40], "result"] = "no"; u = polls.table(late); u = u[u.event == f"A-{days[40].date()}"]
     assert np.allclose(one.chance, u.chance) and polls.span("36% to 36.4%") == (36, 36.4) and polls.span("40.8% or lower") == (-np.inf, 40.8)
+
+
+def test_month_of_rain_knows_two_weeks_and_the_usual():
+    g = np.random.default_rng(4); d = pd.date_range("2001-01-01", "2026-10-31"); r = pd.Series(np.where(g.random(len(d)) < .3, g.exponential(.3, len(d)), 0), d)
+    m = pd.Timestamp("2026-10-01"); t = wet_month.totals(r, m); w = r.copy(); w[w.index >= "2026-10-15"] = 9
+    assert len(t) == 75 and np.allclose(t, wet_month.totals(w, m)) and t.min() >= r["2026-10-01":"2026-10-14"].sum() - 1e-9
+    assert wet_month.chance(t, 0) > .99 and wet_month.chance(t, 20) < .01 and wet_month.month_of("KXRAINAUSM-26OCT-7") == m and pd.isna(wet_month.month_of("KXRAINNAPAM-01OCT26-31OCT26-T6"))
