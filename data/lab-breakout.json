@@ -1,0 +1,59 @@
+{
+ "id": "breakout",
+ "name": "Day trading breakouts",
+ "labels": [
+  "SPY",
+  "QQQ"
+ ],
+ "note": "Average result of a day with a trade, after costs",
+ "at": "2026-12-24T03:31:58Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": false,
+   "got": -0.015980747499065084
+  },
+  {
+   "check": "luck",
+   "ok": true,
+   "got": 0.00199990000499975
+  },
+  {
+   "check": "spy",
+   "ok": true,
+   "got": 0.028631302692950333,
+   "need": 0.169469652603224,
+   "how": "partner",
+   "mix_drop": -0.10730259740168879,
+   "spy_drop": -0.24495960974736564
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 3
+  }
+ ],
+ "stats": {
+  "yearly": 0.028631302692950333,
+  "sharpe": 0.43987382310718887,
+  "worst_drop": -0.12998943650431194
+ },
+ "spy": {
+  "yearly": 0.169469652603224,
+  "sharpe": 0.9747661298251925,
+  "worst_drop": -0.24495960974736564
+ },
+ "sealed": null,
+ "from": "2016-01-05",
+ "unit": "days",
+ "levels": {
+  "SPY": {
+   "n": 1035,
+   "ahead": 0.00020517046580284436
+  },
+  "QQQ": {
+   "n": 1022,
+   "ahead": 0.0004697041034638719
+  }
+ }
+}
