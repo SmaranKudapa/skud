@@ -1,0 +1,61 @@
+{
+ "id": "pump",
+ "name": "Gas prices keep their direction",
+ "labels": [
+  "Prices nearly still",
+  "Moving half a cent to 2 cents",
+  "Moving 2 cents or more"
+ ],
+ "note": "Average gain on a question that pays $1, after fees",
+ "at": "2026-12-24T13:03:31Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": false,
+   "got": -0.1465908565354747,
+   "buys": 285
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.83970801459927,
+   "z": -0.8760889946091424,
+   "need": 0.007692307692307693
+  },
+  {
+   "check": "cash",
+   "ok": false,
+   "got": -26.933133646446034,
+   "need": 0.03726382978723404
+  },
+  {
+   "check": "eras",
+   "ok": false,
+   "got": 0
+  }
+ ],
+ "bets": 285,
+ "won": 0.2631578947368421,
+ "paid": 0.2734385964912281,
+ "ahead": -0.020965280701754394,
+ "per_dollar": -0.07378940725053708,
+ "line": [],
+ "kind": "bets",
+ "unit": "bets",
+ "from": "2026-09-15",
+ "levels": {
+  "0": {
+   "n": 109,
+   "ahead": -0.009578293577981664
+  },
+  "1": {
+   "n": 154,
+   "ahead": -0.05032823376623377
+  },
+  "2": {
+   "n": 22,
+   "ahead": 0.12815804545454543
+  }
+ },
+ "sealed": null
+}
