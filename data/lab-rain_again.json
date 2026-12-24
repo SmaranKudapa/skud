@@ -1,0 +1,62 @@
+{
+ "id": "rain_again",
+ "name": "Chance of rain, with new months",
+ "labels": [
+  "Old months, 2021 to June 2025",
+  "New months, February to December 2026"
+ ],
+ "note": "Average gain on a question that pays $1, after fees",
+ "at": "2026-12-24T13:06:27Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.04163956477393981,
+   "buys": 748
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.009749282455826333,
+   "z": 2.335859508534866,
+   "need": 0.009090909090909092
+  },
+  {
+   "check": "cash",
+   "ok": true,
+   "got": 28.280600463211822,
+   "need": 0.02740451048951049
+  },
+  {
+   "check": "eras",
+   "ok": false,
+   "got": 2
+  }
+ ],
+ "bets": 748,
+ "won": 0.43983957219251335,
+ "paid": 0.3877005347593583,
+ "ahead": 0.03940644919786095,
+ "per_dollar": 0.09840956438158391,
+ "line": [],
+ "kind": "bets",
+ "unit": "bets",
+ "from": "2021-08-03",
+ "levels": {
+  "0": {
+   "n": 90,
+   "ahead": 0.14831144444444447
+  },
+  "1": {
+   "n": 658,
+   "ahead": 0.02451062917933131
+  }
+ },
+ "alone": {
+  "bets": 658,
+  "luck": 0.08846205701270743,
+  "won": 0.4270516717325228,
+  "paid": 0.3897872340425532
+ },
+ "sealed": null
+}
