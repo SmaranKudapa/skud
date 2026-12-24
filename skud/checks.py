@@ -19,7 +19,7 @@ import math
 import numpy as np
 
 from . import engine as E, team as T
-from .strategy import copy, neighbours, weights
+from .strategy import copy, neighbours, on, weights
 
 VERSION = "checks-4"          # 4: idle money earns what short government bills pay
 ORDER = ["costs", "luck", "spy", "eras", "exit", "nudge", "sealed"]
@@ -72,6 +72,7 @@ def eras(x, m, base):
 
 def research(s, m, attempts, seed):
     """m must be Market.research(): the sealed years are not in it."""
+    m = on(s, m)
     R, W = m.returns, weights(s, m)
     x, held, turn = E.daily(W, R)
     buys, sells = E.orders(held)
@@ -142,6 +143,7 @@ def team(specs, m):
 
 def sealed(s, m, seed, looks=0):
     """Opens the sealed years. Signals may look back into research years; only sealed days are scored."""
+    m = on(s, m)
     W, a = weights(s, m), int(m.prices.index.searchsorted(m.sealed_from))
     x, held, turn = E.daily(W, m.returns)
     two = E.stats(E.daily(W, m.returns, 2 * E.COST)[0][a:])["yearly"]

@@ -9,7 +9,7 @@ Prices: Alpaca, since 2016, so the first list is for 2017. Finished years are ke
 import gzip
 import json
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -55,12 +55,12 @@ def choose(got, count=COUNT):
     return rank(table(got, "c"), table(got, "v"))[:count]
 
 
-def year(y, host, headers, last):
+def year(y, host, headers, last, now=None):
     """{open, high, low, close, volume, vwap}: the names on year y's list, from 18 months before it to a month after."""
     f, over = CACHE / f"{y}.pkl", last > pd.Timestamp(y + 1, 2, 5)
     if over and f.exists():
         return pd.read_pickle(f)
-    g, end = CACHE / f"names-{y}.json", min(last - pd.Timedelta(days=1), pd.Timestamp(y + 1, 1, 31)).strftime("%Y-%m-%d")
+    g, end = CACHE / f"names-{y}.json", now or min(last - pd.Timedelta(days=1), pd.Timestamp(y + 1, 1, 31)).strftime("%Y-%m-%d")
     if g.exists():
         names = json.loads(g.read_text())
     else:
@@ -77,10 +77,91 @@ def year(y, host, headers, last):
     return out
 
 
-def years(last=None):
-    """{year: tables} for every list so far, and SPY's daily returns."""
+def years(last=None, now=None):
+    """{year: tables} for every list so far, and SPY's daily returns. now: a time to ask prices up to. Without it, up to yesterday."""
     last = last or today()
     host, headers = sign_in(*keys())
-    out = {y: year(y, host, headers, last) for y in range(FIRST, last.year + 1)}
-    spy = table(pull(host, headers, ["SPY"], "2016-01-01", (last - pd.Timedelta(days=1)).strftime("%Y-%m-%d"), None or f"{last.year}-01-02"), "c")["SPY"]
+    out = {y: year(y, host, headers, last, now) for y in range(FIRST, last.year + 1)}
+    spy = table(pull(host, headers, ["SPY"], "2016-01-01", now or (last - pd.Timedelta(days=1)).strftime("%Y-%m-%d"), f"{last.year}-01-02"), "c")["SPY"]
     return out, spy.pct_change().fillna(0)
+
+
+# ---------- the same list, in the shape every strategy is tested on
+
+class Big:
+    """A thousand places, each filled by one company a year at a time. Behaves like a Market everywhere the checks look.
+    Rankings are worked out separately for each year, on that year's names only, so nobody can tell who will be on a later list."""
+
+    def __init__(self, tables, spy, sealed_from, cash=None, name="big"):
+        """tables: {year: closes}. spy: daily returns."""
+        self.name, self.sealed_from, self.cache = name, pd.Timestamp(sealed_from), {}
+        first = pd.Timestamp(min(tables), 1, 1)
+        days = spy.index[(spy.index >= first) & (spy.index <= max(t.index[-1] for t in tables.values())) & (spy.index.year <= max(tables))]
+        self.tables, place = {}, {}
+        for y, t in sorted(tables.items()):                              # a company still on the list keeps its place, so staying in it costs nothing
+            stay = {c: k for c, k in place.items() if c in t.columns}
+            free = iter(sorted(set(range(t.shape[1])) - set(stay.values())))
+            stay = {c: k for c, k in stay.items() if k < t.shape[1]}
+            place = {c: stay[c] if c in stay else next(free) for c in t.columns}
+            self.tables[y] = t[sorted(t.columns, key=place.get)]
+        self.spy = spy.reindex(days).to_numpy(float)
+        self.cash = np.zeros(len(days)) if cash is None else np.asarray(cash, float)
+        N = max(t.shape[1] for t in self.tables.values())
+        self.returns, dead = np.zeros((len(days), N)), np.ones((len(days), N), bool)
+        self.spans = {}                                                  # {year: (first day, last day + 1)} on which that list is used to decide
+        for y, t in self.tables.items():
+            a, b = days.searchsorted(pd.Timestamp(y, 1, 1)), days.searchsorted(pd.Timestamp(y + 1, 1, 1))
+            self.spans[y] = (a, b)
+            r = t.pct_change(fill_method=None).clip(-.95, 3).reindex(days).to_numpy(float)
+            lo, hi = a + 2 if y > min(tables) else a, min(b + 2, len(days))      # what is decided on the last two days is earned in the new year
+            self.returns[lo:hi, :t.shape[1]], dead[lo:hi, :t.shape[1]] = np.nan_to_num(r[lo:hi]), np.isnan(r[lo:hi])
+        alive = np.where(dead, np.nan, self.returns)
+        with np.errstate(all="ignore"):
+            self.day = np.nan_to_num(np.nanmean(alive, 1)) if len(days) else np.zeros(0)
+        self.control = np.where(dead, self.day[:, None], self.returns)      # a random pick must not land on a company that is gone and earn nothing
+        self.kind, self.groups = np.repeat(self.day[:, None], N, 1), np.zeros(N, int)
+        last = self.tables[max(self.tables)]
+        self.prices = pd.DataFrame(np.nan, days, [*last.columns, *(f"-{k}" for k in range(N - last.shape[1]))], dtype=np.float32)      # only its days and names are used
+
+    def yardstick(self):
+        return self.spy
+
+    def names(self, t, earning=False):
+        """Who sits in each place on day t: for what is decided that day, or for what is earned, which was decided two days before."""
+        return list(self.tables[self.prices.index[max(t - 2, 0) if earning else t].year].columns)
+
+    def research(self):
+        """The same with the sealed years physically removed."""
+        old = {y: t[t.index < self.sealed_from] for y, t in self.tables.items() if pd.Timestamp(y, 1, 1) < self.sealed_from}
+        cut = pd.Series(self.spy, self.prices.index)
+        cut = cut[cut.index < self.sealed_from]
+        return Big(old, cut, self.sealed_from, self.cash[:len(cut)], self.name)
+
+    def part(self, y, make):
+        """That year's names as a small market of their own, for working out the rankings."""
+        if y not in self.cache:
+            self.cache[y] = make(self.tables[y].dropna(axis=0, how="all"), self.name, self.sealed_from)
+        if len(self.cache[y].cache) > 60:                                 # a thousand names a table fills the memory quickly
+            self.cache[y].cache.clear()
+        return self.cache[y]
+
+    def weights(self, decide, make):
+        """decide(market) gives the weights at every close. Each list only counts for its own year."""
+        W = np.zeros(self.returns.shape)
+        for y, (a, b) in self.spans.items():
+            p = self.part(y, make)
+            w = pd.DataFrame(decide(p, p.prices.index.searchsorted(pd.Timestamp(y, 1, 1))), p.prices.index).reindex(self.prices.index[a:b]).fillna(0).to_numpy()
+            W[a:b, :w.shape[1]] = w
+        return W
+
+
+def load(cash_of, until, sealed_from="2023-01-01"):
+    """What the runs use. cash_of: days -> daily interest. until: the last finished day, taken from the other prices, so both end together."""
+    now = (datetime.now(timezone.utc) - timedelta(minutes=20)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    tables, spy = years(now=now)
+    m = Big({y: t["close"][t["close"].index <= until] for y, t in tables.items() if pd.Timestamp(y, 1, 1) <= until}, spy[spy.index <= until], sealed_from)
+    fresh = np.isfinite(m.tables[max(m.tables)].iloc[-1]).mean()
+    if m.prices.index[-1] != until or fresh < .8:
+        raise SystemExit(f"Prices for the 1,000 companies aren't in yet for {until.date()}. Waiting for the next run.")
+    m.cash = np.asarray(cash_of(m.prices.index), float)
+    return m

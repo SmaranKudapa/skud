@@ -65,12 +65,17 @@ def shuffled(held, turn, returns, draws, seed, cost=COST, groups=None):
     HH, CC = np.concatenate([H, H]), np.concatenate([turn, turn]) * cost
     lo = min(60, T // 4)
     sets = [np.arange(N)] if groups is None else [np.flatnonzero(groups == q) for q in np.unique(groups)]
+    few = np.nonzero(H) if N > 300 else None                 # among 1,000 names nearly every weight is zero, so only the others are added up
     for i in range(draws):
         k = int(g.integers(lo, T - lo))
         perm = np.empty(N, int)
         for q in sets:
             perm[q] = g.permutation(q)
-        x = np.einsum("ij,ij->i", HH[k:k + T], R[:, perm]) - CC[k:k + T]
+        if few is None:
+            x = np.einsum("ij,ij->i", HH[k:k + T], R[:, perm]) - CC[k:k + T]
+        else:
+            day = (few[0] - k) % T
+            x = np.bincount(day, H[few] * R[day, perm[few[1]]], T) - CC[k:k + T]
         out[i], mean[i] = sharpe(x), x.mean()
     return out, float(mean.mean())
 

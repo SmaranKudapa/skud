@@ -14,7 +14,9 @@ import json
 import numpy as np
 import pandas as pd
 
-from .market import BASKETS, POOLS
+from .market import BASKETS, POOLS, Market
+
+COMPANIES = "companies"          # the pool of 1,000, in big.py
 
 GRID = {"momentum": [20, 60, 120, 180, 250], "smooth": [60, 120, 180, 250], "residual": [60, 120, 180, 250], "breakout": [20, 50, 100, 250],
         "above_average": [20, 50, 100, 200], "cross": [40, 100, 200], "consistent": [60, 120, 250], "seasonal": [250],
@@ -25,6 +27,7 @@ FILTERS = {"none": [0], "above_average": [50, 100, 200], "market_above_average":
 RIDE, FALL = ("momentum", "smooth", "residual", "breakout", "above_average", "cross", "consistent"), ("reversal", "oversold", "bands")
 EXITS = {"none": [0], "drop": [0.08, 0.12, 0.2], "vol": [1.5, 2.0, 3.0], "bounce": [5, 10]}
 HOLDS, TOPS, SKIPS = [1, 3, 5, 10, 21, 42], [2, 3, 5, 8], [0, 21]
+MANY = [5, 8, 12, 20]                                   # among 1,000 companies one pick can go very wrong, so there are more of them
 
 
 
@@ -54,7 +57,21 @@ KNOWN = [
     _published("Winners on sale", "rebound", "pullback", 250, 21, 5, "stocks"),
     _published("Calm names", "steady", "calm", 250, 21, 5, "stocks"),
     _published("Low beta", "steady", "beta", 250, 21, 5, "stocks"),
+    # The studies behind these used thousands of companies, so this is the closest thing to a fair repeat.
+    _published("Long-run winners, 1,000 companies", "companies", "momentum", 250, 21, 20, "companies", source="Jegadeesh and Titman 1993", skip=21),
+    _published("Last month's losers, 1,000 companies", "companies", "reversal", 20, 21, 20, "companies", source="Jegadeesh 1990"),
+    _published("Last week's losers, 1,000 companies", "companies", "reversal", 5, 5, 20, "companies", source="Lehmann 1990"),
+    _published("Calm names, 1,000 companies", "companies", "calm", 250, 21, 20, "companies", source="Ang, Hodrick, Xing and Zhang 2006"),
+    _published("Low beta, 1,000 companies", "companies", "beta", 250, 21, 20, "companies", source="Frazzini and Pedersen 2014"),
+    _published("Leaders, not followers, 1,000 companies", "companies", "residual", 250, 21, 20, "companies", source="Blitz, Huij and Martens 2011"),
+    _published("Near the year's high, 1,000 companies", "companies", "breakout", 250, 21, 20, "companies", source="George and Hwang 2004"),
+    _published("Same month last year, 1,000 companies", "companies", "seasonal", 250, 21, 20, "companies", source="Heston and Sadka 2008"),
+    _published("Sharp dips in uptrends, 1,000 companies", "companies", "oversold", 2, 5, 20, "companies", source="Connors and Alvarez 2008", min=-10, filter="above_average", fn=200, exit="bounce", x=5),
 ]
+
+
+def tops(s):
+    return MANY if s["pool"] == COMPANIES else TOPS
 
 
 def exits_for(kind):
@@ -71,7 +88,7 @@ def check(s):
           and set(f) == {"kind", "n"} and f["kind"] in FILTERS and 0 <= f["n"] <= 300 and (f["kind"] == "none" or f["n"] >= 2)
           and set(x) == {"kind", "x"} and x["kind"] in exits_for(g["kind"]) and 0 <= x["x"] <= 30 and (x["kind"] == "none" or x["x"] > 0)
           and (x["kind"] != "drop" or x["x"] < 1) and 1 <= s["hold"] <= 84 and 1 <= s["top"] <= 20 and s["size"] in ("equal", "steady")
-          and (s["pool"] == "all" or s["pool"] in POOLS) and (f["kind"] != "month_turn" or s["hold"] == 1))
+          and (s["pool"] in ("all", COMPANIES) or s["pool"] in POOLS) and (f["kind"] != "month_turn" or s["hold"] == 1))
     if not ok or not all(type(v) is int for v in (g["n"], g["skip"], f["n"], s["hold"], s["top"])):
         raise ValueError(f"strategy outside the allowed ranges: {s}")
     return s
@@ -107,7 +124,7 @@ def words(s):
     out = f"Buys {what}" + (", averaged over shorter and longer spans" if g["blend"] else "")
     out += f". Holds up to {s['top']} for {s['hold']} trading day{'s' if s['hold'] > 1 else ''}, then picks again."
     out += {"all": "", "sectors": " Chooses among US sectors.", "countries": " Chooses among countries.", "funds": " Chooses among ten broad funds.", "etfs": " Chooses among all the funds.", "industries": " Chooses among US industries.", "classes": " Chooses among stocks, bonds, property and gold.",
-            "stocks": " Chooses among single stocks."}[s["pool"]]
+            "stocks": " Chooses among single stocks.", COMPANIES: " Chooses among the 1,000 most traded US companies."}[s["pool"]]
     if g["min"] is not None:
         out += {"oversold": f" Only when RSI is under {-g['min']:g}.", "above_average": " Only when above it.", "cross": " Only when above it.", "bands": " Only when far below."}.get(g["kind"], " Only if they rose.")
     out += {"none": "", "above_average": f" Only names above their {f['n']}-day average.",
@@ -223,10 +240,21 @@ def _allowed(m, f):
     return _memo(m, ("calm", f["n"]), calm)[:, None]
 
 
+def on(s, m):
+    """The market a strategy lives on: the 1,000 companies have their own, with a new list each year."""
+    return m.big if s.get("pool") == COMPANIES and getattr(m, "big", None) is not None else m
+
+
 def weights(s, m):
+    """Target share of the account per name, decided at each day's close from that close and earlier only."""
     if "team" in s:
         return sum(weights(t, m) for t in s["team"]) / len(s["team"])
-    """Target share of the account per name, decided at each day's close from that close and earlier only."""
+    if hasattr(m, "tables"):
+        return m.weights(lambda part, start: _weights(s, part, start), Market)
+    return _weights(s, m)
+
+
+def _weights(s, m, start=0):
     g, f, x = s["signal"], s["filter"], s["exit"]
     score, raw = _score(m, g)
     P = m.prices.to_numpy()
@@ -235,14 +263,14 @@ def weights(s, m):
         ok &= raw > g["min"]
     if f["kind"] != "none":
         ok &= _allowed(m, f)
-    if s["pool"] != "all":
+    if s["pool"] not in ("all", COMPANIES):
         inside = np.array([c in POOLS[s["pool"]] for c in m.prices.columns])
         if inside.sum() > s["top"]:                         # practice and made-up markets don't have these names, so the pool is ignored there
             ok &= inside
     T, N = P.shape
     W, k, vol = np.zeros((T, N)), min(s["top"], N), _vol(m)
     avg = _sma(m, int(x["x"])) if x["kind"] == "bounce" else None
-    for a in range(0, T, s["hold"]):
+    for a in range(start, T, s["hold"]):
         c = np.flatnonzero(ok[a])
         if not len(c):
             continue
@@ -274,7 +302,7 @@ def random_spec(g, kinds=None, pools=("all", "stocks", *BASKETS)):
     pool = pick(list(pools))
     return check({"signal": {"kind": kind, "n": n, "skip": pick(SKIPS) if kind == "momentum" and n > 21 else 0, "min": pick(mins), "blend": bool(g.random() < 0.25)},
                   "filter": {"kind": fk, "n": pick(FILTERS[fk])}, "exit": {"kind": xk, "x": pick(EXITS[xk])},
-                  "hold": 1 if fk == "month_turn" else pick(HOLDS), "top": pick(TOPS), "size": pick(["equal", "steady"]), "pool": pool})
+                  "hold": 1 if fk == "month_turn" else pick(HOLDS), "top": pick(MANY if pool == COMPANIES else TOPS), "size": pick(["equal", "steady"]), "pool": pool})
 
 
 def neighbours(s):
@@ -331,7 +359,7 @@ def _signal(**kw):
 
 FIXES = {
     "hold longer": _set(hold=lambda t, g: _next(HOLDS, t["hold"], 1)), "hold shorter": _set(hold=lambda t, g: _next(HOLDS, t["hold"], -1)),
-    "fewer names": _set(top=lambda t, g: _next(TOPS, t["top"], -1)), "more names": _set(top=lambda t, g: _next(TOPS, t["top"], 1)),
+    "fewer names": _set(top=lambda t, g: _next(tops(t), t["top"], -1)), "more names": _set(top=lambda t, g: _next(tops(t), t["top"], 1)),
     "average the spans": _signal(blend=True), "look further back": _signal(n=lambda t, g: _next(GRID[t["signal"]["kind"]], t["signal"]["n"], 1)),
     "look less far back": _signal(n=lambda t, g: _next(GRID[t["signal"]["kind"]], t["signal"]["n"], -1)),
     "only in rising markets": _set(filter={"kind": "market_above_average", "n": 200}), "only in rising markets, with a buffer": _set(filter={"kind": "market_buffer", "n": 200}), "only in calm markets": _set(filter={"kind": "calm_market", "n": 20}),
@@ -372,6 +400,8 @@ def cross(a, b, g):
     for part in ("filter", "exit", "hold", "top", "size", "pool"):
         if g.random() < 0.5:
             t[part] = copy(b[part])
+    if t["top"] not in tops(t):
+        t["top"] = _next(tops(t), t["top"], 0)
     if t["exit"]["kind"] not in exits_for(t["signal"]["kind"]):
         t["exit"] = {"kind": "none", "x": 0}
     if t["filter"]["kind"] == "month_turn":

@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from skud import agents as A, alpaca, bills, checks, engine as E, health, market, page, run, team, tick
+from skud import agents as A, alpaca, big, bills, checks, engine as E, health, market, page, run, team, tick
 from skud.store import Store
 from skud.strategy import _allowed, CURES, FALL, FIXES, GRID, KNOWN, check, cross, exits_for, family, fix, random_spec, sid, weights
 
@@ -147,7 +147,7 @@ def test_loop_counts_every_attempt_and_never_repeats(tmp_path):
         A.judge(st, M)
         A.coach(st, M)
     rows = st.read("attempts")
-    assert len(rows) == len({r["id"] for r in rows}) == rows[-1]["attempts"] and {r["island"] for r in rows} == set(A.ISLANDS)
+    assert len(rows) == len({r["id"] for r in rows}) == rows[-1]["attempts"] and {r["island"] for r in rows} == set(A.ISLANDS) - {"companies"}
     assert {"random", "fixed"} <= {r["from"] for r in rows} and all(r["cause"] or A.far(r) == checks.RESEARCH for r in rows)
     luck = [c for r in rows if r["round"] == 4 for c in r["checks"] if c["check"] == "luck"]
     assert luck and all(c["need"] == pytest.approx(checks.bar(len(rows))) for c in luck)
@@ -398,7 +398,7 @@ def test_fund_strategies_live_on_the_funds_island(tmp_path):
         A.scout(st, m, 60)
         A.tester(st, m, 1)
     rows = A.history(st, m)
-    assert {r["island"] for r in rows} == set(A.ISLANDS) and all((r["island"] == "funds") == (r["spec"]["pool"] in market.BASKETS) for r in rows)
+    assert {r["island"] for r in rows} == set(A.ISLANDS) - {"companies"} and all((r["island"] == "funds") == (r["spec"]["pool"] in market.BASKETS) for r in rows)
     funds = next(r for r in rows if r["island"] == "funds")
     assert not weights(funds["spec"], m)[:, [names.index(s) for s in market.STOCKS]].any()
 
@@ -556,3 +556,128 @@ def test_skud_waits_when_told_to_slow_down(monkeypatch):
     with pytest.raises(urllib.error.HTTPError):
         alpaca.fetch("https://x", {}, wait=slept.append)
     assert len(asked) == 1
+
+
+# ---------- the 1,000 companies
+
+def tables(seed=0, names=40, years=(2019, 2020, 2021), edge=0.0):
+    """Made-up yearly lists, 18 months before to a month after, where a fifth of the names change every year."""
+    g = np.random.default_rng(seed)
+    days, pool = pd.bdate_range("2017-07-03", "2022-01-31"), names * 2
+    r = g.normal(3e-4, .01, (len(days), 1)) + g.normal(0, .015, (len(days), pool))
+    if edge:
+        for t in range(60, len(days)):
+            past = r[t - 60:t].sum(0)
+            r[t] += edge * (past - past.mean()) / past.std()
+    p = pd.DataFrame(50 * np.cumprod(1 + r, 0), days, [f"C{k}" for k in range(pool)])
+    out = {}
+    for k, y in enumerate(years):
+        have = list(p.columns[k * names // 5:k * names // 5 + names])
+        out[y] = p.loc[f"{y - 2}-07-01":f"{y + 1}-01-31", list(g.permutation(have))]
+    spy = pd.Series(r[:, 0], days)
+    return out, spy[spy.index >= "2018-01-01"], p
+
+
+BIG = {"signal": {"kind": "momentum", "n": 60, "skip": 0, "min": None, "blend": False}, "filter": {"kind": "none", "n": 0}, "exit": {"kind": "none", "x": 0},
+       "hold": 5, "top": 5, "size": "equal", "pool": "companies"}
+
+
+def test_yearly_lists_earn_what_the_named_companies_earned():
+    t, spy, p = tables()
+    m = big.Big(t, spy, "2021-06-01")
+    W, days = weights(BIG, m), m.prices.index
+    x = E.daily(W, m.returns, 0)[0]
+    R = p.pct_change().reindex(days)
+    assert days[0] == pd.Timestamp("2019-01-01") and W.sum(1).max() <= 1 + 1e-9
+    for k in (30, 258, 259, 260, 261, 262, 263, 400, 520, 521, 522, 523, 524):                 # new years included
+        w = dict(zip(m.names(k - 2), W[k - 2]))
+        assert np.isclose(x[k], sum(v * R.iloc[k][c] for c, v in w.items() if v)), days[k]
+    for k in range(5, len(days), 7):                                                          # only that year's names, and the right ones
+        mine = t[days[k].year]
+        assert set(m.names(k)) == set(mine.columns)
+    stay = set(t[2019].columns) & set(t[2020].columns)
+    a, b = m.names(100), m.names(300)
+    assert stay and all(a.index(c) == b.index(c) for c in stay)                               # staying on the list is not a trade
+
+
+def test_the_big_list_never_sees_the_future():
+    t, spy, p = tables(1)
+    m = big.Big(t, spy, "2021-01-01")
+    r = m.research()
+    assert r.prices.index[-1] < pd.Timestamp("2021-01-01") and 2021 not in r.tables
+    n = len(r.returns)
+    np.testing.assert_allclose(r.returns, m.returns[:n])
+    for s in (BIG, {**BIG, "signal": {**BIG["signal"], "blend": True}}, {**BIG, "exit": {"kind": "vol", "x": 2.0}, "filter": {"kind": "market_above_average", "n": 50}}):
+        np.testing.assert_allclose(weights(s, r), weights(s, m)[:n])
+
+
+def test_a_dead_company_neither_earns_nor_makes_luck_easy():
+    t, spy, _ = tables(2)
+    t[2019] = t[2019].copy()
+    t[2019].iloc[t[2019].index.searchsorted(pd.Timestamp("2019-06-03")):, 3] = np.nan
+    m = big.Big(t, spy, "2021-01-01")
+    k = m.prices.index.get_loc(pd.Timestamp("2019-09-02"))
+    assert m.returns[k, 3] == 0 and np.isclose(m.control[k, 3], m.day[k]) and m.day[k] != 0
+    assert weights(BIG, m)[k, 3] == 0
+
+
+def test_counting_only_the_names_held_gives_the_same_luck():
+    g = np.random.default_rng(3)
+    held, R = np.zeros((500, 400)), g.normal(0, .01, (500, 400))
+    for t in range(500):
+        held[t, g.choice(400, 6, False)] = 1 / 6
+    turn = g.random(500)
+    few = E.shuffled(held, turn, R, 5, 1)
+    gen = np.random.default_rng(1)
+    for i in range(5):
+        k, perm = int(gen.integers(60, 440)), gen.permutation(np.arange(400))
+        x = (np.roll(held, -k, 0) * R[:, perm]).sum(1) - np.roll(turn, -k) * E.COST
+        assert np.isclose(few[0][i], E.sharpe(x), atol=1e-3)
+
+
+def test_luck_on_the_big_list_is_fair_and_a_real_pattern_shows():
+    p = []
+    for s in range(10):
+        t, spy, _ = tables(20 + s, 320)
+        r = checks.research(BIG, wrap(big.Big(t, spy, "2022-06-01")), 1, s)
+        p.append(r["checks"][1]["got"] if len(r["checks"]) > 1 else .9)
+    assert .2 < np.mean(p) < .85
+    t, spy, _ = tables(7, 320, edge=1.5e-3)
+    assert checks.research(BIG, wrap(big.Big(t, spy, "2022-06-01")), 1, 1)["checks"][1]["got"] < .01
+
+
+def wrap(b):
+    """Skud's usual market with the companies attached, both ending on the same day."""
+    days = b.prices.index
+    g = np.random.default_rng(0)
+    m = market.Market(pd.DataFrame(np.cumprod(1 + np.c_[b.spy, g.normal(3e-4, .01, (len(days), 12))], 0) * 50, days, ["SPY"] + [f"F{k}" for k in range(12)]), "made-up", b.sealed_from)
+    m.big = b
+    return m
+
+
+def test_the_whole_loop_with_companies(tmp_path):
+    t, spy, p = tables(4, 60, edge=1.5e-3)
+    st, m = store(tmp_path), wrap(big.Big(t, spy, "2021-01-01"))
+    for who in ("scout", "tester", "judge", "trader", "coach"):
+        run.turn(st, m, who, 60, 1)
+    rows = st.read("attempts")
+    mine = [r for r in rows if r["island"] == "companies"]
+    assert len(mine) > 12 and all((r["spec"]["pool"] == "companies") == (r["island"] == "companies") for r in rows)
+    assert not any(r["spec"]["pool"] == "companies" for r in A.unbred(A.history(st, m)))
+    page.build(st, m)
+    d = json.loads(st.page.read_text())
+    assert "companies" in d["flow"]["lanes"] and all("spy" in s and s["from"][:4] == "2019" for s in d["strategies"] if s["island"] == "companies")
+    # Paper: what is written down must match what the named companies then earned.
+    i = next(r["id"] for r in mine if r["checks"][0]["ok"])
+    (st.root / "paper.jsonl").unlink(missing_ok=True)
+    st.state["slots"] = {i: {"start": str(m.prices.index[255].date()), "state": "live", "since": str(m.prices.index[255].date()), "returns": 0}}
+    keep, A.fit = A.fit, lambda r: r["id"] == i
+    try:
+        A.trader(st, m)
+    finally:
+        A.fit = keep
+    log, R = [r for r in st.read("paper") if r["id"] == i], p.pct_change()
+    assert len(log) > 200
+    for a, b, c in zip(log, log[1:], log[2:]):                                             # bought a day after deciding, first earning the day after that
+        fees = (c["b"] + c["s"]) * E.COST
+        assert abs(c["r"] - sum(w * R.loc[c["day"], n] for n, w in a["w"].items())) <= fees + 1e-5
