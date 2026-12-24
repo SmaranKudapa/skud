@@ -1,0 +1,56 @@
+{
+ "id": "wet_month",
+ "name": "How much rain by the end of the month",
+ "labels": [
+  "Bet on more",
+  "Bet on less"
+ ],
+ "note": "Average gain on a question that pays $1, after fees",
+ "at": "2026-12-24T19:45:18Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.1319149756862655,
+   "buys": 82
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.5,
+   "z": 0.0,
+   "need": 0.005
+  },
+  {
+   "check": "cash",
+   "ok": true,
+   "got": 4.962456288953611,
+   "need": 0.03678545454545455
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 3
+  }
+ ],
+ "bets": 82,
+ "won": 0.36585365853658536,
+ "paid": 0.2925609756097561,
+ "ahead": 0.061707085365853655,
+ "per_dollar": 0.2028860122359971,
+ "line": [],
+ "kind": "bets",
+ "unit": "bets",
+ "from": "2026-01-15",
+ "levels": {
+  "0": {
+   "n": 39,
+   "ahead": -0.046693743589743576
+  },
+  "1": {
+   "n": 43,
+   "ahead": 0.1600241162790698
+  }
+ },
+ "sealed": null
+}
