@@ -114,8 +114,8 @@ const STOPS=[['Ideas','scout','Six scouts make up rules: some random, some fixin
 const KEY=[['momentum','Risers'],['smooth','Smooth risers'],['residual','Leaders'],['breakout','Near highs'],['above_average','Trend'],['cross','Crossover'],['consistent','Steady risers'],['reversal','Fallers'],['oversold','Oversold'],['bands','Below bands'],['pullback','Winners on sale'],['calm','Calm'],['beta','Low beta'],['seasonal','Season'],['vane','Waits for the right market'],['cut','Can sell early']]
 let D,L=null,cur,raw='',view='round',pick=0,acct=300,how='compact';try{acct=+localStorage.skudAccount||300;how=localStorage.skudView||how}catch{}
 // ---- money. Every number is worked out for the chosen account size, penny fees included.
-function money(s,a=acct){let v=a,line=[1],spy=1;for(const[i,[,r,b,q,m]]of s.days.entries()){v=v*(1+r)-(v>0?b*D.fees[0]+q*D.fees[1]:0);line.push(v/a);if(i)spy*=1+m}
- let today=0;const last=s.days.at(-1);if(L&&last&&L.day>last[0]){for(const[k,w]of Object.entries(s.held))today+=w*(L.moves[k]||0)}
+function money(s,a=acct){let v=a,line=[1],spy=1;for(const[i,[,r,b,q,m]]of s.days.entries()){v=v*(1+r)-(v>0?b*D.fees[0]+q*D.fees[1]:0);line.push(v/a);if(i>1)spy*=1+m}
+ let today=0;const last=s.days.at(-1);if(L&&last&&L.day>last[0]){for(const[k,w]of Object.entries(s.held))today+=w*(L.moves[k]||0);if(s.days.length>1)spy*=1+(L.moves.SPY||0)}
  const move=L&&last&&L.day>last[0]?v*today:last?v-v/(1+last[1]):0;return{v:v+(L&&last&&L.day>last[0]?v*today:0),gain:v*(1+today)-a,pct:v*(1+today)/a-1,today:move,line,spy:spy-1}}
 const tooSmall=s=>s.needs==null||acct<s.needs
 const put=(id,k)=>$(id).replaceChildren(...k)
