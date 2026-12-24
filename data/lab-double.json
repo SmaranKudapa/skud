@@ -1,0 +1,77 @@
+{
+ "id": "double",
+ "name": "Double-speed Nasdaq, only while rising",
+ "labels": [
+  "Nasdaq, double",
+  "S&P 500, double",
+  "Nasdaq, triple"
+ ],
+ "note": "What stepping aside added a year over just holding the same fund",
+ "at": "2026-12-24T03:24:33Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.15882936449691654
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.46811779769526246
+  },
+  {
+   "check": "spy",
+   "ok": true,
+   "got": 0.16691066048922898,
+   "need": 0.08991923811812796,
+   "how": "alone",
+   "mix_drop": -0.4379603218590077,
+   "spy_drop": -0.5520110457214013
+  },
+  {
+   "check": "eras",
+   "ok": false,
+   "got": 2
+  }
+ ],
+ "stats": {
+  "yearly": 0.16691066048922898,
+  "sharpe": 0.6559877123219896,
+  "worst_drop": -0.46060616190046844
+ },
+ "spy": {
+  "yearly": 0.08991923811812796,
+  "sharpe": 0.527258409444746,
+  "worst_drop": -0.5520110457214013
+ },
+ "held": 0.781656234954261,
+ "sealed": null,
+ "from": "2006-07-03",
+ "unit": "days",
+ "levels": {
+  "qld": {
+   "n": 4154,
+   "ahead": -0.022512995796243773,
+   "yearly": 0.16691066048922898,
+   "holding": 0.18942365628547275,
+   "drop": -0.46060616190046844,
+   "holding_drop": -0.8316049817203776
+  },
+  "sso": {
+   "n": 4154,
+   "ahead": -0.009008129380104979,
+   "yearly": 0.10283012232816469,
+   "holding": 0.11183825170826966,
+   "drop": -0.4265439332301386,
+   "holding_drop": -0.8467283115496994
+  },
+  "tqqq": {
+   "n": 3245,
+   "ahead": -0.11528092003877655,
+   "yearly": 0.2172389557675356,
+   "holding": 0.33251987580631215,
+   "drop": -0.6092545989421662,
+   "holding_drop": -0.8165267394997934
+  }
+ }
+}
