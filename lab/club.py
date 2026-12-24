@@ -20,6 +20,7 @@ import io
 import json
 import os
 import re
+import time
 from datetime import datetime, timezone
 
 import numpy as np
@@ -114,8 +115,24 @@ def wet_history(station, today):
     return rain.wet(d)
 
 
+def warm(today):
+    """Two years of forecasts for twenty cities take a quarter of an hour, or more, so they are fetched before the evening, 20 minutes' worth a run, and kept."""
+    began = time.monotonic()
+    for c in CITY:
+        if time.monotonic() - began > 1200:
+            print("history: the rest next time", flush=True)
+            break
+        if not (CACHE / f"wet-K{c}.parquet").exists():
+            try:
+                wet_history("K" + c, today)
+            except Exception as e:
+                print("history", c, type(e).__name__, flush=True)
+
+
 def rained(station, today):
     rows = [r for y in range(today.year - 2, today.year + 1) for r in json.loads(heat.get(f"{heat.IEM}/json/cli.py?station={station}&year={y}"))["results"]]
+    if not rows:
+        return pd.Series(dtype=float)
     d = pd.DataFrame(rows).drop_duplicates("valid", keep="last")
     return pd.Series(pd.to_numeric(d.precip.replace("T", 0), errors="coerce").to_numpy(), pd.to_datetime(d.valid)).dropna()
 
@@ -204,6 +221,8 @@ def main(t=None):
     t, file = t or datetime.now(timezone.utc), CACHE / "club.bin"
     book = load(file, SHOWN)
     settle(book)
+    if t.hour < 22:
+        warm(pd.Timestamp(t.date()))
     looked = set(map(tuple, book.setdefault("looked", [])))
     for idea, todo in (("rain", rain_now), ("airports", airports_now), ("mortgages", mortgages_now)):
         tried = made = trouble = 0

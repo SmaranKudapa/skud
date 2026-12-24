@@ -1,24 +1,27 @@
-"""Rehearses the live paper bets with the clock set back. Saves nothing and prints no prices."""
-import pandas as pd
+"""How are the monthly rain questions laid out? Saves nothing, prints no prices."""
+import json
+import re
 
-from . import club
+from . import club, heat
+from .later import pages
 
 
 def main():
-    for idea, todo, at in (("rain", club.rain_now, "2026-12-23 22:30"), ("mortgages", club.mortgages_now, "2026-12-23 22:00"), ("airports", club.airports_now, "2026-12-24 17:30")):
-        n = 0
-        for key, make in todo(pd.Timestamp(at, tz="UTC").to_pydatetime()):
-            n += 1
-            real, asked = club.bet, {}
-            club.bet = lambda i, k, chance: asked.update(chance) or {"ok": 1}
-            try:
-                make()
-                side = [s for t in list(asked)[:6] for s, p in club.offers(t).items() if p is not None]
-                print("LOOK", idea, key, "answers", len(asked), "our chances add up to", round(sum(asked.values()), 2), "offers found", len(side), flush=True)
-            except Exception as e:
-                print("LOOK", idea, key, "ERROR", repr(e)[:300], flush=True)
-            club.bet = real
-        print("LOOK", idea, n, "questions")
+    s = [x["ticker"] for x in json.loads(heat.get(f"{club.API}/series"))["series"] if re.match(r"KXRAIN[A-Z]{2,5}M$", x["ticker"])]
+    n = 0
+    for t in s:
+        m = pages(f"historical/markets?series_ticker={t}", "markets") + pages(f"markets?status=settled&series_ticker={t}", "markets")
+        if m:
+            e = sorted({q["event_ticker"] for q in m}); n += len(e)
+            q = m[0]
+            print("LOOK", t, len(e), e[:2], e[-1:], q["ticker"], q["open_time"][:10], q["close_time"][:10], q.get("floor_strike"), q.get("strike_type"), q.get("expiration_value"), "|", q["rules_primary"][:260], "|", q.get("rules_secondary", "")[-330:].replace("\n", " ") if n < 60 else "", flush=True)
+    print("LOOK city months", n)
+    c = {}
+    for q in pages("historical/markets?series_ticker=KXRAIN", "markets") + pages("markets?status=settled&series_ticker=KXRAIN", "markets"):
+        k = club.place(q); c[k] = c.get(k, 0) + 1
+    print("LOOK rain cities", {k: v for k, v in c.items() if k not in club.CITY})
+    d = json.loads(heat.get(f"{heat.IEM}/json/cli.py?station=KAUS&year=2008"))["results"]
+    print("LOOK oldest reports", len(d), d[100].get("precip") if len(d) > 100 else None)
 
 
 if __name__ == "__main__":

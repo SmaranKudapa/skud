@@ -8,8 +8,8 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 import pytest
-
-from lab import (airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, live, minutes, monthend, moon, mortgages, words, rain,
+ 
+from lab import (airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, later, live, minutes, monthend, moon, mortgages, polls, pump, quakes, screened, ships, wet_month, words, rain,
                  opening, spinoffs, storms, surprise, teams, themes, timing as T, watch, wording, worldquant as Q)
 from skud import big, bills, checks, market, strategy, team
 from skud import due
@@ -803,3 +803,63 @@ def test_live_mortgage_and_airport_bets_only_in_their_hours(monkeypatch):
     assert not list(club.airports_now(t("2026-12-24 16:00"))) and not list(club.airports_now(t("2026-12-25 18:00")))
     assert [k for k, _ in club.mortgages_now(t("2026-12-30 21:30"))] == ["2026-12-31"] and not list(club.mortgages_now(t("2026-12-31 14:00")))
     assert not list(club.rain_now(t("2026-12-24 21:00")))
+
+
+def test_new_months_are_read_like_the_archive():
+    t = [{"ticker": "A", "created_time": f"2026-03-01T10:{m:02d}:00Z", "taker_outcome_side": s, "yes_price_dollars": p, "count_fp": "6.00", "trade_id": str(m)} for m, s, p in ((50, "yes", "0.4200"), (5, "yes", "0.4000"), (7, "no", "0.3900"))]
+    h = later.hours(t + t[:1]).set_index("side")
+    assert np.isclose(h["first"]["yes"], 40) and np.isclose(h["last"]["yes"], 42) and h.n["yes"] == 12 and np.isclose(h["first"]["no"], 39)
+
+
+def test_old_luck_alone_cannot_pass_the_second_look(tmp_path, monkeypatch):
+    monkeypatch.setattr(later.bills, "rates", bills_flat); seen = {}
+    monkeypatch.setattr(later, "publish", lambda id, name, labels, note, test: seen.update(test(None)))
+    g = np.random.default_rng(3)
+    def made(start, n, edge):
+        at = pd.date_range(start, periods=n, freq="3D", tz="UTC"); p = g.uniform(.3, .6, n)
+        return pd.DataFrame({"at": at, "bought": at + pd.Timedelta(hours=1), "closed": at + pd.Timedelta(days=1), "paid": p, "won": (g.random(n) < p + edge).astype(float), "ticker": "x"})
+    later.verdict("t", "t", made("2022-01-01", 200, .35), made("2026-02-01", 60, -.1))
+    assert not seen["checks"][1]["ok"] and seen["sealed"] is None and seen["line"] == []
+
+
+def test_gas_forecast_knows_only_today():
+    g = np.random.default_rng(0); days = pd.date_range("2026-09-01", periods=60); ch = np.zeros((60, 12))
+    for i in range(1, 60):
+        ch[i] = .7 * ch[i - 1] + g.normal(0, .004, 12)
+    v = pd.DataFrame(3 + ch.cumsum(0), days, [f"S{k}" for k in range(12)]); f = pump.forecasts(v)
+    t = days[50]; err = [abs(f[s, t][0] - v.at[t, s]) for s in v]; still = [abs(v.at[days[49], s] - v.at[t, s]) for s in v]
+    assert np.mean(err) < np.mean(still)
+    w = v.copy(); w.loc[t:] += 1; h = pump.forecasts(w)
+    assert all(np.isclose(h[s, t][0], f[s, t][0]) and np.allclose(h[s, t][1], f[s, t][1]) for s in v)
+    assert pump.chance(3.0, np.array([-.01, 0, .01]), 2.9) > .99 and pump.chance(3.0, np.array([-.01, 0, .01]), 3.1) < .01
+
+
+def test_young_ideas_never_use_the_day_in_question():
+    g = np.random.default_rng(1)
+    d = pd.date_range("2023-01-02", "2026-12-13"); s = pd.Series(g.poisson(40, len(d)).astype(float), d); w = ships.weekly(s); sun = pd.Timestamp("2026-10-04")
+    a = ships.forecast(w, sun); s2 = s.copy(); s2[s2.index > sun - pd.Timedelta(days=7)] = 0; b = ships.forecast(ships.weekly(s2), sun)
+    assert np.isclose(a[0], b[0]) and np.allclose(a[1], b[1]) and 230 < a[0] < 330 and ships.chance(*a, 100) > .99 and ships.chance(*a, 500) < .01
+    s = pd.Series(2e6 + 1e5 * (d.day_of_week.to_numpy()) + 1e5 * (d >= "2026-01-01"), d); p = screened.guesses(s); t = pd.Timestamp("2026-06-01")
+    assert abs(p[t] / s[t] - 1) < .01; s3 = s.copy(); s3[s3.index >= t] *= 5; assert np.isclose(screened.guesses(s3)[t], p[t])
+    at = pd.date_range("2024-01-01", periods=400, freq="1D", tz="UTC") + pd.Timedelta(hours=5); m = np.full(400, 5.2); m[200] = 7.0
+    q = quakes.days(pd.Series(m, at)); big = at[200].normalize().tz_localize(None)
+    assert q.top[big] == 7.0 and not q.after[big] and q.after[big + pd.Timedelta(days=1)] and q.after[big + pd.Timedelta(days=3)] and not q.after[big + pd.Timedelta(days=5)]
+
+
+def test_poll_ranges_use_only_answers_already_known():
+    g = np.random.default_rng(2); days = pd.date_range("2023-01-06", periods=60, freq="7D"); val = np.round(42 + g.normal(0, .3, 60).cumsum() * .3, 1); rows = []
+    for d, v in zip(days, val):
+        for lo in np.arange(36, 48, .5):
+            lo = round(lo, 1); hi = round(lo + .4, 1)
+            rows.append({"ticker": f"A-{d.date()}-{lo}", "event": f"A-{d.date()}", "source": "A", "day": d, "low": lo, "high": hi, "result": "yes" if lo <= v <= hi else "no", "closed": (d + pd.Timedelta(hours=15)).tz_localize("UTC")})
+    m = pd.DataFrame(rows); t = polls.table(m); one = t[t.event == f"A-{days[40].date()}"]
+    assert abs(one.chance.sum() - 1) < .02 and (one["at"] == (days[39] + pd.Timedelta(days=1, hours=17)).tz_localize("UTC")).all()
+    late = m.copy(); late.loc[late.day >= days[40], "result"] = "no"; u = polls.table(late); u = u[u.event == f"A-{days[40].date()}"]
+    assert np.allclose(one.chance, u.chance) and polls.span("36% to 36.4%") == (36, 36.4) and polls.span("40.8% or lower") == (-np.inf, 40.8)
+
+
+def test_month_of_rain_knows_two_weeks_and_the_usual():
+    g = np.random.default_rng(4); d = pd.date_range("2001-01-01", "2026-10-31"); r = pd.Series(np.where(g.random(len(d)) < .3, g.exponential(.3, len(d)), 0), d)
+    m = pd.Timestamp("2026-10-01"); t = wet_month.totals(r, m); w = r.copy(); w[w.index >= "2026-10-15"] = 9
+    assert len(t) == 75 and np.allclose(t, wet_month.totals(w, m)) and t.min() >= r["2026-10-01":"2026-10-14"].sum() - 1e-9
+    assert wet_month.chance(t, 0) > .99 and wet_month.chance(t, 20) < .01 and wet_month.month_of("KXRAINAUSM-26OCT-7") == m and pd.isna(wet_month.month_of("KXRAINNAPAM-01OCT26-31OCT26-T6"))

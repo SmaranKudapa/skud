@@ -11,9 +11,9 @@
    "state": "idle"
   },
   "scout": {
-   "at": "2026-12-24T09:20:17Z",
-   "last": "200 ideas, 74 repairing failures",
-   "state": "idle"
+   "doing": "The older prices are being downloaded again. Testing carries on when they are back.",
+   "since": "2026-12-24T13:56:48Z",
+   "state": "stopped"
   },
   "tester": {
    "at": "2026-12-24T09:21:02Z",
