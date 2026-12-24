@@ -1,0 +1,62 @@
+{
+ "id": "mortgages_again",
+ "name": "Mortgage rates, with new months",
+ "labels": [
+  "Old months, 2021 to June 2025",
+  "New months, February to December 2026"
+ ],
+ "note": "Average gain on a question that pays $1, after fees",
+ "at": "2026-12-24T11:30:59Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.160915381919223,
+   "buys": 58
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.09820203429718176,
+   "z": 1.291864514425968,
+   "need": 0.009090909090909092
+  },
+  {
+   "check": "cash",
+   "ok": true,
+   "got": 83.47675231673368,
+   "need": 0.023599137931034485
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 3
+  }
+ ],
+ "bets": 58,
+ "won": 0.39655172413793105,
+ "paid": 0.3108620689655172,
+ "ahead": 0.07381174137931035,
+ "per_dollar": 0.22870343100474982,
+ "line": [],
+ "kind": "bets",
+ "unit": "bets",
+ "from": "2021-08-25",
+ "levels": {
+  "0": {
+   "n": 46,
+   "ahead": 0.1411593043478261
+  },
+  "1": {
+   "n": 12,
+   "ahead": -0.18435391666666667
+  }
+ },
+ "alone": {
+  "bets": 12,
+  "luck": 0.9785510724463777,
+  "won": 0.08333333333333333,
+  "paid": 0.2558333333333333
+ },
+ "sealed": null
+}
