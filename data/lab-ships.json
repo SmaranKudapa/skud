@@ -1,0 +1,56 @@
+{
+ "id": "ships",
+ "name": "Ships through the narrow places",
+ "labels": [
+  "Strait of Hormuz",
+  "The other seven"
+ ],
+ "note": "Average gain on a question that pays $1, after fees",
+ "at": "2026-12-24T12:18:44Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.04287439943592066,
+   "buys": 59
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.24603769811509424,
+   "z": 0.8764869585473597,
+   "need": 0.007692307692307693
+  },
+  {
+   "check": "cash",
+   "ok": true,
+   "got": 7.516696158998487,
+   "need": 0.036986363636363644
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 3
+  }
+ ],
+ "bets": 59,
+ "won": 0.3050847457627119,
+ "paid": 0.2623728813559322,
+ "ahead": 0.032205694915254234,
+ "per_dollar": 0.11802186652011469,
+ "line": [],
+ "kind": "bets",
+ "unit": "bets",
+ "from": "2026-04-22",
+ "levels": {
+  "0": {
+   "n": 32,
+   "ahead": -0.020831593749999995
+  },
+  "1": {
+   "n": 27,
+   "ahead": 0.09506470370370369
+  }
+ },
+ "sealed": null
+}
