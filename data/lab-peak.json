@@ -1,0 +1,56 @@
+{
+ "id": "peak",
+ "name": "Texas\u2019s peak power demand",
+ "labels": [
+  "Bet on more",
+  "Bet on less"
+ ],
+ "note": "Average gain on a question that pays $1, after fees",
+ "at": "2026-12-24T21:04:26Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.13100314984199185,
+   "buys": 20
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.5,
+   "z": 0.0,
+   "need": 0.004545454545454546
+  },
+  {
+   "check": "cash",
+   "ok": true,
+   "got": 66.68403867888986,
+   "need": 0.037676999999999995
+  },
+  {
+   "check": "eras",
+   "ok": false,
+   "got": 0
+  }
+ ],
+ "bets": 20,
+ "won": 0.55,
+ "paid": 0.4509999999999999,
+ "ahead": 0.08496079999999999,
+ "per_dollar": 0.18269599638052017,
+ "line": [],
+ "kind": "bets",
+ "unit": "bets",
+ "from": "2026-08-31",
+ "levels": {
+  "0": {
+   "n": 12,
+   "ahead": -0.04825266666666666
+  },
+  "1": {
+   "n": 8,
+   "ahead": 0.284781
+  }
+ },
+ "sealed": null
+}
