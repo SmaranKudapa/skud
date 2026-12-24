@@ -16,7 +16,6 @@ Also shown          One member, and two.
 Both parties are treated the same and nothing is reported by person. For research on paper only.
 Reports: ZipLime's congress-trading (CC0), from the House Clerk and Senate eFD. Prices: Alpaca.
 """
-from datetime import datetime, timezone
 
 import numpy as np
 import pandas as pd
@@ -38,7 +37,7 @@ def purchases(d):
 
 
 def main():
-    last = pd.Timestamp(datetime.now(timezone.utc).date())
+    last = L.today()
     L.CACHE.mkdir(exist_ok=True)
     b = purchases(pd.concat([pd.read_parquet(hub.grab("datasets/ZipLime/congress-trading", f"data/trades/trades-{s}.parquet", L.CACHE / "congress.parquet")) for s in ("house", "senate")]))
     ev = {n: L.signals(b, n) for n in LEVELS}

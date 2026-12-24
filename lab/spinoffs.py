@@ -16,7 +16,6 @@ Also shown          The same trade on other newly listed companies, out of a ran
 
 Forms: KL3M index of SEC filings by the ALEA Institute (CC BY 4.0). Tickers: ZipLime's calendar (Apache 2.0). Prices: Alpaca.
 """
-from datetime import datetime, timezone
 
 import numpy as np
 import pandas as pd
@@ -63,7 +62,7 @@ def signals(close, year, form):
 
 
 def main():
-    last = pd.Timestamp(datetime.now(timezone.utc).date())
+    last = L.today()
     names = hub.calendar("announcements")
     names = pd.DataFrame({"cik": names.cik.astype(str).str.zfill(10), "symbol": names.symbol, "day": pd.to_datetime(names.announced_date_et)})
     first = forms()

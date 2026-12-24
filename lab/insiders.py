@@ -23,7 +23,8 @@ import json
 import time
 import urllib.error
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 import numpy as np
@@ -189,23 +190,31 @@ def experiment(years, spy, opened=None, levels=(1, 2, NEED), main=NEED, hold=HOL
 
 # ---------- getting the data
 
+def today():
+    """Today in New York. In the evening it is already tomorrow in UTC, and Alpaca refuses prices that are less than a day old."""
+    return pd.Timestamp(datetime.now(ZoneInfo("America/New_York")).date())
+
+
+def steady(url, h, form=None):
+    """Asks again, more slowly each time, when Alpaca is busy or says to slow down."""
+    for k in range(9):
+        try:
+            return fetch(url, h, form)
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if getattr(e, "code", 429) not in (429, 500, 502, 503, 504) or k == 8:
+                raise
+            time.sleep(4 * (k + 1))
+
+
 def prices(year, symbols, host, headers, last, until=(4, 20)):
     f = CACHE / f"prices-{year}.pkl"
     if f.exists() and year < last.year:
         return pd.read_pickle(f)
 
-    def get(url, h, form=None):
-        for k in range(6):
-            try:
-                return fetch(url, h, form)
-            except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as e:
-                if getattr(e, "code", 429) not in (429, 500, 502, 503, 504) or k == 5:
-                    raise
-                time.sleep(3 * (k + 1))
     a, b = f"{year - 1}-09-15", min(pd.Timestamp(year + 1, *until), last - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
     asof = min(pd.Timestamp(year, 12, 31), last - pd.Timedelta(days=1)).strftime("%Y-%m-%d")      # who had this ticker back then, not now
     parts = [symbols[i:i + 100] for i in range(0, len(symbols), 100)]
-    one = lambda s: bars(get, host, headers, symbols=",".join(s), timeframe="1Day", start=a, end=b, asof=asof, adjustment="all")[0]
+    one = lambda s: bars(steady, host, headers, symbols=",".join(s), timeframe="1Day", start=a, end=b, asof=asof, adjustment="all")[0]
     rows = {}
     with ThreadPoolExecutor(3) as x:
         for got in x.map(one, parts):
@@ -218,12 +227,12 @@ def prices(year, symbols, host, headers, last, until=(4, 20)):
 
 
 def spy_returns(host, headers, last):
-    got, _ = bars(fetch, host, headers, symbols="SPY", timeframe="1Day", start="2015-12-01", end=(last - pd.Timedelta(days=1)).strftime("%Y-%m-%d"), adjustment="all")
+    got, _ = bars(steady, host, headers, symbols="SPY", timeframe="1Day", start="2015-12-01", end=(last - pd.Timedelta(days=1)).strftime("%Y-%m-%d"), adjustment="all")
     return pd.Series({pd.Timestamp(b["t"][:10]): b["c"] for b in got["SPY"]}).pct_change().dropna()
 
 
 def main():
-    last = pd.Timestamp(datetime.now(timezone.utc).date())
+    last = today()
     CACHE.mkdir(exist_ok=True)
     buys, seen = load(FILINGS.read_bytes())
     print(len(buys), "purchases by bosses,", buys.filed.min().date(), "to", buys.filed.max().date())

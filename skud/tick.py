@@ -2,6 +2,7 @@
 Prices are 15 minutes old, which is what the free plan allows. Standard library only."""
 import json
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from .alpaca import bars, fetch, keys, sign_in
 from .store import ROOT, now
@@ -9,11 +10,16 @@ from .store import ROOT, now
 
 def moves(data, get=fetch, when=None):
     when = when or datetime.now(timezone.utc)
+    here = when.astimezone(ZoneInfo("America/New_York"))                    # late in the evening it is already tomorrow in UTC
+    opened, until = here.replace(hour=9, minute=30, second=0, microsecond=0), here - timedelta(minutes=16)
+    if until <= opened or here.weekday() > 4:
+        return None
     names = sorted({n for s in data["strategies"] if s.get("state") for n in s["held"]} | {"SPY"})
     host, headers = sign_in(*keys(), get)
-    end, q = (when - timedelta(minutes=16)).strftime("%Y-%m-%dT%H:%M:%SZ"), {"symbols": ",".join(names), "adjustment": "all"}
-    today = when.strftime("%Y-%m-%d")
-    fresh, _ = bars(get, host, headers, timeframe="15Min", start=f"{today}T14:00:00Z" if when.month in (12, 1, 2) else f"{today}T13:30:00Z", end=end, **q)
+    stamp = lambda t: t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    end, q = stamp(until), {"symbols": ",".join(names), "adjustment": "all"}
+    today = here.strftime("%Y-%m-%d")
+    fresh, _ = bars(get, host, headers, timeframe="15Min", start=stamp(opened), end=end, **q)
     daily, _ = bars(get, host, headers, timeframe="1Day", start=(when - timedelta(days=8)).strftime("%Y-%m-%d"), end=end, **q)
     out = {}
     for n in names:

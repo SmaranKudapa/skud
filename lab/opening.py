@@ -15,7 +15,6 @@ Also shown          The same on SPY.
 
 Prices: Alpaca, minute by minute.
 """
-from datetime import datetime, timezone
 
 import numpy as np
 import pandas as pd
@@ -52,7 +51,7 @@ def days_results(t):
 
 
 def main():
-    last = pd.Timestamp(datetime.now(timezone.utc).date())
+    last = L.today()
     t = M.load(["SPY", "QQQ"], last)
     spy = L.spy_returns(*sign_in(*keys()), last)
     r = {s: days_results(t[s]) for s in t}

@@ -17,7 +17,6 @@ Also shown          Stocks down 10 to 30%, and stocks that are up. For understan
 
 Which stocks: every company that reported results that year (ZipLime's calendar, Apache 2.0), including ones that no longer exist. Prices: Alpaca.
 """
-from datetime import datetime, timezone
 
 import numpy as np
 import pandas as pd
@@ -42,7 +41,7 @@ def signals(close, year, day=None):
 
 
 def main():
-    last = pd.Timestamp(datetime.now(timezone.utc).date())
+    last = L.today()
     names = hub.calendar("announcements")
     when = pd.to_datetime(names.announced_date_et).dt.year
     host, headers = sign_in(*keys())

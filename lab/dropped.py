@@ -19,7 +19,6 @@ Changes: Wikipedia (CC BY-SA 4.0). Prices: Alpaca.
 """
 import re
 import urllib.parse
-from datetime import datetime, timezone
 
 import numpy as np
 import pandas as pd
@@ -99,7 +98,7 @@ def tables():
 
 
 def main():
-    last = pd.Timestamp(datetime.now(timezone.utc).date())
+    last = L.today()
     ev = signals(tables())
     print({k: v.filed.dt.year.value_counts().sort_index().to_dict() for k, v in ev.items()}, flush=True)
     names = hub.calendar("announcements")

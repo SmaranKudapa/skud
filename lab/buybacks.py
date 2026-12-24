@@ -17,7 +17,6 @@ Also shown          Companies whose share count grew by 5% or more, and those in
 
 Results: ZipLime's earnings calendar (Apache 2.0), from SEC filings. Prices: Alpaca. Bill rates: US Treasury.
 """
-from datetime import datetime, timezone
 
 import numpy as np
 import pandas as pd
@@ -34,6 +33,7 @@ def counts(d):
     """Change in the number of shares over a year, for each release."""
     d = d[(d.form == "8-K") & (d.quarters == 1) & (d.eps_quality == "ok") & (d.eps_diluted.abs() >= SMALL) & d.net_income.notna()].sort_values("announced_at").drop_duplicates(["cik", "period_end"])
     d = pd.DataFrame({"cik": d.cik.to_numpy(), "symbol": d.symbol.to_numpy(), "filed": pd.to_datetime(d.first_tradeable_session).to_numpy(), "end": pd.to_datetime(d.period_end).to_numpy(), "shares": (d.net_income / d.eps_diluted).to_numpy(float)})
+    d[["filed", "end"]] = d[["filed", "end"]].astype("datetime64[ns]")
     d = d[d.shares > 0].sort_values("end")
     old = d[["cik", "end", "shares"]].assign(end=d.end + pd.Timedelta(days=365))
     m = pd.merge_asof(d, old.sort_values("end"), on="end", by="cik", suffixes=("", "_old"), tolerance=pd.Timedelta(days=10), direction="nearest").dropna(subset=["shares_old", "filed"])
@@ -47,7 +47,7 @@ def signals(m):
 
 
 def main():
-    last = pd.Timestamp(datetime.now(timezone.utc).date())
+    last = L.today()
     m, rates = counts(hub.calendar("earnings")), bills.rates()
     print(len(m), "share counts compared; change:", m.change.describe().round(3).to_dict())
     host, headers = sign_in(*keys())

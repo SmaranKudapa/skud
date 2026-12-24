@@ -498,3 +498,17 @@ def test_longer_history_tests_everything_again_and_keeps_the_paper_record(tmp_pa
     again = {r["id"] for r in A.history(st, long)}
     assert tested < again and len(A.tried(st, long)) == len(again) and len(st.read("paper")) >= before
     assert all(A.is_good(i, A.looks(st, long), st.state["slots"]) or A.fit({r["id"]: r for r in A.history(st, long)}[i]) for i in st.state["slots"])
+
+
+def test_the_price_check_never_asks_about_tomorrow():
+    data = {"strategies": []}
+
+    def get(url, headers, form=None):
+        raise AssertionError("asked for prices with the market shut")
+    for when in ("2026-12-24T00:43:00+00:00", "2026-12-23T14:35:00+00:00", "2026-12-26T18:00:00+00:00"):
+        asked = []
+        try:
+            got = tick.moves(data, lambda u, h, f=None: asked.append(u) or get(u, h), datetime.fromisoformat(when))
+        except Exception:
+            got = "asked"
+        assert (got == "asked") == (when == "2026-12-24T00:43:00+00:00"), when                  # 7:43 PM in New York: still that day's prices

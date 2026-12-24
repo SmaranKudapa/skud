@@ -17,13 +17,12 @@ Also shown          The 10 trading days from the guessed date on, when it should
 Dividends: worked out from Alpaca's prices with and without them. Which companies: a random 1,500 a year of those that reported results (ZipLime's
 calendar, Apache 2.0). Bill rates: US Treasury.
 """
-from datetime import datetime, timezone
 
 import numpy as np
 import pandas as pd
 
 from skud import bills
-from skud.alpaca import bars, fetch, keys, sign_in
+from skud.alpaca import bars, keys, sign_in
 
 from . import hub, insiders as L
 
@@ -55,7 +54,7 @@ def without(year, close, host, headers):
         return pd.read_pickle(f)
     out, names, end = {}, list(close.columns), close.index[-1]
     for i in range(0, len(names), 100):
-        got, _ = bars(fetch, host, headers, symbols=",".join(names[i:i + 100]), timeframe="1Day", start=str(close.index[0].date()), end=str(end.date()), asof=str(min(pd.Timestamp(year, 12, 31), end).date()), adjustment="split")
+        got, _ = bars(L.steady, host, headers, symbols=",".join(names[i:i + 100]), timeframe="1Day", start=str(close.index[0].date()), end=str(end.date()), asof=str(min(pd.Timestamp(year, 12, 31), end).date()), adjustment="split")
         out |= {s: {pd.Timestamp(b["t"][:10]): b["c"] for b in v} for s, v in got.items()}
     d = pd.DataFrame(out).reindex(index=close.index, columns=close.columns)
     d.to_pickle(f)
@@ -63,7 +62,7 @@ def without(year, close, host, headers):
 
 
 def main():
-    last = pd.Timestamp(datetime.now(timezone.utc).date())
+    last = L.today()
     names, rates, g = hub.calendar("announcements"), bills.rates(), np.random.default_rng(0)
     when = pd.to_datetime(names.announced_date_et).dt.year
     host, headers = sign_in(*keys())

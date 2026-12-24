@@ -19,7 +19,6 @@ import json
 import time
 import urllib.error
 import urllib.parse
-from datetime import datetime, timezone
 
 import numpy as np
 import pandas as pd
@@ -77,7 +76,7 @@ def jumps(reads, need):
 
 
 def main():
-    last = pd.Timestamp(datetime.now(timezone.utc).date())
+    last = L.today()
     L.CACHE.mkdir(exist_ok=True)
     f = L.CACHE / "views.pkl"
     if f.exists():
