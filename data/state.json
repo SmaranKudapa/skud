@@ -2,8 +2,10 @@
  "agents": {
   "coach": {
    "at": "2026-12-23T22:31:39Z",
+   "doing": "Reviewing results",
    "last": "When fees eat the profit, holding for longer helped 57% of the time",
-   "state": "idle"
+   "since": "2026-12-24T03:49:11Z",
+   "state": "working"
   },
   "judge": {
    "at": "2026-12-24T03:49:06Z",
@@ -21,11 +23,9 @@
    "state": "idle"
   },
   "trader": {
-   "at": "2026-12-23T22:31:33Z",
-   "doing": "Paper trading",
-   "last": "15 on paper and the team",
-   "since": "2026-12-24T03:49:06Z",
-   "state": "working"
+   "at": "2026-12-24T03:49:11Z",
+   "last": "15 on paper and the team, 1 started",
+   "state": "idle"
   }
  },
  "format": 2,
@@ -33,6 +33,10 @@
   "1431617787": {
    "at": "2026-12-22",
    "why": "too weak"
+  },
+  "247aaae7dd": {
+   "at": "2026-12-23",
+   "why": "made room"
   },
   "28b61464cd": {
    "at": "2026-12-22",
@@ -143,13 +147,6 @@
    "start": "2026-12-22",
    "state": "live"
   },
-  "247aaae7dd": {
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-22",
-   "start": "2026-12-22",
-   "state": "live"
-  },
   "4ef3c6a0a8": {
    "health": "new",
    "returns": 0,
@@ -162,6 +159,12 @@
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
+   "state": "live"
+  },
+  "817b9a8999": {
+   "returns": 0,
+   "since": "2026-12-23",
+   "start": "2026-12-23",
    "state": "live"
   },
   "8e972e4194": {
