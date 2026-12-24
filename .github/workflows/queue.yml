@@ -24,4 +24,4 @@ jobs:
       - run: lab/queue.sh
       - uses: actions/cache/save@v4
         if: always()
-        with: {path: cache-lab, key: "lab-bets-${{ github.run_id }}"}
+        with: {path: cache-lab, key: "lab-bets-${{ hashFiles('cache-lab/bets-*.parquet') }}"}      # the archive never changes, so this only saves once

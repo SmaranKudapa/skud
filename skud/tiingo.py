@@ -58,3 +58,9 @@ if __name__ == "__main__":
                 f.write("new=yes\n")
     else:
         print(f"Older prices for all {len(NAMES)} names")
+    ready = not key or all(s in saved() for s in NAMES)          # until they are all back the agents wait: a shorter history would give other verdicts
+    if not ready:
+        print("Waiting for the rest. The next run, within the hour, fetches more.")
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            f.write(f"ready={'yes' if ready else 'no'}\n")
