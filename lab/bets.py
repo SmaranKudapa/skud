@@ -5,7 +5,7 @@ Prices  Every Kalshi trade from June 2021 to January 2026, published by Trevor S
 
 prepare() boils 154 million trades down to one row per market, hour and side, kept in the runner's private cache.
 """
-import sys
+import io
 
 import duckdb
 import pandas as pd
@@ -53,13 +53,25 @@ def prepare():
 
 
 def main():
-    """Prints what kinds of markets there are. Counts only: no outcomes."""
+    """Prints how questions are worded and what the data that could answer them looks like. No outcomes."""
+    from .doors import ask
     c = prepare()
-    pd.set_option("display.width", 250, "display.max_rows", 500, "display.max_colwidth", 90)
-    print("LOOK", c.execute(f"SELECT count(*), min(close_time), max(close_time), sum(volume) FROM '{MARKETS}'").fetchall(), c.execute(f"SELECT count(*) FROM '{HOURS}'").fetchall(), HOURS.stat().st_size, MARKETS.stat().st_size)
-    print(c.execute(f"""SELECT series, count(*) AS markets, count(DISTINCT event_ticker) AS events, sum(volume)::BIGINT AS volume, min(close_time)::DATE AS first, max(close_time)::DATE AS last,
-                        any_value(title) AS title FROM '{MARKETS}' WHERE NOT regexp_matches(series, 'GAME|MATCH|SPREAD|TOTAL|NFL|NBA|MLB|NHL|NCAA|MVE|UFC|ATP|WTA|EPL|BTC|ETH|SOL|XRP|DOGE|INX|NASDAQ')
-                        GROUP BY series HAVING events >= 25 ORDER BY events DESC LIMIT 260""").df().to_string())
+    pd.set_option("display.width", 250, "display.max_rows", 500, "display.max_colwidth", 110)
+    for s in ("HIGHNY", "KXHIGHNY", "KXHIGHAUS", "KXHIGHLAX", "KXRAINNYC", "RAINNYC", "RAINSEA", "TSAW", "KXTSAW", "CPI", "CPICORE", "KXCPI", "KXCPIYOY", "KXCPICORE", "CPIYOY", "KXNETFLIXRANKSHOW", "KXAAAGASW", "HURCAT"):
+        d = c.execute(f"""SELECT ticker, title, yes_sub_title, open_time, close_time, volume FROM '{MARKETS}' WHERE series = '{s}' AND event_ticker IN
+                          (SELECT event_ticker FROM '{MARKETS}' WHERE series = '{s}' GROUP BY 1 ORDER BY hash(event_ticker) LIMIT 2) ORDER BY ticker""").df()
+        print("\n##", s, len(d))
+        print(d.head(12).to_string(index=False, header=False))
+    page = ask("https://www.tsa.gov/travel/passenger-volumes", 200000)
+    i = page.find("<table")
+    print("LOOK TSA", page[i:i + 900], len(page), [y for y in range(2019, 2027) if f"passenger-volumes/{y}" in page])
+    print("LOOK TSA 2023", (lambda p: p[p.find("<table"):][:700])(ask("https://www.tsa.gov/travel/passenger-volumes/2023", 200000)))
+    n = ask("https://www.clevelandfed.org/-/media/files/webcharts/inflationnowcasting/nowcast_month.json", 200000)
+    print("LOOK NOWCAST", n[600:4200])
+    for st, day in (("KNYC", "2021-08-09"), ("KNYC", "2023-01-09"), ("KMDW", "2024-07-09"), ("KNYC", "2020-08-09")):
+        t = ask(f"https://mesonet.agron.iastate.edu/cgi-bin/request/mos.py?station={st}&model=NBS&sts={day}T00:00Z&ets={day}T23:59Z&format=csv", 200000)
+        d = pd.read_csv(io.StringIO(t))
+        print("LOOK NBS", st, day, d.runtime.unique(), "\n", d[d.runtime == d.runtime.max()][["ftime", "txn", "xnd", "p06", "p12", "tmp"]].head(18).to_string())
 
 
 if __name__ == "__main__":
