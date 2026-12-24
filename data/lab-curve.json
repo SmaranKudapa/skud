@@ -1,0 +1,60 @@
+{
+ "id": "curve",
+ "name": "Stepping aside when fear spikes",
+ "labels": [
+  "Frightened",
+  "Calm"
+ ],
+ "note": "What SPY did in each spell, compared with usual",
+ "at": "2026-12-24T03:24:09Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.05190588722418288
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.9996760609005507
+  },
+  {
+   "check": "spy",
+   "ok": false,
+   "got": 0.06624520772999642,
+   "need": 0.12557591755978859,
+   "how": null,
+   "mix_drop": -0.2986620852583227,
+   "spy_drop": -0.3369994047055105
+  },
+  {
+   "check": "eras",
+   "ok": false,
+   "got": 0
+  }
+ ],
+ "stats": {
+  "yearly": 0.06624520772999642,
+  "sharpe": 0.5328608256644533,
+  "worst_drop": -0.35290001280988814
+ },
+ "spy": {
+  "yearly": 0.12557591755978859,
+  "sharpe": 0.7615942729807876,
+  "worst_drop": -0.3369994047055105
+ },
+ "held": 0.9169664268585132,
+ "sealed": null,
+ "from": "2009-10-01",
+ "unit": "spells",
+ "levels": {
+  "fear": {
+   "n": 89,
+   "ahead": 0.0053652632867526836
+  },
+  "calm": {
+   "n": 90,
+   "ahead": -0.0053056492502332134
+  }
+ }
+}
