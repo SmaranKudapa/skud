@@ -62,3 +62,4 @@
 {"agent":"tester","at":"2026-12-24T03:48:39Z","did":"Tested 1699, 3 passed"}
 {"agent":"judge","at":"2026-12-24T03:49:06Z","did":"Nothing to judge. Picked a team of 8"}
 {"agent":"trader","at":"2026-12-24T03:49:11Z","did":"15 on paper and the team, 1 started"}
+{"agent":"coach","at":"2026-12-24T03:49:18Z","did":"When fees eat the profit, holding for longer helped 57% of the time"}

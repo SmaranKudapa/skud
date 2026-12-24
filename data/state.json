@@ -1,11 +1,9 @@
 {
  "agents": {
   "coach": {
-   "at": "2026-12-23T22:31:39Z",
-   "doing": "Reviewing results",
+   "at": "2026-12-24T03:49:18Z",
    "last": "When fees eat the profit, holding for longer helped 57% of the time",
-   "since": "2026-12-24T03:49:11Z",
-   "state": "working"
+   "state": "idle"
   },
   "judge": {
    "at": "2026-12-24T03:49:06Z",
@@ -93,12 +91,12 @@
  },
  "learning": {
   "learned": [
-   719,
-   0.3171
+   619,
+   0.3473
   ],
   "random": [
-   763,
-   0.1494
+   880,
+   0.1398
   ],
   "random_share": 0.25
  },
@@ -162,6 +160,7 @@
    "state": "live"
   },
   "817b9a8999": {
+   "health": "new",
    "returns": 0,
    "since": "2026-12-23",
    "start": "2026-12-23",
