@@ -1,0 +1,60 @@
+{
+ "id": "dips",
+ "name": "Buying sharp dips in big funds",
+ "labels": [
+  "Bought next morning",
+  "Bought a day later"
+ ],
+ "note": "Average gain per trade, compared with usual",
+ "at": "2026-12-24T03:24:31Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.0327450654391086
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.01984956122022566
+  },
+  {
+   "check": "spy",
+   "ok": true,
+   "got": 0.05040798207222963,
+   "need": 0.09642059294871341,
+   "how": "partner",
+   "mix_drop": -0.3171055039103611,
+   "spy_drop": -0.554345052501009
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 3
+  }
+ ],
+ "stats": {
+  "yearly": 0.05040798207222963,
+  "sharpe": 0.6227743648954362,
+  "worst_drop": -0.18572266504155965
+ },
+ "spy": {
+  "yearly": 0.09642059294871341,
+  "sharpe": 0.5911553111213197,
+  "worst_drop": -0.554345052501009
+ },
+ "held": 0.2578616352201258,
+ "sealed": null,
+ "from": "2003-01-02",
+ "unit": "trades",
+ "levels": {
+  "open": {
+   "n": 1016,
+   "ahead": 0.001968386959116216
+  },
+  "close": {
+   "n": 1016,
+   "ahead": 0.0019196912319984565
+  }
+ }
+}
