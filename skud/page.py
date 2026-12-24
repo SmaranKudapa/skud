@@ -6,7 +6,7 @@ import numpy as np
 from . import agents as A, checks, engine as E, team as T
 from .market import FULL
 from .store import now
-from .strategy import weights, words
+from .strategy import on, weights, words
 from .words import learned
 
 SHOW = 150                 # newest failures of each cause sent to the page; the files keep them all
@@ -88,12 +88,16 @@ def build(st, m):
                 cause = "failed on paper"
             failed.setdefault(cause, []).append({"i": i, "n": r["name"], "x": mix(r), "y": round(r["stats"]["yearly"], 3)})
             continue
-        W, mk, k = weights(r["spec"], m), len(m.returns) if s else a, len(r["checks"])
-        x = E.daily(W, m.returns)[0][:mk]
+        q = on(r["spec"], m)                               # the 1,000 companies have their own days and prices
+        mine_a = a if q is m else int(q.prices.index.searchsorted(q.sealed_from))
+        W, mk, k = weights(r["spec"], q), len(q.returns) if s else mine_a, len(r["checks"])
+        x = E.daily(W, q.returns)[0][:mk]
         o = {"id": i, "name": r["name"], "island": r["island"], "mix": mix(r), "good": good, "words": words(r["spec"]), "year": round(r["stats"]["yearly"], 4),
              "drop": round(r["stats"]["worst_drop"], 4), "needs": r["needs"], "rough": round(float(np.percentile(x, 1)), 4), "a_year": [round(r["buys_year"], 1), round(r["sells_year"], 1)], "top": r["spec"].get("top", 20), "cause": r["cause"], "origin": r["from"], "fix": r.get("fix"), "cured": r.get("cured"), "source": r.get("source"),
-             "line": _points(x), "cut": round(a / mk, 4),           # sealed years are drawn only once the judge has opened them
+             "line": _points(x), "cut": round(mine_a / mk, 4),           # sealed years are drawn only once the judge has opened them
              "checks": [bool(c["ok"]) for c in r["checks"]] + [None] * (checks.RESEARCH - k) + [bool(s["check"]["ok"]) if s else None]}
+        if q is not m:                                     # compared with SPY over the same, shorter stretch
+            o |= {"from": str(q.prices.index[0].date()), "spy": _points(q.yardstick()), "spy_year": round(E.stats(q.yardstick()[:mine_a])["yearly"], 4)}
         if r["island"] == "team":                          # its chart is the year-by-year walk; the chosen team itself was picked with hindsight
             o |= {"line": r["line"], "rough": round(r["rough"], 4), "cut": 1, "top": 20, "spy_year": round(r["spy_year"], 4),
                   "walk": str(m.prices.index[r["first"]].date()), "size": r["size"], "members": [[n, mix({"spec": q})] for n, q in zip(r["names"], r["spec"]["team"])]}
@@ -131,4 +135,4 @@ def build(st, m):
         "failed": {k: [len(v), v[-SHOW:]] for k, v in failed.items()}, "strategies": out, "fixes": fixes, "learning": A.learning(past), "learned": learned(known), "team": {"pool": len(A.unbred(past)), "next": next((n for n in T.SIZES if n > max([t["size"] for t in A.teams(st, m)] + [q for q in T.SIZES if q <= len(A.unbred(past))], default=0)), None),
                                                        "ready": not m.name.startswith("alpaca") or m.name == FULL}, "kinds": known["kinds"],
         "lessons": st.read("lessons")[-40:][::-1], "journal": journal(log, {r["id"]: r["name"] for r in past}, past, st.read("lessons")), "activity": st.read("activity")[-60:][::-1], "errors": st.read("errors")[-20:][::-1],
-        "feed": m.note, "health": json.loads(f.read_text()) if f.exists() else None}, separators=(",", ":")))
+        "feed": {**m.note, "companies": m.big.tables[max(m.big.tables)].shape[1] if m.big else 0}, "health": json.loads(f.read_text()) if f.exists() else None}, separators=(",", ":")))

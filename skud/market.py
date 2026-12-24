@@ -51,7 +51,7 @@ class Market:
         self.cash = np.zeros(len(prices)) if cash is None else np.asarray(cash, float)      # what idle money earns each day, from bills.py
         self.groups = np.zeros(prices.shape[1], int) if groups is None else np.asarray(groups)
         self.note = note or {}
-        self.name, self.sealed_from = name, pd.Timestamp(sealed_from)
+        self.name, self.sealed_from, self.big = name, pd.Timestamp(sealed_from), None      # big: the 1,000 companies, from big.py
         self.returns = np.nan_to_num(self.prices.pct_change(fill_method=None).to_numpy())
         self.cache = {}
         dead, alive = self.prices.isna().to_numpy(), self.prices.pct_change(fill_method=None)
@@ -71,6 +71,9 @@ class Market:
                 kind = kind.fillna(kind.mean()).fillna(0).to_numpy()
                 self.control[:, cols] = np.where(dead[:, cols], kind[:, None], self.returns[:, cols])
 
+    def names(self, t, earning=False):
+        return list(self.prices.columns)
+
     def yardstick(self):
         """What doing nothing clever would have earned each day: holding SPY, or every name where there is no SPY."""
         return self.returns[:, list(self.prices.columns).index("SPY")] if "SPY" in self.prices else self.day
@@ -78,7 +81,9 @@ class Market:
     def research(self):
         """The same market with the sealed years physically removed, so nothing upstream can read them."""
         old = self.prices.index < self.sealed_from
-        return Market(self.prices[old], self.name, self.sealed_from, self.groups, cash=self.cash[old])
+        m = Market(self.prices[old], self.name, self.sealed_from, self.groups, cash=self.cash[old])
+        m.big = self.big and self.big.research()
+        return m
 
 
 def practice():

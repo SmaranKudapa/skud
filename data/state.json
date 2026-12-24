@@ -11,9 +11,9 @@
    "state": "idle"
   },
   "scout": {
-   "at": "2026-12-24T03:45:16Z",
-   "last": "1499 tested again, 200 ideas",
-   "state": "idle"
+   "doing": "ModuleNotFoundError: No module named 'pyarrow'",
+   "since": "2026-12-24T08:56:58Z",
+   "state": "stopped"
   },
   "tester": {
    "at": "2026-12-24T03:48:39Z",

@@ -1,6 +1,6 @@
 """Five agents, always in this order. Each reads the files, does one job and writes down what it did.
 
-  scout   thinks up strategies, on five separate islands that search in their own way
+  scout   thinks up strategies, on six separate islands that search in their own way
   tester  backtests them, runs the research checks, and measures why each failure failed
   judge   opens the sealed years for the best new one in each family
   trader  paper trades the best strategies, one decision per trading day, benched ones included
@@ -19,15 +19,15 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from . import checks, engine as E
-from .strategy import CURES, FIXES, GRID, KNOWN, check, cross, family, fix, name, random_spec, sid, weights
+from .strategy import COMPANIES, CURES, FIXES, GRID, KNOWN, check, cross, family, fix, name, on, random_spec, sid, weights
 from .words import DO, WHEN
 from . import team as T
 from .market import BASKETS, FULL
 from .store import now
 
 ISLANDS = {"trend": ["momentum", "smooth", "residual", "breakout", "above_average", "cross", "consistent"], "rebound": ["reversal", "oversold", "bands", "pullback"],
-           "steady": ["calm", "beta", "residual", "smooth"], "wild": list(GRID), "funds": list(GRID)}
-LIVE, BENCH, PER_ISLAND = 15, 12, 5
+           "steady": ["calm", "beta", "residual", "smooth"], "wild": list(GRID), "funds": list(GRID), COMPANIES: list(GRID)}
+LIVE, BENCH, PER_ISLAND = 15, 12, 5           # the islands: six ways of searching
 WORTH = 0.04                            # a trial must at least beat what plain savings pay, or paper has nothing to prove
 ALIKE = 0.5                             # past this overlap two strategies are one bet, and only the stronger gets a paper slot
 HAIRCUT = 0.74             # published strategies made 26% less once they left the years they were found in (McLean and Pontiff, 2016)
@@ -61,7 +61,7 @@ def z_of(r):
 
 def home(pool, island):
     """Strategies that only buy funds all live on the funds island, wherever the idea came from."""
-    return "funds" if pool in BASKETS else island
+    return "funds" if pool in BASKETS else COMPANIES if pool == COMPANIES else island
 
 
 def history(st, m):
@@ -79,7 +79,7 @@ def teams(st, m):
 
 def unbred(past):
     """Ideas that owe nothing to earlier results, in an order that means nothing."""
-    return sorted((r for r in past if r["from"] in ("random", "published")), key=lambda r: r["id"])
+    return sorted((r for r in past if r["from"] in ("random", "published") and r["spec"]["pool"] != COMPANIES), key=lambda r: r["id"])
 
 
 def tried(st, m):
@@ -152,6 +152,7 @@ def _choose_fix(cause, learned, g):
 
 def scout(st, m, count):
     g = np.random.default_rng([st.state["round"], 29])
+    isles = {k: v for k, v in ISLANDS.items() if k != COMPANIES or m.big is not None}      # practice and made-up markets have no such list
     past, seen = history(st, m), looks(st, m)
     by, known = {r["id"]: r for r in past}, lessons(past)
     have = set(by) | {q["id"] for q in st.state["queue"]}
@@ -161,6 +162,10 @@ def scout(st, m, count):
     def put(spec, how, island, **more):
         if island == "funds" and spec["pool"] not in BASKETS:
             spec, more = {**spec, "pool": "etfs"}, {k: v for k, v in more.items() if k != "name"}
+        if island == COMPANIES and spec["pool"] != COMPANIES:
+            spec, more = {**spec, "pool": COMPANIES}, {k: v for k, v in more.items() if k != "name"}
+        if spec["pool"] == COMPANIES and m.big is None:
+            return False
         island = home(spec["pool"], island)
         i = sid(check(spec))
         if i in have:
@@ -180,9 +185,8 @@ def scout(st, m, count):
             if r["from"] in ("random", "leaning", "fixed", "crossed", "published") and "island" in r:
                 again += put(r["spec"], r["from"], r["island"], **{k: r[k] for k in ("name", "parent", "other", "fix", "cured", "source", "paper_only") if k in r})
     count += again
-    if not past:
-        for k in KNOWN:
-            put(k["spec"], "published", k["island"], name=k["name"], source=k["source"])
+    for k in KNOWN:                                         # published ideas come first, and any added later join in
+        again += put(k["spec"], "published", k["island"], name=k["name"], source=k["source"]) and bool(past)
     # Paper failures come first: these are lessons from days nobody had seen.
     for job in st.state["repairs"]:
         p = by.get(job["id"])
@@ -194,15 +198,15 @@ def scout(st, m, count):
                             **({"paper_only": True} if family(p["spec"]) in opened or p.get("paper_only") else {}))
     st.state["repairs"] = []
     # Islands that find more get somewhat more room. None gets less than half a fair share.
-    rate = {k: (1 + sum(z_of(r) > 1.64 for r in past if r["island"] == k)) / (12 + sum(r["island"] == k for r in past)) for k in ISLANDS}
-    size = {k: 0.5 / len(ISLANDS) + 0.5 * rate[k] / sum(rate.values()) for k in ISLANDS}
+    rate = {k: (1 + sum(z_of(r) > 1.64 for r in past if r["island"] == k)) / (12 + sum(r["island"] == k for r in past)) for k in isles}
+    size = {k: 0.5 / len(isles) + 0.5 * rate[k] / sum(rate.values()) for k in isles}
     pools = {}
-    for k in ISLANDS:
+    for k in isles:
         ok = [r for r in past if r["island"] == k and family(r["spec"]) not in opened and not r.get("paper_only")]
         pools[k] = ([r for r in _best_per_family(ok) if z_of(r) > 0.8][:15], [r for r in ok if r["cause"] in ("costs", "too few trades") and r["stats"]["yearly"] > 0][-40:])
-    everyone = [r for k in ISLANDS for r in pools[k][0][:5]]
-    start, pools_of = len(out), {k: BASKETS if k == "funds" else ["all", "stocks"] for k in ISLANDS}
-    for k, kinds in ISLANDS.items():
+    everyone = [r for k in isles for r in pools[k][0][:5]]
+    start, pools_of = len(out), {k: BASKETS if k == "funds" else [COMPANIES] if k == COMPANIES else ["all", "stocks"] for k in isles}
+    for k, kinds in isles.items():
         want, tries = round((count - start) * size[k]), 0
         w = np.array([(1 + known["kinds"].get(x, [0, 0])[1]) / (15 + known["kinds"].get(x, [0, 0])[0]) for x in kinds])
         strong, near = pools[k]
@@ -302,8 +306,10 @@ def overlap(a, b, m):
     def w(s):                                              # kept, since the same few are compared again and again
         i = ("w", sid(s))
         if i not in m.cache:
-            m.cache[i] = weights(s, m).astype(np.float32)
+            m.cache[i] = weights(s, on(s, m)).astype(np.float32)
         return m.cache[i]
+    if on(a, m) is not on(b, m):                           # one picks from 1,000 companies, the other mostly from funds
+        return 0.0
     x, y = w(a), w(b)
     most = np.maximum(x, y).sum()
     return float(np.minimum(x, y).sum() / most) if most > 0 else 0.0
@@ -352,34 +358,31 @@ def trader(st, m):
                 slots[out].update(state="bench", since=today, why="made room")
         slots[r["id"]] = {"start": today, "state": "live", "since": today, "returns": 0}
         added += 1
-    log, cols, rows = paper_log(st), list(m.prices.columns), []
+    log, rows = paper_log(st), []
+    spy = m.yardstick() if "SPY" in m.prices else None
     for i, s in slots.items():
-        W, mine = weights(by[i]["spec"], m), log.get(i, [])
+        q, mine = on(by[i]["spec"], m), log.get(i, [])
+        W, own_days = weights(by[i]["spec"], q), [str(d.date()) for d in q.prices.index]
         if mine and mine[-1]["day"] not in days:            # prices are behind what is already written: wait
             continue
         start = days.index(mine[-1]["day"]) + 1 if mine else days.index(s["start"])
         for t in range(start, len(days)):
             # Two rows back is what was decided two trading days ago, bought a day later and held today.
-            held, before = (_vec(mine, -2, cols), _vec(mine, -3, cols)) if mine else (np.zeros(len(cols)),) * 2
-            d = held - before
-            row = {"id": i, "day": days[t], "w": {cols[j]: round(float(W[t, j]), 5) for j in np.flatnonzero(W[t])},
-                   "r": round(float(held @ m.returns[t] - np.abs(d).sum() * E.COST + (max(1 - held.sum(), 0) * m.cash[t] if mine else 0)), 7), "b": int((d > 1e-6).sum()), "s": int((d < -1e-6).sum()),
-                   "spy": round(float(m.returns[t, cols.index("SPY")]), 7) if "SPY" in cols else None, "late": t < len(days) - 1, "state": s["state"], "at": now()}
+            k = own_days.index(days[t])
+            held, before = (mine[-j]["w"] if len(mine) >= j else {} for j in (2, 3))
+            names, earned = q.names(k), dict(zip(q.names(k, earning=True), q.returns[k]))
+            held, before = ({c: w for c, w in x.items() if c in earned} for x in (held, before))
+            d = [held.get(c, 0) - before.get(c, 0) for c in sorted({*held, *before})]
+            r = sum(w * earned[c] for c, w in held.items()) - sum(map(abs, d)) * E.COST + (max(1 - sum(held.values()), 0) * q.cash[k] if mine else 0)
+            row = {"id": i, "day": days[t], "w": {names[j]: round(float(W[k, j]), 5) for j in np.flatnonzero(W[k])},
+                   "r": round(float(r), 7), "b": sum(x > 1e-6 for x in d), "s": sum(x < -1e-6 for x in d),
+                   "spy": None if spy is None else round(float(spy[t]), 7), "late": t < len(days) - 1, "state": s["state"], "at": now()}
             mine.append(row)
             rows.append(row)
     st.add("paper", rows)
     n, b = len(live()), sum(s["state"] == "bench" for s in slots.values())
     did = f"{n} on paper" + (" and the team" if any(by[i]["island"] == "team" for i in slots) else "") + (f", {b} on the bench" if b else "") if rows else "Waiting for new prices"
     return did + (f", {added} started" if added else "")
-
-
-def _vec(rows, k, cols):
-    v = np.zeros(len(cols))
-    if len(rows) >= -k:
-        for s, w in rows[k]["w"].items():
-            if s in cols:
-                v[cols.index(s)] = w
-    return v
 
 
 # ------------------------------------------------------------------------------------------------ coach
@@ -430,19 +433,24 @@ def coach(st, m):
             word, z, _ = health(since if s["returns"] else rows, by[i])
             s["health"] = word
             if word == "broken":
-                cause = autopsy(rows[-60:], m)
+                cause = autopsy(rows[-60:], on(by[i]["spec"], m))
                 s.update(state="bench", since=rows[-1]["day"], why=cause, proved=False)
                 st.state["repairs"].append({"id": i, "cause": cause})
                 said.append(f"Benched {by[i]['name']}: {cause}")
                 note(i, f"Benched: {WHEN.get(cause, cause)}. Up to 3 repaired copies are being tested.")
             elif not is_good(i, seen, slots) and z > 0 and len(rows) // PROOF_DAYS > s.get("exam", 0):
                 s["exam"] = len(rows) // PROOF_DAYS          # an exam every 60 days, not every day: daily exams hand luck too many tries
-                W, cols, days = np.zeros(m.prices.shape), list(m.prices.columns), [str(d.date()) for d in m.prices.index]
+                q = on(by[i]["spec"], m)
+                W, days = np.zeros(q.returns.shape), [str(d.date()) for d in q.prices.index]
                 for r in rows:
                     if r["day"] in days:
-                        W[days.index(r["day"])] = _vec([r], -1, cols)
+                        t = days.index(r["day"])
+                        at = {c: j for j, c in enumerate(q.names(t))}
+                        for c, w in r["w"].items():
+                            if c in at:
+                                W[t, at[c]] = w
                 a = days.index(rows[0]["day"])
-                p = E.names_only(W[a:], m.returns[a:], m.groups, 2000, seed_of(i))
+                p = E.names_only(W[a:], q.control[a:], q.groups, 2000, seed_of(i))
                 if p <= PROOF and small_account(rows, by[i]).sum() > max(0, sum(r["spy"] or 0 for r in rows[1:])):
                     s["proved"] = True
                     said.append(f"{by[i]['name']} proved itself on paper")

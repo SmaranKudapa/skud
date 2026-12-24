@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import agents as A, alpaca, bills, checks, market, page
+from . import agents as A, alpaca, big, bills, checks, market, page
 from .store import ROOT, Store, now
 
 ORDER = ["scout", "tester", "judge", "trader", "coach"]
@@ -30,7 +30,9 @@ def prices(practice):
         return market.practice()
     if not PRICES.exists():
         m = market.alpaca()
-        m.cash = bills.daily(bills.latest(ROOT / "data" / "bills.json"), m.prices.index)
+        rates = bills.latest(ROOT / "data" / "bills.json")
+        m.cash = bills.daily(rates, m.prices.index)
+        m.big = big.load(lambda days: bills.daily(rates, days), m.prices.index[-1])
         PRICES.write_bytes(pickle.dumps(m))
     return pickle.loads(PRICES.read_bytes())
 
