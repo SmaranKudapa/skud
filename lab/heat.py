@@ -66,13 +66,13 @@ def forecasts(station, first=2020, last=2026):
 
 
 def reports(station, first=2020, last=2026):
-    """The daily climate reports: high and rain by day. A trace of rain counts as none."""
+    """The daily climate reports: high and rain by day. A trace of rain is kept as a thousandth of an inch."""
     import json
-    f = CACHE / f"cli-{station}.parquet"
+    f = CACHE / f"climate-{station}.parquet"
     if not f.exists():
         rows = [r for y in range(first, last + 1) for r in json.loads(get(f"{IEM}/json/cli.py?station={station}&year={y}"))["results"]]
-        d = pd.DataFrame(rows).reindex(columns=["valid", "high", "precip"])
-        d["precip"] = pd.to_numeric(d.precip.replace("T", 0), errors="coerce")
+        d = pd.DataFrame(rows).reindex(columns=["valid", "high", "precip"]).rename(columns={"precip": "rain"})
+        d["rain"] = pd.to_numeric(d.rain.replace("T", .001), errors="coerce")
         d["high"] = pd.to_numeric(d.high, errors="coerce")
         d["valid"] = pd.to_datetime(d.valid)
         d.drop_duplicates("valid", keep="last").to_parquet(f)

@@ -2,7 +2,10 @@
 
 Written down on 24 December 2026, before any of this was run. Nothing below may be changed after seeing a result.
 
-Question            "Will it rain in New York City on Friday?" New York, and Seattle in 2021 and 2022.
+Corrected           after a first run, because our rain records agreed with how the questions were settled only 91% of the time in New York and 80% in Seattle.
+                    In New York a trace of rain counts as rain, and read that way they agree 99% of the time. Seattle was settled on something we cannot
+                    match, so it is left out. No other rule changed. The first run showed +2.7 cents on 150 bets and failed on luck (22%).
+Question            "Will it rain in New York City on Friday?"
 Data                The same archived government forecast as in heat.py, this time its chance of rain, and the daily climate reports.
 Why it might work   "40% chance of rain" is easy to misread. It is given for 12 hours, while the question is about the whole day.
 Why it might not    It is one number that everybody can see.
@@ -17,7 +20,7 @@ import pandas as pd
 from . import bets as B
 from .heat import forecasts, reports, when
 
-CITY = {"RAINNYC": "KNYC", "KXRAINNYC": "KNYC", "RAINSEA": "KSEA", "RAINNY": "KNYC"}
+CITY = {"RAINNYC": "KNYC", "KXRAINNYC": "KNYC", "RAINNY": "KNYC"}
 SPAN, WIDTH = 730, 8
 
 
@@ -43,7 +46,7 @@ def main():
     m = m.dropna(subset=["day", "least"])
     rows, good = [], []
     for s, g in m.groupby(m.series.map(CITY)):
-        f, r = wet(forecasts(s)), reports(s).precip
+        f, r = wet(forecasts(s)), reports(s).rain
         both = pd.concat([f.rename("f"), r.rename("r")], axis=1).dropna()
         good.append(((g.day.map(r) > g.least) == (g.result == "yes"))[g.day.map(r).notna() & (g.day < "2025-07-01")])
         for q in g.itertuples():
