@@ -46,8 +46,7 @@ jobs:
         with: {path: cache-big, key: "big-${{ github.run_id }}", restore-keys: big-}
       - {name: Scout, run: python -m skud.run scout && ./save.sh Scout}
       - uses: actions/cache/save@v4
-        if: github.event_name == 'workflow_dispatch' || github.run_number % 28 == 0
-        with: {path: cache-big, key: "big-${{ github.run_id }}"}
+        with: {path: cache-big, key: "big-${{ hashFiles('cache-big/*.pkl') }}"}      # finished years never change, so this only saves when one is added
       - {name: Tester, run: python -m skud.run tester && ./save.sh Tester}
       - {name: Judge, run: python -m skud.run judge && ./save.sh Judge}
       - {name: Trader, run: python -m skud.run trader && ./save.sh Trader}
