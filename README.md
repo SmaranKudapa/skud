@@ -19,7 +19,7 @@ They run four times a day. An hourly check during market hours updates today's g
 - Code is on `main`. Results are on the `data` branch, saved after every agent, and the dashboard reads them from there.
 - Scout starts from 26 published ideas, most of them found in public libraries ([QuantConnect](https://github.com/QuantConnect/Tutorials), [je-suis-tm](https://github.com/je-suis-tm/quant-trading)) and rewritten here from their descriptions. They get no head start in the checks.
 - When a strategy slips on paper it is **benched**, not deleted. It is studied, up to three repaired copies are tested, and it comes back if it recovers.
-- The twenty paper slots go to **different bets**. Two strategies that mostly own the same things share one slot.
+- The twenty paper slots go to **different bets**. Two strategies that mostly own the same things share one slot. Every island may hold at least three.
 - A paper slot goes to strategies that passed, then to the closest others. Those must still beat plain savings (4% a year) and work on $300.
 - The **companies** island searches the 1,000 most traded US companies. The list is made fresh for each year from what was known the day before it began, so companies that later failed are in it. It starts in 2017.
 - Older prices come from Tiingo and stay in the runner's private cache, never in this repo.

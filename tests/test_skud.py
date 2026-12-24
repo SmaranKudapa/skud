@@ -690,3 +690,24 @@ def test_saved_years_come_back_the_same(tmp_path):
     got = big.unpack(tmp_path / "2019.npz")
     assert list(got) == list(big.FIELDS)
     pd.testing.assert_frame_equal(got["vwap"], t * 6, check_freq=False, check_column_type=False)
+
+
+def test_every_island_gets_a_few_paper_slots(tmp_path, monkeypatch):
+    st, m = store(tmp_path), wrap(big.Big(*tables(5, 60)[:2], "2021-01-01"))
+    monkeypatch.setattr(A, "overlap", lambda a, b, m: 0.0)
+    kinds, rows = list(GRID), []
+    for k, isl in enumerate(["trend", "steady", "wild", "rebound", "funds"]):
+        rows += [fake({**EASY, "signal": {**EASY["signal"], "kind": kinds[(k * 6 + j) % len(kinds)], "n": 60 + k}}, m, z=5, n=2, island=isl,
+                      alone=.2) for j in range(6)]
+    for r in rows:
+        r["spec"]["pool"] = "sectors" if r["island"] == "funds" else "all"
+        r["id"] = sid(r["spec"])
+    st.add("attempts", rows)
+    A.trader(st, m)
+    count = lambda k: sum(s["state"] == "live" and i in {r["id"] for r in rows if r["island"] == k} for i, s in st.state["slots"].items())
+    assert sum(map(count, A.ISLANDS)) == A.LIVE and count("funds") >= 3
+    more = [fake({**BIG, "hold": h, "signal": {**BIG["signal"], "kind": k}}, m, z=2, n=1, island="companies", alone=.2) for h, k in ((5, "calm"), (10, "beta"), (21, "momentum"), (3, "bands"))]
+    st.add("attempts", more)
+    rows += more
+    A.trader(st, m)
+    assert count("companies") == 3 and sum(map(count, A.ISLANDS)) == A.LIVE and min(map(count, ("trend", "steady", "wild", "rebound", "funds"))) >= 3
