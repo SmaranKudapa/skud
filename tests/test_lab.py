@@ -9,8 +9,8 @@ import pandas as pd
 import pytest
 
 from lab import (attention as AT, auctions, bettors, breakout, buybacks, clock, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, insiders as L, minutes, monthend, moon,
-                 opening, spinoffs, storms, surprise, timing as T, watch, wording)
-from skud import bills, checks
+                 opening, spinoffs, storms, surprise, teams, timing as T, watch, wording)
+from skud import bills, checks, market, strategy, team
 from skud import due
 
 
@@ -487,3 +487,16 @@ def test_the_dips_on_the_watch_list_start_on_time_and_match_the_test():
     assert got["used"] > 2 and own[W.index <= watch.DIPS].sum() == 0
     fees = W.diff().abs().sum(axis=1).iloc[:-1].sum() * dips.COST
     assert np.isclose(got["gain"], np.prod(1 + own) - 1 - fees, atol=2e-3)
+
+
+def test_teams_are_cut_and_five_of_them_share_the_money():
+    keep = teams.cutting(np.r_[0, -.03, -.03, .05, -.09, .2, 0, 0], [0, 6])
+    assert list(keep) == [1, 1, .5, .5, 0, 0, 1, 1]                                            # halved, never topped up again, out, back at the new year
+    m = market.synthetic(5)
+    m.cash = np.zeros(len(m.returns))
+    specs = [k["spec"] for k in strategy.KNOWN if k["spec"]["pool"] in ("all", "stocks")][:12]
+    r = m.research()
+    W, used, a = teams.books(specs, ["trend" if i % 2 else "steady" for i in range(len(specs))], r)
+    assert np.allclose(W["one"], team.walk(specs, r)[0]) and all(w[:a].sum() == 0 and w.sum(1).max() <= 1 + 1e-9 for w in W.values()) and (W["cut"] <= W["five"] + 1e-12).all()
+    res, x = teams.judge(W["five"], r, a)
+    assert len(res["checks"]) == 4 and not teams.better(res, res)
