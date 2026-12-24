@@ -1,0 +1,60 @@
+{
+ "id": "expiry",
+ "name": "The week options run out",
+ "labels": [
+  "That week",
+  "The week after"
+ ],
+ "note": "What SPY did, compared with a usual week",
+ "at": "2026-12-24T03:29:21Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": false,
+   "got": -0.02690269681564106
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.6870156492175391
+  },
+  {
+   "check": "spy",
+   "ok": false,
+   "got": -0.003205471952713257,
+   "need": 0.09532432746594077,
+   "how": null,
+   "mix_drop": -0.3698806585991715,
+   "spy_drop": -0.552011045721401
+  },
+  {
+   "check": "eras",
+   "ok": false,
+   "got": 2
+  }
+ ],
+ "stats": {
+  "yearly": -0.003205471952713257,
+  "sharpe": 0.013728829542516701,
+  "worst_drop": -0.38243327119384063
+ },
+ "spy": {
+  "yearly": 0.09532432746594077,
+  "sharpe": 0.5723114140580003,
+  "worst_drop": -0.552011045721401
+ },
+ "held": 0.2339622641509434,
+ "sealed": null,
+ "from": "2003-01-02",
+ "unit": "weeks",
+ "levels": {
+  "week": {
+   "n": 240,
+   "ahead": -0.0007818408806905097
+  },
+  "after": {
+   "n": 240,
+   "ahead": 4.767800488808515e-05
+  }
+ }
+}
