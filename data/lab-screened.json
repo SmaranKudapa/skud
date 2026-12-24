@@ -1,0 +1,56 @@
+{
+ "id": "screened",
+ "name": "Airport passengers, day by day",
+ "labels": [
+  "Bet on more",
+  "Bet on fewer"
+ ],
+ "note": "Average gain on a question that pays $1, after fees",
+ "at": "2026-12-24T12:16:49Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": false,
+   "got": -0.29535350695270596,
+   "buys": 32
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.8670339578752979,
+   "z": -1.1124793959445685,
+   "need": 0.007692307692307693
+  },
+  {
+   "check": "cash",
+   "ok": false,
+   "got": -83.74617128777696,
+   "need": 0.0390153125
+  },
+  {
+   "check": "eras",
+   "ok": false,
+   "got": 0
+  }
+ ],
+ "bets": 32,
+ "won": 0.28125,
+ "paid": 0.3509375,
+ "ahead": -0.08374503125,
+ "per_dollar": -0.22944156517199166,
+ "line": [],
+ "kind": "bets",
+ "unit": "bets",
+ "from": "2026-10-24",
+ "levels": {
+  "0": {
+   "n": 14,
+   "ahead": -0.09995849999999999
+  },
+  "1": {
+   "n": 18,
+   "ahead": -0.07113455555555553
+  }
+ },
+ "sealed": null
+}
