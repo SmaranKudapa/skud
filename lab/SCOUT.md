@@ -1,0 +1,38 @@
+# How new prediction market ideas are found
+
+One round a day. A round with no idea good enough to test is a fine round.
+
+## 1. Look at what is known
+- `site/questions.json` on the `data` branch: every idea tested, with results. Read it first and learn from it. Which kinds came close, which are crowded?
+- `lab/ideas.md`: ideas waiting, and ideas turned down with the reason. Never bring back a turned-down idea without new evidence.
+- An idea whose test broke (queued, but no result) is fixed first. Fix crashes only. The rules stay.
+
+## 2. Research
+Two kinds of evidence count, and an idea needs **both**:
+1. **The world is predictable here.** A study, an official method note, or a measurement of our own on data from outside, showing that something public says a lot about the answer before betting ends.
+2. **A reason the crowd may miss it.** A known bias, a slow or awkward data source, a calculation most people skip, or thin interest. "Nobody has thought of it" is not a reason.
+
+Look for boring numbers from official sources that are mostly decided before they are announced: averages, totals, things measured with a lag, things a neighbour already reported. So far that is where Skud came closest (rain, airport passengers, mortgage rates). Big, watched questions (index levels, Bitcoin, elections, sports) have professionals in them.
+
+## 3. Check before writing the test
+- Are there at least 60 past questions with prices before July 2025? `lab/bets.py` holds the archive. Fewer can never pass the luck check.
+- Is the question still asked today? A dead question can't be bet on.
+- Is the data free, allowed for this use, and available **as it stood then**? Revised numbers are a trap.
+- How does the question settle, word by word? Compare our data with past answers and print the agreement. Below 97%, find out why before trusting anything.
+
+## 4. Write the test
+- One file in `lab/`, rules in the docstring, in the shape of `lab/mortgages.py`: question, research with names and years, data, why it might work, why it might not, forecast, chances, bet, everything else.
+- Everything known only later must be impossible to use. Add a test to `tests/test_lab.py` that changes the future and checks that the past doesn't move.
+- Standard numbers unless there is a reason written down first: 8 cents too cheap after fees, limit leaving 5, one bet per question.
+- Run the tests. Then commit the file **and** its line in `lab/queue.txt` together. GitHub runs it. Rules never change after a result. A better version of a failed idea is a new idea with a new name, and says so.
+- At most two new ideas a day. Every idea tried raises the luck bar for all later ones (`bets.bar`), so spend them well.
+
+## 5. Read the result like a sceptic
+- A pass needs all checks, then the hidden months. Never open the hidden months by hand, never print anything from them.
+- Close but too few bets: consider following it live, with exactly the tested rules.
+- Write what was learned in one line in `lab/ideas.md`.
+
+## Never
+- Place a bet or an order, or write code that could. Paper only.
+- Publish or print Kalshi's live prices or single bets. Totals only. The archive in `lab/bets.py` is published under CC-BY and is fine.
+- Work around a site that says no, or a login.

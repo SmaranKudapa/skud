@@ -1,7 +1,7 @@
 """Prediction markets: yes-or-no questions that pay $1 if right. Shared tools for the experiments.
 
 Prices  Every Kalshi trade from June 2021 to January 2026, published by Trevor Stephens and Andrew Becker on Hugging Face (TrevorJS/kalshi-trades,
-        CC-BY 4.0). Kalshi's own API is for members' trading only, so it is never used. Nothing from the dataset is saved in this repo: only results.
+        CC-BY 4.0). Nothing from the dataset is saved in this repo: only results.
 
 prepare() boils 154 million trades down to one row per market, hour and side, kept in the runner's private cache.
 
@@ -13,11 +13,12 @@ How a bet is counted, the same in every experiment:
   held to the end          Every bet is kept until the question is settled.
 The checks:
   costs     money left at double fees plus a cent
-  luck      at least 100 bets and p <= 1%, and it must hold two ways: from the daily results, and against 20,000 made-up histories in which every price paid was exactly fair
+  luck      at least 100 bets and p <= 1%, stricter as more ideas are tried (see bar), and it must hold two ways: from the daily results, and against 20,000 made-up histories in which every price paid was exactly fair
   cash      earns more on the money tied up than government bills would have
   eras      ahead in at least 3 of 4 equal stretches
-  hidden    July 2025 to January 2026, opened once and only on a pass: luck p <= 1% and the cash rule again
+  hidden    July 2025 to January 2026, opened once and only on a pass: the same luck bar and the cash rule again
 """
+import json
 import math
 
 import duckdb
@@ -25,6 +26,7 @@ import numpy as np
 import pandas as pd
 
 from skud import bills, checks
+from skud.store import ROOT
 
 from .hub import files, grab
 from .insiders import CACHE, publish
@@ -71,6 +73,18 @@ def prepare():
 SPLIT, WINDOW, NEED, EDGE, KEEP, TRIES = pd.Timestamp("2025-07-01", tz="UTC"), 6, .01, .08, .05, 20000
 
 
+def bar(tried):
+    """The luck needed when `tried` ideas have been tested. Try enough useless ideas and one will look good, so from the 11th on 10% is shared by all of them: over the
+    whole search, about a 1 in 10 chance that a useless idea gets this far, before the hidden months have their say."""
+    return min(NEED, .10 / max(tried, 1))
+
+
+def tried(id):
+    """How many ideas have been tested so far, this one included."""
+    f = ROOT / "site" / "questions.json"
+    return len({x["id"] for x in json.loads(f.read_text())} | {id}) if f.exists() else 1
+
+
 def fee(p):
     """For a question that pays $1, at price p."""
     return .07 * p * (1 - p)
@@ -108,7 +122,7 @@ def choose(c, table, edge=EDGE, keep=KEEP):
     return d[d.edge >= edge].sort_values("edge").drop_duplicates("event", keep="last")
 
 
-def judge(d, rates, seed=0, cost=None):
+def judge(d, rates, seed=0, cost=None, need=NEED):
     """d: one row per bet with paid, won, at, bought, closed. cost: fee per question, if not the usual one."""
     d = d.sort_values("at")
     f = fee(d.paid) if cost is None else cost(d.paid)
@@ -129,7 +143,7 @@ def judge(d, rates, seed=0, cost=None):
     parts = [float(q.mean()) for q in np.array_split(gain, 4)] if len(gain) >= 40 else [0.0] * 4
     worse = float((gain - f - .01).sum() / max(stake.sum(), 1e-9))
     pot = np.cumprod(1 + .02 * gain / stake) if len(d) else np.ones(1)
-    return {"checks": [{"check": "costs", "ok": worse > 0, "got": worse, "buys": len(d)}, {"check": "luck", "ok": luck <= NEED and len(d) >= 100, "got": luck, "z": z},
+    return {"checks": [{"check": "costs", "ok": worse > 0, "got": worse, "buys": len(d)}, {"check": "luck", "ok": luck <= need and len(d) >= 100, "got": luck, "z": z, "need": need},
                        {"check": "cash", "ok": a_year > cash, "got": a_year, "need": cash}, {"check": "eras", "ok": sum(q > 0 for q in parts) >= 3, "got": sum(q > 0 for q in parts)}],
             "bets": len(d), "won": float(d.won.mean()) if len(d) else 0.0, "paid": float(d.paid.mean()) if len(d) else 0.0, "ahead": float(gain.mean()) if len(d) else 0.0,
             "per_dollar": float(gain.sum() / max(stake.sum(), 1e-9)), "line": [round(float(v), 4) for v in pot[np.linspace(0, len(pot) - 1, 90).astype(int)]]}
@@ -142,13 +156,13 @@ def level(d, cost=None):
 
 def run(id, name, d, groups, note="Average gain on a question that pays $1, after fees", cost=None):
     """d: every filled bet, hidden months included. They are only looked at on a pass. groups: {label: row filter} to show, research months only."""
-    rates, early = bills.rates(), d[d["at"] < SPLIT]
+    rates, early, need = bills.rates(), d[d["at"] < SPLIT], bar(tried(id))
 
     def test(opened):
-        res = {**judge(early, rates, cost=cost), "kind": "bets", "unit": "bets", "from": str(early["at"].min())[:10], "levels": {str(k): level(early[keep(early)], cost) for k, keep in enumerate(groups.values())},
+        res = {**judge(early, rates, cost=cost, need=need), "kind": "bets", "unit": "bets", "from": str(early["at"].min())[:10], "levels": {str(k): level(early[keep(early)], cost) for k, keep in enumerate(groups.values())},
                "sealed": opened}
         if all(k["ok"] for k in res["checks"]) and opened is None:
-            r = judge(d[d["at"] >= SPLIT], rates, 1, cost)
+            r = judge(d[d["at"] >= SPLIT], rates, 1, cost, need)
             res["sealed"] = {**{k: v for k, v in r.items() if k != "line"}, "ok": bool(r["checks"][1]["ok"] and r["checks"][2]["ok"])}
         return res
     publish(id, name, list(groups), note, test)

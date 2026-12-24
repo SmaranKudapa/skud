@@ -28,7 +28,9 @@ They run four times a day. An hourly check during market hours updates today's g
 - Sealed results never steer the search. A strategy bred from an opened family can only be called good by passing a paper exam: every 60 days, ahead of SPY and 99.8% of random picks.
 
 ## Prediction markets
-`lab/bets.py` and the experiments that use it test yes-or-no questions the same way: rules first, real prices somebody paid, fees, luck, and months kept hidden. Past prices are [a published record of every Kalshi trade](https://huggingface.co/datasets/TrevorJS/kalshi-trades) (CC-BY 4.0). `lab/live.py` makes paper bets on tomorrow's weather from offers on Polymarket. No code here can place a bet.
+`lab/bets.py` and the experiments that use it test yes-or-no questions the same way: rules first, real prices somebody paid, fees, luck, and months kept hidden. Past prices are [a published record of every Kalshi trade](https://huggingface.co/datasets/TrevorJS/kalshi-trades) (CC-BY 4.0). `lab/live.py` makes paper bets on tomorrow's highs from offers on Polymarket, and `lab/club.py` on rain, airport passengers and mortgage rates from offers on Kalshi, of which only totals are shown. No code here can place a bet.
+
+New ideas are looked for every day by the method in `lab/SCOUT.md`: evidence that the answer is predictable, and a reason the crowd may miss it, before anything is tested. Ideas and what was learned are in `lab/ideas.md`. Adding a name to `lab/queue.txt` gets it tested. The luck bar rises with every idea.
 
 ## The checks
 Fixed in `skud/checks.py` before anything was scored: costs (double trading costs, and penny fees on a $300 account), luck, SPY (better than just holding it, or steadier when mixed with it), eras, exit (selling early must beat not doing so), nudge, sealed years. The luck bar rises with every idea tried, and the sealed bar with every family that sits it.

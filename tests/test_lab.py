@@ -1,5 +1,6 @@
 import gzip
 import io
+import json
 import urllib.error
 import zipfile
 from datetime import datetime, timezone
@@ -8,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lab import (airports, attention as AT, auctions, bets, bettors, breakout, buybacks, clock, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, live, minutes, monthend, moon, rain,
+from lab import (airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, live, minutes, monthend, moon, mortgages, words, rain,
                  opening, spinoffs, storms, surprise, teams, themes, timing as T, watch, wording, worldquant as Q)
 from skud import big, bills, checks, market, strategy, team
 from skud import due
@@ -741,3 +742,64 @@ def test_live_bets_use_offers_on_the_table_and_settle_once(monkeypatch):
     assert book[0]["won"] == 1 and np.isclose(book[0]["gain"], 1 - .37 - bets.fee(.37), atol=1e-4)
     s = live.summary(book)
     assert s["bets"] == 1 and s["done"] == 1 and s["looked"] == 2 and s["open"] == []
+
+
+def test_the_champion_is_never_known_early():
+    days = pd.date_range("2025-01-01", periods=120)
+    champ = ["a" if (i // 10) % 2 == 0 else "b" for i in range(120)]
+    m = pd.DataFrame([{"event": f"E{i}", "ticker": f"E{i}-{a}", "day": d, "answer": a, "result": "yes" if a == champ[i] else "no", "closed": (d + pd.Timedelta(hours=28)).tz_localize("UTC")} for i, d in enumerate(days) for a in "ab"])
+    d = charts.cases(m, 0).set_index("event")
+    assert d.champion["E11"] == "a" and d.champion["E12"] == "b" and bool(d.run["E9"]) and not d.run["E12"]            # E10's winner is known only from E12 on
+    later = m.copy(); later.loc[later.day > days[60], "result"] = "no"
+    a, b = charts.chances(charts.cases(m, 0), least=10).set_index("event").chance, charts.chances(charts.cases(later, 0), least=10).set_index("event").chance
+    both = [e for e in a.index if int(e[1:]) <= 60]
+    assert len(both) > 10 and np.allclose(a[both], b[both])
+
+
+def test_mortgage_forecast_uses_only_yields_up_to_tuesday():
+    g = np.random.default_rng(0); idx = pd.bdate_range("2019-01-01", "2024-12-31")
+    y = pd.Series(3 + g.normal(0, .05, len(idx)).cumsum(), idx); thu = idx[idx.dayofweek == 3]
+    rate = pd.Series([2 + y[(y.index >= t - pd.Timedelta(days=7)) & (y.index < t - pd.Timedelta(days=1))].mean() for t in thu], thu)[5:]
+    a = mortgages.guesses(mortgages.moves(rate, y)); t = thu[250]
+    assert (rate - a).abs().mean() < .4 * rate.diff().abs().mean()
+    y2 = y.copy(); y2[y2.index >= t - pd.Timedelta(days=1)] += 5
+    r2 = rate.copy(); r2[r2.index >= t] += 5
+    assert np.isclose(mortgages.guesses(mortgages.moves(r2, y2))[t], a[t])
+
+
+def test_one_no_bet_per_speech():
+    at = pd.Timestamp("2025-01-01 17:00", tz="UTC")
+    d = words.pick(pd.DataFrame({"ticker": ["a", "b", "c"], "event": "E", "at": [at, at, at + pd.Timedelta(days=1)], "seen": [.4, .55, .5]}))
+    assert list(d.ticker) == ["b"] and d.side.iloc[0] == "no" and np.isclose(d.limit.iloc[0], .46)
+
+
+def test_luck_bar_rises_with_every_idea():
+    assert bets.bar(1) == bets.bar(10) == .01 and np.isclose(bets.bar(40), .0025)
+
+
+def test_private_bets_stay_private_and_totals_survive_a_lost_ledger(tmp_path, monkeypatch):
+    monkeypatch.setenv("TIINGO_KEY", "not a real key")
+    b = lambda k, won: {"idea": "rain", "key": str(k), "answer": "KXRAIN-SECRET", "side": "yes", "paid": .4, "won": won, "gain": None if won is None else won - .4}
+    book, f, shown = {"base": {}, "bets": [b(i, i % 2) for i in range(4)] + [b(9, None)]}, tmp_path / "x" / "club.bin", tmp_path / "club.json"
+    t = club.totals(book)["ideas"][0]
+    assert t["bets"] == 5 and t["done"] == 4 and t["gain"] is None and t["won"] is None                 # too few to show without giving prices away
+    book["bets"].append(b(10, 1)); club.save(f, book)
+    assert b"SECRET" not in f.read_bytes() and club.load(f, shown) == book
+    shown.write_text(json.dumps(club.totals(book))); assert "SECRET" not in shown.read_text()
+    f.unlink(); again = club.load(f, shown); again["bets"].append(b(11, 0)); u = club.totals(again)["ideas"][0]
+    assert u["bets"] == 7 and u["done"] == 6 and np.isclose(u["gain"], (3 * .6 - 3 * .4) / 6, atol=1e-3)
+
+
+def test_offers_are_the_other_sides_bids(monkeypatch):
+    monkeypatch.setattr(club, "ask", lambda p: {"orderbook_fp": {"yes_dollars": [["0.30", "100"]], "no_dollars": [["0.50", "5"], ["0.60", "15"]]}})
+    got = club.offers("X")
+    assert np.isclose(got["no"], .70) and np.isclose(got["yes"], (15 * .4 + 5 * .5) / 20)
+    assert club.place({"rules_primary": "precipitation at Central Park (KNYC) in"}) == "NYC" and club.place({"rules_primary": "precipitation at CLIBOS in Boston"}) == "BOS"
+
+
+def test_live_mortgage_and_airport_bets_only_in_their_hours(monkeypatch):
+    t = lambda s: pd.Timestamp(s, tz="UTC").to_pydatetime()
+    assert [k for k, _ in club.airports_now(t("2026-12-24 18:00"))] == ["2026-12-27"] and [k for k, _ in club.airports_now(t("2026-12-25 16:00"))] == ["2026-12-27"]
+    assert not list(club.airports_now(t("2026-12-24 16:00"))) and not list(club.airports_now(t("2026-12-25 18:00")))
+    assert [k for k, _ in club.mortgages_now(t("2026-12-30 21:30"))] == ["2026-12-31"] and not list(club.mortgages_now(t("2026-12-31 14:00")))
+    assert not list(club.rain_now(t("2026-12-24 21:00")))

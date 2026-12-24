@@ -1,0 +1,236 @@
+"""Paper bets on Kalshi's questions, at prices really on offer. Nothing is ever bought: this only reads prices, which takes no account and no key.
+
+Started on 24 December 2026 with the three ideas that did best on past questions but had too few of them to be sure (rain.py, airports.py, mortgages.py). The rules are
+the ones tested, with the exceptions written here.
+
+Rain       Kalshi no longer asks about New York alone. It now asks every day about some eighty cities, and a trace of rain no longer counts. So the same method runs in
+           the twenty cities below, each with its own two years of forecasts and reports, with a trace counted as dry. One bet per city and day, 22:00 to midnight UTC.
+Airports   Unchanged. One bet a week, from Thursday 17:00 UTC for a day.
+Mortgages  Unchanged. One bet a week, from Wednesday 21:00 UTC for 16 hours, once Tuesday's yield is out.
+Price      What 20 questions would really have cost from the offers on the table, 8 cents too cheap after fees, leaving at least 5.
+
+Private    Kalshi lets members use its data for their own trading, not pass it on. So prices and single bets are never printed or published. They are kept encrypted in the
+           runner's cache, and only totals are shown. If the cache is ever lost, counting goes on from the totals.
+
+python -m lab.club   safe to run as often as you like
+"""
+import base64
+import hashlib
+import io
+import json
+import os
+import re
+from datetime import datetime, timezone
+
+import numpy as np
+import pandas as pd
+from cryptography.fernet import Fernet
+
+from skud.store import ROOT, now
+
+from . import airports, bets as B, heat, live, mortgages, rain
+from .insiders import CACHE
+
+API, SHOWN, FEW = "https://external-api.kalshi.com/trade-api/v2", ROOT / "site" / "club.json", 5
+IDEAS = {"rain": "Rain tomorrow, 20 cities", "airports": "Airport passengers this week", "mortgages": "Mortgage rate this week"}
+CITY = "NYC BOS PHL DCA ATL MIA TPA MSY HOU DFW AUS SAT ORD DTW MSP DEN SEA SFO LAX PDX".split()
+DAY, HOUR = pd.Timedelta(days=1), pd.Timedelta(hours=1)
+
+
+# ---- the private ledger
+
+def box():
+    return Fernet(base64.urlsafe_b64encode(hashlib.sha256(b"skud ledger " + os.environ["TIINGO_KEY"].encode()).digest()))
+
+
+def load(file, shown):
+    if file.exists():
+        return json.loads(box().decrypt(file.read_bytes()))
+    old = json.loads(shown.read_text())["ideas"] if shown.exists() else []
+    return {"base": {x["id"]: {k: x[k] for k in ("bets", "done", "won", "gain")} for x in old}, "bets": []}
+
+
+def save(file, book):
+    file.parent.mkdir(exist_ok=True)
+    file.write_bytes(box().encrypt(json.dumps(book).encode()))
+
+
+def totals(book):
+    out = []
+    for id, name in IDEAS.items():
+        mine, base = [b for b in book["bets"] if b["idea"] == id], book["base"].get(id) or {"bets": 0, "done": 0, "won": 0, "gain": None}
+        done = [b for b in mine if b.get("won") is not None]
+        lost = base["gain"] is None and base["done"] > 0                                   # those gains were never shown, so they can't be counted
+        n, won = len(done) + base["done"] * (not lost), sum(b["won"] for b in done) + (base["won"] or 0) * (not lost)
+        gain = (sum(b["gain"] for b in done) + (base["gain"] or 0) * base["done"]) / n if n else 0
+        out.append({"id": id, "name": name, "bets": len(mine) + base["bets"], "done": n, "won": won if n >= FEW else None, "gain": round(gain, 4) if n >= FEW else None})
+    return {"at": now(), "since": "2026-12-24", "ideas": out}
+
+
+# ---- reading Kalshi
+
+def ask(path):
+    return json.loads(heat.get(f"{API}/{path}"))
+
+
+def questions(series):
+    out, cursor = [], ""
+    while True:
+        d = ask(f"markets?series_ticker={series}&status=open&limit=1000&cursor={cursor}")
+        out, cursor = out + d["markets"], d.get("cursor")
+        if not cursor:
+            return out
+
+
+def offers(ticker):
+    """What 20 questions would cost now, each side. The book lists bids, and a bid for no at 30 cents is an offer of yes at 70."""
+    b = ask(f"markets/{ticker}/orderbook")["orderbook_fp"]
+    turn = lambda bids: live.cost([{"price": 1 - float(p), "size": n} for p, n in bids or []])
+    return {"yes": turn(b.get("no_dollars")), "no": turn(b.get("yes_dollars"))}
+
+
+def bet(idea, key, chance):
+    """chance: {ticker: of yes}. The best answer, if any is good enough."""
+    got = live.best([{"answer": t, **offers(t)} for t in chance], chance)
+    return {"idea": idea, "key": key, "written": now()} | (got or {"answer": None})
+
+
+# ---- the three ideas. Each gives (key, function that makes the bet) for what can be decided now.
+
+def wet_history(station, today):
+    """Two years of evening forecasts of the chance of rain. Only the newest days are asked for again."""
+    f = CACHE / f"wet-{station}.parquet"
+    d = pd.read_parquet(f) if f.exists() else None
+    start = today - 762 * DAY if d is None else d.runtime.max().tz_convert(None).normalize()
+    for a in pd.date_range(start, today, freq="150D"):
+        t = heat.get(f"{heat.IEM}/cgi-bin/request/mos.py?station={station}&model=NBS&sts={a:%Y-%m-%d}T00:00Z&ets={min(a + 150 * DAY, today + DAY):%Y-%m-%d}T00:00Z&format=csv")
+        if "runtime" in t[:200]:
+            x = pd.read_csv(io.StringIO(t), low_memory=False)
+            x = x[x.runtime.str[11:13].isin(["18", "19"])].reindex(columns=["runtime", "ftime", "p12"]).dropna()
+            x["runtime"], x["ftime"], x["p12"] = pd.to_datetime(x.runtime, utc=True), pd.to_datetime(x.ftime, utc=True), x.p12.astype(float)
+            d = x if d is None else pd.concat([d, x]).drop_duplicates(["runtime", "ftime"], keep="last")
+    CACHE.mkdir(exist_ok=True)
+    d.to_parquet(f)
+    return rain.wet(d)
+
+
+def rained(station, today):
+    rows = [r for y in range(today.year - 2, today.year + 1) for r in json.loads(heat.get(f"{heat.IEM}/json/cli.py?station={station}&year={y}"))["results"]]
+    d = pd.DataFrame(rows).drop_duplicates("valid", keep="last")
+    return pd.Series(pd.to_numeric(d.precip.replace("T", 0), errors="coerce").to_numpy(), pd.to_datetime(d.valid)).dropna()
+
+
+def place(m):
+    """The weather station a question names: 'at Central Park (KNYC)' or 'at CLINYC'."""
+    s = re.search(r"\(K([A-Z]{3})\)|CLI([A-Z]{3})\b", m.get("rules_primary", ""))
+    return (s[1] or s[2]) if s else None
+
+
+def rain_now(t):
+    today = pd.Timestamp(t.date())
+    day = today + DAY
+    if t.hour < 22:
+        return
+    for m in questions("KXRAIN"):
+        city = place(m)
+        if city in CITY and heat.when(m["ticker"]) == day and not float(m.get("floor_strike") or 0):
+            def make(m=m, city=city):
+                f = wet_history("K" + city, today)
+                r = rained("K" + city, today)
+                past = pd.concat([f.rename("f"), r.rename("r")], axis=1).dropna()
+                past = past[(past.index < today) & (past.index >= day - rain.SPAN * DAY)]
+                if day in f.index and len(past) >= 200:
+                    return bet("rain", f"{city} {day.date()}", {m["ticker"]: rain.chance(f[day], past.f.to_numpy(), (past.r > 0).to_numpy(float))})
+            yield f"{city} {day.date()}", make
+
+
+def airports_now(t):
+    at = pd.Timestamp(t).tz_convert(None)
+    thursday = at.normalize() - pd.Timedelta(days=(at.day_of_week - 3) % 7) + 17 * HOUR
+    if not thursday <= at < thursday + DAY:
+        return
+    sunday = thursday.normalize() + 3 * DAY
+
+    def make():
+        page = "https://www.tsa.gov/travel/passenger-volumes"
+        s = pd.concat([airports.read(heat.get(f"{page}/{y}")) for y in range(at.year - 3, at.year)] + [airports.read(heat.get(page))])
+        s = s[~s.index.duplicated()].sort_index()
+        weeks = pd.date_range(sunday - 54 * 7 * DAY, sunday, freq="W-SUN")
+        g = pd.Series({w: airports.guess(s, w) for w in weeks})
+        true = pd.Series({w: s.reindex(pd.date_range(w - 6 * DAY, w)).mean(skipna=False) for w in weeks})
+        miss = ((true - g) / g).dropna()
+        miss = miss[(miss.index + 2 * DAY < thursday) & (miss.index + 2 * DAY >= thursday - 364 * DAY)]
+        if len(miss) < 40 or np.isnan(g[sunday]):
+            return None
+        x = g[sunday] * (1 + miss.to_numpy())
+        qs = [m for m in questions("KXTSAW") if heat.when(m["ticker"]) == sunday and "bove" in m["yes_sub_title"]]
+        line = lambda m: float(m["yes_sub_title"].replace(",", "").split()[1]) * 1e6
+        return bet("airports", str(sunday.date()), {m["ticker"]: float(B.bell((x - line(m)) / (.3 * x.std())).mean()) for m in qs}) if qs else None
+    yield str(sunday.date()), make
+
+
+def mortgages_now(t):
+    at = pd.Timestamp(t).tz_convert(None)
+    wednesday = at.normalize() - pd.Timedelta(days=(at.day_of_week - 2) % 7) + 21 * HOUR
+    if not wednesday <= at < wednesday + 16 * HOUR:
+        return
+    thursday = wednesday.normalize() + DAY
+
+    def make():
+        rate, y = mortgages.series("MORTGAGE30US"), mortgages.series("DGS10")
+        if y.index.max() < thursday - 2 * DAY or rate.index.max() >= thursday - 2 * DAY:       # Tuesday's yield isn't out, or the answer already is
+            return None
+        g = mortgages.guesses(mortgages.moves(pd.concat([rate, pd.Series({thursday: rate.iloc[-1]})]), y))
+        miss = (rate - g.reindex(rate.index)).dropna()
+        miss = miss[(miss.index >= wednesday - 364 * DAY)].to_numpy()
+        qs = [m for m in questions("KX30YMORTW") if heat.when(m["ticker"]) == thursday and "bove" in m["yes_sub_title"]]
+        if len(miss) < 40 or not qs:
+            return None
+        x, line = g[thursday] + miss, lambda m: float(re.search(r"([\d.]+)%", m["yes_sub_title"])[1])
+        return bet("mortgages", str(thursday.date()), {m["ticker"]: float(B.bell((x - line(m) - .005) / (.3 * x.std())).mean()) for m in qs})
+    yield str(thursday.date()), make
+
+
+def settle(book):
+    for b in book["bets"]:
+        if b.get("won") is None:
+            r = ask(f"markets/{b['answer']}")["market"].get("result")
+            if r in ("yes", "no"):
+                b["won"] = int(r == b["side"])
+                b["gain"] = round(b["won"] - b["paid"] - B.fee(b["paid"]), 4)
+
+
+def main(t=None):
+    t, file = t or datetime.now(timezone.utc), CACHE / "club.bin"
+    book = load(file, SHOWN)
+    settle(book)
+    looked = set(map(tuple, book.setdefault("looked", [])))
+    for idea, todo in (("rain", rain_now), ("airports", airports_now), ("mortgages", mortgages_now)):
+        tried = made = trouble = 0
+        try:
+            for key, make in todo(t):
+                if (idea, key) in looked:
+                    continue
+                tried += 1
+                try:
+                    b = make()
+                except Exception as e:                                                       # one city's trouble must not stop the others
+                    trouble += 1
+                    print(idea, type(e).__name__, flush=True)
+                    continue
+                if b:
+                    looked.add((idea, key))
+                    if b["answer"]:
+                        book["bets"].append(b)
+                        made += 1
+        except Exception as e:
+            print(idea, "could not be asked:", type(e).__name__)
+        print(f"{idea}: looked at {tried}, {made} bets, {trouble} errors", flush=True)
+    book["looked"] = sorted(looked)[-3000:]
+    save(file, book)
+    SHOWN.write_text(json.dumps(totals(book), separators=(",", ":")))
+    print(SHOWN.read_text())
+
+
+if __name__ == "__main__":
+    main()
