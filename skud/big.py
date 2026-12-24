@@ -55,11 +55,23 @@ def choose(got, count=COUNT):
     return rank(table(got, "c"), table(got, "v"))[:count]
 
 
+def pack(tables, f):
+    """Plain numbers and text, so it opens whatever is installed."""
+    t = tables["close"]
+    np.savez_compressed(f, days=t.index.strftime("%Y-%m-%d").to_numpy("U10"), names=np.array(list(t.columns), "U12"), **{k: v.reindex(t.index).to_numpy(np.float32) for k, v in tables.items()})
+
+
+def unpack(f):
+    with np.load(f) as z:
+        days, names = pd.to_datetime(z["days"]), list(z["names"])
+        return {k: pd.DataFrame(z[k], days, names) for k in FIELDS}
+
+
 def year(y, host, headers, last, now=None):
     """{open, high, low, close, volume, vwap}: the names on year y's list, from 18 months before it to a month after."""
-    f, over = CACHE / f"{y}.pkl", last > pd.Timestamp(y + 1, 2, 5)
+    f, over = CACHE / f"{y}.npz", last > pd.Timestamp(y + 1, 2, 5)
     if over and f.exists():
-        return pd.read_pickle(f)
+        return unpack(f)
     g, end = CACHE / f"names-{y}.json", now or min(last - pd.Timedelta(days=1), pd.Timestamp(y + 1, 1, 31)).strftime("%Y-%m-%d")
     if g.exists():
         names = json.loads(g.read_text())
@@ -73,7 +85,7 @@ def year(y, host, headers, last, now=None):
     got = pull(host, headers, names, max(f"{y - 2}-07-01", "2016-01-01"), end, f"{y - 1}-12-31")
     out = {k: table(got, v).reindex(columns=names) for k, v in FIELDS.items()}
     if over:
-        pd.to_pickle(out, f)
+        pack(out, f)
     return out
 
 
