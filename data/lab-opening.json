@@ -1,0 +1,97 @@
+{
+ "id": "opening",
+ "name": "The first five minutes",
+ "labels": [
+  "QQQ",
+  "SPY"
+ ],
+ "note": "Average result of a day with a trade, after costs",
+ "at": "2026-12-24T03:36:07Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.00035827022253420715
+  },
+  {
+   "check": "luck",
+   "ok": true,
+   "got": 0.0036998150092495377
+  },
+  {
+   "check": "spy",
+   "ok": true,
+   "got": 0.051608028406191275,
+   "need": 0.17562960530945326,
+   "how": "partner",
+   "mix_drop": -0.10430657997924397,
+   "spy_drop": -0.24495960974736597
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 3
+  }
+ ],
+ "stats": {
+  "yearly": 0.051608028406191275,
+  "sharpe": 0.5375444455054018,
+  "worst_drop": -0.15052745405875168
+ },
+ "spy": {
+  "yearly": 0.17562960530945326,
+  "sharpe": 1.006555194092696,
+  "worst_drop": -0.24495960974736597
+ },
+ "sealed": {
+  "checks": [
+   {
+    "check": "costs",
+    "ok": false,
+    "got": -0.0848376768494351
+   },
+   {
+    "check": "luck",
+    "ok": false,
+    "got": 0.36368181590920456
+   },
+   {
+    "check": "spy",
+    "ok": false,
+    "got": -0.03771443150201459,
+    "need": 0.1830727922530362,
+    "how": null,
+    "mix_drop": -0.11342937900589356,
+    "spy_drop": -0.18755215809326653
+   },
+   {
+    "check": "eras",
+    "ok": false,
+    "got": 1
+   }
+  ],
+  "stats": {
+   "yearly": -0.03771443150201459,
+   "sharpe": -0.4038767190448485,
+   "worst_drop": -0.17019815224985724
+  },
+  "spy": {
+   "yearly": 0.1830727922530362,
+   "sharpe": 1.16027823563977,
+   "worst_drop": -0.18755215809326653
+  },
+  "ok": false
+ },
+ "from": "2016-01-05",
+ "unit": "days",
+ "levels": {
+  "QQQ": {
+   "n": 1729,
+   "ahead": 0.00022065977194029332
+  },
+  "SPY": {
+   "n": 1725,
+   "ahead": -1.6896821374079844e-05
+  }
+ }
+}
