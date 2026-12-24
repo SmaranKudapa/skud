@@ -3,6 +3,8 @@
 <title>Skud</title>
 <meta name="claude:search" content="Skud is a dashboard for a paper-only trading strategy finder. Glass marbles, one per strategy, roll through a pipeline of tests. Tabs show the pipeline and agents, a paper trading leaderboard in dollars for any account size, what it has learned about fixing failures, and errors and usage. Neutral grey look.">
 <meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Skud">
+<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<meta name="theme-color" content="#ececea" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#151617" media="(prefers-color-scheme:dark)">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ececea,#151617);--card:light-dark(#fbfbfa,#1e1f21);--ink:light-dark(#1a1b1d,#efefec);--soft:light-dark(#62656a,#a2a5a9);--line:light-dark(#dededb,#323437);--good:light-dark(#1f6048,#7fc4a5);--bad:light-dark(#9a3b32,#e29a90)}
@@ -11,7 +13,7 @@
 h1,h2,h3,p,ul,ol{margin:0;padding:0;font-weight:500}ul,ol{list-style:none}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}b{font-weight:600}[hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}.up{color:var(--good)}.down{color:var(--bad)}.soft{color:var(--soft)}
 main{max-width:1280px;margin:auto;padding:22px clamp(14px,3vw,36px) 48px}
-.top{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;margin-bottom:16px}h1{font-size:26px;font-weight:600;letter-spacing:-.02em}#next{margin-left:auto}
+.top{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;margin-bottom:16px}h1{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:600;letter-spacing:-.02em}#next{margin-left:auto}
 .seg{display:flex;gap:2px}.seg a,.seg button{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:22px;color:var(--soft);text-decoration:none;font-weight:500}.seg [aria-current],.seg [aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--bad)}
 .page{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:16px;align-items:start}.col{display:grid;gap:16px}.wide{margin-bottom:16px}
@@ -26,7 +28,7 @@ main{max-width:1280px;margin:auto;padding:22px clamp(14px,3vw,36px) 48px}
 @media(max-width:900px){.page{grid-template-columns:1fr}#next{margin-left:0;width:100%;order:3}}@media(max-width:480px){.card{padding:17px 15px}.seg a,.seg button{padding:0 11px}#nav{width:100%;justify-content:space-between;gap:0}#nav a{padding:0 8px;font-size:15px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main>
-<div class="top"><h1>Skud</h1><nav class="seg" id="nav" aria-label="Pages"><a href="#now">Now</a><a href="#paper">Paper</a><a href="#journal">Journal</a><a href="#learning">Learning</a><a href="#lab">Lab</a><a href="#health">Health<span class="dot" id="alarm" hidden></span></a></nav><p class="soft" id="next"></p></div>
+<div class="top"><h1><img src="logo.svg" alt="" width="34" height="34">Skud</h1><nav class="seg" id="nav" aria-label="Pages"><a href="#now">Now</a><a href="#paper">Paper</a><a href="#journal">Journal</a><a href="#learning">Learning</a><a href="#lab">Lab</a><a href="#health">Health<span class="dot" id="alarm" hidden></span></a></nav><p class="soft" id="next"></p></div>
 
 <section data-p="now">
 <style>

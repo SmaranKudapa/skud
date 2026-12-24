@@ -20,6 +20,18 @@ def rates():
         return {r["record_date"]: float(r["avg_interest_rate_amt"]) for r in json.load(f)["data"]}
 
 
+def latest(keep):
+    """Today's table, or the last one saved if the Treasury's site is down."""
+    try:
+        got = rates()
+        keep.write_text(json.dumps(got))
+        return got
+    except (OSError, ValueError, KeyError):
+        if not keep.exists():
+            raise
+        return json.loads(keep.read_text())
+
+
 def daily(table, days):
     """Interest for each trading day. Uses only months that were over, and published, by then."""
     if not table:

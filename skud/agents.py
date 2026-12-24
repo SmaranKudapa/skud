@@ -89,7 +89,7 @@ def tried(st, m):
 
 def fit(r):
     """Good enough for a paper slot without having passed: ahead of most random picks, worth more than savings, and usable on a small account."""
-    return far(r) >= 1 and z_of(r) > 1 and r["stats"]["yearly"] >= WORTH and bool(r["needs"]) and r["needs"] <= E.SMALL
+    return far(r) >= 1 and z_of(r) > 1 and r.get("alone", r["stats"]["yearly"]) >= WORTH and bool(r["needs"]) and r["needs"] <= E.SMALL
 
 
 def paper_log(st):
@@ -363,7 +363,7 @@ def trader(st, m):
             held, before = (_vec(mine, -2, cols), _vec(mine, -3, cols)) if mine else (np.zeros(len(cols)),) * 2
             d = held - before
             row = {"id": i, "day": days[t], "w": {cols[j]: round(float(W[t, j]), 5) for j in np.flatnonzero(W[t])},
-                   "r": round(float(held @ m.returns[t] - np.abs(d).sum() * E.COST), 7), "b": int((d > 1e-6).sum()), "s": int((d < -1e-6).sum()),
+                   "r": round(float(held @ m.returns[t] - np.abs(d).sum() * E.COST + (max(1 - held.sum(), 0) * m.cash[t] if mine else 0)), 7), "b": int((d > 1e-6).sum()), "s": int((d < -1e-6).sum()),
                    "spy": round(float(m.returns[t, cols.index("SPY")]), 7) if "SPY" in cols else None, "late": t < len(days) - 1, "state": s["state"], "at": now()}
             mine.append(row)
             rows.append(row)
