@@ -1,8 +1,9 @@
 # Ideas for prediction markets
 
 ## Waiting, best first
+- **Weekly power prices.** Asked since October 2026 for seven regions (`KXERCOTNORTHW`, `KXERCOTWESTW`, `KXERCOTHOUW`, `KXMISOINDW`, three for PJM). The answer is a plain average of a week's real-time prices, Friday 22:00 to Friday 22:00 UTC, so by Wednesday most of it is known, and the day-ahead price says a lot about the rest. A sum of two sources, with little trading. Free, no login: ERCOT report 13061 (real-time by year), 13060 and 12331 (day-ahead) through `misapp/servlets/IceDocListJsonWS?reportTypeId=`, MISO's `marketreports/YYYYMMDD_rt_lmp_final.csv`. Only nine weeks so far, and the regions move together, so write the rules now, follow it live, and find a free source for this week's real-time prices first.
+- **Texas's peak demand, live.** `peak.py`: the data agree with 99.8% of 1,196 past answers, and it came out 8 cents ahead, but only 20 bets were cheap enough and could be filled. Little is traded in the morning. Follow it live with the same rules.
 - **Rain by the end of the month, again.** `wet_month.py` came out 6 cents ahead on 82 bets, with our records matching all 1,004 past answers, but from only ten or so different months. Look again when there are more, on new months only. It takes a sum of two sources, which is what we were looking for.
-- **Texas's peak power demand.** Asked daily since late August 2026, settled by the grid operator. Demand follows temperature closely, and the temperature forecast is free. Check that hourly load can be read freely.
 - **The Treasury's cash balance.** The Daily Treasury Statement is out every afternoon and taxes and bond payments fall on known dates. Asked weekly since October 2026, so too few until spring.
 - **Ships, without Hormuz.** `ships.py` was 9 cents ahead on the seven quieter passages, but on 27 bets, and picking them out afterwards proves nothing. Look again when there are 100 new weeks, using new weeks only.
 - **Jobless claims and leftover season patterns.** The seasonal adjustment is multiplicative and known to go wrong around holidays (BLS method notes, Dallas Fed 2022). Needs first releases, not revised numbers.
@@ -11,10 +12,10 @@
 ## Turned down
 - **Tomorrow's high from a better mix of forecasts, or bets made in the afternoon.** A 2026 paper (arXiv 2609.23969) finds the crowd beats every public forecast on tomorrow's high, and an open project with 19,549 station days finds its lead largest in the late afternoon.
 - **Diesel by the day, gas by the week.** `pump.py` showed the crowd already prices in where gas is going. The same page shows diesel.
+- **Flu hospital stays.** A study (Dudley and Magdaleno, Epidemics, 2026) found the CDC's combined forecast beats Polymarket's prices, but Polymarket stopped asking in September 2026. If it asks again, this goes to the top: the forecasts are free on GitHub (cdcepi/FluSight-forecast-hub).
 - **S&P 500 and Bitcoin levels against option prices.** Five independent projects in 2026 found Kalshi about as good as options, or an edge that vanished once real fills were simulated.
 - **Rotten Tomatoes scores fall as more reviews arrive.** Plausible, but there is no free, allowed history of scores by hour.
 - **Anything on sports.** Biggest crowds, professional prices.
-
 - **Rain tomorrow.** Four looks: 15 cents ahead, then 2.5, then 1.9 cents behind in sixteen cities never used before. The live bets run on, but no more variations.
 - **Posting offers and waiting.** `patient.py` lost 9 cents a bet on 9,409 offers, `house.py` 4 cents. Our offers are only taken when the price is about to go through them.
 

@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
  
-from lab import (airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, later, live, minutes, monthend, moon, mortgages, patient, polls, pump, quakes, screened, ships, wet_month, words, rain,
+from lab import (airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, later, live, minutes, monthend, moon, mortgages, patient, peak, polls, pump, quakes, screened, ships, wet_month, words, rain,
                  opening, spinoffs, storms, surprise, teams, themes, timing as T, watch, wording, worldquant as Q)
 from skud import big, bills, checks, market, strategy, team
 from skud import due
@@ -869,3 +869,9 @@ def test_one_patient_offer_per_question():
     at = pd.Timestamp("2025-01-01 17:00", tz="UTC")
     d = patient.offers(pd.DataFrame({"ticker": ["a", "b", "c"], "event": "E", "at": [at, at, at + pd.Timedelta(days=1)], "seen": [.22, .33, .35]}))
     assert list(d.ticker) == ["b"]
+
+
+def test_peak_uses_errors_up_to_two_days_before():
+    d = pd.date_range("2026-07-01", periods=80); t = pd.DataFrame({"guess": 60000., "load": 63000.}, d); day = d[70]
+    x = peak.peaks(t, day); assert len(x) == 45 and np.allclose(x, 63000)
+    t.loc[t.index >= day - pd.Timedelta(days=1), "load"] = 1; assert np.allclose(peak.peaks(t, day), 63000) and peak.peaks(t, d[20]) is None
