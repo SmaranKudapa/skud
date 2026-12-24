@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 
 from lab import (attention as AT, auctions, bettors, breakout, buybacks, clock, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, insiders as L, minutes, monthend, moon,
-                 opening, spinoffs, storms, surprise, teams, timing as T, watch, wording, worldquant as Q)
+                 opening, spinoffs, storms, surprise, teams, themes, timing as T, watch, wording, worldquant as Q)
 from skud import big, bills, checks, market, strategy, team
 from skud import due
 
@@ -563,3 +563,56 @@ def test_the_list_is_ranked_by_what_was_known():
     bar = lambda c, v, n=60: [{"t": str(d.date()) + "T05:00:00Z", "c": c, "v": v} for d in pd.bdate_range("2019-10-01", periods=n)]
     got = {"BUSY": bar(20, 1000), "SMALL": bar(20, 10), "CHEAP": bar(2, 99999), "GONE": bar(20, 5000, 30), "MID": bar(50, 100)}
     assert big.choose(got) == ["BUSY", "MID", "SMALL"] and big.choose(got, 2) == ["BUSY", "MID"]
+
+
+def themed(seed=0, edge=0.0, split=False):
+    """Made-up prices, monthly unadjusted prices and reports for one year's list."""
+    t = made_up_year(seed, 240, "2017-07-03", "2020-01-31")
+    names = [f"N{k}" for k in range(240)]
+    g = np.random.default_rng(seed)
+    good = g.normal(size=240)
+    c = pd.DataFrame(t["close"].to_numpy() * np.exp(edge * good * np.arange(len(t["close"]))[:, None]), t["close"].index, names)
+    raw = c.copy()
+    if split:                                                                                  # name 0 splits four for one in June 2019: earlier prices were four times higher
+        raw.iloc[:raw.index.searchsorted(pd.Timestamp("2019-06-03")), 0] *= 4
+    raw = raw.groupby(raw.index.to_period("M")).last()
+    raw.index = raw.index.to_timestamp()
+    rows = [{"cik": k, "filing_date": pd.Timestamp(d) + pd.Timedelta(days=40), "period_end_date": pd.Timestamp(d), "total_assets": 1e10, "stockholders_equity": 4e9, "total_debt": 1e9, "revenue": 1e9,
+             "gross_profit": 3e8 * (1 + .1 * good[k]), "operating_income": 1e8 * (1 + .1 * good[k]), "net_income": 1e8 * (1 + .1 * good[k]), "operating_cash_flow": 1e8, "free_cash_flow": 5e7, "shares_outstanding": 1e8 / (4 if split and k == 0 and d < "2019-06-30" else 1)}
+            for k in range(240) for d in pd.date_range("2017-03-31", "2019-12-31", freq="QE").strftime("%Y-%m-%d")]
+    own = pd.DataFrame({"symbol": np.repeat(names, 6), "cik": np.repeat(range(240), 6), "day": list(pd.to_datetime(["2017-08-01", "2018-02-01", "2018-08-01", "2019-02-01", "2019-08-01", "2019-12-01"])) * 240})
+    return {"close": c}, raw, pd.DataFrame(rows), own.sort_values("day")
+
+
+def test_themes_see_only_filed_reports_and_survive_a_split():
+    t, raw, rep, own = themed(1)
+    a = themes.scores(t, raw, rep, own, 2019)
+    assert len(a) == 13 and all(v[0].notna().mean() > .95 for v in a.values())
+    late = rep.copy()
+    late.loc[late.filing_date >= "2019-06-28", ["net_income", "gross_profit", "shares_outstanding"]] *= 9
+    p = {"close": t["close"].copy()}
+    p["close"].loc["2019-07-01":] *= np.random.default_rng(1).uniform(.5, 2, 240)
+    b = themes.scores(p, raw, late, own, 2019)
+    for d in a:
+        same = np.allclose(a[d][0].fillna(-1), b[d][0].fillna(-1))
+        assert same == (d < pd.Timestamp("2019-07-01")), d
+    u, raw2, rep2, _ = themed(1, split=True)
+    s = themes.scores(u, raw2, rep2, own, 2019)
+    assert max(abs(s[d][0]["N0"] - a[d][0]["N0"]) for d in a) < .05                            # only the share count theme sits out: at four times the shares, it would be off by far more
+
+
+def test_themes_trading_is_fair_and_finds_a_planted_edge():
+    def z(seed, edge):
+        t, raw, rep, own = themed(seed, edge)
+        s = themes.scores(t, raw, rep, own, 2019)
+        good = pd.Series(np.random.default_rng(seed).normal(size=240), t["close"].columns)
+        assert v0(s).corr(good) > .2 or edge
+        d = themes.held(t, {k: list((good if edge else v[0]).sort_values(ascending=False).index[:50]) for k, v in s.items()}, 2019)
+        assert d["in"].max() <= 1 + 1e-9 and d["in"].iloc[-10:].sum() == 0
+        d = d[d["in"] > 0]
+        return d.lead.mean() / d.lead.std() * len(d) ** .5
+    assert abs(np.mean([z(k, 0) for k in range(6)])) < 1.1 and z(3, 1e-3) > 3
+
+
+def v0(s):
+    return list(s.values())[5][0]

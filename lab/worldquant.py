@@ -291,9 +291,13 @@ def run(t, y, score, delay=2, best=True):
     """(days, own return after costs, cost, gain over similar stocks, share invested) for the picks made in year y."""
     c = t["close"]
     first, last = c.index.searchsorted(pd.Timestamp(y, 1, 1)), c.index.searchsorted(pd.Timestamp(y + 1, 1, 1))
+    return daily(c, book(score, first, last, best), y, delay)
+
+
+def daily(c, W, y, delay=2):
+    """The same for any weights decided at each close."""
     R = c.pct_change(fill_method=None).clip(-.9, 3).to_numpy(float)
     like = similar(R, c.pct_change(fill_method=None).rolling(60, min_periods=40).std().to_numpy())
-    W = book(score, first, last, best)
     held = np.zeros(W.shape)
     held[delay:] = W[:-delay]
     fee = np.abs(np.diff(held, axis=0, prepend=0)).sum(1) * E.COST

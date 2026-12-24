@@ -1,7 +1,7 @@
 name: lab
 on:
   workflow_dispatch:
-    inputs: {what: {default: insiders, type: choice, options: [insiders, attention, gas, crops, surprise, bettors, wording, december, dropped, spinoffs, auctions, monthend, storms, moon, fear, congress, breakout, opening, double, curve, expiry, dips, buybacks, dividends, teams, worldquant, bets, doors]}}
+    inputs: {what: {default: insiders, type: choice, options: [insiders, attention, gas, crops, surprise, bettors, wording, december, dropped, spinoffs, auctions, monthend, storms, moon, fear, congress, breakout, opening, double, curve, expiry, dips, buybacks, dividends, teams, worldquant, themes, bets, doors]}}
 permissions: {contents: write}
 concurrency: {group: 'lab-${{ inputs.what }}'}
 jobs:
@@ -28,7 +28,7 @@ jobs:
         if: inputs.what == 'teams'
         with: {path: cache, key: "history-${{ github.run_id }}", restore-keys: history-}
       - uses: actions/cache/restore@v4
-        if: inputs.what == 'worldquant'
+        if: contains('worldquant themes', inputs.what)
         with: {path: cache-big, key: "list-${{ github.run_id }}", restore-keys: list-}
       - uses: actions/cache/restore@v4
         if: startsWith(inputs.what, 'bets')
@@ -38,5 +38,5 @@ jobs:
         if: always()
         with: {path: cache-lab, key: "lab-${{ inputs.what }}-${{ github.run_id }}"}
       - uses: actions/cache/save@v4
-        if: always() && inputs.what == 'worldquant'
+        if: always() && contains('worldquant themes', inputs.what)
         with: {path: cache-big, key: "list-${{ github.run_id }}"}
