@@ -1,0 +1,56 @@
+{
+ "id": "quakes",
+ "name": "The biggest earthquake of the day",
+ "labels": [
+  "Bet on a stronger one",
+  "Bet against it"
+ ],
+ "note": "Average gain on a question that pays $1, after fees",
+ "at": "2026-12-24T12:18:46Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": false,
+   "got": -0.17863615534418412,
+   "buys": 14
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.7929103544822759,
+   "z": 0.0,
+   "need": 0.007692307692307693
+  },
+  {
+   "check": "cash",
+   "ok": false,
+   "got": -49.0042070178555,
+   "need": 0.03780285714285715
+  },
+  {
+   "check": "eras",
+   "ok": false,
+   "got": 0
+  }
+ ],
+ "bets": 14,
+ "won": 0.5,
+ "paid": 0.5635714285714287,
+ "ahead": -0.07845192857142858,
+ "per_dollar": -0.1356239381294433,
+ "line": [],
+ "kind": "bets",
+ "unit": "bets",
+ "from": "2026-10-19",
+ "levels": {
+  "0": {
+   "n": 0,
+   "ahead": 0.0
+  },
+  "1": {
+   "n": 14,
+   "ahead": -0.07845192857142858
+  }
+ },
+ "sealed": null
+}
