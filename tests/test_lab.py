@@ -8,7 +8,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lab import attention as AT, auctions, bettors, clock, congress, crops, december, dropped, fear, gas, get_filings as G, insiders as L, monthend, moon, spinoffs, storms, surprise, timing as T, watch, wording
+from lab import (attention as AT, auctions, bettors, breakout, buybacks, clock, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, insiders as L, minutes, monthend, moon,
+                 opening, spinoffs, storms, surprise, timing as T, watch, wording)
+from skud import bills, checks
 from skud import due
 
 
@@ -389,3 +391,84 @@ def test_switching_earns_bonds_for_four_days_and_pays_for_it():
     assert watch.switching([], c[:"2026-12-24"]) is None and watch.switching([], c)["ahead"] == 0
     got = watch.switching([{"idea": "monthend", "symbol": "TLT", "decided": "2027-01-22"}, {"idea": "monthend", "symbol": "SPY", "decided": "2026-12-23"}], c)
     assert got["used"] == 1 and np.isclose(got["ahead"], 1.008 * .998 - 1, atol=2e-4)
+
+
+def test_idle_money_earns_last_months_rate_and_nobody_is_praised_for_it():
+    days = pd.bdate_range("2020-01-02", "2023-12-29")
+    r = bills.daily({"2020-01-31": 1.1, "2020-02-29": 3.1}, days)
+    s = pd.Series(r * 252 * 100, days)
+    assert np.isclose(s["2020-02-14"], 1) and np.isclose(s["2020-03-05"], 1) and np.isclose(s["2020-03-11"], 3) and bills.daily({}, days).sum() == 0
+    g = np.random.default_rng(0)
+    spy, cash = g.normal(9e-4, .01, 1000), np.full(1000, 4e-4)
+    assert not checks.beats_spy(cash, spy, cash)[0]                    # living off interest is not a strategy
+    pos = pd.DataFrame({"f": 0.0}, days)
+    c = pd.DataFrame({"f": 100.0}, days)
+    assert np.isclose(clock.judge(pos, c, c["f"], "2020-01-02", cash={"2019-12-31": 5.1})["stats"]["yearly"], np.exp(.05) - 1, atol=1e-3)
+
+
+def flat_day(n=30, p=100.0):
+    d = pd.bdate_range("2020-01-01", periods=n)
+    return {k: pd.DataFrame(p, d, range(390)) for k in "ohlcw"} | {"v": pd.DataFrame(1.0, d, range(390))}
+
+
+def test_day_trades_use_only_finished_minutes():
+    t = flat_day()
+    for k in "ohlcw":
+        t[k].iloc[:20:2, 1:], t[k].iloc[1:20:2, 1:] = 100.5, 99.5                               # the usual move is half a percent
+    for k in "ohlcw":
+        t[k].iloc[20, 45:] = 102.0                                                               # breaks out at 10:15, seen at 10:30
+        t[k].iloc[20, 100:] = 104.0
+        t[k].iloc[21, 0:] = 104.0
+    g, turn = breakout.days_results(t)
+    assert np.isclose(g.iloc[20], 104 / 102 - 1) and turn.iloc[20] == 2 and turn.iloc[:14].sum() == 0
+    t["o"].iloc[20, 60] = 103.0                                                                 # filled at the next minute's opening price
+    assert np.isclose(breakout.days_results(t)[0].iloc[20], 104 / 103 - 1)
+
+
+def test_the_first_five_minutes_rule():
+    t = flat_day(4)
+    for d, (first, later) in enumerate([(101, 103), (101, 99), (99, 80), (100, 120)]):
+        t["o"].iloc[d, 0] = 100
+        for k in "ohlcw":
+            t[k].iloc[d, 1:5] = first
+            t[k].iloc[d, 5:60] = first
+            t[k].iloc[d, 60:] = later
+    g, turn = opening.days_results(t)
+    assert np.allclose(g, [103 / 101 - 1, 99 / 101 - 1, .1 / .99, 0], atol=2e-3) and list(turn) == [2, 2, 2, 0]      # held, stopped at a jumped price, goal at ten times one dollar, no move
+    d = pd.bdate_range("2016-01-04", "2026-06-30")
+    p = [minutes.judge(pd.Series(np.random.default_rng(s).normal(0, .008, len(d)), d), pd.Series(2.0, d), pd.Series(np.random.default_rng(99 + s).normal(4e-4, .01, len(d)), d))["checks"][1]["got"] for s in range(12)]
+    assert .25 < np.mean(p) < .75
+
+
+def test_the_week_options_run_out():
+    w = expiry.week(pd.bdate_range("2020-05-01", "2020-06-30"))["spy"]
+    assert [str(d.date()) for d in w.index[w > 0]] == ["2020-05-11", "2020-05-12", "2020-05-13", "2020-05-14", "2020-05-15", "2020-06-15", "2020-06-16", "2020-06-17", "2020-06-18", "2020-06-19"]
+    assert expiry.week(pd.bdate_range("2020-05-18", "2020-05-22"), 1)["spy"].all()
+
+
+def test_dips_are_bought_the_next_morning_and_at_most_three():
+    days = pd.bdate_range("2019-01-01", periods=300)
+    c = pd.DataFrame({f"F{k}": 100 * 1.001 ** np.arange(300) for k in range(5)}, days)
+    c.iloc[250:252] *= .95
+    W = dips.book(c)
+    assert W.iloc[250].sum() == 0 and list(W.iloc[251].to_numpy() > 0) == [True, True, True, False, False] and W.iloc[252].sum() > 0 and W.iloc[253:].to_numpy().sum() == 0
+
+
+def test_share_counts_and_dividend_guesses():
+    at = pd.Timestamp
+    row = {"form": "8-K", "quarters": 1, "eps_quality": "ok", "cik": "1", "symbol": "A"}
+    d = pd.DataFrame([{**row, "announced_at": at("2019-05-01"), "first_tradeable_session": "2019-05-01", "period_end": "2019-03-31", "eps_diluted": 1.0, "net_income": 100.0},
+                      {**row, "announced_at": at("2020-05-01"), "first_tradeable_session": "2020-05-01", "period_end": "2020-03-31", "eps_diluted": 1.0, "net_income": 90.0},
+                      {**row, "announced_at": at("2020-08-01"), "first_tradeable_session": "2020-08-01", "period_end": "2020-06-30", "eps_diluted": 1.0, "net_income": 90.0}])
+    m = buybacks.counts(d)
+    assert len(m) == 1 and np.isclose(m.change[0], -.1) and [len(v) for v in buybacks.signals(m).values()] == [0, 0, 1]
+    days = pd.bdate_range("2019-01-01", "2020-12-31")
+    plain = pd.DataFrame({"A": 100.0, "B": 100.0}, days)
+    plain.loc["2019-06-05":, "A"] = 99
+    full = plain.assign(A=99.0)
+    ex = dividends.paid(full, plain)
+    assert ex.to_dict("records") == [{"symbol": "A", "ex": at("2019-06-05")}]
+    s = dividends.signals(ex, days)
+    k = days.get_loc(at("2020-06-03"))                                                           # the same weekday a year on
+    t = days.get_loc(s["Before the date"].filed[0])
+    assert t + 2 + dividends.HOLD == k and days.get_loc(s["After the date"].filed[0]) + 2 == k

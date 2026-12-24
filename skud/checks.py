@@ -45,10 +45,15 @@ def _versus_random(x, held, turn, R, seed, groups):
     return z, tail(z), base
 
 
-def beats_spy(x, spy):
+def beats_spy(x, spy, cash=None):
     """Two ways to be worth having. Alone: more money than SPY, and more for its risk. Or as a partner: half in each gives at least a tenth
-    more return for the risk and a smaller worst drop. Plain cash passes neither, however calm it is."""
+    more return for the risk and a smaller worst drop. Plain cash passes neither, however calm it is.
+    cash: daily interest on short government bills. x should already hold the interest on its idle money. Return for risk then counts only what
+    comes on top of the bills, for SPY as well, so nobody is praised for collecting interest."""
     a, b, mix = E.stats(x), E.stats(spy), E.stats((x + spy) / 2)
+    if cash is not None:
+        for s, y in ((a, x), (b, spy), (mix, (x + spy) / 2)):
+            s["sharpe"] = float(E.sharpe(y - cash))
     alone = a["yearly"] > b["yearly"] and a["sharpe"] >= 1.05 * b["sharpe"]          # borrowing to buy more SPY is not skill
     partner = b["sharpe"] > 0 and mix["sharpe"] >= 1.1 * b["sharpe"] and mix["worst_drop"] > b["worst_drop"]
     return bool(alone or partner), {"got": a["yearly"], "need": b["yearly"], "how": "alone" if alone else "partner" if partner else None,

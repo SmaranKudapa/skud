@@ -29,7 +29,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from skud import checks, engine as E
+from skud import bills, checks, engine as E
 from skud.alpaca import bars, fetch, keys, sign_in
 from skud.store import ROOT, now
 
@@ -135,12 +135,14 @@ def portfolio(done, days, cost=COST):
     return np.divide(lead, n, out=np.zeros_like(lead), where=n > 0), own / np.maximum(n, MOST), n
 
 
-def judge(done, days, spy, cost=COST):
+def judge(done, days, spy, cost=COST, cash=None):
     lead, own, n = portfolio(done, days, cost)
+    idle = None if cash is None else bills.daily(cash, days)
+    own = own if idle is None else own + idle * np.maximum(1 - n / MOST, 0)
     on = n > 0
     z = float(lead[on].mean() / lead[on].std() * on.sum() ** 0.5) if on.sum() > 20 and lead[on].std() > 0 else 0.0
     two = E.stats(portfolio(done, days, 2 * cost)[1])["yearly"]
-    ok, said = checks.beats_spy(own, spy)
+    ok, said = checks.beats_spy(own, spy, idle)
     parts = [float(q.mean()) for q in np.array_split(lead[on], 4)] if on.sum() > 4 else [0.0] * 4
     c = [{"check": "costs", "ok": bool(two > 0), "got": two}, {"check": "luck", "ok": bool(checks.tail(z) <= 0.01), "got": checks.tail(z), "z": z},
          {"check": "spy", "ok": ok, **said}, {"check": "eras", "ok": sum(q > 0 for q in parts) >= 3, "got": sum(q > 0 for q in parts)}]
@@ -153,9 +155,9 @@ def per_trade(done):
     return {"n": len(x), "ahead": float(x.mean()) if len(x) else 0.0, "margin": float(2 * x.std() / max(len(x), 1) ** 0.5), "won": float((x > 0).mean()) if len(x) else 0.0}
 
 
-def experiment(years, spy, opened=None, levels=(1, 2, NEED), main=NEED, hold=HOLD, liquid=LIQUID, cost=COST):
+def experiment(years, spy, opened=None, levels=(1, 2, NEED), main=NEED, hold=HOLD, liquid=LIQUID, cost=COST, cash=None, late=0.05):
     """years: {year: ({level: events}, close, dollars, maybe names to shun as lookalikes)}. spy: daily returns as a Series. Sealed years are only touched on a pass. Only the
-    main level is tested; the others are there to look at."""
+    main level is tested; the others are there to look at. cash: rates from skud.bills, paid on idle money. late: how small p must be in the hidden years."""
     def run(need, keep):
         done, tally = [], {}
         for y, (ev, close, dollars, *shun) in years.items():
@@ -164,7 +166,7 @@ def experiment(years, spy, opened=None, levels=(1, 2, NEED), main=NEED, hold=HOL
                 done += d
                 tally = {k: tally.get(k, 0) + v for k, v in t.items()}
         return done, tally
-    early, late = lambda y: y < SEALED.year, lambda y: y >= SEALED.year
+    early, hidden = lambda y: y < SEALED.year, lambda y: y >= SEALED.year
     # A trade opened late in 2022 would run into the hidden years, so it is cut off there.
     trim = lambda done: [(d[d < SEALED], m[d < SEALED], l[d < SEALED]) for d, m, l in done if (d < SEALED).any()]
     said = {}
@@ -173,15 +175,15 @@ def experiment(years, spy, opened=None, levels=(1, 2, NEED), main=NEED, hold=HOL
         said[need] = {**per_trade(trim(done)), **tally}
     done = trim(run(main, early)[0])
     days = spy.index[(spy.index >= f"{min(years)}-01-01") & (spy.index < SEALED)]
-    res, own = judge(done, days, spy[days].to_numpy(), cost)
+    res, own = judge(done, days, spy[days].to_numpy(), cost, cash)
     pts = np.linspace(0, len(days) - 1, 90).astype(int)
     res |= {"levels": said, "from": str(days[0].date()), "line": [round(float(v), 4) for v in np.cumprod(1 + own)[pts]],
             "spy_line": [round(float(v), 4) for v in np.cumprod(1 + spy[days].to_numpy())[pts]], "sealed": opened}
     if all(k["ok"] for k in res["checks"]) and opened is None:
-        done, tally = run(main, late)
+        done, tally = run(main, hidden)
         days = spy.index[spy.index >= SEALED]
-        r, _ = judge(done, days, spy[days].to_numpy(), cost)
-        res["sealed"] = {**r, **tally, "ok": bool(r["checks"][1]["got"] <= 0.05 and r["checks"][2]["ok"]), "at": now()}
+        r, _ = judge(done, days, spy[days].to_numpy(), cost, cash)
+        res["sealed"] = {**r, **tally, "ok": bool(r["checks"][1]["got"] <= late and r["checks"][2]["ok"]), "at": now()}
     return res
 
 

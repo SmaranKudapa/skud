@@ -6,7 +6,7 @@ For things that come and go, all of them are moved together by the same random s
 import numpy as np
 import pandas as pd
 
-from skud import checks, engine as E
+from skud import bills, checks, engine as E
 
 COST, SEALED, TRIES = 0.001, pd.Timestamp("2023-01-01"), 20000
 
@@ -34,8 +34,9 @@ def luck(pos, x, reach=None, seed=0):
     return float((1 + (fake >= gain - 1e-12).sum()) / (1 + len(fake)))
 
 
-def judge(pos, close, spy, start, reach=None, opened=None):
-    """pos: 1 on the days whose return is earned. close: the funds' prices. spy: closes."""
+def judge(pos, close, spy, start, reach=None, opened=None, cost=COST, cash=None, late=.05):
+    """pos: 1 on the days whose return is earned. close: the funds' prices. spy: closes. cash: rates from skud.bills, paid on idle money.
+    late: how small p must be in the hidden years."""
     days = close.dropna().index.intersection(spy.index)
     days = days[days >= start]
     r, s, p = close.loc[days].pct_change().fillna(0), spy[days].pct_change().fillna(0), pos.reindex(days).fillna(0)
@@ -43,15 +44,17 @@ def judge(pos, close, spy, start, reach=None, opened=None):
     def test(keep, limit):
         a, b, m = p[keep].to_numpy(float), r[keep].to_numpy(), s[keep].to_numpy()
         x = b - b.mean(0)
-        gain, fee = (a * x).sum(1), np.abs(np.diff(a, axis=0, prepend=0)).sum(1) * COST
+        gain, fee = (a * x).sum(1), np.abs(np.diff(a, axis=0, prepend=0)).sum(1) * cost
+        idle = None if cash is None else bills.daily(cash, days[keep])
         own, q = (a * b).sum(1) - fee, luck(a, x, reach)
-        ok, said = checks.beats_spy(own, m)
+        own = own if idle is None else own + idle * np.maximum(1 - a.sum(1), 0)
+        ok, said = checks.beats_spy(own, m, idle)
         two, good = E.stats(own - fee)["yearly"], int(sum(k.mean() > 0 for k in np.array_split(gain, 4)))
         return {"checks": [{"check": "costs", "ok": bool(two > 0), "got": two}, {"check": "luck", "ok": bool(q <= limit), "got": q}, {"check": "spy", "ok": ok, **said},
                            {"check": "eras", "ok": good >= 3, "got": good}], "stats": E.stats(own), "spy": E.stats(m), "held": float(a.sum(1).mean())}
     res = {**test(days < SEALED, .01), "sealed": opened, "from": str(days[0].date())}
     if all(c["ok"] for c in res["checks"]) and opened is None:
-        t = test(days >= SEALED, .05)
+        t = test(days >= SEALED, late)
         res["sealed"] = {**t, "ok": bool(t["checks"][1]["ok"] and t["checks"][2]["ok"])}
     return res
 
