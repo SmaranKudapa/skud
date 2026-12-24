@@ -669,8 +669,13 @@ def test_bets_need_somebody_to_have_paid_that_price(tmp_path, monkeypatch):
     d = bets.fill(c, w.assign(at=w["at"] + pd.Timedelta(hours=4)))
     assert len(d) == 0                                                                         # next trades come too late
     assert len(bets.fill(c, w.assign(limit=.0))) == 0
-    look = bets.daily_look(c)
-    assert len(look) == 0 or (look["at"].dt.hour == 17).all()
+    day = lambda x: pd.Timestamp(x, tz="UTC")
+    rows = [("A", day("2022-03-01 16:00"), "yes", 30, 30, 50), ("A", day("2022-03-01 18:00"), "yes", 99, 99, 50), ("A", day("2022-03-02 15:00"), "no", 60, 60, 50), ("A", day("2022-03-02 17:00"), "yes", 98, 98, 50)]
+    pd.DataFrame(rows, columns=["ticker", "hour", "side", "first", "last", "n"]).to_parquet(tmp_path / "h.parquet")
+    pd.DataFrame([("A", "A", "Q", "x", "yes", day("2022-02-28"), day("2022-03-05"), 100)], columns=["ticker", "event_ticker", "series", "yes_sub_title", "result", "open_time", "close_time", "volume"]).to_parquet(tmp_path / "m.parquet")
+    look = bets.daily_look(c).set_index("at")
+    assert look.seen[day("2022-03-02 17:00")] == .6 and look.before[day("2022-03-02 17:00")] == .3      # now, and 24 hours earlier. Nothing from later
+    assert bets.last_price(c, pd.DataFrame({"ticker": ["A"], "at": [day("2022-03-02 16:30")]})).seen[0] == .6
 
 
 def test_luck_check_for_bets_is_fair():

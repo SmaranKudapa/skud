@@ -79,8 +79,8 @@ def fee(p):
 def last_price(c, wants, hours=48):
     """The last price before each decision, of either side. wants: ticker, at."""
     c.register("w", wants[["ticker", "at"]].drop_duplicates())
-    return c.execute(f"""SELECT w.ticker, w.at, arg_max(last, (hour, n)) / 100.0 AS seen FROM w JOIN '{HOURS}' h ON h.ticker = w.ticker AND h.hour < date_trunc('hour', w.at)
-                         AND h.hour >= w.at - INTERVAL {hours} HOUR GROUP BY ALL""").df()
+    return c.execute(f"""SELECT w.ticker, w."at", arg_max(last, (hour, n)) / 100.0 AS seen FROM w JOIN '{HOURS}' h ON h.ticker = w.ticker AND h.hour < date_trunc('hour', w."at")
+                         AND h.hour >= w."at" - INTERVAL {hours} HOUR GROUP BY ALL""").df()
 
 
 def fill(c, wants, window=WINDOW):
@@ -88,7 +88,7 @@ def fill(c, wants, window=WINDOW):
     w = wants.reset_index(drop=True).reset_index(names="id")
     c.register("w", w[["id", "ticker", "side", "at", "limit"]])
     got = c.execute(f"""SELECT id, arg_min(price, hour) AS paid, min(hour) AS bought FROM (SELECT w.id, h.hour, (CASE WHEN w.side = 'yes' THEN h.first ELSE 100 - h.first END) / 100.0 AS price, w."limit"
-                        FROM w JOIN '{HOURS}' h ON h.ticker = w.ticker AND h.side = w.side AND h.hour >= w.at AND h.hour < w.at + INTERVAL {window} HOUR AND h.n >= 10)
+                        FROM w JOIN '{HOURS}' h ON h.ticker = w.ticker AND h.side = w.side AND h.hour >= w."at" AND h.hour < w."at" + INTERVAL {window} HOUR AND h.n >= 10)
                         WHERE price <= "limit" + 1e-9 GROUP BY id""").df()
     m = c.execute(f"SELECT ticker, result, close_time AS closed FROM '{MARKETS}' WHERE ticker IN (SELECT ticker FROM w)").df()
     d = w.merge(got, on="id").merge(m, on="ticker")
@@ -157,9 +157,9 @@ def run(id, name, d, groups, note="Average gain on a question that pays $1, afte
 def daily_look(c, where="true"):
     """Every open market at 17:00 UTC each day it traded in the three hours before: ticker, event, at, price now and a day earlier."""
     return c.execute(f"""WITH q AS (SELECT ticker, hour, arg_max(last, n) / 100.0 AS p FROM '{HOURS}' GROUP BY ALL),
-        a AS (SELECT ticker, date_trunc('day', hour) + INTERVAL 17 HOUR AS at, arg_max(p, hour) AS seen FROM q WHERE hour(hour) BETWEEN 14 AND 16 GROUP BY ALL),
-        b AS (SELECT ticker, date_trunc('day', hour + INTERVAL 7 HOUR) + INTERVAL 41 HOUR AS at, arg_max(p, hour) AS before FROM q GROUP BY ALL)
-        SELECT a.ticker, m.event_ticker AS event, a.at, a.seen, b.before FROM a LEFT JOIN b USING (ticker, at) JOIN '{MARKETS}' m USING (ticker) WHERE a.at < m.close_time AND {where}""").df()
+        a AS (SELECT ticker, date_trunc('day', hour) + INTERVAL 17 HOUR AS "at", arg_max(p, hour) AS seen FROM q WHERE hour(hour) BETWEEN 14 AND 16 GROUP BY ALL),
+        b AS (SELECT ticker, date_trunc('day', hour + INTERVAL 7 HOUR) + INTERVAL 41 HOUR AS "at", arg_max(p, hour) AS before FROM q GROUP BY ALL)
+        SELECT a.ticker, m.event_ticker AS event, a."at", a.seen, b.before FROM a LEFT JOIN b USING (ticker, "at") JOIN '{MARKETS}' m USING (ticker) WHERE a."at" < m.close_time AND {where}""").df()
 
 
 def past_errors(errors, at, days, least):

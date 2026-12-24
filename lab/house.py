@@ -24,7 +24,7 @@ def main():
     d = B.daily_look(c, "a.seen BETWEEN .03 AND .10").sort_values(["at", "seen"]).drop_duplicates("event").reset_index(drop=True)
     d["id"], d["ask"] = d.index, d.seen + .01
     c.register("offers", d[["id", "ticker", "at", "ask"]])
-    hit = c.execute(f"""SELECT id, min(hour) AS bought FROM offers o JOIN '{B.HOURS}' h ON h.ticker = o.ticker AND h.side = 'yes' AND h.hour >= o.at AND h.hour < o.at + INTERVAL 24 HOUR
+    hit = c.execute(f"""SELECT id, min(hour) AS bought FROM offers o JOIN '{B.HOURS}' h ON h.ticker = o.ticker AND h.side = 'yes' AND h.hour >= o."at" AND h.hour < o."at" + INTERVAL 24 HOUR
                         AND greatest(h.first, h.last) / 100.0 > o.ask + 1e-9 GROUP BY id""").df()
     m = c.execute(f"SELECT ticker, result, close_time AS closed FROM '{B.MARKETS}'").df()
     got = d.merge(hit, on="id").merge(m, on="ticker")
