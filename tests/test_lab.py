@@ -9,8 +9,8 @@ import pandas as pd
 import pytest
 
 from lab import (attention as AT, auctions, bettors, breakout, buybacks, clock, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, insiders as L, minutes, monthend, moon,
-                 opening, spinoffs, storms, surprise, teams, timing as T, watch, wording)
-from skud import bills, checks, market, strategy, team
+                 opening, spinoffs, storms, surprise, teams, timing as T, watch, wording, worldquant as Q)
+from skud import big, bills, checks, market, strategy, team
 from skud import due
 
 
@@ -500,3 +500,66 @@ def test_teams_are_cut_and_five_of_them_share_the_money():
     assert np.allclose(W["one"], team.walk(specs, r)[0]) and all(w[:a].sum() == 0 and w.sum(1).max() <= 1 + 1e-9 for w in W.values()) and (W["cut"] <= W["five"] + 1e-12).all()
     res, x = teams.judge(W["five"], r, a)
     assert len(res["checks"]) == 4 and not teams.better(res, res)
+
+
+def made_up_year(seed=0, names=240, first="2018-07-02", last="2020-01-31"):
+    g, days = np.random.default_rng(seed), pd.bdate_range(first, last)
+    r = g.normal(3e-4, .01, (len(days), 1)) + g.normal(0, .02, (len(days), names))
+    c = 50 * np.cumprod(1 + r, 0)
+    o = c / (1 + r) * (1 + g.normal(0, .005, c.shape))
+    h, l = np.maximum(o, c) * (1 + abs(g.normal(0, .005, c.shape))), np.minimum(o, c) * (1 - abs(g.normal(0, .005, c.shape)))
+    v = np.exp(g.normal(14, .4, c.shape))
+    t = {k: pd.DataFrame(x, days) for k, x in zip(("open", "high", "low", "close", "volume", "vwap"), (o, h, l, c, v, (h + l + c) / 3))}
+    return t
+
+
+def test_the_building_blocks_match_pandas():
+    g = np.random.default_rng(1)
+    x, y = g.normal(size=(60, 4)), g.normal(size=(60, 4))
+    x[7, 2] = np.nan
+    X, Y = pd.DataFrame(x), pd.DataFrame(y)
+    same = lambda a, b: np.testing.assert_allclose(a, b, atol=1e-6)
+    same(Q.total(x, 6.7), X.rolling(6).sum())
+    same(Q.spread(x, 6), X.rolling(6).std())
+    same(Q.corr(x, y, 8), X.rolling(8).corr(Y))
+    same(Q.low_(x, 5), X.rolling(5).min())
+    same(Q.place(x, 9), X.rolling(9).rank(pct=True))
+    same(Q.when(x, 5), X.rolling(5).apply(lambda v: np.argmax(v) + 1, raw=True))
+    same(Q.when(x, 5, np.fmin), X.rolling(5).apply(lambda v: np.argmin(v) + 1, raw=True))
+    same(Q.fade(x, 3), X.rolling(3).apply(lambda v: v @ [1, 2, 3] / 6, raw=True))
+
+
+def test_the_formulas_all_run_and_never_see_the_future():
+    t = made_up_year()
+    with np.errstate(all="ignore"):
+        got = {k: a for k, a in Q.formulas(*(t[k].to_numpy() for k in ("open", "high", "low", "close", "volume", "vwap")))}
+    assert sorted(got) == [k for k in range(1, 102) if k != 56]
+    assert {k for k, a in got.items() if np.isfinite(a[-60:]).mean() < .5} == set()
+    s, n = Q.blend(t)
+    cut = {k: v.copy() for k, v in t.items()}
+    for v in cut.values():
+        v.iloc[380:] *= np.random.default_rng(3).uniform(.5, 2, v.iloc[380:].shape)
+    q = Q.blend(cut)[0]
+    assert np.nanmax(abs(s[:380] - q[:380])) < 1e-3 and np.nanmax(abs(s[380:] - q[380:])) > .05
+
+
+def test_trading_the_blend_waits_a_day_and_is_fair():
+    t = made_up_year(2)
+    c = t["close"]
+    g = np.random.default_rng(0)
+    p = []
+    for k in range(12):
+        d = Q.run(t, 2019, g.normal(size=c.shape))
+        p.append(d.lead.mean() / d.lead.std() * len(d) ** .5)
+    assert abs(np.mean(p)) < 1 and .6 < np.std(p) < 1.6
+    R = c.pct_change().to_numpy()
+    seer = lambda ahead: np.roll(R, -ahead, axis=0)
+    assert Q.run(t, 2019, seer(2)).lead.mean() > 2e-3 and abs(Q.run(t, 2019, seer(1)).lead.mean()) < 1e-3 and Q.run(t, 2019, seer(1), delay=1).lead.mean() > 2e-3
+    d = Q.run(t, 2019, g.normal(size=c.shape))
+    assert d["in"].max() <= 1 + 1e-9 and (d.index[d["in"] > 0][0] - pd.Timestamp("2019-01-01")).days <= 5
+
+
+def test_the_list_is_ranked_by_what_was_known():
+    bar = lambda c, v, n=60: [{"t": str(d.date()) + "T05:00:00Z", "c": c, "v": v} for d in pd.bdate_range("2019-10-01", periods=n)]
+    got = {"BUSY": bar(20, 1000), "SMALL": bar(20, 10), "CHEAP": bar(2, 99999), "GONE": bar(20, 5000, 30), "MID": bar(50, 100)}
+    assert big.choose(got) == ["BUSY", "MID", "SMALL"] and big.choose(got, 2) == ["BUSY", "MID"]
