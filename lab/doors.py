@@ -1,27 +1,34 @@
-"""A look before building: would holding SPY and switching to bonds at month-end have paid? 2003 to 2022 only.   python -m lab.doors"""
-import os
+"""Looks inside a data source before anything is built on it.   python -m lab.doors"""
+import json
+import urllib.request
 
-import numpy as np
 import pandas as pd
 
-from skud import engine as E
+from skud.alpaca import bars, fetch, keys, sign_in
 
-from . import clock as C, monthend as M, timing as T
+from . import hub
+
+
+def ask(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=hub.WHO), timeout=60) as f:
+        return f.read().decode()
+
+
+def look(name, get):
+    try:
+        print("LOOK OPEN  ", name, str(get())[:1400].replace("\n", " / "), flush=True)
+    except Exception as e:
+        print("LOOK CLOSED", name, repr(e)[:200], flush=True)
+
 
 if __name__ == "__main__":
-    key = os.environ["TIINGO_KEY"].strip()
-    close = pd.concat({k: T.tiingo(k, key, "2002-06-01") for k in ("spy", "tlt")}, axis=1).dropna()
-    h = M.holding(close)
-    keep = (close.index >= M.START) & (close.index < C.SEALED)
-    r = close.pct_change().fillna(0)[keep]
-    on = h["bonds"]["tlt"][keep].to_numpy()
-    extra = on * (r["tlt"] - r["spy"]).to_numpy()
-    s = C.spells(on[:, None])
-    each = np.array([extra[a:b].sum() for a, b, _ in s])
-    fee = 2 * np.abs(np.diff(on, prepend=0)) * C.COST
-    spy = r["spy"].to_numpy()
-    print("LOOK switches", len(each), "| bonds less SPY per switch", round(each.mean(), 5), "+-", round(2 * each.std() / len(each) ** .5, 5), "| won", round((each > 0).mean(), 2), "| fees per switch", 4 * C.COST)
-    print("LOOK SPY", E.stats(spy))
-    print("LOOK switching, no fees", E.stats(spy + extra))
-    print("LOOK switching, fees", E.stats(spy + extra - fee))
-    print("LOOK by quarter of history", [round(float(q.mean()), 5) for q in np.array_split(each, 4)])
+    look("bills", lambda: (lambda d: (len(d), d[0], d[-1]))(json.loads(ask("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates?fields=record_date,avg_interest_rate_amt&filter=security_desc:eq:Treasury%20Bills&sort=record_date&page[size]=1000"))["data"]))
+    for x in ("VIX", "VIX3M"):
+        look(x, lambda: (lambda t: (len(t), t[:3], t[-2:]))(ask(f"https://cdn.cboe.com/api/global/us_indices/daily_prices/{x}_History.csv").splitlines()))
+    d = hub.calendar("earnings")
+    print("LOOK earnings", {c: str(t)[:12] for c, t in d.dtypes.items()})
+    print("LOOK row", d[d.sue.notna()].sample(1, random_state=3).astype(str).iloc[0].to_dict())
+    host, h = sign_in(*keys())
+    for day in ("2016-03-01", "2025-03-04"):
+        got, pages = bars(fetch, host, h, symbols="SPY,QQQ", timeframe="1Min", start=day, end=day, adjustment="raw")
+        print("LOOK minutes", day, pages, {s: (len(v), v[len(v) // 2]) for s, v in got.items()})
