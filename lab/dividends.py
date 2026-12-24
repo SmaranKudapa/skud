@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 from skud import bills
-from skud.alpaca import bars, keys, sign_in
+from skud.alpaca import bars, fetch, keys, sign_in
 
 from . import hub, insiders as L
 
@@ -54,7 +54,7 @@ def without(year, close, host, headers):
         return pd.read_pickle(f)
     out, names, end = {}, list(close.columns), close.index[-1]
     for i in range(0, len(names), 100):
-        got, _ = bars(L.steady, host, headers, symbols=",".join(names[i:i + 100]), timeframe="1Day", start=str(close.index[0].date()), end=str(end.date()), asof=str(min(pd.Timestamp(year, 12, 31), end).date()), adjustment="split")
+        got, _ = bars(fetch, host, headers, symbols=",".join(names[i:i + 100]), timeframe="1Day", start=str(close.index[0].date()), end=str(end.date()), asof=str(min(pd.Timestamp(year, 12, 31), end).date()), adjustment="split")
         out |= {s: {pd.Timestamp(b["t"][:10]): b["c"] for b in v} for s, v in got.items()}
     d = pd.DataFrame(out).reindex(index=close.index, columns=close.columns)
     d.to_pickle(f)

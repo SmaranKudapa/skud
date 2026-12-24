@@ -8,9 +8,9 @@ import numpy as np
 import pandas as pd
 
 from skud import checks, engine as E
-from skud.alpaca import bars, keys, sign_in
+from skud.alpaca import bars, fetch, keys, sign_in
 
-from .insiders import CACHE, steady
+from .insiders import CACHE
 
 COST, SEALED, TRIES, LATE = 0.0001, pd.Timestamp("2023-01-01"), 20000, .01
 
@@ -28,7 +28,7 @@ def load(symbols, last):
             end = min(month.end_time, last - pd.Timedelta(days=1))
             if end < month.start_time:
                 continue
-            raw, _ = bars(steady, *host, symbols=",".join(symbols), timeframe="1Min", start=str(month.start_time.date()), end=str(end.date()), adjustment="split")
+            raw, _ = bars(fetch, *host, symbols=",".join(symbols), timeframe="1Min", start=str(month.start_time.date()), end=str(end.date()), adjustment="split")
             got = {}
             for s, v in raw.items():
                 d = pd.DataFrame(v)[["t", "o", "h", "l", "c", "v", "vw"]]

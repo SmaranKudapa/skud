@@ -1,3 +1,4 @@
+import io
 import json
 import urllib.error
 from datetime import datetime, timezone
@@ -534,3 +535,24 @@ def test_bill_rates_fall_back_to_the_saved_ones(tmp_path, monkeypatch):
         raise OSError
     monkeypatch.setattr(bills, "rates", down)
     assert bills.latest(keep) == {"2020-01-31": 1.0}
+
+
+def test_skud_waits_when_told_to_slow_down(monkeypatch):
+    asked, slept = [], []
+
+    def busy(request, timeout):
+        asked.append(1)
+        if len(asked) < 3:
+            raise urllib.error.HTTPError("x", 429, "slow down", {}, None)
+        return io.BytesIO(b'{"ok": 1}')
+    monkeypatch.setattr(alpaca.urllib.request, "urlopen", busy)
+    assert alpaca.fetch("https://x", {}, wait=slept.append) == {"ok": 1} and slept == [4, 8]
+
+    def no(request, timeout):
+        asked.append(1)
+        raise urllib.error.HTTPError("x", 403, "no", {}, None)
+    monkeypatch.setattr(alpaca.urllib.request, "urlopen", no)
+    asked.clear()
+    with pytest.raises(urllib.error.HTTPError):
+        alpaca.fetch("https://x", {}, wait=slept.append)
+    assert len(asked) == 1

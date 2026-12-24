@@ -3,15 +3,23 @@ Reads data only: nothing here can place an order."""
 import base64
 import json
 import os
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
 
-def fetch(url, headers, form=None):
+def fetch(url, headers, form=None, tries=8, wait=time.sleep):
+    """Waits and asks again when Alpaca is busy or says to slow down. Any other refusal comes back at once."""
     data = urllib.parse.urlencode(form).encode() if form else None
-    with urllib.request.urlopen(urllib.request.Request(url, data, {"User-Agent": "skud/1.0", "Accept": "application/json", **headers}), timeout=60) as f:
-        return json.load(f)
+    for k in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, data, {"User-Agent": "skud/1.0", "Accept": "application/json", **headers}), timeout=60) as f:
+                return json.load(f)
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if getattr(e, "code", 429) not in (429, 500, 502, 503, 504) or k == tries - 1:
+                raise
+            wait(4 * (k + 1))
 
 
 class KeysRejected(Exception):
