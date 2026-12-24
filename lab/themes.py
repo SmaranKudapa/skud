@@ -152,7 +152,7 @@ def main():
             for box, pick in ((best, top(0, True)), (price, top(1, True)), (worst, top(0, False))):
                 if pick:
                     box.append(held(t, pick, y, end if end == SEALED else None))
-        join = [Q.join(b) for b in (best, price, worst)]
+        join = [(lambda d: d[d.index >= d.index[d["in"] > 0][0]])(Q.join(b)) for b in (best, price, worst)]
         res, x, s = Q.judge(join[0], spy, rates, p)
         return res, x, s, join, pd.concat(cover, axis=1).mean(axis=1)
 

@@ -1,7 +1,7 @@
 name: lab
 on:
   workflow_dispatch:
-    inputs: {what: {default: insiders, type: choice, options: [insiders, attention, gas, crops, surprise, bettors, wording, december, dropped, spinoffs, auctions, monthend, storms, moon, fear, congress, breakout, opening, double, curve, expiry, dips, buybacks, dividends, teams, worldquant, themes, bets, doors]}}
+    inputs: {what: {default: insiders, type: choice, options: [insiders, attention, gas, crops, surprise, bettors, wording, december, dropped, spinoffs, auctions, monthend, storms, moon, fear, congress, breakout, opening, double, curve, expiry, dips, buybacks, dividends, teams, worldquant, themes, bets, sure, house, jumps, heat, rain, airports, inflation, doors]}}
 permissions: {contents: write}
 concurrency: {group: 'lab-${{ inputs.what }}'}
 jobs:
@@ -31,8 +31,8 @@ jobs:
         if: contains('worldquant themes', inputs.what)
         with: {path: cache-big, key: "list-${{ github.run_id }}", restore-keys: list-}
       - uses: actions/cache/restore@v4
-        if: startsWith(inputs.what, 'bets')
-        with: {path: cache-lab, key: "lab-bets-shared", restore-keys: lab-bets-}
+        if: contains('bets sure house jumps heat rain airports inflation', inputs.what)
+        with: {path: cache-lab, key: "lab-bets-any", restore-keys: lab-bets-}
       - {name: Experiment, run: 'python -m lab.${{ inputs.what }} && (test ${{ inputs.what }} = doors || test ${{ inputs.what }} = bets || lab/save.sh ${{ inputs.what }})'}
       - uses: actions/cache/save@v4
         if: always()

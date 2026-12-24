@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lab import (attention as AT, auctions, bettors, breakout, buybacks, clock, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, insiders as L, minutes, monthend, moon,
+from lab import (airports, attention as AT, auctions, bets, bettors, breakout, buybacks, clock, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, minutes, monthend, moon, rain,
                  opening, spinoffs, storms, surprise, teams, themes, timing as T, watch, wording, worldquant as Q)
 from skud import big, bills, checks, market, strategy, team
 from skud import due
@@ -616,3 +616,103 @@ def test_themes_trading_is_fair_and_finds_a_planted_edge():
 
 def v0(s):
     return list(s.values())[5][0]
+
+
+# ---------- prediction markets
+
+def crowd(tmp_path, monkeypatch, seed=0, wrong=0.0, events=600):
+    """Made-up yes-or-no questions, three answers each. Prices are the true chance, or off by `wrong` in a way our data can see."""
+    g, m, h, table = np.random.default_rng(seed), [], [], []
+    for e in range(events):
+        day = pd.Timestamp("2022-01-03", tz="UTC") + pd.Timedelta(days=e // 2)
+        p = g.dirichlet([2, 2, 2])
+        win = g.choice(3, p=p)
+        for k in range(3):
+            t, seen = f"Q-{e}-{k}", int(np.clip(round(100 * (p[k] + g.choice([-wrong, wrong]))), 1, 99))
+            m.append((t, f"Q-{e}", "Q", "x", "yes" if k == win else "no", day, day + pd.Timedelta(hours=30), 100))
+            table.append({"ticker": t, "event": f"Q-{e}", "at": day + pd.Timedelta(hours=10), "chance": p[k]})
+            for hour in (8, 9, 11, 13, 25):
+                late = hour == 25                                                               # near the end the price gives the answer away
+                h += [(t, day + pd.Timedelta(hours=hour), s, (99 if k == win else 1) if late else seen, (99 if k == win else 1) if late else seen, 50) for s in ("yes", "no")]
+    M, H = tmp_path / "m.parquet", tmp_path / "h.parquet"
+    pd.DataFrame(m, columns=["ticker", "event_ticker", "series", "yes_sub_title", "result", "open_time", "close_time", "volume"]).to_parquet(M)
+    pd.DataFrame(h, columns=["ticker", "hour", "side", "first", "last", "n"]).to_parquet(H)
+    monkeypatch.setattr(bets, "MARKETS", M)
+    monkeypatch.setattr(bets, "HOURS", H)
+    import duckdb
+    c = duckdb.connect()
+    c.execute("SET TimeZone='UTC'")
+    return c, pd.DataFrame(table)
+
+
+FLAT = [["2020-01-01", 0.02]]
+
+
+def test_a_fair_crowd_cannot_be_beaten_and_a_wrong_one_can(tmp_path, monkeypatch):
+    monkeypatch.setattr(bills, "daily", lambda rates, days: np.full(len(days), .02 / 252))
+    c, t = crowd(tmp_path, monkeypatch)
+    assert len(bets.choose(c, t)) == 0
+    g = np.random.default_rng(1)
+    noise = bets.fill(c, bets.choose(c, t.assign(chance=np.clip(t.chance + g.normal(0, .15, len(t)), .01, .99))))
+    r = bets.judge(noise, FLAT)
+    assert len(noise) > 150 and noise.event.is_unique and not r["checks"][1]["ok"] and r["ahead"] < .02
+    c, t = crowd(tmp_path, monkeypatch, 2, .15)
+    d = bets.fill(c, bets.choose(c, t))
+    r = bets.judge(d, FLAT)
+    assert all(k["ok"] for k in r["checks"]) and .06 < r["ahead"] < .2 and (d.bought >= d["at"]).all() and (d.paid <= d.limit + 1e-9).all()
+    assert (d.bought.dt.hour == 11).all()                                                       # the first trade after deciding, never the giveaway at the end
+
+
+def test_bets_need_somebody_to_have_paid_that_price(tmp_path, monkeypatch):
+    c, t = crowd(tmp_path, monkeypatch, 3, .15, 60)
+    w = t.assign(side="yes", limit=1.0)
+    d = bets.fill(c, w.assign(at=w["at"] + pd.Timedelta(hours=4)))
+    assert len(d) == 0                                                                         # next trades come too late
+    assert len(bets.fill(c, w.assign(limit=.0))) == 0
+    look = bets.daily_look(c)
+    assert len(look) == 0 or (look["at"].dt.hour == 17).all()
+
+
+def test_luck_check_for_bets_is_fair():
+    g, p = np.random.default_rng(0), []
+    for s in range(60):
+        n, paid = 300, g.uniform(.05, .95, 300)
+        at = pd.date_range("2022-01-01", periods=n, freq="D", tz="UTC")
+        d = pd.DataFrame({"at": at, "bought": at, "closed": at + pd.Timedelta(days=1), "paid": paid, "won": (g.random(n) < paid).astype(float)})
+        monkey = bets.judge(d, bills_flat(), s, cost=lambda q: q * 0)
+        p.append(monkey["checks"][1]["got"])
+    assert .4 < np.mean(p) < .65 and np.mean(np.array(p) < .05) < .12
+
+
+def bills_flat():
+    return {"2020-01-31": 2.0}
+
+
+def test_weather_questions_are_read_right():
+    assert heat.span("85° to 86°") == (85, 86) and heat.span("84° or below") == (-np.inf, 84) and heat.span("67.0° or higher") == (67, np.inf)
+    assert heat.when("KXHIGHNY-25AUG05-B85.5") == pd.Timestamp("2025-08-05")
+    e = np.random.default_rng(0).normal(0, 2, 365)
+    parts = [heat.chance(80, e, lo, hi) for lo, hi in ((-np.inf, 76), (77, 78), (79, 80), (81, 82), (83, np.inf))]
+    assert abs(sum(parts) - 1) < 1e-6 and max(parts) == parts[2]
+    d = pd.DataFrame({"runtime": pd.to_datetime(["2021-08-09 19:00"] * 3, utc=True), "ftime": pd.to_datetime(["2021-08-10 12:00", "2021-08-11 00:00", "2021-08-12 00:00"], utc=True), "txn": [72, 85, 91], "p12": [31, 37, 25]})
+    assert heat.highs(d).to_dict() == {pd.Timestamp("2021-08-10"): 85}
+    d = pd.DataFrame({"runtime": pd.to_datetime(["2021-08-09 19:00"] * 2, utc=True), "ftime": pd.to_datetime(["2021-08-11 00:00", "2021-08-11 12:00"], utc=True), "p12": [50.0, 20.0]})
+    assert np.isclose(rain.wet(d)[pd.Timestamp("2021-08-10")], 60)
+
+
+def test_airport_week_is_guessed_from_known_days_only():
+    days = pd.date_range("2022-01-01", "2024-12-31")
+    s = pd.Series(2e6 + 1e5 * days.dayofweek + np.where(days >= "2023-06-01", 1e5, 0), days)
+    sunday = pd.Timestamp("2024-08-18")
+    a = airports.guess(s, sunday)
+    t = s.copy()
+    t[t.index >= "2024-08-15"] = 9e9
+    assert np.isclose(a, airports.guess(t, sunday)) and abs(a / s["2024-08-12":"2024-08-18"].mean() - 1) < .01
+    assert airports.read('<td class="x">12/22/2026</td><td class="x">2,767,735</td>').to_dict() == {pd.Timestamp("2026-12-22"): 2767735}
+
+
+def test_inflation_page_is_read_right():
+    page = '[{"chart":{"subcaption":"2023-12"},"dataset":[{"seriesname":"CPI Inflation","data":[{"value":"0.2","tooltext":"CPI{br}12/29{br}"},{"value":"0.31","tooltext":"CPI{br}01/10{br}"},{"value":"","tooltext":"CPI{br}01/11{br}"}]},{"seriesname":"Actual CPI Inflation","data":[{"value":"0.30","tooltext":"a{br}01/11{br}"}]}]}]'
+    n = inflation.nowcasts(page)["CPI Inflation", pd.Timestamp("2023-12-01")]
+    assert list(n[0].index) == [pd.Timestamp("2023-12-29"), pd.Timestamp("2024-01-10")] and n[1] == .3
+    assert inflation.month_of("KXCPI-24DEC-T0.2") == pd.Timestamp("2024-12-01")
