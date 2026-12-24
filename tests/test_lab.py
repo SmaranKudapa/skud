@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
  
-from lab import (airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, later, live, minutes, monthend, moon, mortgages, polls, pump, quakes, screened, ships, wet_month, words, rain,
+from lab import (airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, later, live, minutes, monthend, moon, mortgages, patient, polls, pump, quakes, screened, ships, wet_month, words, rain,
                  opening, spinoffs, storms, surprise, teams, themes, timing as T, watch, wording, worldquant as Q)
 from skud import big, bills, checks, market, strategy, team
 from skud import due
@@ -863,3 +863,9 @@ def test_month_of_rain_knows_two_weeks_and_the_usual():
     m = pd.Timestamp("2026-10-01"); t = wet_month.totals(r, m); w = r.copy(); w[w.index >= "2026-10-15"] = 9
     assert len(t) == 75 and np.allclose(t, wet_month.totals(w, m)) and t.min() >= r["2026-10-01":"2026-10-14"].sum() - 1e-9
     assert wet_month.chance(t, 0) > .99 and wet_month.chance(t, 20) < .01 and wet_month.month_of("KXRAINAUSM-26OCT-7") == m and pd.isna(wet_month.month_of("KXRAINNAPAM-01OCT26-31OCT26-T6"))
+
+
+def test_one_patient_offer_per_question():
+    at = pd.Timestamp("2025-01-01 17:00", tz="UTC")
+    d = patient.offers(pd.DataFrame({"ticker": ["a", "b", "c"], "event": "E", "at": [at, at, at + pd.Timedelta(days=1)], "seen": [.22, .33, .35]}))
+    assert list(d.ticker) == ["b"]
