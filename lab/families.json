@@ -5,8 +5,8 @@
   "Facts from outside the market": ["crops", "gas", "storms", "moon", "clouds"],
   "What people pay attention to": ["attention", "fear"],
   "Company news": ["surprise", "wording"],
-  "Price patterns": ["breakout", "opening", "dips", "double", "curve", "crashday"],
-  "Many weak signs together": ["worldquant", "themes", "teams", "lastmonth"],
+  "Price patterns": ["breakout", "opening", "inplay", "dips", "double", "curve", "crashday"],
+  "Many weak signs together": ["worldquant", "themes", "teams", "lastmonth", "survivors"],
   "Who trades when": ["tugofwar", "leaders"]
  },
  "bets": {

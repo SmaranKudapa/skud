@@ -2,7 +2,8 @@
 
 Why     The best result reported for a program betting on Kalshi (arXiv 2607.06166, 2026) came from writing its own chance down first and only then looking at the price. Six other AI models, trading freely, lost 16 to 31% (arXiv 2604.07355).
         People who live from this say the same: read the rules, work out the chance, and only then see what the crowd says. So the forecaster never sees a price. It is told only that the crowd isn't sure.
-Which   Six a day, drawn by lot, from subjects where reading helps: politics, economics, entertainment, companies, science, health, transport, the world. No sports, weather, prices of stocks or coins, or what somebody will say.
+Which   Twelve a day, drawn by lot. Up to eight of them are about economics, companies, transport and science, because Predict Bench (Time Seventeen, 2026) finds machines good at numbers that somebody publishes, and the crowd far ahead on
+        wars and policy. The rest come from politics, entertainment, health and the world. No sports, weather, prices of stocks or coins, or what somebody will say.
         Ending in 2 to 30 days, asked at a price from 10 to 90 cents with at most 10 cents between buyer and seller, and one per kind of question.
 Then    club.py bets on paper against the crowd, and keeps score of who was closer, the forecaster or the price.
 
@@ -18,7 +19,7 @@ from skud.store import ROOT
 
 ASK, SAID = ROOT / "site" / "ask.json", ROOT / "data" / "forecasts.json"
 SUBJECTS = {"Politics", "Economics", "Entertainment", "Companies", "Science and Technology", "Health", "Transportation", "World", "AI", "Business", "Social"}
-MANY = 6
+NUMBERS, MANY, MOST = {"Economics", "Companies", "Transportation", "Science and Technology"}, 12, 8
 
 
 def fits(m, now):
@@ -35,9 +36,10 @@ def pick(events, old, now):
     lot, kinds, out = random.Random(now.strftime("%Y-%m-%d")), set(), []
     events = sorted((e for e in events if e.get("category") in SUBJECTS and "MENTION" not in e["series_ticker"]), key=lambda e: e["event_ticker"])
     lot.shuffle(events)
+    events.sort(key=lambda e: e["category"] not in NUMBERS)                                     # keeps the order drawn within each half
     for e in events:
         ms = sorted((m for m in e.get("markets", []) if fits(m, now) and m["ticker"] not in old), key=lambda m: m["ticker"])
-        if ms and e["series_ticker"] not in kinds and len(out) < MANY:
+        if ms and e["series_ticker"] not in kinds and len(out) < (MOST if e["category"] in NUMBERS else MANY):
             m = lot.choice(ms)
             kinds.add(e["series_ticker"])
             out.append({"ticker": m["ticker"], "question": e["title"], "answer": m.get("yes_sub_title"), "rules": (m.get("rules_primary") or "")[:1500], "more": (m.get("rules_secondary") or "")[:1500],

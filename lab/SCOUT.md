@@ -1,13 +1,13 @@
 # How new prediction market ideas are found
 
-One round a day. A round with no idea good enough to test is a fine round.
+One round a day, up to four ideas in it. Write them together, test them together, push once. A round with no idea good enough to test is a fine round.
 
 ## 0. Forecasts first, every day
-`site/ask.json` on the `data` branch holds up to six questions, drawn by lot, without prices. Answer them before anything else (`lab/ask.py` says why).
+`site/ask.json` on the `data` branch holds up to twelve questions, drawn by lot, without prices. Answer them before anything else (`lab/ask.py` says why).
 - **Never look at a price first.** Don't open Kalshi, Polymarket, Metaculus or any page of odds, and don't search for them. If a page shows the crowd's number for that question, leave that question out.
 - Read the rules word by word. What exactly must happen, by when, according to whom? The way things are usually done (dates, votes, how a number is rounded) decides more questions than the headline does.
 - Start from how often such a thing happens, then move for what is known today. Say what would have to happen for "yes".
-- At most two searches a question. No answer is better than a guess about something that couldn't be looked up.
+- At most one search a question, two if it is close. No answer is better than a guess about something that couldn't be looked up.
 - `git fetch origin data && git restore --source origin/data -- data/forecasts.json site/ask.json` (the first file may not exist yet), then `python -m lab.ask write < answers.json`, then `pc/put.sh "Forecasts" data/forecasts.json`. This touches neither `main` nor the website. The first answer stands and is never changed.
 
 ## 1. Look at what is known
@@ -29,10 +29,15 @@ What people who win, and the firms, have in common (read on 25 December 2026):
 - **They pay less.** Winners wait with offers far more often than losers do, who pay the gap every time. We can't copy that by posting and walking away (`patient.py`), so our edge has to be bigger than the gap.
 - **They come first or not at all.** Copying winners, and price gaps between Kalshi and Polymarket, are gone within seconds or eaten by fees.
 
+- **Numbers, not news.** Predict Bench (Time Seventeen, 2026; for research, its terms rule out trading with it, so only its published findings are used here) scored machines and markets on the same 5,000 questions. On wars, sanctions and policy the
+  crowd was far ahead of every machine. On published numbers, such as fuel stocks, pump prices and trade, free forecasting models beat simple rules, and more so with the full history than with the last 60 values.
+
 Big, watched questions (index levels, Bitcoin, elections, sports) have professionals in them.
 
 ## 3. Check before writing the test
 - Are there at least 60 past questions with prices? `lab/bets.py` holds the archive up to January 2026, and `lab/later.py` fetches what came after (`young` for questions with no older history). A pass needs 100 bets, so prefer questions asked often.
+- **Could it pass?** Say how many cents a bet the evidence suggests, count the bets, and run `python -m lab.power bets <bets> <price> <cents>`. Under one in three, don't test it: find more cases, or put several questions of one kind together
+  in one test with one set of rules. That counts as one try and has many times the bets.
 - Is the question still asked today? A dead question can't be bet on.
 - Is the data free, allowed for this use, and available **as it stood then**? Revised numbers are a trap.
 - How does the question settle, word by word? Compare our data with past answers and print the agreement. Below 97%, find out why before trusting anything.
@@ -42,7 +47,7 @@ Big, watched questions (index levels, Bitcoin, elections, sports) have professio
 - Everything known only later must be impossible to use. Add a test to `tests/test_lab.py` that changes the future and checks that the past doesn't move.
 - Standard numbers unless there is a reason written down first: 8 cents too cheap after fees, limit leaving 5, one bet per question.
 - Add the idea to its kind in `lab/families.json`. Run the tests. Then commit the file **and** its line in `lab/queue.txt` together. GitHub runs it. Rules never change after a result. A better version of a failed idea is a new idea with a new name, and says so.
-- At most two new ideas a day. Every idea tried raises the luck bar for all later ones (`bets.bar`), so spend them well.
+- at most four new ideas a day. Every idea tried raises the luck bar for all later ones (`bets.bar`), so spend them well.
 
 ## 5. Read the result like a sceptic
 - A pass needs all checks, then the hidden months. Never open the hidden months by hand, never print anything from them.

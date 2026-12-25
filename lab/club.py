@@ -7,7 +7,7 @@ Rain       Kalshi no longer asks about New York alone. It now asks every day abo
            the twenty cities below, each with its own two years of forecasts and reports, with a trace counted as dry. One bet per city and day, 22:00 to midnight UTC.
 Airports   Unchanged. One bet a week, from Thursday 17:00 UTC for a day.
 Mortgages  Unchanged. One bet a week, from Wednesday 21:00 UTC for 16 hours, once Tuesday's yield is out.
-Forecasts  Since 25 December 2026. Once a day a forecaster answers six questions drawn by lot (ask.py), without seeing a price. Research finds AI about as good as the price and rarely better, so its answer counts for half
+Forecasts  Since 25 December 2026. Once a day a forecaster answers a dozen questions drawn by lot (ask.py), without seeing a price. Research finds AI about as good as the price and rarely better, so its answer counts for half
            and the price for the other half. Only what then looks 8 cents too cheap after fees is bet on, within a day of the answer. For every answer, bet or not, it is kept who was closer.
 Price      What 20 questions would really have cost from the offers on the table, 8 cents too cheap after fees, leaving at least 5.
 

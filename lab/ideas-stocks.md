@@ -1,6 +1,6 @@
 # Ideas for stock experiments
 
-Last round: 2026-12-25. Looked for outside data that has worked for others. Two ideas to test, and a daily recorder for the rest
+Last round: 2026-12-25. Ranked 177 published ideas by how they did after publication. Two tests: the ones that kept working, and day trading the busiest stocks
 
 ## Waiting, best first
 - **Any company that hires Washington insiders.** In `revolving.py` this side group did best, 12.6% a year ahead of similar stocks before fees from 2017 to 2022, contractors alone 4.6%. It was only shown, not the group being judged, so it was picked after seeing the result. A fair test needs a name of its own, must say so, and rests on the hidden years, which are still closed. First check that a handful of stocks didn't make it all, and match more names: 1,502 of 1,914 stocks have one.
@@ -14,6 +14,13 @@ Last round: 2026-12-25. Looked for outside data that has worked for others. Two 
 - **Moods of the economy.** Man Group (2026) sorts years into several moods and holds different themes in each. Only six research years here, so hardly one of each mood. Wait for the longer history to cover the 1,000 stocks.
 - **Watching strategies age.** The same betting method that referees live bets can also say when a strategy has stopped working, sooner than a yearly look (arXiv 2609.27051). For the paper page, not a test.
 
+## What kept working (from `fame.py`, 25 December 2026)
+177 published ways to pick stocks (Open Source Asset Pricing), counted as Skud could do it: only the best fifth, big companies weighing more, against the average fifth, from the year after publication to 2022. The average earned 2.1% a year in its own study and
+0.6% afterwards, and 62% were still ahead. After allowing for luck the best are worth about 1.4% a year, so none is worth a test alone.
+- **From company reports:** little growth in equity (+2.7% a year), little raising of money from outside (+2.8%), high payouts to owners (+3.7%), few new shares over five years (+2.0%), high profit for the capital (+2.2%). They say the same thing: companies that hand money back do better than those that ask for more.
+- **From prices and volume:** little growth in trading over five years (+3.1%, the steadiest), weak in the other months of the year six to ten years ago (+4.4%).
+- **Gone:** 12-month momentum (5.3% a year in its study, nothing since 2010), good results (4.0%, then 1.0%), the gap in option prices (8.2%, then 2.4%).
+
 ## Turned down
 - **Drug trials that are delayed, drug shortages and recalls.** "Quiet Signals" (github.com/yangyiz2026/quiet-signals, 2026) tested 1,639 delays and 2,409 recalls with rules fixed beforehand. What looked real vanished when each was compared with the same companies on other days.
 - **Cars in parking lots.** The best-known satellite success (4.8% around results, Katona and others, 2025), but the counts are sold, not free.
@@ -24,6 +31,8 @@ Last round: 2026-12-25. Looked for outside data that has worked for others. Two 
 - **Being faster.** Much of what the big trading firms do is being first by thousandths of a second. Not possible here.
 
 ## Learned
+- 2026-12-25: Our stock tests are too short for small gains. With six years, an idea worth 1.3% a year would pass 2 times in 100 even if it is true. `power.py` now asks that first.
+- 2026-12-25: The famous day trading rule on SPY (Zarattini and others, 2024) has been repeated by at least five people since: close to the paper up to 2024, and little or nothing after. The same as our `breakout.py`.
 - 2026-12-25: Contractors that hired former officials were 4.6% a year ahead of similar stocks and those that lost some were 2.1% behind, the right way round, but 11% likely to be luck. The source of a paid data set was free from the US House.
 - 2026-12-25: Clouds over oil tanks said nothing about oil the week after: 95 clear and 96 cloudy spells came out the same. One published study is not much.
 - 2026-12-25: Outside data that worked for others mostly tells what NOT to own. In one open tracker with four years of cases, every warning sign worked, while activists buying in did worse than small stocks in general.
