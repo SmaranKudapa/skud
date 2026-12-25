@@ -1,0 +1,14 @@
+[
+{
+"ticker": "KXLFPRATE-27JAN08-B61.7",
+"chance": 0.87,
+"why": "61.8% in September and November, 61.9% in October. It rarely moves by more than 0.1 in a month, though the yearly revision of the seasonal adjustment comes with this report.",
+"written": "2026-12-25T05:33:53+00:00"
+},
+{
+"ticker": "KXMBAAPPS-26DEC30-T-10",
+"chance": 0.52,
+"why": "The year-end report covers two weeks. In the last five years it fell about 3, 13, 9, 22 and 10%, and the week before was already 6% lower.",
+"written": "2026-12-25T05:33:53+00:00"
+}
+]
