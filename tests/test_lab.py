@@ -1218,3 +1218,25 @@ def test_ai_shares_are_guessed_from_earlier_days_only():
     x = aishares.possible(y, a, day); assert len(x) == 60 and np.allclose(x, aishares.possible(aishares.odds(q), b, day)) and aishares.possible(y, a, pd.Timestamp("2026-01-05")) is None
     assert aishares.day_of({"rules_primary": "If the Google Vercel share of AI Gateway requests across the top labs for Dec 18, 2026 is above 9.7%, then"}) == pd.Timestamp("2026-12-18") and pd.isna(aishares.day_of({}))
     assert len(aishares.SERIES) == 10
+
+
+def test_a_lost_question_or_a_changed_key_does_not_stop_the_paper_bets(tmp_path, monkeypatch):
+    from lab import club
+    def ask(path):
+        if path == "historical/markets/OLD":
+            return {"market": {"result": "yes"}}
+        raise OSError("404")
+    monkeypatch.setattr(club, "ask", ask)
+    book = {"base": {}, "bets": [{"answer": a, "side": "yes", "paid": .5, "won": None} for a in ("GONE", "OLD")]}
+    club.settle(book)
+    assert [b["won"] for b in book["bets"]] == [None, 1]
+    monkeypatch.setenv("TIINGO_KEY", "old"); club.save(tmp_path / "x.bin", book)
+    monkeypatch.setenv("TIINGO_KEY", "new")
+    assert club.load(tmp_path / "x.bin", tmp_path / "none.json") == {"base": {}, "bets": []}
+
+
+def test_bonds_at_month_end_are_followed():
+    d = pd.DatetimeIndex(["2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31"])
+    assert watch.last_days(pd.DataFrame({"tlt": 100., "spy": 100.}, d[:2])) is None
+    r = watch.last_days(pd.DataFrame({"tlt": [100, 100, 101, 102, 103.], "spy": 100.}, d))
+    assert r["used"] == 1 and r["gain"] == pytest.approx(.029, abs=1e-3)

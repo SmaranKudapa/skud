@@ -27,7 +27,7 @@ from datetime import datetime, timezone
 
 import numpy as np
 import pandas as pd
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken
 
 from skud.store import ROOT, now
 
@@ -49,7 +49,10 @@ def box():
 
 def load(file, shown):
     if file.exists():
-        return json.loads(box().decrypt(file.read_bytes()))
+        try:
+            return json.loads(box().decrypt(file.read_bytes()))
+        except InvalidToken:                                                                  # the Tiingo key was changed, and with it the lock
+            print("The ledger can't be opened any more, so counting goes on from the totals", flush=True)
     old = json.loads(shown.read_text())["ideas"] if shown.exists() else []
     return {"base": {x["id"]: {k: x[k] for k in ("bets", "done", "won", "gain")} for x in old}, "bets": []}
 
@@ -235,15 +238,24 @@ def forecasts_now(t):
             yield f["ticker"], make
 
 
+def result(ticker):
+    """yes, no, or None when it isn't known. Kalshi moves old questions to another address, and one that can't be found must not stop the rest."""
+    for path in (f"markets/{ticker}", f"historical/markets/{ticker}"):
+        try:
+            return ask(path)["market"].get("result")
+        except Exception as e:
+            print("settling:", type(e).__name__, flush=True)
+
+
 def settle(book):
     for s in book.get("said", []):
         if s.get("yes") is None:
-            r = ask(f"markets/{s['ticker']}")["market"].get("result")
+            r = result(s["ticker"])
             if r in ("yes", "no"):
                 s["yes"] = int(r == "yes")
     for b in book["bets"]:
         if b.get("won") is None:
-            r = ask(f"markets/{b['answer']}")["market"].get("result")
+            r = result(b["answer"])
             if r in ("yes", "no"):
                 b["won"] = int(r == b["side"])
                 b["gain"] = round(b["won"] - b["paid"] - B.fee(b["paid"]), 4)

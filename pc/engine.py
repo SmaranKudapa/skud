@@ -5,7 +5,9 @@
   collect   prediction market prices, every 15 minutes, kept on this computer
   nudge     starts GitHub's evening bets and other jobs when GitHub's own timer has missed them. The bets stay there, because their private record does
 
-It never starts anything while paused, on battery or during a full-screen game, unless told otherwise. It can't place orders or bets: nothing in Skud can.
+  practice  asks GitHub to look after the three practice accounts (skud/lives.py), every 20 minutes while the market is open. Their keys are only on GitHub
+
+It never starts anything while paused, on battery or during a full-screen game, unless told otherwise. It can't place orders or bets itself, and nothing in Skud can reach real money.
 """
 import ctypes
 import json
@@ -25,7 +27,7 @@ HOME = Path(os.environ.get("SKUD_HOME") or ROOT.parent)                       # 
 SETTINGS, LOG, REPO = HOME / "settings.json", HOME / "log.txt", "SmaranKudapa/skud"
 KEYS = {"ALPACA_KEY_ID": "Alpaca key ID", "ALPACA_SECRET_KEY": "Alpaca secret key", "TIINGO_KEY": "Tiingo token"}
 AGENTS = {"scout": "Thinking up ideas", "tester": "Testing ideas", "judge": "Judging", "trader": "Paper trading", "coach": "Learning from the results"}
-BEAT, LIVE, COLLECT, LOOK, UPDATE = 20 * 60, 10 * 60, 15 * 60, 10 * 60, 60 * 60        # seconds
+BEAT, LIVE, COLLECT, LOOK, UPDATE, PRACTICE = 20 * 60, 10 * 60, 15 * 60, 10 * 60, 60 * 60, 20 * 60        # seconds
 NUDGES = [("queue", 10, 45), ("watch", 15, 35), ("bets", 17, 5), ("record", 20, 10), ("bets", 21, 55), ("watch", 23, 5)]       # UTC. GitHub should have started these by then
 LATE, SHORT = timedelta(hours=3), 15 * 60
 QUIET = {"creationflags": 0x08000000 | 0x00000040} if os.name == "nt" else {}          # no window, and only when nothing else wants the processor
@@ -286,6 +288,12 @@ class Engine:
             self.github(f"{name}.yml/dispatches", {"ref": "main"})
             self.log(f"Started {name} on GitHub, its timer had missed it")
 
+    def practice(self):
+        """GitHub's timer skips too much for something that has an hour to do its job in."""
+        since = (utc() - timedelta(minutes=18)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        if not any(r["status"] != "completed" or r["created_at"] >= since for r in self.github("lives.yml/runs?per_page=5&branch=main").get("workflow_runs", [])):
+            self.github("lives.yml/dispatches", {"ref": "main"})
+
     def step(self):
         why = self.held()
         if why:
@@ -300,7 +308,7 @@ class Engine:
             self.doing = "Telling GitHub this computer is on"
             self.beat(True)
         for name, seconds, may, job, words in (("update", UPDATE, True, self.update, "Getting the newest code"), ("collect", COLLECT, True, self.collect, "Writing down prediction prices"),
-                                               ("live", LIVE, market_open(t), self.live, "Checking today's prices"), ("stocks", LOOK, True, self.stocks, "Seeing if a stock run is due")):
+                                               ("live", LIVE, market_open(t), self.live, "Checking today's prices"), ("practice", PRACTICE, market_open(t), self.practice, "Looking after the practice accounts"), ("stocks", LOOK, True, self.stocks, "Seeing if a stock run is due")):
             if may and self.every(name, seconds):
                 self.doing = words
                 job()

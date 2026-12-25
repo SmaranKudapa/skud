@@ -1,0 +1,27 @@
+name: lives
+on:
+  # Often, because GitHub skips many. skud/lives.py knows what is due, and doing nothing is the usual answer.
+  schedule: [{cron: "4,24,44 14-20 * * 1-5"}]
+  workflow_dispatch: {inputs: {do: {type: choice, options: [look, stop, go], default: look, description: "stop pauses all trading, go carries on"}}}
+permissions: {contents: write}
+concurrency: {group: lives}
+jobs:
+  lives:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ALPACA_NEWS_ID: ${{ secrets.ALPACA_NEWS_ID }}
+      ALPACA_NEWS_SECRET: ${{ secrets.ALPACA_NEWS_SECRET }}
+    steps:
+      - uses: actions/checkout@v5
+        with: {ref: main}
+      - run: ./load.sh
+      - {id: due, run: python3 -m skud.lives due}
+      - if: steps.due.outputs.what == 'news'
+        uses: actions/cache@v4
+        with: {path: ~/.cache/huggingface, key: finbert}
+      - if: steps.due.outputs.what == 'news'
+        run: python3 -m pip install -q --break-system-packages torch --index-url https://download.pytorch.org/whl/cpu && python3 -m pip install -q --break-system-packages transformers
+      - run: python3 -m skud.lives ${{ inputs.do || 'look' }}
+      - if: always()
+        run: if [ -f data/lives.json ]; then pc/put.sh "Practice accounts" data/lives.json site/lives.json; fi
