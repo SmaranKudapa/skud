@@ -34,6 +34,7 @@ Last round: 2026-12-25, second round. One test: long government bonds in the las
 - **Being faster.** Much of what the big trading firms do is being first by thousandths of a second. Not possible here.
 
 ## Learned
+- 2026-12-25: Long government bonds did 0.31% better than usual in the last three days of 240 months (2003 to 2022) and 0.35% worse in the three days after, also when bonds weren't behind stocks. All research checks passed. The hidden years from 2023 did not confirm it: 22% likely to be luck, and far behind SPY. 47 months are too few to say it is gone, but it is not proven.
 - 2026-12-25: For day trades in single stocks, first compare the gain per trade with 0.10%, what a round trip costs us. The two best-documented patterns of 2026 earn about 0.05% on the buying side, so they fail before any test.
 - 2026-12-25: Day trading the 20 busiest of our 1,000 stocks lost 29% a year from 2017 to 2022, in every stretch. It lost before any cost too, 0.07% on each of 24,526 trades. The famous result isn't there in big companies once a minute that touches the order and the stop counts as a loss.
 - 2026-12-25: Choosing the published ideas that had kept working, anew each January, was 0.2% a year ahead of the average stock from 2010 to 2022, before fees. As good as nothing. The ones that had stopped working were 0.2% behind.
