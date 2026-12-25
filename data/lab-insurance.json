@@ -1,0 +1,71 @@
+{
+ "id": "insurance",
+ "name": "Insuring other people's stocks",
+ "labels": [
+  "Selling puts",
+  "Selling calls on stock you own",
+  "Selling both, with a net",
+  "Selling puts, before 2007"
+ ],
+ "note": "Gain a year that SPY's own moves don't explain",
+ "at": "2026-12-25T19:40:57Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": false,
+   "got": -0.022782666819647215
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.7743612819359033,
+   "need": 0.002702702702702703
+  },
+  {
+   "check": "spy",
+   "ok": false,
+   "got": 0.04392570428849352,
+   "need": 0.08171978048240458,
+   "how": null,
+   "mix_drop": -0.4625483658898193,
+   "spy_drop": -0.5520110457214011
+  },
+  {
+   "check": "eras",
+   "ok": false,
+   "got": 1
+  }
+ ],
+ "stats": {
+  "yearly": 0.04392570428849352,
+  "sharpe": 0.36493180477397025,
+  "worst_drop": -0.37723219952004206
+ },
+ "spy": {
+  "yearly": 0.08171978048240458,
+  "sharpe": 0.483435440438181,
+  "worst_drop": -0.5520110457214011
+ },
+ "beta": 0.6325204309760947,
+ "sealed": null,
+ "from": "2007-06-20",
+ "unit": "months",
+ "levels": {
+  "0": {
+   "n": 187,
+   "ahead": 0.0010745216393940197
+  },
+  "1": {
+   "n": 187,
+   "ahead": -0.015339922824471879
+  },
+  "2": {
+   "n": 187,
+   "ahead": -0.016182949351841405
+  },
+  "3": {
+   "n": 7,
+   "ahead": 0.1718424851182604
+  }
+ }
+}
