@@ -1,0 +1,58 @@
+{
+ "id": "survivors",
+ "name": "Published ideas that kept working",
+ "labels": [
+  "Kept working",
+  "All ideas",
+  "Stopped working"
+ ],
+ "note": "Gain over the average stock per year, before fees",
+ "at": "2026-12-25T06:38:20Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": false,
+   "got": -0.001791286742270859
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.48955884361609947,
+   "z": 0.026175086416537752,
+   "need": 0.0029411764705882353
+  },
+  {
+   "check": "spy",
+   "ok": false,
+   "got": 0.11255599708853437,
+   "need": 0.12094198456810057,
+   "how": null,
+   "mix_drop": -0.25956068036847846,
+   "spy_drop": -0.24829210243125988
+  },
+  {
+   "check": "eras",
+   "ok": false,
+   "got": 2
+  }
+ ],
+ "sharpe": 0.673,
+ "market_sharpe": 0.788,
+ "unit": "months",
+ "from": "2010-01-29",
+ "sealed": null,
+ "levels": {
+  "0": {
+   "n": 156,
+   "ahead": 0.0022087132577291433
+  },
+  "1": {
+   "n": 156,
+   "ahead": 0.0009874044963743835
+  },
+  "2": {
+   "n": 156,
+   "ahead": -0.0023906393427456773
+  }
+ }
+}
