@@ -25,6 +25,8 @@ Last round: 2026-12-24. Found two ideas to test
 - **Posting offers and waiting.** `patient.py` lost 9 cents a bet on 9,409 offers, `house.py` 4 cents. Our offers are only taken when the price is about to go through them.
 
 ## Learned
+- 2026-12-25: Learning from each kind of question's own past mistakes was 2 cents a bet ahead on 819 bets, 7% likely to be luck, and most of it was New York and Chicago temperatures. Not enough, and it leaned on half the years.
+- 2026-12-25: A step out of line with its neighbours was usually right: 1 cent behind on 735 bets. Most were Bitcoin and stock index levels, where professionals keep the ladder straight.
 - 2026-12-24: The largest study so far (766 million trades, arXiv 2612.15568) found no way to profit from Polymarket's prices alone at any real size. Edges have to come from knowing something, such as a number that is nearly decided.
 - 2026-12-24: Numbers from official sources that are mostly decided early (rain, airport passengers, mortgage rates) all came out 10 to 15 cents a bet ahead, but on fewer than 100 bets each.
 - 2026-12-24: Charts have a memory and the crowd knows it: betting on or against yesterday's number one broke even.

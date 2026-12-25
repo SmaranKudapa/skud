@@ -17,6 +17,9 @@ Last round: 2026-12-24. Found four ideas to test
 - **Being faster.** Much of what the big trading firms do is being first by thousandths of a second. Not possible here.
 
 ## Learned
+- 2026-12-25: Four ideas from new papers, none close. The month read day by day, night against day, leaders and followers: each at most 2% a year ahead of similar stocks before fees, where luck alone does that a third of the time.
+- 2026-12-25: Buying the losers of a crash day lost to similar stocks. Losers of ordinary days did better, so a crash is not the reason they come back.
+- 2026-12-25: What works in a paper by betting on one group and against another often shrinks to nothing when you can only buy. Prefer ideas whose gain sits on the buying side.
 - 2026-12-24: Being forced to trade is the best reason we have found. Month-end pension buying and government bond auctions are the two that passed every research check.
 - 2026-12-24: Signals from people who should know more (insiders, Congress, big speculators) were a little ahead and never clearly.
 - 2026-12-24: Blends of a hundred weak signals (WorldQuant, AQR's themes) were ahead of similar stocks by one to two percent a year, less than it takes to be sure.
