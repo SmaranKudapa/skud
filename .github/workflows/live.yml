@@ -3,7 +3,7 @@ on:
   schedule: [{cron: "35 14-20 * * 1-5"}]     # hourly while the US market is open. Needs nothing installed, so it takes seconds.
   workflow_dispatch:
 permissions: {contents: write}
-concurrency: {group: run}
+concurrency: {group: live}
 jobs:
   live:
     runs-on: ubuntu-latest
@@ -15,4 +15,4 @@ jobs:
       - uses: actions/checkout@v5
         with: {ref: main}
       - run: ./load.sh
-      - run: python3 -m skud.tick && ./save.sh "Live prices" || echo "::warning::No live prices this hour. Only the dashboard's live numbers wait. The next hour tries again."
+      - run: python3 -m skud.tick && pc/put.sh "Live prices" site/live.json || echo "::warning::No live prices this hour. Only the dashboard's live numbers wait. The next hour tries again."

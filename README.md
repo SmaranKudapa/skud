@@ -11,7 +11,7 @@ Looks for trading strategies, throws out the fakes, paper trades the rest, and l
 | Trader | Paper trades the best 20 on today's market, every trading day, and keeps tracking benched ones |
 | Coach | Benches what slips, brings back what recovers, and learns which fix cures which failure |
 
-They run four times a day. An hourly check during market hours updates today's gains.
+They run four times a day. A price check during market hours updates today's gains, hourly from GitHub and every ten minutes from a computer.
 
 ## How it learns
 - Every failure gets a measured **cause**: costs, luck, a falling market, a wild market, one good spell, a useless exit, fragile numbers.
@@ -44,7 +44,7 @@ python -m skud.run prove             # made-up markets: does it tell real from f
 ```
 Real runs need `ALPACA_KEY_ID` and `ALPACA_SECRET_KEY` as Actions secrets. A Trading account's paper keys work, and so do a Broker sandbox's client ID and secret.
 
-It can also run in the background on a Windows computer, with GitHub as the backup: see [`pc/`](pc).
+It can also run in the background on a Windows computer, with GitHub as the backup: see [`pc/`](pc). Whichever finishes a run first counts: `save.sh` refuses results that started from an older state.
 
 ## Built on
 - Fixing the part that failed, rather than starting over: QuantaAlpha (2026).

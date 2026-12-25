@@ -26,7 +26,8 @@ def z(x):
 
 def kinds(results, families):
     """[{name, tried, ahead, score, closest}], best place to look first."""
-    by, out = {x["id"]: x for x in results}, []
+    ids_ = {x["id"] for x in results}
+    by, out = {x["id"]: x for x in results if x["id"] + "_again" not in ids_}, []                 # a second look holds the first one's bets too, so it isn't counted twice
     placed = {i for ids in families.values() for i in ids}
     groups = {**families, "Not sorted yet": [i for i in by if i not in placed]}
     for name, ids in groups.items():

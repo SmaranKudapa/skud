@@ -50,12 +50,12 @@ def hours(trades):
     return t.groupby(["ticker", "hour", "side"], as_index=False).agg(first=("price", "first"), last=("price", "last"), n=("n", "sum"))
 
 
-def fetch(series, keep=lambda m: True, days=4, window=None, start=START):
+def fetch(series, keep=lambda m: True, days=4, window=None, start=START, end=None):
     """Settled questions since the archive ended, and their trades in the last days before betting ended, or in the window asked for. Written to a folder that is thrown away."""
-    ms = {}
+    ms, end = {}, end or max(END, pd.Timestamp.now(tz="UTC").normalize())                    # up to today, so that newer ideas see newer months
     for s in series:
         for p in ("historical/markets?", "markets?status=settled&"):
-            ms |= {m["ticker"]: m for m in pages(f"{p}series_ticker={s}", "markets") if m.get("result") in ("yes", "no") and start <= pd.Timestamp(m["close_time"]) < END + pd.Timedelta(days=1)}
+            ms |= {m["ticker"]: m for m in pages(f"{p}series_ticker={s}", "markets") if m.get("result") in ("yes", "no") and start <= pd.Timestamp(m["close_time"]) < end + pd.Timedelta(days=1)}
     ms = [m for m in ms.values() if float(m.get("volume_fp") or 0) >= 20 and keep(m)]
     moved = pd.Timestamp(json.loads(heat.get(f"{club.API}/historical/cutoff"))["trades_created_ts"])
 

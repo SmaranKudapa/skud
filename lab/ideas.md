@@ -26,6 +26,7 @@ Last round: 2026-12-25. Read what people with real money wrote. One idea to test
 - **Posting offers and waiting.** `patient.py` lost 9 cents a bet on 9,409 offers, `house.py` 4 cents. Our offers are only taken when the price is about to go through them.
 
 ## Learned
+- 2026-12-25: The bot that made $5,516 betting "they won't say it" came too late to copy: 2 cents a bet ahead from February to June, nothing from July on, over 3,041 bets. Once an edge is told, it goes.
 - 2026-12-25: People who show real results made money in narrow places for a short time: words in speeches ($5,516 in two months, then the edge shrank), or picking single questions by hand after a scan. The scan alone broke even on 263 questions.
 - 2026-12-25: Learning from each kind of question's own past mistakes was 2 cents a bet ahead on 819 bets, 7% likely to be luck, and most of it was New York and Chicago temperatures. Not enough, and it leaned on half the years.
 - 2026-12-25: A step out of line with its neighbours was usually right: 1 cent behind on 735 bets. Most were Bitcoin and stock index levels, where professionals keep the ladder straight.
