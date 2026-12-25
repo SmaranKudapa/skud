@@ -2,8 +2,10 @@
  "agents": {
   "coach": {
    "at": "2026-12-24T09:21:30Z",
+   "doing": "Reviewing results",
    "last": "When fees eat the profit, holding for longer helped 60% of the time",
-   "state": "idle"
+   "since": "2026-12-25T01:11:47Z",
+   "state": "working"
   },
   "judge": {
    "at": "2026-12-25T01:11:33Z",
@@ -21,11 +23,9 @@
    "state": "idle"
   },
   "trader": {
-   "at": "2026-12-24T09:21:21Z",
-   "doing": "Paper trading",
-   "last": "20 on paper and the team, 2 on the bench, 2 started",
-   "since": "2026-12-25T01:11:33Z",
-   "state": "working"
+   "at": "2026-12-25T01:11:47Z",
+   "last": "20 on paper and the team, 3 on the bench, 1 started",
+   "state": "idle"
   }
  },
  "format": 2,
@@ -162,6 +162,12 @@
    "start": "2026-12-23",
    "state": "live"
   },
+  "4e77928205": {
+   "returns": 0,
+   "since": "2026-12-24",
+   "start": "2026-12-24",
+   "state": "live"
+  },
   "4ef3c6a0a8": {
    "health": "new",
    "returns": 0,
@@ -250,9 +256,10 @@
   "cbd9bcd62a": {
    "health": "new",
    "returns": 0,
-   "since": "2026-12-22",
+   "since": "2026-12-24",
    "start": "2026-12-22",
-   "state": "live"
+   "state": "bench",
+   "why": "made room"
   },
   "db661c61db": {
    "health": "new",
