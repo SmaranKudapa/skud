@@ -1034,3 +1034,63 @@ def test_the_recorder_writes_one_line_a_day_and_survives_a_dead_source(tmp_path)
     rows = [json.loads(x) for x in gzip.decompress((tmp_path / "record-2026-12.jsonl.gz").read_bytes()).splitlines()]
     assert [r["at"][:10] for r in rows] == ["2026-12-25", "2026-12-26"] and rows[0]["good"] == [1] and "dead" not in rows[0]
     assert recorder.count(["Sales Lead", "Software Engineer", "Chef"]) == [3, 1, 1]
+
+
+def test_wallets_only_know_the_past(tmp_path, monkeypatch):
+    from lab import wallets as W
+    monkeypatch.setattr(W, "HERE", tmp_path)
+    c, day0 = W.db(), pd.Timestamp("2024-01-01", tz="UTC")
+    names = [(day0 + pd.Timedelta(days=i)).strftime("%Y_%m_%d") for i in range(64)]
+
+    def world(flip):
+        for i, day in enumerate(names):
+            t = int(W.end(day).timestamp()) - 23 * 3600
+            row = lambda **k: {"condition_id": f"q{i}", "maker": "crowd", "taker": "ann", "D": 1, "p_event": .5, "price": .5, "usdc_amount": 200.0, "winning_outcome_label": "Yes", "outcome_label": "Yes", "outcome_seq": 1, "resolution_status": "resolved",
+                               "category_refined": "Politics", "category": "x", "market_slug": "will-it", "block_timestamp": t} | k
+            rows = [row(taker=w, p_event=.5 + i % 3 / 50, price=.5 + i % 3 / 50) for w in ("ann", "bob", "cat")] + [row(taker="late", block_timestamp=t + 60, p_event=.99, price=.99, usdc_amount=5.0)] * (i != 40)
+            if i == 40:                                                                       # still open a day later, when somebody pays 60 cents, and then settled
+                rows += []
+            if i == 41:
+                rows += [row(condition_id="q40", taker="you", p_event=.6, price=.6, usdc_amount=5.0, block_timestamp=int(W.end(names[40]).timestamp()) + 13 * 3600)]
+            if i == 43:
+                rows += [row(condition_id="q40", taker="late", p_event=.01 if flip else .99, price=.99, usdc_amount=5.0)]
+            if flip:
+                rows = [r | {"winning_outcome_label": "No"} if r["condition_id"] >= "q40" and len(r["condition_id"]) == 3 else r for r in rows]
+            rows += [row(condition_id="skip", market_slug="btc-updown-5m")]
+            f = tmp_path / "raw.parquet"
+            pd.DataFrame(rows).to_parquet(f)
+            W.boil(c, day, [(f, False)])
+        W.ready(c)
+        return W.bets(c, names)
+    a, b = world(False), world(True)
+    a, b = a[a.paid == .6], b[b.paid == .6]
+    assert len(a) == len(b) == 1 and a["at"].iloc[0] == W.end(names[40])                      # what happens later changes who is right, never what was bet
+    assert a.won.iloc[0] == 1 and b.won.iloc[0] == 0 and abs(a.theirs.iloc[0] - .52) < .001
+    assert W.proven(c, int((day0 + pd.Timedelta(days=20)).timestamp())) == 0                  # not enough questions yet
+
+
+def test_forecaster_never_sees_a_price(tmp_path, monkeypatch, capsys):
+    from datetime import datetime, timezone
+    from lab import ask, club
+    now = datetime(2026, 12, 25, 12, tzinfo=timezone.utc)
+    m = lambda i, a=.40, b=.45, end="2027-01-05T00:00:00Z": {"ticker": f"KX{i}-1", "yes_bid_dollars": str(a), "yes_ask_dollars": str(b), "close_time": end, "yes_sub_title": "Yes", "rules_primary": "If it happens", "last_price_dollars": "0.4321"}
+    e = lambda i, cat="Politics", **k: {"event_ticker": f"KX{i}-E", "series_ticker": f"KX{i}", "category": cat, "title": f"Will {i}?", "markets": [m(i, **k)]}
+    events = [e(i) for i in range(9)] + [e("S", "Sports"), e("MENTION"), e("SURE", a=.95, b=.97), e("WIDE", a=.2, b=.6), e("LATE", end="2027-06-01T00:00:00Z"), e("OLD")]
+    q = ask.pick(events, {"KXOLD-1"}, now)
+    assert len(q) == 6 and all(x["ticker"][2].isdigit() for x in q) and q == ask.pick(events[::-1], {"KXOLD-1"}, now)
+    assert not any(w in json.dumps(q) for w in ("0.4", "dollars", "price"))
+    monkeypatch.setattr(ask, "ASK", tmp_path / "ask.json"); monkeypatch.setattr(ask, "SAID", tmp_path / "forecasts.json")
+    ask.ASK.write_text(json.dumps({"at": "", "questions": q}))
+    t = q[0]["ticker"]
+    ask.write([{"ticker": t, "chance": .9, "why": "x"}], now); ask.write([{"ticker": t, "chance": .1}], now)
+    assert [f["chance"] for f in ask.said()] == [.9]                                          # the first answer stands
+    with pytest.raises(SystemExit):
+        ask.write([{"ticker": "KXNO", "chance": .5}], now)
+    monkeypatch.setattr(club, "ask", lambda p: {"orderbook_fp": {"yes_dollars": [["0.38", "100"]], "no_dollars": [["0.58", "100"]]}} if "orderbook" in p else {"market": m("0") | {"yes_bid_dollars": "0.38", "yes_ask_dollars": "0.42", "result": "yes"}})
+    (key, make), = club.forecasts_now(now)
+    b = make()
+    assert key == t and b["side"] == "yes" and b["paid"] == .42 and b["chance"] == .65 and b["said"] == {"ticker": t, "ours": .9, "price": .4}
+    assert not list(club.forecasts_now(datetime(2026, 12, 27, tzinfo=timezone.utc)))
+    book = {"base": {}, "bets": [], "said": [b["said"]] * 1}
+    club.settle(book)
+    assert book["said"][0]["yes"] == 1 and club.totals(book)["closer"] == {"said": 1, "done": 1, "ours": None, "price": None}

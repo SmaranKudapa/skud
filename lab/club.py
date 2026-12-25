@@ -7,6 +7,8 @@ Rain       Kalshi no longer asks about New York alone. It now asks every day abo
            the twenty cities below, each with its own two years of forecasts and reports, with a trace counted as dry. One bet per city and day, 22:00 to midnight UTC.
 Airports   Unchanged. One bet a week, from Thursday 17:00 UTC for a day.
 Mortgages  Unchanged. One bet a week, from Wednesday 21:00 UTC for 16 hours, once Tuesday's yield is out.
+Forecasts  Since 25 December 2026. Once a day a forecaster answers six questions drawn by lot (ask.py), without seeing a price. Research finds AI about as good as the price and rarely better, so its answer counts for half
+           and the price for the other half. Only what then looks 8 cents too cheap after fees is bet on, within a day of the answer. For every answer, bet or not, it is kept who was closer.
 Price      What 20 questions would really have cost from the offers on the table, 8 cents too cheap after fees, leaving at least 5.
 
 Private    Kalshi lets members use its data for their own trading, not pass it on. So prices and single bets are never printed or published. They are kept encrypted in the
@@ -30,11 +32,11 @@ from cryptography.fernet import Fernet
 from skud.store import ROOT, now
 
 from .proof import proof
-from . import airports, bets as B, heat, live, mortgages, rain
+from . import airports, ask as A, bets as B, heat, live, mortgages, rain
 from .insiders import CACHE
 
 API, SHOWN, FEW = "https://external-api.kalshi.com/trade-api/v2", ROOT / "site" / "club.json", 5
-IDEAS = {"rain": "Rain tomorrow, 20 cities", "airports": "Airport passengers this week", "mortgages": "Mortgage rate this week"}
+IDEAS = {"rain": "Rain tomorrow, 20 cities", "airports": "Airport passengers this week", "mortgages": "Mortgage rate this week", "forecasts": "Our own forecasts"}
 CITY = "NYC BOS PHL DCA ATL MIA TPA MSY HOU DFW AUS SAT ORD DTW MSP DEN SEA SFO LAX PDX".split()
 DAY, HOUR = pd.Timedelta(days=1), pd.Timedelta(hours=1)
 
@@ -63,6 +65,13 @@ def when(b):
     return m[0] if m else str(b["key"])
 
 
+def closer(book):
+    """Who was closer to what happened, the forecaster or the price: the average squared miss of each. Smaller is better."""
+    s = [x for x in book.get("said", []) if x.get("yes") is not None]
+    miss = lambda k: round(sum((x[k] - x["yes"]) ** 2 for x in s) / len(s), 4) if len(s) >= 20 else None
+    return {"said": len(book.get("said", [])), "done": len(s), "ours": miss("ours"), "price": miss("price")}
+
+
 def totals(book):
     out = []
     for id, name in IDEAS.items():
@@ -73,7 +82,7 @@ def totals(book):
         gain = (sum(b["gain"] for b in done) + (base["gain"] or 0) * base["done"]) / n if n else 0
         out.append({"id": id, "name": name, "bets": len(mine) + base["bets"], "done": n, "won": won if n >= FEW else None, "gain": round(gain, 4) if n >= FEW else None,
                     "proof": proof((when(b), b["paid"] + B.fee(b["paid"]), b["won"]) for b in done) if len(done) >= FEW else None})
-    return {"at": now(), "since": "2026-12-24", "ideas": out}
+    return {"at": now(), "since": "2026-12-24", "ideas": out, "closer": closer(book)}
 
 
 # ---- reading Kalshi
@@ -216,7 +225,22 @@ def mortgages_now(t):
     yield str(thursday.date()), make
 
 
+def forecasts_now(t):
+    for f in A.said():
+        if 0 <= (t - datetime.fromisoformat(f["written"])).total_seconds() < 86400:
+            def make(f=f):
+                m = ask(f"markets/{f['ticker']}")["market"]
+                price = (float(m["yes_bid_dollars"]) + float(m["yes_ask_dollars"])) / 2
+                return bet("forecasts", f["written"][:10] + " " + f["ticker"], {f["ticker"]: (f["chance"] + price) / 2}) | {"said": {"ticker": f["ticker"], "ours": f["chance"], "price": round(price, 4)}}
+            yield f["ticker"], make
+
+
 def settle(book):
+    for s in book.get("said", []):
+        if s.get("yes") is None:
+            r = ask(f"markets/{s['ticker']}")["market"].get("result")
+            if r in ("yes", "no"):
+                s["yes"] = int(r == "yes")
     for b in book["bets"]:
         if b.get("won") is None:
             r = ask(f"markets/{b['answer']}")["market"].get("result")
@@ -232,7 +256,7 @@ def main(t=None):
     if t.hour < 22:
         warm(pd.Timestamp(t.date()))
     looked = set(map(tuple, book.setdefault("looked", [])))
-    for idea, todo in (("rain", rain_now), ("airports", airports_now), ("mortgages", mortgages_now)):
+    for idea, todo in (("rain", rain_now), ("airports", airports_now), ("mortgages", mortgages_now), ("forecasts", forecasts_now)):
         tried = made = trouble = 0
         try:
             for key, make in todo(t):
@@ -247,6 +271,8 @@ def main(t=None):
                     continue
                 if b:
                     looked.add((idea, key))
+                    if "said" in b:
+                        book.setdefault("said", []).append(b.pop("said"))
                     if b["answer"]:
                         book["bets"].append(b)
                         made += 1

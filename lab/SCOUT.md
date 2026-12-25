@@ -2,6 +2,14 @@
 
 One round a day. A round with no idea good enough to test is a fine round.
 
+## 0. Forecasts first, every day
+`site/ask.json` on the `data` branch holds up to six questions, drawn by lot, without prices. Answer them before anything else (`lab/ask.py` says why).
+- **Never look at a price first.** Don't open Kalshi, Polymarket, Metaculus or any page of odds, and don't search for them. If a page shows the crowd's number for that question, leave that question out.
+- Read the rules word by word. What exactly must happen, by when, according to whom? The way things are usually done (dates, votes, how a number is rounded) decides more questions than the headline does.
+- Start from how often such a thing happens, then move for what is known today. Say what would have to happen for "yes".
+- At most two searches a question. No answer is better than a guess about something that couldn't be looked up.
+- `git fetch origin data && git restore --source origin/data -- data/forecasts.json site/ask.json` (the first file may not exist yet), then `python -m lab.ask write < answers.json`, then `pc/put.sh "Forecasts" data/forecasts.json`. This touches neither `main` nor the website. The first answer stands and is never changed.
+
 ## 1. Look at what is known
 - `site/labs.json` on the `data` branch, part `bets`: the coach says which kinds of idea came closest and where to look next. Start with its first two kinds. Leave them only for clearly better evidence.
 - `site/questions.json` on the `data` branch: every idea tested, with results. Read it first and learn from it. Which kinds came close, which are crowded?
@@ -13,7 +21,15 @@ Two kinds of evidence count, and an idea needs **both**:
 1. **The world is predictable here.** A study, an official method note, or a measurement of our own on data from outside, showing that something public says a lot about the answer before betting ends.
 2. **A reason the crowd may miss it.** A known bias, a slow or awkward data source, a calculation most people skip, or thin interest. "Nobody has thought of it" is not a reason. If the pattern can be read off the page the question settles on, it is already in the price (`pump.py`).
 
-Look for boring numbers from official sources that are mostly decided before they are announced: averages, totals, things measured with a lag, things a neighbour already reported. So far that is where Skud came closest (rain, airport passengers, mortgage rates). Big, watched questions (index levels, Bitcoin, elections, sports) have professionals in them.
+Look for boring numbers from official sources that are mostly decided before they are announced: averages, totals, things measured with a lag, things a neighbour already reported. So far that is where Skud came closest (rain, airport passengers, mortgage rates). 
+
+What people who win, and the firms, have in common (read on 25 December 2026):
+- **They know the thing itself better.** To price an odd contract, Susquehanna's traders phoned the people it was about. Domer, one of the most successful bettors, reads the rules and the procedure behind a question while others trade the headline.
+- **They pick the question.** The crowd is most exact on sports and politics and less so on technology, culture and weather (University of Tokyo, 2026). Winners stay away from prices under 10 and over 90 cents.
+- **They pay less.** Winners wait with offers far more often than losers do, who pay the gap every time. We can't copy that by posting and walking away (`patient.py`), so our edge has to be bigger than the gap.
+- **They come first or not at all.** Copying winners, and price gaps between Kalshi and Polymarket, are gone within seconds or eaten by fees.
+
+Big, watched questions (index levels, Bitcoin, elections, sports) have professionals in them.
 
 ## 3. Check before writing the test
 - Are there at least 60 past questions with prices? `lab/bets.py` holds the archive up to January 2026, and `lab/later.py` fetches what came after (`young` for questions with no older history). A pass needs 100 bets, so prefer questions asked often.

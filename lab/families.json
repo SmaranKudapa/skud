@@ -14,6 +14,7 @@
   "A better forecast than the crowd's": ["heat", "rain", "rain_again", "rain_more", "peak", "quakes"],
   "Habits of the crowd": ["house", "sure", "jumps", "patient", "words", "habits", "mentions"],
   "Things that keep their direction": ["pump", "charts", "polls", "ships"],
-  "Prices that don't fit together": ["neighbours"]
+  "Prices that don't fit together": ["neighbours"],
+  "Following those who know": ["wallets"]
  }
 }

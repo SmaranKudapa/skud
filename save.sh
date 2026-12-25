@@ -9,7 +9,7 @@ for try in 1 2 3 4 5; do
   theirs_now=$(git rev-parse -q --verify FETCH_HEAD:data/state.json || :)
   if [ -f .git/skud-state ] && [ "$theirs_now" != "$(cat .git/skud-state)" ]; then echo "Another run has saved its results in the meantime. This one is dropped."; exit 3; fi
   # Experiments, paper bets and the computer's sign of life save themselves, maybe while this runs, so theirs are taken as they are on the branch.
-  theirs='/(lab|labs|watch|questions|bets|live-bets|club|pc|record|live)[-.]'
+  theirs='/(lab|labs|watch|questions|bets|live-bets|club|ask|forecasts|pc|record|live)[-.]'
   for f in $(ls -d data/* site/*.json | grep -E "$theirs"); do rm -f "$f"; done
   for f in $(git ls-tree --name-only FETCH_HEAD data/ site/ | grep -E "$theirs"); do git show "FETCH_HEAD:$f" > "$f"; done
   git add -f data site

@@ -1,6 +1,6 @@
 # Ideas for prediction markets
 
-Last round: 2026-12-25. Read what people with real money wrote. One idea to test
+Last round: 2026-12-25. Read what firms, professionals and new studies say. Following proven accounts goes to a test, and a daily forecaster starts
 
 ## Waiting, best first
 - **Weekly power prices.** Asked since October 2026 for seven regions (`KXERCOTNORTHW`, `KXERCOTWESTW`, `KXERCOTHOUW`, `KXMISOINDW`, three for PJM). The answer is a plain average of a week's real-time prices, Friday 22:00 to Friday 22:00 UTC, so by Wednesday most of it is known, and the day-ahead price says a lot about the rest. A sum of two sources, with little trading. Free, no login: ERCOT report 13061 (real-time by year), 13060 and 12331 (day-ahead) through `misapp/servlets/IceDocListJsonWS?reportTypeId=`, MISO's `marketreports/YYYYMMDD_rt_lmp_final.csv`. Only nine weeks so far, and the regions move together, so write the rules now, follow it live, and find a free source for this week's real-time prices first.
@@ -12,6 +12,9 @@ Last round: 2026-12-25. Read what people with real money wrote. One idea to test
 - **Which polls drop out of an average next.** `polls.py` only used the last value and broke even. The list of polls in the average would say more, if it can be read freely.
 
 ## Turned down
+- **The same question on Kalshi and Polymarket.** Three 2026 measurements: real gaps have a middle value of 0.78 cents, 0 of 1,080 checks paid after fees, and which one leads depends on the subject. For the Fed it is Kalshi.
+- **Copying one good account's trades live.** Reichenbach and Walther (2026): worth nothing after one to three blocks, a few seconds. `wallets.py` tests the slower version, where several agree.
+- **Letting an AI trade freely.** Six models lost 16 to 31% on Kalshi in 57 days (arXiv 2604.07355). One that wrote its chance down first made 80% in a month (arXiv 2607.06166), which is one month. So `ask.py` keeps score before anything else.
 - **Temperatures, once and for all.** Four people published careful tests in 2026 (ethanliii, MiguelTheGamer, SomeGuy966 and MaxKrupnick on GitHub), with better forecasts than ours and thousands of questions. All of them lost to the price, by 2 cents a bet or 6 to 21%. Our live bets on tomorrow's high run on as they are, with little hope.
 - **Flights cancelled this week.** A sum that is mostly known by Wednesday, which is what we look for. But the count comes from FlightAware, which objected to its use for betting, and the official count is out months later.
 - **Order books: which side is waiting, how wide the gap is.** Tested on 766 million Polymarket trades (arXiv 2612.15568): lost 14 to 53% after costs, and what looked like a doubling in the past lost half on new months.
