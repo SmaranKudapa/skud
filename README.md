@@ -44,6 +44,8 @@ python -m skud.run prove             # made-up markets: does it tell real from f
 ```
 Real runs need `ALPACA_KEY_ID` and `ALPACA_SECRET_KEY` as Actions secrets. A Trading account's paper keys work, and so do a Broker sandbox's client ID and secret.
 
+It can also run in the background on a Windows computer, with GitHub as the backup: see [`pc/`](pc).
+
 ## Built on
 - Fixing the part that failed, rather than starting over: QuantaAlpha (2026).
 - A control group, because self-improving searches often don't beat fixed ones: EverMine (2026).
