@@ -163,3 +163,17 @@ def test_the_key_check_says_what_is_wrong_and_never_the_key(monkeypatch):
     monkeypatch.setenv("ALPACA_KEY_ID", "abc")
     monkeypatch.setenv("ALPACA_SECRET_KEY", "PKabc")
     assert "swapped" in check.try_alpaca(yes)
+
+
+def test_a_short_rest_is_not_worth_telling_github(e, monkeypatch):
+    e.told, rest = True, [True]
+    monkeypatch.setattr(engine, "full_screen", lambda: rest[0])
+    e.step()
+    assert e.did == [] and "full screen" in e.doing
+    e.since -= engine.SHORT + 1
+    e.step()
+    assert e.did == ["beat False"]
+    e.keep(on=False)
+    e.told, e.since = True, None
+    e.step()
+    assert e.did == ["beat False"] * 2                       # a pause by hand is told at once

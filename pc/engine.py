@@ -27,7 +27,7 @@ KEYS = {"ALPACA_KEY_ID": "Alpaca key ID", "ALPACA_SECRET_KEY": "Alpaca secret ke
 AGENTS = {"scout": "Thinking up ideas", "tester": "Testing ideas", "judge": "Judging", "trader": "Paper trading", "coach": "Learning from the results"}
 BEAT, LIVE, COLLECT, LOOK, UPDATE = 20 * 60, 10 * 60, 15 * 60, 10 * 60, 60 * 60        # seconds
 NUDGES = [("queue", 10, 45), ("watch", 15, 35), ("bets", 17, 5), ("bets", 21, 55), ("watch", 23, 5)]       # UTC. GitHub should have started these by then
-LATE = timedelta(hours=3)
+LATE, SHORT = timedelta(hours=3), 15 * 60
 QUIET = {"creationflags": 0x08000000 | 0x00000040} if os.name == "nt" else {}          # no window, and only when nothing else wants the processor
 
 
@@ -82,7 +82,7 @@ class Engine:
         self.vault, self.lock, self.stopping, self.child = vault, threading.Lock(), threading.Event(), None
         self.s = {"on": True, "until": None, "battery": True, "games": True, "ready": False, "last": {}} | (json.loads(SETTINGS.read_text(encoding="utf-8")) if SETTINGS.exists() else {})
         self.fresh = lambda: None                                             # called when the program itself has a newer version
-        self.doing, self.trouble, self.told, self.last, self.nudged = "Starting", None, None, {}, set()
+        self.doing, self.trouble, self.told, self.last, self.nudged, self.since = "Starting", None, None, {}, set(), None
         self.sh = self.find_sh()
 
     # ---- small things
@@ -268,10 +268,12 @@ class Engine:
         why = self.held()
         if why:
             self.doing = why
-            if self.told is not False and all(self.vault.get().values()):
+            self.since = self.since or time.time()
+            short = self.s["on"] and time.time() - self.since < SHORT           # a video or a minute unplugged isn't worth telling GitHub
+            if self.told is not False and not short and all(self.vault.get().values()):
                 self.beat(False)
             return
-        t = utc()
+        self.since, t = None, utc()
         if self.told is not True or self.every("beat", BEAT):
             self.doing = "Telling GitHub this computer is on"
             self.beat(True)
