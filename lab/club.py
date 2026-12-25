@@ -7,6 +7,8 @@ Rain       Kalshi no longer asks about New York alone. It now asks every day abo
            the twenty cities below, each with its own two years of forecasts and reports, with a trace counted as dry. One bet per city and day, 22:00 to midnight UTC.
 Airports   Unchanged. One bet a week, from Thursday 17:00 UTC for a day.
 Mortgages  Unchanged. One bet a week, from Wednesday 21:00 UTC for 16 hours, once Tuesday's yield is out.
+Heat       Since 25 December 2026. Tomorrow's highest temperature in eight cities, with the rules of heat.py, which came close on past questions. One bet per city and day, 20:30 to midnight UTC. live.py does the same on Polymarket.
+Lives      The same chances are then handed to stakes.py, which bets pretend money on them in three ways.
 Forecasts  Since 25 December 2026. Once a day a forecaster answers a dozen questions drawn by lot (ask.py), without seeing a price. Research finds AI about as good as the price and rarely better, so its answer counts for half
            and the price for the other half. Only what then looks 8 cents too cheap after fees is bet on, within a day of the answer. For every answer, bet or not, it is kept who was closer.
 Price      What 20 questions would really have cost from the offers on the table, 8 cents too cheap after fees, leaving at least 5.
@@ -32,11 +34,11 @@ from cryptography.fernet import Fernet, InvalidToken
 from skud.store import ROOT, now
 
 from .proof import proof
-from . import airports, ask as A, bets as B, heat, live, mortgages, rain
+from . import airports, ask as A, bets as B, heat, live, mortgages, rain, stakes as S
 from .insiders import CACHE
 
 API, SHOWN, FEW = "https://external-api.kalshi.com/trade-api/v2", ROOT / "site" / "club.json", 5
-IDEAS = {"rain": "Rain tomorrow, 20 cities", "airports": "Airport passengers this week", "mortgages": "Mortgage rate this week", "forecasts": "Our own forecasts"}
+IDEAS = {"rain": "Rain tomorrow, 20 cities", "airports": "Airport passengers this week", "mortgages": "Mortgage rate this week", "heat": "Highest temperature, 8 cities", "forecasts": "Our own forecasts"}
 CITY = "NYC BOS PHL DCA ATL MIA TPA MSY HOU DFW AUS SAT ORD DTW MSP DEN SEA SFO LAX PDX".split()
 DAY, HOUR = pd.Timedelta(days=1), pd.Timedelta(hours=1)
 
@@ -103,17 +105,22 @@ def questions(series):
             return out
 
 
-def offers(ticker):
-    """What 20 questions would cost now, each side. The book lists bids, and a bid for no at 30 cents is an offer of yes at 70."""
+def table(ticker):
+    """Everything on offer now, each side: [(price, contracts)]. The book lists bids, and a bid for no at 30 cents is an offer of yes at 70."""
     b = ask(f"markets/{ticker}/orderbook")["orderbook_fp"]
-    turn = lambda bids: live.cost([{"price": 1 - float(p), "size": n} for p, n in bids or []])
+    turn = lambda bids: [(round(1 - float(p), 4), float(n)) for p, n in bids or []]
     return {"yes": turn(b.get("no_dollars")), "no": turn(b.get("yes_dollars"))}
+
+
+def offers(ticker):
+    """What 20 questions would cost now, each side."""
+    return {side: live.cost([{"price": p, "size": n} for p, n in there]) for side, there in table(ticker).items()}
 
 
 def bet(idea, key, chance):
     """chance: {ticker: of yes}. The best answer, if any is good enough."""
     got = live.best([{"answer": t, **offers(t)} for t in chance], chance)
-    return {"idea": idea, "key": key, "written": now()} | (got or {"answer": None})
+    return {"idea": idea, "key": key, "written": now(), "all": chance} | (got or {"answer": None})
 
 
 # ---- the three ideas. Each gives (key, function that makes the bet) for what can be decided now.
@@ -181,6 +188,28 @@ def rain_now(t):
             yield f"{city} {day.date()}", make
 
 
+def heat_now(t):
+    today = pd.Timestamp(t.date())
+    day = today + DAY
+    if (t.hour, t.minute) < (20, 30):
+        return
+    for short, station in heat.CITY.items():
+        def make(short=short, station=station):
+            f = live.forecast(station, today)
+            if day not in f.index:
+                return None                                                                    # this afternoon's forecast isn't out yet
+            rows = [r for y in (today.year - 1, today.year) for r in json.loads(heat.get(f"{heat.IEM}/json/cli.py?station={station}&year={y}"))["results"]]
+            d = pd.DataFrame(rows).drop_duplicates("valid", keep="last")
+            high = pd.Series(pd.to_numeric(d.high, errors="coerce").to_numpy(), pd.to_datetime(d.valid))
+            miss = (high - f).dropna()
+            miss = miss[(miss.index < today) & (miss.index >= today - 366 * DAY)].to_numpy()
+            qs = [(m["ticker"], *heat.span(m["yes_sub_title"])) for m in questions(f"KXHIGH{short}") if heat.when(m["ticker"]) == day]
+            qs = [q for q in qs if not np.isnan(q[1])]
+            if len(miss) >= 120 and qs:
+                return bet("heat", f"{short} {day.date()}", {q: heat.chance(f[day], miss, lo, hi) for q, lo, hi in qs})
+        yield f"{short} {day.date()}", make
+
+
 def airports_now(t):
     at = pd.Timestamp(t).tz_convert(None)
     thursday = at.normalize() - pd.Timedelta(days=(at.day_of_week - 3) % 7) + 17 * HOUR
@@ -234,7 +263,7 @@ def forecasts_now(t):
             def make(f=f):
                 m = ask(f"markets/{f['ticker']}")["market"]
                 price = (float(m["yes_bid_dollars"]) + float(m["yes_ask_dollars"])) / 2
-                return bet("forecasts", f["written"][:10] + " " + f["ticker"], {f["ticker"]: (f["chance"] + price) / 2}) | {"said": {"ticker": f["ticker"], "ours": f["chance"], "price": round(price, 4)}}
+                return bet("forecasts", f["written"][:10] + " " + f["ticker"], {f["ticker"]: (f["chance"] + price) / 2}) | {"own": {f["ticker"]: f["chance"]}, "said": {"ticker": f["ticker"], "ours": f["chance"], "price": round(price, 4)}}
             yield f["ticker"], make
 
 
@@ -265,10 +294,13 @@ def main(t=None):
     t, file = t or datetime.now(timezone.utc), CACHE / "club.bin"
     book = load(file, SHOWN)
     settle(book)
+    day, lives = str(t.date()), S.load(box())
+    S.settle(lives, result, day)
+    S.begin(lives, day)
     if t.hour < 22:
         warm(pd.Timestamp(t.date()))
     looked = set(map(tuple, book.setdefault("looked", [])))
-    for idea, todo in (("rain", rain_now), ("airports", airports_now), ("mortgages", mortgages_now), ("forecasts", forecasts_now)):
+    for idea, todo in (("rain", rain_now), ("airports", airports_now), ("mortgages", mortgages_now), ("heat", heat_now), ("forecasts", forecasts_now)):
         tried = made = trouble = 0
         try:
             for key, make in todo(t):
@@ -283,6 +315,11 @@ def main(t=None):
                     continue
                 if b:
                     looked.add((idea, key))
+                    chance, own = b.pop("all", {}), b.pop("own", None)
+                    try:
+                        S.take(lives, idea, key, chance, own or chance, table, day)
+                    except Exception as e:
+                        print(idea, "lives:", type(e).__name__, flush=True)
                     if "said" in b:
                         book.setdefault("said", []).append(b.pop("said"))
                     if b["answer"]:
@@ -294,7 +331,10 @@ def main(t=None):
     book["looked"] = sorted(looked)[-3000:]
     save(file, book)
     SHOWN.write_text(json.dumps(totals(book), separators=(",", ":")))
-    print(SHOWN.read_text())
+    S.mark(lives, day)
+    done = json.loads((ROOT / "site" / "questions.json").read_text()) if (ROOT / "site" / "questions.json").exists() else []
+    S.save(lives, box(), passed=sum(bool((x.get("sealed") or {}).get("ok")) for x in done), tested=len(done), closer=closer(book))
+    print(SHOWN.read_text(), S.SHOWN.read_text())
 
 
 if __name__ == "__main__":

@@ -384,6 +384,8 @@ def test_only_the_practice_accounts_can_send_orders_and_only_to_the_paper_addres
                 t = t.replace("https://paper-api.alpaca.markets/v2/", "")
             if p.name == "revolving.py":                                       # only reads the list of company names
                 t = t.replace("https://broker-api.sandbox.alpaca.markets/v1/assets", "").replace("https://paper-api.alpaca.markets/v2/assets", "")
+            if p.name == "instant.py":                                         # only reads the opening hours
+                t = t.replace("https://paper-api.alpaca.markets/v2/calendar", "")
             assert "v2/orders" not in t and "api.alpaca.markets" not in t and "broker-api" not in t, p.name
 
 

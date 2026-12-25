@@ -8,3 +8,5 @@ revolving
 survivors
 inplay
 longer
+insurance
+instant

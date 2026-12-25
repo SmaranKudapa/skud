@@ -1,0 +1,75 @@
+# name | direction | days held | formula | why somebody should keep losing the money
+# At most a third of a batch from one direction. lab/mill.py explains the letters and steps.
+
+# Bounces after a push that had no reason
+Quiet drop bounces | bounce | 5 | -delta(c, 5) / c * less(v, adv(60)) | A fall on little trading is a few sellers in a hurry, who pay for being served
+Loud drop bounces | bounce | 5 | -rank(delta(c, 5) / c) * rank(v / adv(60)) | Forced sellers, such as funds with outflows, sell a lot at once whatever the price
+Drop against its own trend | bounce | 10 | rank(delta(c, 120) / lag(c, 120)) - rank(delta(c, 5) / lag(c, 5)) | People take profits in winners too early
+Close near the low | bounce | 5 | (h - c) / (h - l + 0.001) * spread(r, 20) | Late sellers want out before the night and take any price
+Three red days | bounce | 5 | -(min(r, 0) + min(lag(r, 1), 0) + min(lag(r, 2), 0)) / spread(r, 60) | Fear grows with every red day in a row
+Far below what was paid | bounce | 5 | mean(w, 5) / c - 1 | Those who bought this week are under water and give up
+Fell more than the market | bounce | 10 | -total(r - m, 10) / spread(r - m, 120) | A fall of its own without news tends to be somebody leaving
+Lowest in a quarter on the day | bounce | 5 | -place(c, 60) * spread(r, 20) | New lows scare people and set off automatic sell orders
+
+# Slow trends
+Year without the last month | trend | 20 | lag(c, 21) / lag(c, 250) - 1 | Good news is taken in slowly. The best known trend there is
+Smooth climb | trend | 20 | mean(r, 120) / spread(r, 120) | Small steps go unnoticed, big ones don't
+Many green days | trend | 20 | mean(less(0 * r, r), 120) | A drip of small good news isn't noticed (frog in the pan, 2014)
+Close to the year's high | trend | 20 | c / high(c, 250) | People hesitate to buy at a high, so the price lags behind
+Half a year, risk taken out | trend | 20 | (lag(c, 10) / lag(c, 130) - 1) / spread(r, 120) | Funds that aim for steady risk buy calm winners
+Trend of its own | trend | 20 | total(r - m, 120) / spread(r - m, 120) | What isn't due to the market is about the company
+Speeding up | trend | 10 | delta(c, 20) / lag(c, 20) - delta(lag(c, 20), 20) / lag(c, 40) | A trend that gets faster draws in those who follow trends
+Rising lows | trend | 20 | low(l, 20) / lag(low(l, 20), 20) - 1 | Buyers step in earlier each time
+
+# Day and night
+Night buyers, day sellers | day and night | 10 | mean(o / lag(c, 1) - 1, 20) - mean(c / o - 1, 20) | Small investors buy at the open, funds sell during the day (Lou, Polk and Skouras, 2019)
+Day buyers, night sellers | day and night | 10 | mean(c / o - 1, 20) - mean(o / lag(c, 1) - 1, 20) | Funds that buy all day aren't done after one day
+Steady day buying | day and night | 10 | mean(c / o - 1, 60) / spread(c / o - 1, 60) | Large orders are cut into pieces over weeks
+Weak open, strong close | day and night | 5 | (c - o) / (h - l + 0.001) - (o - lag(c, 1)) / c * 10 | Overnight fear is corrected during the day
+Night jumps fade | day and night | 5 | -total(o / lag(c, 1) - 1, 5) | Opening prices are pushed by small investors
+Night trend | day and night | 20 | mean(o / lag(c, 1) - 1, 120) | The same people keep buying at the same time of day
+Gap left open | day and night | 5 | (o / lag(h, 1) - 1) * less(lag(h, 1), l) | A gap that holds all day had a reason
+
+# How much is traded
+Volume wakes up | volume | 10 | mean(v, 5) / mean(v, 60) * sign(delta(c, 5)) | A stock people start to look at draws in more (Gervais, 2001)
+Forgotten stocks | volume | 20 | -mean(v, 20) / mean(v, 250) | Nobody is looking, so nobody has bid the price up
+Volume without movement | volume | 10 | rank(v / adv(60)) - rank(abs(r) / spread(r, 60)) | Somebody big is buying quietly
+Movement without volume | volume | 5 | -rank(abs(delta(c, 3) / c)) * rank(adv(60) / v) * sign(delta(c, 3)) | Moves without trading behind them don't last
+Dollars drying up on a fall | volume | 10 | less(delta(c, 20), 0 * c) * mean(v, 60) / mean(v, 5) | Sellers are running out
+Steady trading | volume | 20 | -spread(v, 60) / mean(v, 60) | Uneven trading is risk that calm holders are paid for
+Easy to push | volume | 20 | mean(abs(r) / (v * c), 60) | Stocks that move a lot per dollar pay for being hard to trade (Amihud, 2002)
+Volume rises with price | volume | 20 | corr(c, v, 60) | Buyers in a hurry leave a trace
+
+# Calm and wild
+Calm stocks | calm | 20 | -spread(r, 120) | Many can't borrow, so they buy wild stocks to get more risk and overpay (Frazzini and Pedersen, 2014)
+No lottery tickets | calm | 20 | -high(r, 20) | People overpay for stocks that recently had a huge day (Bali, 2011)
+Getting calmer | calm | 20 | spread(r, 120) / spread(r, 20) | Fear leaves more slowly than the danger
+Calm for its own part | calm | 20 | -spread(r - m, 60) | Wild for no reason of the market's is what gamblers look for (Ang, 2006)
+Narrow days | calm | 10 | -mean((h - l) / c, 20) | Wide days cost those who trade and draw in gamblers
+Small worst day | calm | 20 | low(r, 60) | Stocks that crashed once tend to do it again
+Follows the market little | calm | 20 | -cov(r, m, 120) / power(spread(m, 120), 2) | Bets against beta (2014)
+Wild days without a gain | calm | 20 | -spread(r, 60) * less(mean(r, 60), 0 * r) | The worst of both, bought by hopeful losers
+
+# Where it stands
+Squeezed | place | 10 | -(high(h, 10) - low(l, 10)) / (high(h, 60) - low(l, 60)) | A tight range ends in a move, and up is likelier in a rising market
+Breaks out of a range | place | 20 | c / lag(high(h, 60), 1) - 1 | Sell orders wait just above old highs. Once they are gone the way is free
+Upper half all month | place | 20 | mean((c - l) / (h - l + 0.001), 20) | Closing high day after day is somebody buying at the close
+Time since the high | place | 20 | when(c, 120) | A fresh high means nobody is waiting to get out even
+Time since the low | place | 20 | -place(l, 120) * when(-c, 120) | Bottoms take time
+Below last year's price | place | 20 | -abs(c / lag(c, 250) - 1) | Those waiting to get out even sell exactly there
+Middle of nowhere | place | 10 | -abs((c - low(l, 60)) / (high(h, 60) - low(l, 60)) - 0.5) | Neither greed nor fear at work, a control that should show nothing
+
+# Same time every month or year
+Same month last year | calendar | 20 | lag(c, 230) / lag(c, 250) - 1 | Seasons repeat, and few people plan for them (Heston and Sadka, 2008)
+Quarter rhythm | calendar | 5 | lag(c, 58) / lag(c, 63) - 1 | Announcements come every 63 trading days
+Month rhythm | calendar | 5 | lag(c, 16) / lag(c, 21) - 1 | Funds rebalance once a month
+Opposite of a quarter ago | calendar | 5 | lag(c, 63) / lag(c, 58) - 1 | The other side of the quarter rhythm, a control
+
+# Price and trading together
+Bought at a discount | pressure | 5 | mean(w - c, 5) / c | Somebody was willing to pay more than the close all week
+Average price rises faster | pressure | 10 | delta(w, 10) / w - delta(c, 10) / c | Big buyers trade during the day, not at the close
+Pushed at the close | pressure | 5 | -(c - w) / (h - l + 0.001) | Closing prices are pushed by funds that must trade at the close
+Buyers in charge | pressure | 10 | total((2 * c - h - l) / (h - l + 0.001) * v, 20) / total(v, 20) | More is traded near the high than near the low (Chaikin)
+Heavy green days | pressure | 20 | total(max(r, 0) * v, 60) / total(abs(r) * v, 60) | Funds buying over weeks
+Green days get quieter | pressure | 10 | -corr(r, v, 20) | Rising on less trading means sellers are gone
+Paid more every day | pressure | 20 | mean(less(lag(w, 1), w), 60) | A patient buyer who has to finish an order

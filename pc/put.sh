@@ -2,7 +2,7 @@
 # put.sh <message> <file...>: puts these files on the data branch and touches nothing else there.
 set -e
 say=$1; shift
-for try in 1 2 3 4; do
+for try in 1 2 3 4 5 6 7 8; do
   git fetch -q --depth 1 origin data
   export GIT_INDEX_FILE=.git/pc-index
   git read-tree FETCH_HEAD

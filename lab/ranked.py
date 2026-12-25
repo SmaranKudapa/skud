@@ -20,9 +20,16 @@ from .insiders import SEALED, publish
 
 def bar(id):
     """1%, and from the 11th experiment on 10% shared by all of them. Experiments before 25 December 2026 all used 1%."""
-    f = ROOT / "site" / "lab.json"
-    n = len({x["id"] for x in json.loads(f.read_text())} | {id}) if f.exists() else 1
-    return min(.01, .10 / n)
+    return min(.01, .10 / place("lab.json", "queue-stocks.txt", id))
+
+
+def place(results, queue, id):
+    """How many experiments came before this one, itself included. Those further up in line count too, because several are tested at the same time."""
+    f, q = ROOT / "site" / results, ROOT / "lab" / queue
+    if not f.exists():
+        return 1
+    line = [x.strip() for x in q.read_text(encoding="utf-8").splitlines() if x.strip() and not x.startswith("#")] if q.exists() else []
+    return len({x["id"] for x in json.loads(f.read_text())} | set(line[:line.index(id)] if id in line else []) | {id})
 
 
 def span(days, y):

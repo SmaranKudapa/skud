@@ -27,13 +27,20 @@ They run four times a day. A price check during market hours updates today's gai
 - At least a quarter of ideas stay **random**, as a control group. If learned ideas stop beating them, the random share rises to half.
 - Sealed results never steer the search. A strategy bred from an opened family can only be called good by passing a paper exam: every 60 days, ahead of SPY and 99.8% of random picks.
 
-## Three practice accounts
-`skud/lives.py` trades three ways side by side in one Alpaca paper account, each with $33,000 of practice money:
-- **Skud only** holds what the paper strategies hold, plus a small share for near misses from the watch list.
-- **Full send** buys up to four stocks a day that jumped on good news and holds them for three days. A free language model reads the headlines.
-- **Mix** does half of each.
+## Nine practice accounts
+`skud/lives.py` trades nine ways side by side in one Alpaca paper account, $10,000 of practice money each, so every order goes out at its true size:
+- **Skud only**, **Top three**, **Near misses** and **Half SPY** follow the research in different ways.
+- **Full send** buys any stock as soon as strongly good news about it lands and sells at the close of the next trading day. **Quick news** sells after half an hour. **Bad news** buys after bad news instead. A free language model reads the headlines, which come in batches every half hour.
+- **Mix** is half Skud, half Full send.
+- **Monkey** buys random stocks. Whoever can't beat it knows nothing.
 
-An account that has lost 30% is sold, stays on the record, and starts over. Every order is checked against what Alpaca really holds before the next one, and any mismatch stops everything. The workflow **lives** has a stop button. What orders really cost, and which kinds of news paid, feed back into the research, but only the lab's tests can make an idea count as passed. The news rule has no past test: free headlines only go back to April 2026.
+An account that has lost 30% is sold, stays on the record, and starts over. Fees are taken off on top of what Alpaca charges, which is nothing. Every order is checked against what Alpaca really holds before the next one, and any mismatch stops everything. The workflow **practice switch** stops them within a minute. Only the lab's tests can make an idea count as passed. `lab/instant.py` tested the news rules on eight months of headlines, all there is for free: none beat SPY.
+
+## Six lives on Kalshi's questions
+`lab/stakes.py` bets pretend money at the prices and amounts really on offer, $10,000 a life: **Weather**, **Forecaster** (a dozen questions a day, answered without seeing a price), **Careful**, **Full send**, **Favourites** and **Monkey**. Nothing is ever sent to Kalshi. Its book is kept encrypted, because Kalshi's data may not be passed on, and only totals are shown.
+
+## The formula mill
+`lab/mill.py` tries short stock-picking formulas from `lab/mill.txt` by the dozen. Years 2017 to 2020 decide who may go on, 2021 and 2022 are the exam, and 2023 on is opened once for whoever passes it.
 
 ## Prediction markets
 `lab/bets.py` and the experiments that use it test yes-or-no questions the same way: rules first, real prices somebody paid, fees, luck, and months kept hidden. Past prices are [a published record of every Kalshi trade](https://huggingface.co/datasets/TrevorJS/kalshi-trades) (CC-BY 4.0). `lab/live.py` makes paper bets on tomorrow's highs from offers on Polymarket, and `lab/club.py` on rain, airport passengers and mortgage rates from offers on Kalshi, of which only totals are shown. `lab/ask.py` has a language model answer a dozen questions a day without seeing the price. No code here can place a bet.
