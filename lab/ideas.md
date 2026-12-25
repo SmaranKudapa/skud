@@ -31,6 +31,8 @@ Last round: 2026-12-25. Read what firms, professionals and new studies say. Foll
 - **Posting offers and waiting.** `patient.py` lost 9 cents a bet on 9,409 offers, `house.py` 4 cents. Our offers are only taken when the price is about to go through them.
 
 ## Learned
+- 2026-12-25: Repeated Time Seventeen's paper on 118 million of their trades (`seventeen.py`). Same as theirs: answers under 10 cents pay 0.2 cents less than they cost, answers over 60 cents pay 0.5 to 0.8 cents more. Fees eat that. Not the same: the direction of a trade can be guessed from the price move
+  67% of the time here, 50% in the paper, however we counted. New: the first big trade in a question is no better than its price, 0.4 cents ahead, give or take 0.3, on 16,519 before any fee.
 - 2026-12-25: Even accounts with a long proven record were only 1.5 cents a bet ahead at their own price when three of them agreed. Half a day later it was 1 cent, and after fees 1 cent behind, on 974 bets. Seeing what winners do is not enough.
 - 2026-12-25: The bot that made $5,516 betting "they won't say it" came too late to copy: 2 cents a bet ahead from February to June, nothing from July on, over 3,041 bets. Once an edge is told, it goes.
 - 2026-12-25: People who show real results made money in narrow places for a short time: words in speeches ($5,516 in two months, then the edge shrank), or picking single questions by hand after a scan. The scan alone broke even on 263 questions.

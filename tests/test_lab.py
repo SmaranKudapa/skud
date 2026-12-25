@@ -1156,3 +1156,13 @@ def test_power_says_when_a_test_is_hopeless():
     from lab import power
     assert power.bets(114, .5, .09, .0037) < 1 / 3 < power.bets(500, .5, .09, .0037) and power.stocks(6, .013, .05, .003) < .05
     assert abs(power.bets(100, .5, 0, .01) - .01) < 1e-6                                       # with nothing behind it, only luck passes
+
+
+def test_long_downloads_sign_in_again(monkeypatch):
+    from lab import inplay as I
+    now, seen = [0.0], []
+    monkeypatch.setattr(I, "bars", lambda get, host, headers, **q: (seen.append(headers) or {}, 1))
+    d = I.Door(lambda n=[0]: (n.append(0), ("h", len(n)))[1], lambda: now[0])
+    for t in (0, 300, 700, 900, 1400):
+        now[0] = t; d.bars(symbols="A")
+    assert seen == [2, 2, 3, 3, 4]

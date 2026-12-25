@@ -19,6 +19,8 @@ Also shown          Only the buys, and only the bets on a fall.
 
 Prices: Alpaca, minute by minute.
 """
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -73,24 +75,37 @@ def clock(day, hhmm):
     return pd.Timestamp(f"{day.date()} {hhmm}", tz="America/New_York").tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def mornings(host, headers, names, days, asof):
+class Door:
+    """Prices for as long as it takes. A login only lasts 15 minutes, so a new one is fetched every 10."""
+    def __init__(self, enter=lambda: sign_in(*keys()), time=time.monotonic):
+        self.enter, self.time, self.lock, self.at = enter, time, threading.Lock(), None
+
+    def bars(self, **q):
+        with self.lock:
+            if self.at is None or self.time() - self.at > 600:
+                self.key, self.at = self.enter(), self.time()
+            key = self.key
+        return bars(fetch, *key, **q)[0]
+
+
+def mornings(door, names, days, asof):
     """The first five minutes of every name, for each day: {day: {name: bar}}."""
     def one(d):
         out = {}
         for i in range(0, len(names), 500):
-            got, _ = bars(fetch, host, headers, symbols=",".join(names[i:i + 500]), timeframe="5Min", start=clock(d, "09:30"), end=clock(d, "09:34"), asof=asof, adjustment="raw")
+            got = door.bars(symbols=",".join(names[i:i + 500]), timeframe="5Min", start=clock(d, "09:30"), end=clock(d, "09:34"), asof=asof, adjustment="raw")
             out |= {s: v[0] for s, v in got.items() if v}
         return d, out
     with ThreadPoolExecutor(4) as x:
         return dict(x.map(one, days))
 
 
-def year(host, headers, t, y):
+def year(door, t, y):
     """Each day's results in year y: both ways, only buys, only bets on a fall, and how much was traded."""
     names, asof = list(t["close"].columns), f"{y - 1}-12-31"
     on = [d for d in t["close"].index if d.year == y]
     before = [d for d in t["close"].index if d.year < y][-BACK:]
-    first = mornings(host, headers, names, before + on, asof)
+    first = mornings(door, names, before + on, asof)
     v = pd.DataFrame({d: {s: b["v"] for s, b in f.items()} for d, f in first.items()}).T.sort_index()
     busy, (atr, shares) = v.rolling(BACK, min_periods=10).mean().shift(1), usual_range(t)
 
@@ -98,7 +113,7 @@ def year(host, headers, t, y):
         want = choose(first[d], busy.loc[d].to_dict() if d in busy.index else {}, atr.loc[d].to_dict(), shares.loc[d].to_dict())
         row = {"both": 0.0, "buy": 0.0, "fall": 0.0, "n": 0, "nbuy": 0}
         if want:
-            got, _ = bars(fetch, host, headers, symbols=",".join(k[0] for k in want), timeframe="1Min", start=clock(d, "09:35"), end=clock(d, "15:59"), asof=asof, adjustment="raw")
+            got = door.bars(symbols=",".join(k[0] for k in want), timeframe="1Min", start=clock(d, "09:35"), end=clock(d, "15:59"), asof=asof, adjustment="raw")
             for s, side, level, dist in want:
                 b = got.get(s)
                 r = trade(*(np.array([k[f] for k in b], float) for f in "ohlc"), side, level, dist) if b else None
@@ -116,8 +131,8 @@ def year(host, headers, t, y):
 
 def main():
     years, spy = big.years()
-    host, headers = sign_in(*keys())
-    d = pd.concat([year(host, headers, years[y], y) for y in years if y < M.SEALED.year])
+    door = Door()
+    d = pd.concat([year(door, years[y], y) for y in years if y < M.SEALED.year])
     need = ranked.bar("inplay")
     turn = lambda d, k: 2 * d[k] / PICKS
 
@@ -126,7 +141,7 @@ def main():
         if opened is None:
             res["sealed"] = None
             if all(k["ok"] for k in res["checks"]):
-                late = pd.concat([d] + [year(host, headers, years[y], y) for y in years if y >= M.SEALED.year])
+                late = pd.concat([d] + [year(door, years[y], y) for y in years if y >= M.SEALED.year])
                 res = M.judge(late.both, turn(late, "n"), spy, None, COST, need)
         falls = d.assign(n=d.n - d.nbuy)
         return {**res, "unit": "days", "levels": {"0": M.seen(d.both, turn(d, "n"), COST), "1": M.seen(d.buy, turn(d, "nbuy"), COST), "2": M.seen(d.fall, turn(falls, "n"), COST)},
