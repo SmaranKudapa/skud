@@ -1,0 +1,67 @@
+{
+ "id": "inplay",
+ "name": "Day trading the busiest stocks",
+ "labels": [
+  "Both ways",
+  "Only buying",
+  "Only bets on a fall"
+ ],
+ "note": "Average result of a day, after costs",
+ "at": "2026-12-25T07:20:34Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": false,
+   "got": -0.42267638253367235
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 1.0,
+   "need": 0.002857142857142857
+  },
+  {
+   "check": "spy",
+   "ok": false,
+   "got": -0.291304828123677,
+   "need": 0.11220598220825195,
+   "how": null,
+   "mix_drop": -0.5018362286262336,
+   "spy_drop": -0.33795400771700257
+  },
+  {
+   "check": "eras",
+   "ok": false,
+   "got": 0
+  }
+ ],
+ "stats": {
+  "yearly": -0.291304828123677,
+  "sharpe": -7.278400804701306,
+  "worst_drop": -0.8734649701279406
+ },
+ "spy": {
+  "yearly": 0.11220598220825195,
+  "sharpe": 0.6446761319150209,
+  "worst_drop": -0.33795400771700257
+ },
+ "sealed": null,
+ "from": "2017-01-03",
+ "unit": "days",
+ "levels": {
+  "0": {
+   "n": 1510,
+   "ahead": -0.0013610610666967653
+  },
+  "1": {
+   "n": 1509,
+   "ahead": -0.0006563903901269716
+  },
+  "2": {
+   "n": 1507,
+   "ahead": -0.0007065090325219081
+  }
+ },
+ "before_costs": -0.000676,
+ "trades": 24526
+}
