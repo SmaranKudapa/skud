@@ -31,6 +31,7 @@ Last round: 2026-12-25. Ranked 177 published ideas by how they did after publica
 - **Being faster.** Much of what the big trading firms do is being first by thousandths of a second. Not possible here.
 
 ## Learned
+- 2026-12-25: Day trading the 20 busiest of our 1,000 stocks lost 29% a year from 2017 to 2022, in every stretch. It lost before any cost too, 0.07% on each of 24,526 trades. The famous result isn't there in big companies once a minute that touches the order and the stop counts as a loss.
 - 2026-12-25: Choosing the published ideas that had kept working, anew each January, was 0.2% a year ahead of the average stock from 2010 to 2022, before fees. As good as nothing. The ones that had stopped working were 0.2% behind.
 - 2026-12-25: Our stock tests are too short for small gains. With six years, an idea worth 1.3% a year would pass 2 times in 100 even if it is true. `power.py` now asks that first.
 - 2026-12-25: The famous day trading rule on SPY (Zarattini and others, 2024) has been repeated by at least five people since: close to the paper up to 2024, and little or nothing after. The same as our `breakout.py`.

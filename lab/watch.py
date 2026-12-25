@@ -234,5 +234,18 @@ def main():
     print(SHOWN.read_text()[:3000])
 
 
+def only_busy(e, now=None):
+    """True if the price source just wants us to come back later and the last look is less than 36 hours old. There are four looks a day, so missing one changes nothing. Anything else, or a longer silence, is a real failure."""
+    if getattr(e, "code", None) != 429 or not SHOWN.exists():
+        return False
+    at = datetime.fromisoformat(json.loads(SHOWN.read_text())["at"].replace("Z", "+00:00"))
+    return (now or datetime.now(at.tzinfo)) - at < pd.Timedelta(hours=36)
+
+
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except OSError as e:
+        if not only_busy(e):
+            raise
+        print("::notice::The price source is busy. The next look will catch up.")

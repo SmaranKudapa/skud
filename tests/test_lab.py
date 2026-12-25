@@ -1166,3 +1166,14 @@ def test_long_downloads_sign_in_again(monkeypatch):
     for t in (0, 300, 700, 900, 1400):
         now[0] = t; d.bars(symbols="A")
     assert seen == [2, 2, 3, 3, 4]
+
+
+def test_a_busy_price_source_is_not_an_alarm_unless_it_lasts(tmp_path, monkeypatch):
+    from datetime import datetime, timezone
+    from urllib.error import HTTPError
+    monkeypatch.setattr(watch, "SHOWN", tmp_path / "watch.json")
+    e = lambda c: HTTPError("u", c, "", {}, None)
+    assert not watch.only_busy(e(429))
+    watch.SHOWN.write_text(json.dumps({"at": "2026-12-25T00:00:00Z"}))
+    t = lambda d: datetime(2026, 12, d, 2, tzinfo=timezone.utc)
+    assert watch.only_busy(e(429), t(25)) and not watch.only_busy(e(401), t(25)) and not watch.only_busy(e(429), t(27)) and not watch.only_busy(TimeoutError(), t(25))
