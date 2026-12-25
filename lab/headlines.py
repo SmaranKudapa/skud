@@ -1,7 +1,8 @@
 """Which stock just got strongly good news? Used by the practice accounts (skud/lives.py), and tested on eight months of old headlines in lab/instant.py, with the same rules. Written down on 25 December 2026, before the first pick.
 
 News       Alpaca's free feed: headlines about one company only. Left out: those that only describe the price ("shares are trading higher"), and takeovers, where the price is pinned
-Good       FinBERT (Araci, 2019), a free language model that reads financial news: chance of good minus chance of bad at least 0.9
+Good       FinBERT (Araci, 2019), a free language model that reads financial news: chance of good minus chance of bad at least 0.9. Bad news: at most -0.9
+Luck       for every good headline a random US company, by the same limits, for the monkey
 Stocks     any US stock at $2 or more that trades at least $5 million a day, averaged over 20 days
 Order      the surest first
 
@@ -9,7 +10,10 @@ How fast   Looked at every minute. But the free feed itself comes in batches, on
 
 Headlines belong to their publisher. They are read, never stored or shown: only the kind of news is.
 """
+import gzip
+import json
 import os
+import random
 import re
 import urllib.error
 import urllib.parse
@@ -17,6 +21,7 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from skud.alpaca import bars, fetch
+from skud.store import ROOT
 
 NY = ZoneInfo("America/New_York")
 GOOD, CHEAP, BUSY = .9, 2, 5e6
@@ -91,10 +96,12 @@ def usual(b):
 
 
 class Listener:
-    """Called every minute. Gives each strongly good headline once: [{symbol, mark, kind}], the surest first, and whether they are from overnight."""
+    """Called every minute. Gives each strong headline once: [{symbol, mark, kind, way: good, bad or luck}], the surest first, and whether they are from overnight."""
     def __init__(self, now=lambda: datetime.now(timezone.utc)):
         self.host, self.head = "https://data.alpaca.markets", {"APCA-API-KEY-ID": os.environ["ALPACA_NEWS_ID"].strip(), "APCA-API-SECRET-KEY": os.environ["ALPACA_NEWS_SECRET"].strip()}
         self.now, self.read, self.since, self.heard, self.stocks = now, None, None, set(), {}
+        seen = json.loads(gzip.decompress((ROOT / "skud" / "companies.json.gz").read_bytes()))
+        self.all = sorted(seen[max(seen, key=int)])
 
     def allowed(self, names, day):
         ask = [s for s in names if s not in self.stocks and re.fullmatch(r"[A-Z]{1,5}(\.[A-Z])?", s)]
@@ -105,6 +112,15 @@ class Listener:
                 price, busy = usual(got[s]) if len(got.get(s, [])) >= 20 else (0, 0)
                 self.stocks[s] = price >= CHEAP and busy >= BUSY
         return {s for s in names if self.stocks.get(s)}
+
+    def luck(self, n, day, now):
+        """n random companies out of all that filed something in the last years, by the same limits."""
+        if not n:
+            return []
+        lot = random.Random(now.isoformat())
+        some_ = lot.sample(self.all, min(12 * n, len(self.all)))
+        ok = self.allowed(some_, day)
+        return [{"symbol": s, "mark": 0, "kind": "Luck", "way": "luck"} for s in some_ if s in ok][:n]
 
     def __call__(self, day, hour, closed):
         """closed: when the market last closed, New York time."""
@@ -117,8 +133,9 @@ class Listener:
         if want:
             self.read = self.read or reader()
             for x, m in zip(want, self.read([x["title"] for x in want])):
-                if m >= GOOD and m > out.get(x["symbol"], {"mark": 0})["mark"]:
-                    out[x["symbol"]] = {"symbol": x["symbol"], "mark": m, "kind": kind([x["title"]])}
+                if abs(m) >= GOOD and abs(m) > out.get(x["symbol"], {"mark": 0})["mark"]:
+                    out[x["symbol"]] = {"symbol": x["symbol"], "mark": abs(m), "kind": kind([x["title"]]), "way": "good" if m > 0 else "bad"}
+        luck = self.luck(sum(k["way"] == "good" for k in out.values()), day, now)
         self.heard |= {(x["symbol"], x["title"]) for x in news}
         self.since = now
-        return sorted(out.values(), key=lambda k: -k["mark"]), night
+        return sorted(out.values(), key=lambda k: -k["mark"]) + luck, night

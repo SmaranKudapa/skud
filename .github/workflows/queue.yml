@@ -1,50 +1,77 @@
 name: queue
 on:
-  # New ideas are tested as soon as they are added to a list. The daily run catches anything left over. The two labs work side by side.
-  push: {branches: [main], paths: [lab/queue.txt, lab/queue-stocks.txt, lab/ideas.md, lab/ideas-stocks.md, lab/families.json]}
+  # New ideas are tested as soon as they are added to a list, up to eight at a time. The daily run catches anything left over.
+  push: {branches: [main], paths: [lab/queue.txt, lab/queue-stocks.txt, lab/ideas.md, lab/ideas-stocks.md, lab/families.json, lab/mill.txt, lab/mill.py]}
   schedule: [{cron: "26 10 * * *"}]
   workflow_dispatch:
 permissions: {contents: write}
+concurrency: {group: queue}
 jobs:
-  test:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {lab: bets, list: lab/queue.txt}
-          - {lab: stocks, list: lab/queue-stocks.txt}
-    concurrency: {group: 'queue-${{ matrix.lab }}'}
+  line:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
-    env:
-      ALPACA_KEY_ID: ${{ matrix.lab == 'stocks' && secrets.ALPACA_KEY_ID || '' }}
-      ALPACA_SECRET_KEY: ${{ matrix.lab == 'stocks' && secrets.ALPACA_SECRET_KEY || '' }}
-      TIINGO_KEY: ${{ matrix.lab == 'stocks' && secrets.TIINGO_KEY || '' }}
-      OMP_NUM_THREADS: 1
-      OPENBLAS_NUM_THREADS: 1
+    outputs: {ideas: "${{ steps.left.outputs.ideas }}", mill: "${{ steps.left.outputs.mill }}"}
     steps:
       - uses: actions/checkout@v5
         with: {ref: '${{ github.ref_name }}'}
       - run: ./load.sh
       - {name: Coach, run: python3 -m lab.coach && pc/put.sh "Lab coach" site/labs.json}
       - id: left
-        run: |
-          for i in $(grep -v '^#' ${{ matrix.list }}); do test -f "data/lab-$i.json" || echo "some=yes" >> $GITHUB_OUTPUT; done
+        run: python3 -m lab.line >> $GITHUB_OUTPUT
+  test:
+    needs: line
+    if: needs.line.outputs.ideas != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: {idea: "${{ fromJSON(needs.line.outputs.ideas) }}"}
+    name: ${{ matrix.idea.id }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      ALPACA_KEY_ID: ${{ matrix.idea.lab == 'stocks' && secrets.ALPACA_KEY_ID || '' }}
+      ALPACA_SECRET_KEY: ${{ matrix.idea.lab == 'stocks' && secrets.ALPACA_SECRET_KEY || '' }}
+      TIINGO_KEY: ${{ matrix.idea.lab == 'stocks' && secrets.TIINGO_KEY || '' }}
+      OMP_NUM_THREADS: 1
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v5
+        with: {ref: '${{ github.ref_name }}'}
+      - run: ./load.sh
       - uses: actions/setup-python@v6
-        if: steps.left.outputs.some
         with: {python-version: "3.13", cache: pip}
-      - if: steps.left.outputs.some
-        run: pip install -q -r requirements.txt pyarrow duckdb cryptography && python -m pytest -q tests/test_lab.py
+      - run: pip install -q -r requirements.txt pyarrow duckdb cryptography && python -m pytest -q tests/test_lab.py tests/test_stakes.py
       - uses: actions/cache/restore@v4
-        if: steps.left.outputs.some && matrix.lab == 'bets'
+        if: matrix.idea.lab == 'bets'
         with: {path: cache-lab, key: "lab-bets-${{ github.run_id }}", restore-keys: lab-bets-}
       - uses: actions/cache/restore@v4
-        if: steps.left.outputs.some && matrix.lab == 'stocks'
+        if: matrix.idea.lab == 'stocks'
         with: {path: cache-big, key: "list-${{ github.run_id }}", restore-keys: list-}
       # A new idea that breaks is work for the researcher, who looks every morning, not an alarm for the owner. It stays in line, with a warning on the run.
-      - if: steps.left.outputs.some
-        continue-on-error: true
-        run: lab/queue.sh ${{ matrix.list }}
+      - run: python -m "lab.${{ matrix.idea.id }}" && lab/save.sh ${{ matrix.idea.id }} || echo "::warning::${{ matrix.idea.id }} broke and stays in line"
       - uses: actions/cache/save@v4
-        if: always() && steps.left.outputs.some && matrix.lab == 'bets'
+        if: always() && matrix.idea.lab == 'bets'
+        continue-on-error: true
         with: {path: cache-lab, key: "lab-bets-${{ hashFiles('cache-lab/bets-*.parquet') }}"}      # the archive never changes, so this only saves once
+  mill:
+    needs: line
+    if: needs.line.outputs.mill == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      OMP_NUM_THREADS: 1
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v5
+        with: {ref: '${{ github.ref_name }}'}
+      - run: ./load.sh
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -q -r requirements.txt pyarrow duckdb cryptography && python -m pytest -q tests/test_mill.py
+      - uses: actions/cache/restore@v4
+        with: {path: cache-big, key: "list-${{ github.run_id }}", restore-keys: list-}
+      - run: python -u -m lab.mill && pc/put.sh "Formula mill" data/mill.json site/mill.json
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: cache-big, key: "list-${{ github.run_id }}"}

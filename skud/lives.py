@@ -1,18 +1,28 @@
-"""Three ways of trading, side by side, with practice money in one Alpaca paper account. Written down on 25 December 2026, before the first order.
+"""Nine ways of trading, side by side, with practice money in one Alpaca paper account. Written down on 25 December 2026, before the first order.
 
-  skud   only what Skud's research says. 70% is split evenly between its strategies on paper. 30% is for near misses: it sits in SPY, moves to long government bonds (TLT) or whatever month-end picks for the last days of a month
-         (monthend.py, longer.py), and lends a little to dips, split-off companies and 20 stocks dumped in December, drawn by lot, while those are on
-  full   everything on news: any stock, the minute a strongly good headline about it comes in (lab/headlines.py). 5% of the life each time, as many at once as the money allows. When it runs out, the stock held longest makes room.
-         Sold at the close of the next trading day. The same rule was tested on May to October 2026 in lab/instant.py
-  mix    half of each
+Skud's research
+  skud    everything it says. 70% is split evenly between its strategies on paper. 30% is for near misses: it sits in SPY, moves to long government bonds (TLT) or whatever month-end picks for the last days of a month
+          (monthend.py, longer.py), and lends a little to dips, split-off companies and 20 stocks dumped in December, drawn by lot, while those are on
+  top     only the three strategies that came through most checks, and among equals made most for their worst drop
+  near    only the near misses
+  steady  half SPY, half Skud's strategies
+News (lab/headlines.py). Any stock, the minute a strong headline about it comes in, 5% of the news money each time, as many at once as the money allows. When it runs out, the stock held longest makes room
+  full    good news, sold at the close of the next trading day
+  quick   the same, sold after half an hour
+  bad     bad news instead, betting that people overreacted. Sold at the close of the next trading day
+  mix     half skud, half full
+To compare
+  monkey  buys a random stock whenever full buys one. Whoever can't beat the monkey knows nothing
 
-A life      starts with $33,000 of the account's $100,000. When it has lost 30% it sells everything and ends, and a new one starts on the next trading day. Ended lives stay in the book and on the dashboard for good.
+Tested      lab/instant.py tried the three news rules on May to October 2026 before these lives began: against SPY and before costs, full was 0.14% behind a trade, quick even, bad 0.07% behind. They run anyway, as practice.
+A life      starts with $10,000. Nine lives fit into the account's $100,000, so every order goes out at its true size. When a life has lost 30% it sells everything and ends, and a new one starts on the next trading day. Ended lives stay in the book for good.
 When        news is looked for every minute while the market is open. What came in overnight may use half of the news money at 9:31, so that something is left for the day. The rest is traded once a day in the last hour.
 Who is right  Alpaca. Its orders and holdings are compared with the book before every trade. If they don't match, nothing is traded and the dashboard says so. If the account has been reset, every life ends and new ones start.
 Brakes      paper address only, written into the code. No borrowing by a life and no bets on a fall. At most 250 orders a run. Nothing new on a day the three together have lost 8%. The workflow practice-switch.yml pauses everything within a minute.
 For research  what an order really cost against the price just before it, compared with the 0.05% the tests assume, and how each kind of news did. None of it counts as a pass: ideas still need the lab's tests.
 
-Known weakness  Alpaca fills paper orders of any size at the quoted price and pays no dividends.
+True to life    Alpaca fills paper orders at the real buying and selling price of that moment, but leaves out fees, the price moving while an order travels, and how much is on offer. So 0.03% is taken off for every order on top, and no order is bigger than
+                0.02% of what the stock trades in a day (at least $5 million for news, and far more for the rest). Dividends are left out too, which makes a life look slightly worse than real money would. Taxes aren't counted.
 
 python -m skud.lives [due|watch]      watch: until the market closes
 """
@@ -34,9 +44,12 @@ from .store import ROOT, now
 
 PAPER, PRICES = "https://paper-api.alpaca.markets/v2/", "https://data.alpaca.markets/v2/"
 BOOK, SHOWN = ROOT / "data" / "lives.json", ROOT / "site" / "lives.json"
-NAMES = {"mix": "Mix", "full": "Full send", "skud": "Skud only"}
-START, OUT, NEWS = 33000.0, .70, {"mix": .5, "full": 1.0, "skud": 0.0}
-PART, HOLD, REST, SMALL, MOST, BAD_DAY, REACH, DRAWN = 20, 2, 30, 50.0, 250, .08, 1.3, 20
+# name, share for news, which headlines, how long they are held, where the rest goes
+WAYS = {"skud": ("Skud only", 0, None, None, "skud"), "top": ("Top three", 0, None, None, "top"), "near": ("Near misses", 0, None, None, "near"), "steady": ("Half SPY", 0, None, None, "steady"), "mix": ("Mix", .5, "good", "day", "skud"),
+        "full": ("Full send", 1, "good", "day", None), "quick": ("Quick news", 1, "good", "half hour", None), "bad": ("Bad news", 1, "bad", "day", None), "monkey": ("Monkey", 1, "luck", "day", None)}
+NAMES, NEWS = {k: v[0] for k, v in WAYS.items()}, {k: v[1] for k, v in WAYS.items()}
+START, OUT, EXTRA = 10000.0, .70, .0003
+PART, HOLD, REST, SMALL, MOST, BAD_DAY, REACH, DRAWN = 20, 2, 30, 15.0, 700, .08, 1.3, 20
 SWITCH = "data/lives-switch.json"
 NY = ZoneInfo("America/New_York")
 WHY = {"n": "news", "s": "plan", "x": "room", "t": "time up", "e": "life over"}
@@ -140,7 +153,7 @@ def fill(book, o):
         return
     price, asked, (_, day, _, why, s, side, _) = float(o["filled_avg_price"]), float(t[6]), t
     sign = 1 if side == "buy" else -1
-    life["cash"] -= sign * qty * price
+    life["cash"] -= sign * qty * price + EXTRA * qty * price
     life["orders"] += 1
     if why == "n":
         life["news"].append({"symbol": s, "shares": qty, "day": day, "at": o.get("filled_at") or now(), "paid": qty * price})
@@ -150,7 +163,7 @@ def fill(book, o):
             if p["symbol"] == s and left > 1e-9:
                 part = min(p["shares"], left)
                 gain = part * price / (p["paid"] * part / p["shares"]) - 1
-                for k in book["picks"]:
+                for k in book["picks"] if life["how"] == "full" else []:
                     if k["symbol"] == s and k["day"] == p["day"]:
                         k["gain"] = round(gain, 4)
                 p["paid"] *= 1 - part / p["shares"]
@@ -205,9 +218,9 @@ def worth(life, price):
 
 
 # ------------------------------------------------------------------------------------------------ what to own
-def strategies(state, paper):
+def strategies(state, paper, only=None):
     """The average of what Skud's live strategies decided last: {symbol: share}."""
-    live, last = [i for i, s in state["slots"].items() if s["state"] == "live"], {}
+    live, last = [i for i, s in state["slots"].items() if s["state"] == "live" and (only is None or i in only)], {}
     for r in paper:
         last[r["id"]] = r
     rows = [last[i] for i in live if i in last]
@@ -238,14 +251,20 @@ def near(watch, shown, day, left):
     return out
 
 
-def plan(state, paper, watch, shown, day, left):
+def plan(state, paper, watch, shown, top, day, left):
+    """What the research part of every way should hold now: {way: {symbol: share}}. None if the research is too old."""
     w, decided = strategies(state, paper)
     if not w or (date.fromisoformat(day) - date.fromisoformat(decided)).days > 6:
         return None                                                            # stale research: leave everything as it is
-    out = {s: .7 * x for s, x in w.items()}
-    for s, x in near(watch, shown, day, left).items():
-        out[s] = out.get(s, 0) + .3 * x
-    return {s: x for s, x in out.items() if x > 1e-4}
+    close, best = near(watch, shown, day, left), strategies(state, paper, top)[0] if top else {}
+
+    def blend(*parts):
+        out = {}
+        for share, held in parts:
+            for s, x in held.items():
+                out[s] = out.get(s, 0) + share * x
+        return {s: x for s, x in out.items() if x > 1e-4}
+    return {"skud": blend((.7, w), (.3, close)), "near": blend((1, close)), "steady": blend((.5, {"SPY": 1}), (.5, w)), **({"top": blend((1, best))} if best else {})}
 
 
 # ------------------------------------------------------------------------------------------------ trading
@@ -280,9 +299,13 @@ class Desk:
         for s, q in holds(life).items():
             self.send(life, "e", s, "sell", qty=q)
 
-    def exits(self, life, days, closing):
-        """News stocks bought yesterday are sold in the last minutes of today. Anything older should have gone already, so it goes now."""
+    def exits(self, life, days, closing, rested):
+        """News stocks bought yesterday are sold in the last minutes of today. Anything older should have gone already, so it goes now. Quick news goes after half an hour."""
         for p in life["news"]:
+            if WAYS[life["how"]][3] == "half hour":
+                if p.get("at", "") < rested:
+                    self.send(life, "t", p["symbol"], "sell", qty=p["shares"])
+                continue
             old = sum(p["day"] < d <= self.day for d in days) - (HOLD - 1)
             if old > 0 or (old == 0 and closing):
                 self.send(life, "t", p["symbol"], "sell", qty=p["shares"])
@@ -320,6 +343,7 @@ class Desk:
     def shift(self, life, want, side):
         """Moves the research part towards the plan. Sells first, buys after they are through. Small changes aren't worth a trade."""
         share = 1 - NEWS[life["how"]]
+        want = (want or {}).get(WAYS[life["how"]][4])
         if not share or want is None:
             return
         money, buys = worth(life, self.price) * share, []
@@ -336,7 +360,7 @@ class Desk:
         total = sum(d for _, d in buys)
         fit = min(1, max(0, spare) * .995 / total) if total else 0
         for s, d in buys:
-            if d * fit > 5:
+            if d * fit > 15:
                 self.send(life, "s", s, "buy", dollars=d * fit)
 
 
@@ -356,7 +380,7 @@ def session(clock, cal, did, day):
 
 
 def run(book, b, load, listen=None):
-    """One visit. load: () -> (state, paper rows, watch picks, what the watch list shows). listen: (day, time in New York, when the market last closed) -> (new strong headlines, best first; whether they are from overnight)."""
+    """One visit. load: () -> (state, paper rows, watch picks, what the watch list shows, the top three). listen: (day, time in New York, when the market last closed) -> (new strong headlines, best first; whether they are from overnight)."""
     clock = b.get("clock")
     day, hour = clock["timestamp"][:10], clock["timestamp"][11:16]
     cal = b.get("calendar", start=(date.fromisoformat(day) - timedelta(days=20)).isoformat(), end=(date.fromisoformat(day) + timedelta(days=35)).isoformat())
@@ -387,7 +411,7 @@ def run(book, b, load, listen=None):
         except Exception as e:                                                 # no news is no reason to leave the rest alone. Asked again in a minute
             book["blind"] = day
             print("The news couldn't be read:", type(e).__name__, str(e)[:200])
-    price |= b.last({*(want or {}), "SPY", *(k["symbol"] for k in picks), *(s for x in alive(book) for s in holds(x))} - set(price))
+    price |= b.last({*(s for w in (want or {}).values() for s in w), "SPY", *(k["symbol"] for k in picks), *(s for x in alive(book) for s in holds(x))} - set(price))
     lives, v = alive(book), {}
     for x in lives:
         if any(s not in price for s in holds(x)):
@@ -398,23 +422,24 @@ def run(book, b, load, listen=None):
         before = sum(x["curve"][-1][1] if x["curve"] and x["curve"][-1][0] < day else x["curve"][-2][1] if len(x["curve"]) > 1 else START for x in lives)
         rough, full = sum(v.values()) < (1 - BAD_DAY) * before, sum(v.values()) > REACH * float(account["equity"])
         if full:
-            book["trouble"] = "The Alpaca account is too small for three lives now. Reset it to $100,000"
+            book["trouble"] = "The Alpaca account is too small for all lives now. Open a new one with $100,000"
         rested = (moment(clock["timestamp"]).astimezone(timezone.utc) - timedelta(minutes=REST)).strftime("%Y-%m-%dT%H:%M")
+        mine = lambda x: [k for k in picks if k["way"] == WAYS[x["how"]][2]]
         for x in lives:
             if x["why"] or v[x["id"]] < OUT * START:
                 desk.close(x)
                 x["why"] = x["why"] or f"Lost {1 - v[x['id']] / START:.0%}"
             else:
-                desk.exits(x, days, closing)
+                desk.exits(x, days, closing, rested)
                 if picks and not night and not rough and not full and NEWS[x["how"]]:
-                    desk.room(x, picks, rested)
+                    desk.room(x, mine(x), rested)
                 if what == "late":
                     desk.shift(x, want, "sell")
         if desk.sent:
             desk.settle()
         for x in lives:
             if not x["why"] and not rough and not full:
-                desk.news(x, picks, night)
+                desk.news(x, mine(x), night)
                 if what == "late":
                     desk.shift(x, want, "buy")
         for x, size in desk.held:
@@ -424,9 +449,9 @@ def run(book, b, load, listen=None):
         for x in lives:
             if x["why"] and not holds(x):
                 x["ended"] = day
-        bought = {p["symbol"] for x in lives for p in x["news"] if p["day"] == day}
+        bought = {p["symbol"] for x in lives if x["how"] == "full" for p in x["news"] if p["day"] == day}
         known = {(k["symbol"], k["day"]) for k in book["picks"]}
-        book["picks"] = (book["picks"] + [{"symbol": k["symbol"], "day": day, "kind": k["kind"], "gain": None} for k in picks if k["symbol"] in bought and (k["symbol"], day) not in known])[-3000:]
+        book["picks"] = (book["picks"] + [{"symbol": k["symbol"], "day": day, "kind": k["kind"], "gain": None} for k in picks if k["way"] == "good" and k["symbol"] in bought and (k["symbol"], day) not in known])[-3000:]
         if what == "late":
             book["did"]["late"] = day
     price |= b.last({s for x in lives for s in holds(x)} - set(price))
@@ -485,7 +510,9 @@ def read(p, other):
 
 def research():
     rows = [json.loads(x) for x in (ROOT / "data" / "paper.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
-    return read(ROOT / "data" / "state.json", {"slots": {}}), rows, read(ROOT / "data" / "watch.json", {}).get("picks", []), read(ROOT / "site" / "watch.json", {})
+    score = lambda s: (sum(c is True for c in s.get("checks") or []), (s.get("year") or 0) / max(.05, abs(s.get("drop") or 1)))
+    top = [s["id"] for s in sorted((s for s in read(ROOT / "site" / "data.json", {}).get("strategies", []) if s.get("state") == "live"), key=score, reverse=True)[:3]]
+    return read(ROOT / "data" / "state.json", {"slots": {}}), rows, read(ROOT / "data" / "watch.json", {}).get("picks", []), read(ROOT / "site" / "watch.json", {}), top
 
 
 def sh(*a):

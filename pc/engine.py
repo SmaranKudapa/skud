@@ -5,7 +5,7 @@
   collect   prediction market prices, every 15 minutes, kept on this computer
   nudge     starts GitHub's evening bets and other jobs when GitHub's own timer has missed them. The bets stay there, because their private record does
 
-  practice  makes sure that GitHub is watching the news for the three practice accounts (skud/lives.py) while the market is open. Their keys are only on GitHub
+  practice  makes sure that GitHub is watching the news for the practice accounts (skud/lives.py) while the market is open. Their keys are only on GitHub
 
 It never starts anything while paused, on battery or during a full-screen game, unless told otherwise. It can't place orders or bets itself, and nothing in Skud can reach real money.
 """

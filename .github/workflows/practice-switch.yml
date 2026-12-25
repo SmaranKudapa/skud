@@ -1,5 +1,5 @@
 name: practice switch
-# Stops the three practice accounts within a minute, or lets them go on.
+# Stops the practice accounts within a minute, or lets them go on.
 on:
   workflow_dispatch: {inputs: {do: {type: choice, options: [stop, go], default: stop}}}
 permissions: {contents: write}
