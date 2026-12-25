@@ -97,3 +97,4 @@
 {"agent":"tester","at":"2026-12-25T13:38:38Z","did":"Tested 200, 1 passed"}
 {"agent":"judge","at":"2026-12-25T13:39:04Z","did":"Judged 1, 0 passed"}
 {"agent":"trader","at":"2026-12-25T13:39:40Z","did":"Waiting for new prices"}
+{"agent":"coach","at":"2026-12-25T13:40:05Z","did":"When fees eat the profit, holding for longer helped 57% of the time"}
