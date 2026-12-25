@@ -1,6 +1,6 @@
 # Ideas for prediction markets
 
-Last round: 2026-12-24. Found two ideas to test
+Last round: 2026-12-25. Read what people with real money wrote. One idea to test
 
 ## Waiting, best first
 - **Weekly power prices.** Asked since October 2026 for seven regions (`KXERCOTNORTHW`, `KXERCOTWESTW`, `KXERCOTHOUW`, `KXMISOINDW`, three for PJM). The answer is a plain average of a week's real-time prices, Friday 22:00 to Friday 22:00 UTC, so by Wednesday most of it is known, and the day-ahead price says a lot about the rest. A sum of two sources, with little trading. Free, no login: ERCOT report 13061 (real-time by year), 13060 and 12331 (day-ahead) through `misapp/servlets/IceDocListJsonWS?reportTypeId=`, MISO's `marketreports/YYYYMMDD_rt_lmp_final.csv`. Only nine weeks so far, and the regions move together, so write the rules now, follow it live, and find a free source for this week's real-time prices first.
@@ -12,6 +12,7 @@ Last round: 2026-12-24. Found two ideas to test
 - **Which polls drop out of an average next.** `polls.py` only used the last value and broke even. The list of polls in the average would say more, if it can be read freely.
 
 ## Turned down
+- **Temperatures, once and for all.** Four people published careful tests in 2026 (ethanliii, MiguelTheGamer, SomeGuy966 and MaxKrupnick on GitHub), with better forecasts than ours and thousands of questions. All of them lost to the price, by 2 cents a bet or 6 to 21%. Our live bets on tomorrow's high run on as they are, with little hope.
 - **Flights cancelled this week.** A sum that is mostly known by Wednesday, which is what we look for. But the count comes from FlightAware, which objected to its use for betting, and the official count is out months later.
 - **Order books: which side is waiting, how wide the gap is.** Tested on 766 million Polymarket trades (arXiv 2612.15568): lost 14 to 53% after costs, and what looked like a doubling in the past lost half on new months.
 - **Inflation and jobs numbers against the experts.** A Federal Reserve paper and Bloomberg (2026) find the crowd about as good as Wall Street's forecasts. `inflation.py` broke even.
@@ -25,6 +26,7 @@ Last round: 2026-12-24. Found two ideas to test
 - **Posting offers and waiting.** `patient.py` lost 9 cents a bet on 9,409 offers, `house.py` 4 cents. Our offers are only taken when the price is about to go through them.
 
 ## Learned
+- 2026-12-25: People who show real results made money in narrow places for a short time: words in speeches ($5,516 in two months, then the edge shrank), or picking single questions by hand after a scan. The scan alone broke even on 263 questions.
 - 2026-12-25: Learning from each kind of question's own past mistakes was 2 cents a bet ahead on 819 bets, 7% likely to be luck, and most of it was New York and Chicago temperatures. Not enough, and it leaned on half the years.
 - 2026-12-25: A step out of line with its neighbours was usually right: 1 cent behind on 735 bets. Most were Bitcoin and stock index levels, where professionals keep the ladder straight.
 - 2026-12-24: The largest study so far (766 million trades, arXiv 2612.15568) found no way to profit from Polymarket's prices alone at any real size. Edges have to come from knowing something, such as a number that is nearly decided.

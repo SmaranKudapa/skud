@@ -1,8 +1,8 @@
 {
  "stocks": {
-  "People who may know more": ["insiders", "congress", "bettors", "buybacks"],
+  "People who may know more": ["insiders", "congress", "bettors", "buybacks", "revolving"],
   "Forced to buy or sell": ["monthend", "auctions", "dropped", "december", "spinoffs", "dividends", "expiry"],
-  "Facts from outside the market": ["crops", "gas", "storms", "moon"],
+  "Facts from outside the market": ["crops", "gas", "storms", "moon", "clouds"],
   "What people pay attention to": ["attention", "fear"],
   "Company news": ["surprise", "wording"],
   "Price patterns": ["breakout", "opening", "dips", "double", "curve", "crashday"],
@@ -12,7 +12,7 @@
  "bets": {
   "Numbers that are nearly decided": ["airports", "airports_again", "screened", "wet_month", "mortgages", "mortgages_again", "inflation"],
   "A better forecast than the crowd's": ["heat", "rain", "rain_again", "rain_more", "peak", "quakes"],
-  "Habits of the crowd": ["house", "sure", "jumps", "patient", "words", "habits"],
+  "Habits of the crowd": ["house", "sure", "jumps", "patient", "words", "habits", "mentions"],
   "Things that keep their direction": ["pump", "charts", "polls", "ships"],
   "Prices that don't fit together": ["neighbours"]
  }

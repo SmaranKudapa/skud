@@ -1,0 +1,17 @@
+name: record
+on:
+  # Twice a day, because GitHub skips some. The second time does nothing if the first one worked.
+  schedule: [{cron: "38 15 * * *"}, {cron: "52 19 * * *"}]
+  push: {branches: [main], paths: [lab/recorder.py]}
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: record}
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with: {ref: main}
+      - run: ./load.sh
+      - run: python3 -m lab.recorder && pc/put.sh "Written down today" $(ls data/record-*)
