@@ -80,11 +80,7 @@ def judge(d, m, need):
 
 
 def main():
-    import openassetpricing
-    a = openassetpricing.OpenAP()
-    doc = a.dl_signal_doc("pandas").drop_duplicates("Acronym").set_index("Acronym")
-    p = a.dl_port("quintiles_vw", "pandas")
-    p["date"] = pd.to_datetime(p.date)
+    doc, p = fame.load()
     p = p[p.port != "LS"]
     top = p[p.port == p.groupby("signalname").port.transform("max")].pivot_table(index="date", columns="signalname", values="ret")
     lead = fame.lead(p).unstack(0).reindex(top.index)

@@ -7,15 +7,26 @@ Luck    With 200 of them some look good by chance. So every figure is pulled tow
 
 python -m lab.fame    writes site/fame.json
 """
+import io
 import json
+import urllib.request
 
 import numpy as np
 import pandas as pd
 
 from skud.store import ROOT, now
 
-END, LEAST = "2022-12-31", 60
+RELEASE, END, LEAST = "Data-Release-2026.10", "2022-12-31", 60
 READY = {"Price", "Trading"}                     # can be worked out from prices and volume, which Skud has
+
+
+def load():
+    """The list of ideas, and the monthly gain of each fifth, in percent. Read straight from the project's own store: its Python package needs an older pandas than Skud."""
+    at = f"https://huggingface.co/datasets/OpenSourceAP/CrossSection/resolve/{RELEASE}/"
+    doc = pd.read_csv(at + "SignalDoc.csv").drop_duplicates("Acronym").set_index("Acronym")
+    raw = urllib.request.urlopen(urllib.request.Request(at + "Portfolios/Full%20Sets%20Alt/PredictorAltPorts_QuintilesVW.parquet", headers={"User-Agent": "Skud Research/1.0"}), timeout=300).read()
+    p = pd.read_parquet(io.BytesIO(raw), columns=["signalname", "port", "date", "ret"])
+    return doc, p.assign(date=pd.to_datetime(p.date), signalname=p.signalname.astype(str), port=p.port.astype(str))
 
 
 def lead(p):
@@ -50,11 +61,7 @@ def table(x, doc):
 
 
 def main():
-    import openassetpricing
-    a = openassetpricing.OpenAP()
-    doc = a.dl_signal_doc("pandas").drop_duplicates("Acronym").set_index("Acronym")
-    p = a.dl_port("quintiles_vw", "pandas")
-    p["date"] = pd.to_datetime(p.date)
+    doc, p = load()
     p = p[p.date <= END]
     d, mid = table(lead(p), doc)
     out = {"at": now(), "to": END, "signals": len(d), "average": round(mid, 2), "ahead": round(float((d.a_year > 0).mean()), 3), "before": round(float(d.before.mean()), 2),
