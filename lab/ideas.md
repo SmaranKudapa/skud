@@ -1,6 +1,6 @@
 # Ideas for prediction markets
 
-Last round: 2026-12-25. Read what firms, professionals and new studies say. Following proven accounts goes to a test, and a daily forecaster starts
+Last round: 2026-12-25. Read what firms, professionals and new studies say. Following proven accounts didn't pay, and a daily forecaster has started
 
 ## Waiting, best first
 - **Weekly power prices.** Asked since October 2026 for seven regions (`KXERCOTNORTHW`, `KXERCOTWESTW`, `KXERCOTHOUW`, `KXMISOINDW`, three for PJM). The answer is a plain average of a week's real-time prices, Friday 22:00 to Friday 22:00 UTC, so by Wednesday most of it is known, and the day-ahead price says a lot about the rest. A sum of two sources, with little trading. Free, no login: ERCOT report 13061 (real-time by year), 13060 and 12331 (day-ahead) through `misapp/servlets/IceDocListJsonWS?reportTypeId=`, MISO's `marketreports/YYYYMMDD_rt_lmp_final.csv`. Only nine weeks so far, and the regions move together, so write the rules now, follow it live, and find a free source for this week's real-time prices first.
@@ -29,6 +29,7 @@ Last round: 2026-12-25. Read what firms, professionals and new studies say. Foll
 - **Posting offers and waiting.** `patient.py` lost 9 cents a bet on 9,409 offers, `house.py` 4 cents. Our offers are only taken when the price is about to go through them.
 
 ## Learned
+- 2026-12-25: Even accounts with a long proven record were only 1.5 cents a bet ahead at their own price when three of them agreed. Half a day later it was 1 cent, and after fees 1 cent behind, on 974 bets. Seeing what winners do is not enough.
 - 2026-12-25: The bot that made $5,516 betting "they won't say it" came too late to copy: 2 cents a bet ahead from February to June, nothing from July on, over 3,041 bets. Once an edge is told, it goes.
 - 2026-12-25: People who show real results made money in narrow places for a short time: words in speeches ($5,516 in two months, then the edge shrank), or picking single questions by hand after a scan. The scan alone broke even on 263 questions.
 - 2026-12-25: Learning from each kind of question's own past mistakes was 2 cents a bet ahead on 819 bets, 7% likely to be luck, and most of it was New York and Chicago temperatures. Not enough, and it leaned on half the years.
