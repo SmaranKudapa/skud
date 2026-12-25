@@ -1,0 +1,19 @@
+{
+"lives": [],
+"done": [],
+"trades": [],
+"since": null,
+"did": {},
+"paused": false,
+"trouble": null,
+"picks": [],
+"costs": {
+"n": 0,
+"dollars": 0.0,
+"paid": 0.0
+},
+"account": {
+"worth": 100000.0
+},
+"opens": "2026-12-28T09:30:00-05:00"
+}
