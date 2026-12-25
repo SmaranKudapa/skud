@@ -1,0 +1,59 @@
+{
+"at": "2026-12-25T05:22:53+00:00",
+"questions": [
+{
+"ticker": "KXLFPRATE-27JAN08-B61.7",
+"question": "US labor force participation rate at year-end 2026",
+"answer": "61.5% to 61.9%",
+"rules": "If the US labor force participation rate for December 2026 is between 61.5% and 61.9%, as represented by the one-decimal place value reported by the U.S. Bureau of Labor Statistics, then the market resolves to Yes.",
+"more": "For purposes of this market, “year-end 2026” means the December 2026 reference month.\n\nThe U.S. Bureau of Labor Statistics (BLS) is the primary source for the labor force participation rate. Trading Economics may be used as a secondary source for the same official figure. The first non-preliminary BLS release for December 2026 controls, even if Trading Economics reports a different figure. Later revisions, corrections, or updates do not count.",
+"ends": "2027-01-15T15:00:00Z",
+"subject": "Economics"
+},
+{
+"ticker": "KXGGCOUNT-10JAN27WHN-3",
+"question": "How many awards will Wild Horse Nine win at the 84th Golden Globe Awards?",
+"answer": "At least 3",
+"rules": "If Wild Horse Nine has had at least 3 wins in nominated categories at the 84th Golden Globe Awards, then the market resolves to Yes.",
+"more": "When the nominee is a project, an individual award for work on that project counts as a win for the project. Kalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Golden Globes. All trademarks, logos, and brand names are the property of their respective owners.",
+"ends": "2027-01-10T15:00:00Z",
+"subject": "Entertainment"
+},
+{
+"ticker": "KXGGWINNER-TVDRA27-PIT",
+"question": "Golden Globe Winner:  Best Television Series - Drama",
+"answer": "The Pitt",
+"rules": "If The Pitt wins a Golden Globe for  Best Television Series - Drama at the 84th Golden Globe Awards, then the market resolves to Yes.",
+"more": "This market and these products have not been endorsed by the Golden Globes. Any references to the “Golden Globes,” or any other associated marks are descriptive only, and do not indicate an endorsement of this product or any affiliation between the Golden Globes and Kalshi. The 84th Golden Globe Awards are expected to be held on January 10, 2027.",
+"ends": "2027-01-11T04:59:00Z",
+"subject": "Entertainment"
+},
+{
+"ticker": "KXROLLINGSTONECOVER-27-TAY",
+"question": "Who will be on the cover of Rolling Stone in 2026?",
+"answer": "Taylor Swift",
+"rules": "If it is announced that Taylor Swift is on the cover of Rolling Stone, then the market resolves to Yes.",
+"more": "",
+"ends": "2027-01-04T15:00:00Z",
+"subject": "Entertainment"
+},
+{
+"ticker": "KXMBAAPPS-26DEC30-T-10",
+"question": "US mortgage applications change in the next MBA report",
+"answer": "Above -10%",
+"rules": "If the percentage change in the seasonally adjusted Market Composite Index in the first MBA Weekly Applications Survey release after market Issuance is above \n\n-10%, then the market resolves to Yes.",
+"more": "The Underlying is the first-published percentage change in MBA’s seasonally adjusted Market Composite Index in the first new Weekly Applications Survey results release after market Issuance. All strikes use the same release, including strikes added later.\n\nThe reported change is used directly, including holiday adjustments and regardless of the comparison period; no calculation is required. If separate changes are reported for multiple reference weeks, the latest reference week controls. Increases are positive, decreases negative, and unchanged is 0%. “Above” means strictly greater than the strike.\n\nLater revisions, corrections, and subsequent releases are ignored. If publication is delayed, trading remains closed pending the qualifying release, subject to the latest expiration and the contract’s missing-data provisions.",
+"ends": "2027-01-06T12:00:00Z",
+"subject": "Economics"
+},
+{
+"ticker": "KXBAFTANOM-VFX27-SPI",
+"question": "BAFTA Film nominations for Special Visual Effects",
+"answer": "Spider-Man: Brand New Day",
+"rules": "If Spider-Man: Brand New Day is on the list of nominees for Special Visual Effects at The 80th EE BAFTA Film Awards, then the market resolves to Yes.",
+"more": "Nominees for the 80th EE BAFTA Film Awards are expected to be announced on Tuesday, January 19, 2027.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the EE BAFTA Film Awards. All trademarks, logos, and brand names are the property of their respective owners.",
+"ends": "2027-01-20T15:00:00Z",
+"subject": "Entertainment"
+}
+]
+}
