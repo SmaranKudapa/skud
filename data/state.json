@@ -2,8 +2,10 @@
  "agents": {
   "coach": {
    "at": "2026-12-25T02:08:23Z",
+   "doing": "Reviewing results",
    "last": "When fees eat the profit, holding for longer helped 57% of the time",
-   "state": "idle"
+   "since": "2026-12-25T08:06:37Z",
+   "state": "working"
   },
   "judge": {
    "at": "2026-12-25T08:06:21Z",
@@ -21,11 +23,9 @@
    "state": "idle"
   },
   "trader": {
-   "at": "2026-12-25T02:08:15Z",
-   "doing": "Paper trading",
+   "at": "2026-12-25T08:06:37Z",
    "last": "Waiting for new prices",
-   "since": "2026-12-25T08:06:21Z",
-   "state": "working"
+   "state": "idle"
   }
  },
  "format": 2,
