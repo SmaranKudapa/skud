@@ -1,6 +1,6 @@
 # Ideas for prediction markets
 
-Last round: 2026-12-25. Read what firms, professionals and new studies say. Following proven accounts didn't pay, and a daily forecaster has started
+Last round: 2026-12-25, second round. One test: how much each AI company is used today. Listed every number question asked at least eight times, to see where enough bets could come from
 
 ## Waiting, best first
 - **Official numbers, all together, with a real forecasting model.** Airports, mortgages and pump prices were each tested alone with a simple rule and had too few bets to pass (`power.py`: 114 bets need 9 cents to be found 1 time in 5). Put every weekly or monthly number that Kalshi asks about and that has a free, first-published history
@@ -12,8 +12,13 @@ Last round: 2026-12-25. Read what firms, professionals and new studies say. Foll
 - **Ships, without Hormuz.** `ships.py` was 9 cents ahead on the seven quieter passages, but on 27 bets, and picking them out afterwards proves nothing. Look again when there are 100 new weeks, using new weeks only.
 - **Jobless claims and leftover season patterns.** The seasonal adjustment is multiplicative and known to go wrong around holidays (BLS method notes, Dallas Fed 2022). Needs first releases, not revised numbers.
 - **Which polls drop out of an average next.** `polls.py` only used the last value and broke even. The list of polls in the average would say more, if it can be read freely.
+- **Open-weight models' share of AI use.** Asked daily since 28 August 2026 (`KXOPENSOURCESHARE`, 74 questions). The free file has shares by company, not by whether a model is open, so the sum needs a list of open models first. Only worth it if `aishares.py` comes out ahead.
 
 ## Turned down
+- **The overnight lending rate (SOFR) by the day.** 97 questions, and the rate mostly moves by a hundredth of a point or not at all. At most 50 or so bets, which can't pass.
+- **Jobless claims, oil stocks, the oil reserve and mortgage applications, together.** Counted on 25 December 2026: 71, 17, 27 and 10 questions since Kalshi's present series began. At 5 cents a bet that passes about 1 time in 14. Nothing found says the crowd is far enough off: a study of 52 weeks of claims (CEI, November 2026)
+  calls them one of its weaker numbers, but names no forecast that beat it. Back on the list when there are 400 questions.
+- **Shares of AI use on OpenRouter by the week.** 19 weeks for four companies, too few on their own. Whether the data may be used was not checked.
 - **The same question on Kalshi and Polymarket.** Three 2026 measurements: real gaps have a middle value of 0.78 cents, 0 of 1,080 checks paid after fees, and which one leads depends on the subject. For the Fed it is Kalshi.
 - **Copying one good account's trades live.** Reichenbach and Walther (2026): worth nothing after one to three blocks, a few seconds. `wallets.py` tests the slower version, where several agree.
 - **Letting an AI trade freely.** Six models lost 16 to 31% on Kalshi in 57 days (arXiv 2604.07355). One that wrote its chance down first made 80% in a month (arXiv 2607.06166), which is one month. So `ask.py` keeps score before anything else.

@@ -11,3 +11,4 @@ neighbours
 habits
 mentions
 wallets
+aishares
