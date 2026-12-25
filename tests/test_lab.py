@@ -1034,3 +1034,177 @@ def test_the_recorder_writes_one_line_a_day_and_survives_a_dead_source(tmp_path)
     rows = [json.loads(x) for x in gzip.decompress((tmp_path / "record-2026-12.jsonl.gz").read_bytes()).splitlines()]
     assert [r["at"][:10] for r in rows] == ["2026-12-25", "2026-12-26"] and rows[0]["good"] == [1] and "dead" not in rows[0]
     assert recorder.count(["Sales Lead", "Software Engineer", "Chef"]) == [3, 1, 1]
+
+
+def test_wallets_only_know_the_past(tmp_path, monkeypatch):
+    from lab import wallets as W
+    monkeypatch.setattr(W, "HERE", tmp_path)
+    c, day0 = W.db(), pd.Timestamp("2024-01-01", tz="UTC")
+    names = [(day0 + pd.Timedelta(days=i)).strftime("%Y_%m_%d") for i in range(64)]
+
+    def world(flip):
+        for i, day in enumerate(names):
+            t = int(W.end(day).timestamp()) - 23 * 3600
+            row = lambda **k: {"condition_id": f"q{i}", "maker": "crowd", "taker": "ann", "D": 1, "p_event": .5, "price": .5, "usdc_amount": 200.0, "winning_outcome_label": "Yes", "outcome_label": "Yes", "outcome_seq": 1, "resolution_status": "resolved",
+                               "category_refined": "Politics", "category": "x", "market_slug": "will-it", "block_timestamp": t} | k
+            rows = [row(taker=w, p_event=.5 + i % 3 / 50, price=.5 + i % 3 / 50) for w in ("ann", "bob", "cat")] + [row(taker="late", block_timestamp=t + 60, p_event=.99, price=.99, usdc_amount=5.0)] * (i != 40)
+            if i == 40:                                                                       # still open a day later, when somebody pays 60 cents, and then settled
+                rows += []
+            if i == 41:
+                rows += [row(condition_id="q40", taker="you", p_event=.6, price=.6, usdc_amount=5.0, block_timestamp=int(W.end(names[40]).timestamp()) + 13 * 3600)]
+            if i == 43:
+                rows += [row(condition_id="q40", taker="late", p_event=.01 if flip else .99, price=.99, usdc_amount=5.0)]
+            if flip:
+                rows = [r | {"winning_outcome_label": "No"} if r["condition_id"] >= "q40" and len(r["condition_id"]) == 3 else r for r in rows]
+            rows += [row(condition_id="skip", market_slug="btc-updown-5m")]
+            f = tmp_path / "raw.parquet"
+            pd.DataFrame(rows).to_parquet(f)
+            W.boil(c, day, [(f, False)])
+        W.ready(c)
+        return W.bets(c, names)
+    a, b = world(False), world(True)
+    a, b = a[a.paid == .6], b[b.paid == .6]
+    assert len(a) == len(b) == 1 and a["at"].iloc[0] == W.end(names[40])                      # what happens later changes who is right, never what was bet
+    assert a.won.iloc[0] == 1 and b.won.iloc[0] == 0 and abs(a.theirs.iloc[0] - .52) < .001
+    assert W.proven(c, int((day0 + pd.Timedelta(days=20)).timestamp())) == 0                  # not enough questions yet
+
+
+def test_forecaster_never_sees_a_price(tmp_path, monkeypatch, capsys):
+    from datetime import datetime, timezone
+    from lab import ask, club
+    now = datetime(2026, 12, 25, 12, tzinfo=timezone.utc)
+    m = lambda i, a=.40, b=.45, end="2027-01-05T00:00:00Z": {"ticker": f"KX{i}-1", "yes_bid_dollars": str(a), "yes_ask_dollars": str(b), "close_time": end, "yes_sub_title": "Yes", "rules_primary": "If it happens", "last_price_dollars": "0.4321"}
+    e = lambda i, cat="Politics", **k: {"event_ticker": f"KX{i}-E", "series_ticker": f"KX{i}", "category": cat, "title": f"Will {i}?", "markets": [m(i, **k)]}
+    events = [e(i) for i in range(9)] + [e("S", "Sports"), e("MENTION"), e("SURE", a=.95, b=.97), e("WIDE", a=.2, b=.6), e("LATE", end="2027-06-01T00:00:00Z"), e("OLD")]
+    q = ask.pick(events, {"KXOLD-1"}, now)
+    assert len(q) == 9 and all(x["ticker"][2].isdigit() for x in q) and q == ask.pick(events[::-1], {"KXOLD-1"}, now)
+    many = ask.pick([e(i, "Economics") for i in range(20)] + [e(i + 50) for i in range(20)], set(), now)
+    assert len(many) == 12 and sum(x["subject"] == "Economics" for x in many) == 8
+    assert not any(w in json.dumps(q) for w in ("0.4", "dollars", "price"))
+    monkeypatch.setattr(ask, "ASK", tmp_path / "ask.json"); monkeypatch.setattr(ask, "SAID", tmp_path / "forecasts.json")
+    ask.ASK.write_text(json.dumps({"at": "", "questions": q}))
+    t = q[0]["ticker"]
+    ask.write([{"ticker": t, "chance": .9, "why": "x"}], now); ask.write([{"ticker": t, "chance": .1}], now)
+    assert [f["chance"] for f in ask.said()] == [.9]                                          # the first answer stands
+    with pytest.raises(SystemExit):
+        ask.write([{"ticker": "KXNO", "chance": .5}], now)
+    monkeypatch.setattr(club, "ask", lambda p: {"orderbook_fp": {"yes_dollars": [["0.38", "100"]], "no_dollars": [["0.58", "100"]]}} if "orderbook" in p else {"market": m("0") | {"yes_bid_dollars": "0.38", "yes_ask_dollars": "0.42", "result": "yes"}})
+    (key, make), = club.forecasts_now(now)
+    b = make()
+    assert key == t and b["side"] == "yes" and b["paid"] == .42 and b["chance"] == .65 and b["said"] == {"ticker": t, "ours": .9, "price": .4}
+    assert not list(club.forecasts_now(datetime(2026, 12, 27, tzinfo=timezone.utc)))
+    book = {"base": {}, "bets": [], "said": [b["said"]] * 1}
+    club.settle(book)
+    assert book["said"][0]["yes"] == 1 and club.totals(book)["closer"] == {"said": 1, "done": 1, "ours": None, "price": None}
+
+
+def test_first_big_trades_are_weighed_against_their_price(tmp_path, monkeypatch):
+    from lab import seventeen as S, wallets as W
+    monkeypatch.setattr(S, "HERE", tmp_path); monkeypatch.setattr(W, "HERE", tmp_path)
+    c = W.db()
+    row = lambda i, v, q, buy=True, k="a", won="Yes": {"condition_id": k, "asset_id": k + "1", "block_timestamp": 1_700_000_000 + i, "price": q, "usdc_amount": v, "D": 1 if buy else -1, "p_event": q, "taker_direction": "BUY" if buy else "SELL",
+                                                       "winning_outcome_label": won, "outcome_label": "Yes", "outcome_seq": 1, "resolution_status": "resolved", "market_slug": "x"}
+    rows = [row(i, 5.0, .5) for i in range(30)] + [row(40, 150.0, .6), row(41, 900.0, .7), row(42, 5.0, .6, False)]
+    pd.DataFrame(rows).to_parquet(tmp_path / "raw.pq")
+    S.boil(c, "2023_11_14", tmp_path / "raw.pq")
+    r = S.answers(c)
+    assert r["tick"] == (1.0, 3) and len(r["first"]) == 1 and r["first"].paid[0] == .6 and r["first"].right[0] == 1    # the $150 one came first, the $900 one is bigger but late
+    assert abs(r["dear"].set_index("b").gain[5] - .5) < 1e-9
+
+
+def test_busy_stock_day_trades():
+    from lab import inplay as I
+    m = lambda *k: tuple(np.array(x, float) for x in zip(*k))                                 # minutes of (open, high, low, close)
+    assert I.trade(*m((10, 10.5, 9.9, 10.4), (10.4, 10.9, 10.3, 10.8)), 1, 11, .2) is None
+    assert abs(I.trade(*m((10, 11.1, 10.95, 11), (11, 12, 10.9, 12)), 1, 11, .2) - 1 / 11) < 1e-9
+    assert abs(I.trade(*m((10, 11.1, 10.5, 11), (11, 12, 10.9, 12)), 1, 11, .2) + .2 / 11) < 1e-9        # touched both in one minute: the loss counts
+    assert abs(I.trade(*m((10, 11.1, 10.95, 11), (10, 12, 9, 12)), 1, 11, .2) + 1 / 11) < 1e-9           # it jumped past the stop
+    assert abs(I.trade(*m((9.1, 9.15, 8.9, 9), (9, 9.05, 8, 8)), -1, 9, .2) - 1 / 9) < 1e-9
+    b = lambda v, o=20, c=21: {"o": o, "h": 22, "l": 19, "c": c, "v": v}
+    got = I.choose({"A": b(300), "B": b(900, c=19), "C": b(50), "D": b(900, o=4), "E": b(500), "F": b(500)}, dict.fromkeys("ABCDEF", 100), {**dict.fromkeys("ABCDF", .05), "E": .01}, {**dict.fromkeys("ABCDE", 2e6), "F": 5e5})
+    assert [(k[0], k[1], k[2]) for k in got] == [("B", -1, 19), ("A", 1, 22)] and abs(got[0][3] - .1) < 1e-9
+    d = pd.bdate_range("2020-01-01", periods=30)
+    t = {k: pd.DataFrame({"A": np.full(30, v)}, d) for k, v in (("high", 11.), ("low", 9.), ("close", 10.), ("volume", 1e6))}
+    t["high"].iloc[20] = 99
+    r = I.usual_range(t)[0]
+    assert abs(r.A.iloc[20] - .2) < 1e-6 and r.A.iloc[21] > .2                                 # today's range is only known tomorrow
+
+
+def test_survivors_are_chosen_from_earlier_months_only():
+    from lab import fame, survivors as V
+    g, days = np.random.default_rng(3), pd.date_range("1990-01-31", periods=180, freq="ME")
+    lead = pd.DataFrame(g.normal(0, 1, (180, 70)), days, [f"s{i}" for i in range(70)])
+    lead.iloc[:, :20] += 1.0
+    year = pd.Series(1989, lead.columns); year["s0"] = 1996
+    a = V.walk(lead, lead + 1, year)
+    late = lead.copy(); late[late.index >= "2000-01-01"] *= -1
+    b = V.walk(late, late + 1, year)
+    x = a.index.year < 2000
+    assert a.index[0].year == 1995 and a[x].equals(b[x]) and a.best.mean() > .8 and a["all"].mean() < .5
+    k = b.index.year == 2000
+    assert np.allclose(b.best[k], -a.best[k])                                                  # the first year after the turn was still chosen on the old months
+    m, _ = fame.pull(pd.Series([10., 0, 0, 0]), pd.Series([9., 1, 1, 1]))
+    assert m[0] < 5
+
+
+def test_day_trade_judge_keeps_its_old_costs():
+    d = pd.bdate_range("2017-01-02", periods=400); r = pd.Series(.001, d)
+    assert minutes.seen(r, r * 0 + 2)["ahead"] == pytest.approx(.0008) and minutes.seen(r, r * 0 + 2, .0005)["ahead"] == pytest.approx(0)
+
+
+def test_power_says_when_a_test_is_hopeless():
+    from lab import power
+    assert power.bets(114, .5, .09, .0037) < 1 / 3 < power.bets(500, .5, .09, .0037) and power.stocks(6, .013, .05, .003) < .05
+    assert abs(power.bets(100, .5, 0, .01) - .01) < 1e-6                                       # with nothing behind it, only luck passes
+
+
+def test_long_downloads_sign_in_again(monkeypatch):
+    from lab import inplay as I
+    now, seen = [0.0], []
+    monkeypatch.setattr(I, "bars", lambda get, host, headers, **q: (seen.append(headers) or {}, 1))
+    d = I.Door(lambda n=[0]: (n.append(0), ("h", len(n)))[1], lambda: now[0])
+    for t in (0, 300, 700, 900, 1400):
+        now[0] = t; d.bars(symbols="A")
+    assert seen == [2, 2, 3, 3, 4]
+
+
+def test_a_busy_price_source_is_not_an_alarm_unless_it_lasts(tmp_path, monkeypatch):
+    from datetime import datetime, timezone
+    from urllib.error import HTTPError
+    monkeypatch.setattr(watch, "SHOWN", tmp_path / "watch.json")
+    e = lambda c: HTTPError("u", c, "", {}, None)
+    assert not watch.only_busy(e(429))
+    watch.SHOWN.write_text(json.dumps({"at": "2026-12-25T00:00:00Z"}))
+    t = lambda d: datetime(2026, 12, d, 2, tzinfo=timezone.utc)
+    assert watch.only_busy(e(429), t(25)) and not watch.only_busy(e(401), t(25)) and not watch.only_busy(e(429), t(27)) and not watch.only_busy(TimeoutError(), t(25))
+
+
+def test_long_bonds_are_held_for_the_last_three_days_of_a_month():
+    from lab import longer, monthend
+    days = pd.bdate_range("2020-01-01", "2020-05-15")
+    last, first = (x["tlt"] for x in longer.ends(days))
+    on = lambda p, m: list(p.index[(p > 0) & (p.index.month == m)].astype(str))
+    assert on(last, 2) == ["2020-02-26", "2020-02-27", "2020-02-28"] and on(first, 3) == ["2020-03-02", "2020-03-03", "2020-03-04"]
+    assert last.sum() == 12 and not on(last, 5)                                                # May isn't over, so nobody knows its last days from these prices
+    assert longer.ends(pd.bdate_range("2020-01-01", "2020-04-15"))[0]["tlt"].equals(last[:"2020-04-15"])
+    g = np.random.default_rng(1)
+    c = pd.DataFrame(100 * np.cumprod(1 + g.normal(0, .012, (len(days), 2)), 0), days, ["spy", "tlt"])
+    c.loc["2020-02-10":, "spy"] *= 1.2                                                         # stocks win February, so monthend.py buys bonds then
+    rest = longer.others(last.to_frame(), c)["tlt"]
+    assert monthend.holding(c)["bonds"].loc["2020-02-28", "tlt"] == 1 and not on(rest, 2) and on(rest, 1) == on(last, 1)
+    late = c.copy(); late.loc["2020-04-01":] *= g.uniform(.5, 2, (len(late.loc["2020-04-01":]), 2))
+    assert longer.others(last.to_frame(), late)["tlt"][:"2020-03-31"].equals(rest[:"2020-03-31"])
+
+
+def test_the_month_end_bond_test_finds_what_is_there_and_nothing_else():
+    from lab import longer
+    days, g = pd.bdate_range("2003-01-01", "2025-12-31"), np.random.default_rng(5)
+    r, last = g.normal(1e-4, .009, len(days)), longer.ends(days)[0]
+    spy = pd.Series(100 * np.cumprod(1 + g.normal(4e-4, .011, len(days))), days)
+    p = {}
+    for edge in (0, .0025):
+        c = pd.DataFrame({"tlt": 100 * np.cumprod(1 + r + edge * last["tlt"].to_numpy())}, days)
+        p[edge] = clock.judge(last, c, spy, longer.START, longer.REACH, {}, cost=longer.COST, need=.003)["checks"][1]["got"]
+        flip = c.copy(); flip.loc["2023-01-02":] *= g.uniform(.5, 2, (len(flip.loc["2023-01-02":]), 1))
+        assert clock.judge(last, flip, spy, longer.START, longer.REACH, {}, cost=longer.COST, need=.003)["checks"][1]["got"] == p[edge]      # hidden years don't leak
+    assert p[.0025] < .003 < p[0]

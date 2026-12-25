@@ -28,8 +28,14 @@ def grab(name, path, to):
 
 
 def files(name):
-    with urllib.request.urlopen(urllib.request.Request(f"https://huggingface.co/api/datasets/{name}/tree/main?recursive=true&limit=1000", headers=WHO), timeout=60) as r:
-        return sorted(x["path"] for x in json.loads(r.read()) if x["path"].endswith(".parquet"))
+    """Every parquet file of a dataset. The list comes in pages."""
+    out, url = [], f"https://huggingface.co/api/datasets/{name}/tree/main?recursive=true&limit=1000"
+    while url:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=WHO), timeout=60) as r:
+            out += [x["path"] for x in json.loads(r.read()) if x["path"].endswith(".parquet")]
+            more = re.search(r'<([^>]+)>; *rel="next"', r.headers.get("Link") or "")
+            url = more and more[1]
+    return sorted(out)
 
 
 def ticker(s):

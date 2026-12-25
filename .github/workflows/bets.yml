@@ -1,7 +1,7 @@
 name: bets
 on:
   # Tomorrow's bets are made in the evening. Several tries, because GitHub skips some. Running it twice changes nothing.
-  schedule: [{cron: "34 20 * * *"}, {cron: "18 21 * * *"}, {cron: "7 22 * * *"}, {cron: "41 22 * * *"}, {cron: "3 23 * * *"}, {cron: "33 23 * * *"}, {cron: "22 13 * * *"}, {cron: "11 17 * * 4"}, {cron: "52 18 * * 4"}]
+  schedule: [{cron: "12 5 * * *"}, {cron: "34 20 * * *"}, {cron: "18 21 * * *"}, {cron: "7 22 * * *"}, {cron: "41 22 * * *"}, {cron: "3 23 * * *"}, {cron: "33 23 * * *"}, {cron: "22 13 * * *"}, {cron: "11 17 * * 4"}, {cron: "52 18 * * 4"}]
   # Its own timer often doesn't fire, so it also starts whenever one of these has finished.
   workflow_run: {workflows: [run, watch, live prices], types: [completed]}
   workflow_dispatch:

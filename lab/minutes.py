@@ -49,7 +49,7 @@ def load(symbols, last):
     return out
 
 
-def judge(gross, turn, spy, opened=None):
+def judge(gross, turn, spy, opened=None, COST=COST, need=.01):
     """gross: each day's result before costs. turn: how much was bought and sold that day, 2 for one round trip. spy: daily returns."""
     days = gross.index.intersection(spy.index)
 
@@ -60,16 +60,16 @@ def judge(gross, turn, spy, opened=None):
         p, own = float((1 + (fake >= g.sum()).sum()) / (1 + len(fake))), g - t * COST
         ok, said = checks.beats_spy(own, m)
         two, good = E.stats(g - 2 * t * COST)["yearly"], int(sum(q.mean() > 0 for q in np.array_split(own, 4)))
-        return {"checks": [{"check": "costs", "ok": bool(two > 0), "got": two}, {"check": "luck", "ok": bool(p <= limit), "got": p}, {"check": "spy", "ok": ok, **said},
+        return {"checks": [{"check": "costs", "ok": bool(two > 0), "got": two}, {"check": "luck", "ok": bool(p <= limit), "got": p, "need": limit}, {"check": "spy", "ok": ok, **said},
                            {"check": "eras", "ok": good >= 3, "got": good}], "stats": E.stats(own), "spy": E.stats(m)}
-    res = {**test(days < SEALED, .01), "sealed": opened, "from": str(days[0].date())}
+    res = {**test(days < SEALED, need), "sealed": opened, "from": str(days[0].date())}
     if all(c["ok"] for c in res["checks"]) and opened is None:
-        r = test(days >= SEALED, LATE)
+        r = test(days >= SEALED, min(LATE, need))
         res["sealed"] = {**r, "ok": bool(r["checks"][1]["ok"] and r["checks"][2]["ok"])}
     return res
 
 
-def seen(gross, turn):
+def seen(gross, turn, COST=COST):
     """For looking only: the average result of a day with a trade, after costs, before the hidden years."""
     on = (turn > 0) & (turn.index < SEALED)
     return {"n": int(on.sum()), "ahead": float((gross - turn * COST)[on].mean()) if on.any() else 0.0}

@@ -18,3 +18,6 @@ site/labs.json
 cache-big/
 site/pc.json
 site/questions.json
+cache-wallets/
+site/ask.json
+data/forecasts.json

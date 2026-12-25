@@ -41,7 +41,9 @@ jobs:
       - uses: actions/cache/restore@v4
         if: steps.left.outputs.some && matrix.lab == 'stocks'
         with: {path: cache-big, key: "list-${{ github.run_id }}", restore-keys: list-}
+      # A new idea that breaks is work for the researcher, who looks every morning, not an alarm for the owner. It stays in line, with a warning on the run.
       - if: steps.left.outputs.some
+        continue-on-error: true
         run: lab/queue.sh ${{ matrix.list }}
       - uses: actions/cache/save@v4
         if: always() && steps.left.outputs.some && matrix.lab == 'bets'

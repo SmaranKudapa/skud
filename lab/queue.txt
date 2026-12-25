@@ -10,3 +10,4 @@ polls
 neighbours
 habits
 mentions
+wallets

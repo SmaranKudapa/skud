@@ -1,12 +1,12 @@
 {
  "stocks": {
   "People who may know more": ["insiders", "congress", "bettors", "buybacks", "revolving"],
-  "Forced to buy or sell": ["monthend", "auctions", "dropped", "december", "spinoffs", "dividends", "expiry"],
+  "Forced to buy or sell": ["monthend", "auctions", "dropped", "december", "spinoffs", "dividends", "expiry", "longer"],
   "Facts from outside the market": ["crops", "gas", "storms", "moon", "clouds"],
   "What people pay attention to": ["attention", "fear"],
   "Company news": ["surprise", "wording"],
-  "Price patterns": ["breakout", "opening", "dips", "double", "curve", "crashday"],
-  "Many weak signs together": ["worldquant", "themes", "teams", "lastmonth"],
+  "Price patterns": ["breakout", "opening", "inplay", "dips", "double", "curve", "crashday"],
+  "Many weak signs together": ["worldquant", "themes", "teams", "lastmonth", "survivors"],
   "Who trades when": ["tugofwar", "leaders"]
  },
  "bets": {
@@ -14,6 +14,7 @@
   "A better forecast than the crowd's": ["heat", "rain", "rain_again", "rain_more", "peak", "quakes"],
   "Habits of the crowd": ["house", "sure", "jumps", "patient", "words", "habits", "mentions"],
   "Things that keep their direction": ["pump", "charts", "polls", "ships"],
-  "Prices that don't fit together": ["neighbours"]
+  "Prices that don't fit together": ["neighbours"],
+  "Following those who know": ["wallets"]
  }
 }
