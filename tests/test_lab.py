@@ -1177,3 +1177,34 @@ def test_a_busy_price_source_is_not_an_alarm_unless_it_lasts(tmp_path, monkeypat
     watch.SHOWN.write_text(json.dumps({"at": "2026-12-25T00:00:00Z"}))
     t = lambda d: datetime(2026, 12, d, 2, tzinfo=timezone.utc)
     assert watch.only_busy(e(429), t(25)) and not watch.only_busy(e(401), t(25)) and not watch.only_busy(e(429), t(27)) and not watch.only_busy(TimeoutError(), t(25))
+
+
+def test_long_bonds_are_held_for_the_last_three_days_of_a_month():
+    from lab import longer, monthend
+    days = pd.bdate_range("2020-01-01", "2020-05-15")
+    last, first = (x["tlt"] for x in longer.ends(days))
+    on = lambda p, m: list(p.index[(p > 0) & (p.index.month == m)].astype(str))
+    assert on(last, 2) == ["2020-02-26", "2020-02-27", "2020-02-28"] and on(first, 3) == ["2020-03-02", "2020-03-03", "2020-03-04"]
+    assert last.sum() == 12 and not on(last, 5)                                                # May isn't over, so nobody knows its last days from these prices
+    assert longer.ends(pd.bdate_range("2020-01-01", "2020-04-15"))[0]["tlt"].equals(last[:"2020-04-15"])
+    g = np.random.default_rng(1)
+    c = pd.DataFrame(100 * np.cumprod(1 + g.normal(0, .012, (len(days), 2)), 0), days, ["spy", "tlt"])
+    c.loc["2020-02-10":, "spy"] *= 1.2                                                         # stocks win February, so monthend.py buys bonds then
+    rest = longer.others(last.to_frame(), c)["tlt"]
+    assert monthend.holding(c)["bonds"].loc["2020-02-28", "tlt"] == 1 and not on(rest, 2) and on(rest, 1) == on(last, 1)
+    late = c.copy(); late.loc["2020-04-01":] *= g.uniform(.5, 2, (len(late.loc["2020-04-01":]), 2))
+    assert longer.others(last.to_frame(), late)["tlt"][:"2020-03-31"].equals(rest[:"2020-03-31"])
+
+
+def test_the_month_end_bond_test_finds_what_is_there_and_nothing_else():
+    from lab import longer
+    days, g = pd.bdate_range("2003-01-01", "2025-12-31"), np.random.default_rng(5)
+    r, last = g.normal(1e-4, .009, len(days)), longer.ends(days)[0]
+    spy = pd.Series(100 * np.cumprod(1 + g.normal(4e-4, .011, len(days))), days)
+    p = {}
+    for edge in (0, .0025):
+        c = pd.DataFrame({"tlt": 100 * np.cumprod(1 + r + edge * last["tlt"].to_numpy())}, days)
+        p[edge] = clock.judge(last, c, spy, longer.START, longer.REACH, {}, cost=longer.COST, need=.003)["checks"][1]["got"]
+        flip = c.copy(); flip.loc["2023-01-02":] *= g.uniform(.5, 2, (len(flip.loc["2023-01-02":]), 1))
+        assert clock.judge(last, flip, spy, longer.START, longer.REACH, {}, cost=longer.COST, need=.003)["checks"][1]["got"] == p[edge]      # hidden years don't leak
+    assert p[.0025] < .003 < p[0]
