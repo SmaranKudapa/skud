@@ -239,6 +239,9 @@ def only_one(win_of):
 
 
 def main():
+    if "--try" in sys.argv:                                                                     # only to see whether this version starts
+        import pystray  # noqa: F401
+        return
     if os.name == "nt":
         ctypes.windll.shcore.SetProcessDpiAwareness(1)
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("skud")

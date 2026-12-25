@@ -62,8 +62,7 @@ def main():
     as_uso = lambda k: h[[k]].set_axis(["uso"], axis=1)
 
     def run(opened):
-        r = C.judge(as_uso("clear"), uso, spy, START, None, opened, cash=bills.rates(), late=need)
-        r["checks"][1] |= {"need": need, "ok": bool(r["checks"][1]["got"] <= need)}
+        r = C.judge(as_uso("clear"), uso, spy, START, None, opened, cash=bills.rates(), late=need, need=need)
         return {**r, "unit": "spells", "levels": {k: C.seen(as_uso(k), uso, START) for k in ("clear", "cloudy")}}
     publish("clouds", "Clouds over the oil tanks", ["After a clear week", "After a cloudy week"], "What oil did, compared with usual", run)
 

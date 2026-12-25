@@ -21,7 +21,7 @@ def summarise(runs, step_of):
     t = lambda s: datetime.fromisoformat(s.replace("Z", "+00:00"))
     out, minutes, month = [], 0, datetime.now(timezone.utc).strftime("%Y-%m")
     for r in runs:
-        if r["status"] != "completed":
+        if r["status"] != "completed" or r["conclusion"] in ("cancelled", "skipped") or r.get("head_branch", "main") != "main":      # replaced by a newer one, or a tryout
             continue
         took = max(1, (t(r["updated_at"]) - t(r["run_started_at"])).total_seconds())
         if r["run_started_at"].startswith(month):

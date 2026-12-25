@@ -3,6 +3,7 @@
 Last round: 2026-12-25. Looked for outside data that has worked for others. Two ideas to test, and a daily recorder for the rest
 
 ## Waiting, best first
+- **Any company that hires Washington insiders.** In `revolving.py` this side group did best, 12.6% a year ahead of similar stocks before fees from 2017 to 2022, contractors alone 4.6%. It was only shown, not the group being judged, so it was picked after seeing the result. A fair test needs a name of its own, must say so, and rests on the hidden years, which are still closed. First check that a handful of stocks didn't make it all, and match more names: 1,502 of 1,914 stocks have one.
 - **Containers counted from space.** Yu and others (2023) counted containers in 83,672 free Sentinel-2 pictures of 48 ports. More containers were followed by lower stock prices the next day, with a return for risk of 1.2, before costs. Needs our own counter and pictures within a day. IMF PortWatch's ready-made counts come about a week late, which is too late for this.
 - **Open jobs at a company.** The recorder (`recorder.py`) writes them down daily from 25 December 2026. Look once there are six months.
 - **App downloads before results.** Same recorder, Apple's top 100. Look once there are two rounds of quarterly results.
@@ -23,6 +24,8 @@ Last round: 2026-12-25. Looked for outside data that has worked for others. Two 
 - **Being faster.** Much of what the big trading firms do is being first by thousandths of a second. Not possible here.
 
 ## Learned
+- 2026-12-25: Contractors that hired former officials were 4.6% a year ahead of similar stocks and those that lost some were 2.1% behind, the right way round, but 11% likely to be luck. The source of a paid data set was free from the US House.
+- 2026-12-25: Clouds over oil tanks said nothing about oil the week after: 95 clear and 96 cloudy spells came out the same. One published study is not much.
 - 2026-12-25: Outside data that worked for others mostly tells what NOT to own. In one open tracker with four years of cases, every warning sign worked, while activists buying in did worse than small stocks in general.
 - 2026-12-25: Four ideas from new papers, none close. The month read day by day, night against day, leaders and followers: each at most 2% a year ahead of similar stocks before fees, where luck alone does that a third of the time.
 - 2026-12-25: Buying the losers of a crash day lost to similar stocks. Losers of ordinary days did better, so a crash is not the reason they come back.

@@ -29,7 +29,7 @@ def e(tmp_path, monkeypatch):
     x = engine.Engine(Keys(a=1))
     x.did = []
     monkeypatch.setattr(x, "call", lambda args, *a, **k: x.did.append(" ".join(map(str, args))) or "")
-    monkeypatch.setattr(x, "beat", lambda on: x.did.append(f"beat {on}") or setattr(x, "told", on))
+    monkeypatch.setattr(x, "beat", lambda on, running=False: x.did.append(f"beat {on}") or setattr(x, "told", on))
     return x
 
 
@@ -99,8 +99,9 @@ def test_a_stock_run_does_all_five_steps_and_a_broken_one_is_marked(e, monkeypat
 
 
 def test_missed_github_jobs_are_started_once(e, monkeypatch):
-    n = engine.due_nudge(NOW, set())
-    assert n[:2] == ("bets", 21) and engine.due_nudge(NOW, {("bets", 21, "2026-12-24")}) is None
+    old = {("record", 20, "2026-12-24")}
+    n = engine.due_nudge(NOW, old)
+    assert engine.due_nudge(NOW, set())[0] == "record" and n[:2] == ("bets", 21) and engine.due_nudge(NOW, old | {("bets", 21, "2026-12-24")}) is None
     asked, runs = [], []
     monkeypatch.setattr(e, "github", lambda path, body=None: asked.append(body) or {"workflow_runs": runs})
     e.nudge(*n)
@@ -163,3 +164,63 @@ def test_the_key_check_says_what_is_wrong_and_never_the_key(monkeypatch):
     monkeypatch.setenv("ALPACA_KEY_ID", "abc")
     monkeypatch.setenv("ALPACA_SECRET_KEY", "PKabc")
     assert "swapped" in check.try_alpaca(yes)
+
+
+def test_a_short_rest_is_not_worth_telling_github(e, monkeypatch):
+    e.told, rest = True, [True]
+    monkeypatch.setattr(engine, "full_screen", lambda: rest[0])
+    e.step()
+    assert e.did == [] and "full screen" in e.doing
+    e.since -= engine.SHORT + 1
+    e.step()
+    assert e.did == ["beat False"]
+    e.keep(on=False)
+    e.told, e.since = True, None
+    e.step()
+    assert e.did == ["beat False"] * 2                       # a pause by hand is told at once
+
+
+def test_new_code_alone_never_starts_the_agents_and_a_silent_failure_at_home_is_noticed(tmp_path, monkeypatch):
+    monkeypatch.setattr(due, "ROOT", tmp_path)
+    (tmp_path / "site").mkdir()
+    done, late = NOW, NOW + timedelta(hours=9)                                                    # 22:30, after the run of 22:17. Then 7:30
+    assert not due.go("push", done, NOW, False, False) and not due.go("schedule", done, NOW, False, False) and due.go("workflow_dispatch", done, NOW, False, False)
+    assert due.go("push", done, late, False, False)
+    say = lambda t, **k: (tmp_path / "site/pc.json").write_text(json.dumps({"on": True, "ready": True, "at": t.strftime("%Y-%m-%dT%H:%M:%SZ")} | k))
+    say(late)
+    assert not due.go("schedule", done, late, False, False) and due.go(None, done, late, False, True)      # GitHub leaves it to the computer, the computer does it
+    later = NOW + timedelta(hours=10, minutes=30)                                                  # 9:00 and the run of 7:17 still isn't done
+    say(later)
+    assert due.go("schedule", done, later, False, False)
+    say(later, running=True)
+    assert not due.go("schedule", done, later, False, False)
+
+
+def test_a_run_that_was_overtaken_is_dropped(tmp_path):
+    def git(*a, at):
+        return subprocess.run(["git", "-c", "user.name=a", "-c", "user.email=a@b", *a], cwd=at, check=True, capture_output=True, text=True).stdout
+    sh = lambda *a, at: subprocess.run([engine.Engine.find_sh(None), *a], cwd=at, capture_output=True, text=True)
+    git("init", "-q", "--bare", "far", at=tmp_path)
+    git("clone", "-q", "far", "one", at=tmp_path)
+    one, two = tmp_path / "one", tmp_path / "two"
+    for d in ("data", "site"):
+        (one / d).mkdir()
+    for f in ("load.sh", "save.sh"):
+        (one / f).write_text((engine.ROOT / f).read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+    for f in ("data/proof.json", "data/state.json", "site/vercel.json", "site/live.json", "site/pc.json"):
+        (one / f).write_text("0")
+    git("add", ".", at=one)
+    git("commit", "-qm", "x", at=one)
+    git("push", "-q", "origin", "HEAD:refs/heads/data", "HEAD:refs/heads/main", at=one)
+    git("clone", "-q", "-b", "main", "far", "two", at=tmp_path)
+    for d in (one, two):
+        assert sh("load.sh", at=d).returncode == 0
+    (one / "data/state.json").write_text("1")
+    assert sh("save.sh", "Scout", at=one).returncode == 0
+    (one / "data/state.json").write_text("2")
+    (one / "site/live.json").write_text("old")                                                     # live prices belong to whoever fetched them last
+    assert sh("save.sh", "Tester", at=one).returncode == 0
+    (two / "data/state.json").write_text("9")
+    r = sh("save.sh", "Scout", at=two)
+    assert r.returncode == 3 and "dropped" in r.stdout
+    assert git("show", "data:data/state.json", at=tmp_path / "far") == "2" and git("show", "data:site/live.json", at=tmp_path / "far") == "0"

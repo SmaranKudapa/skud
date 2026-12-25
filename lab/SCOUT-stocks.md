@@ -21,7 +21,7 @@ An idea needs **a study or a firm's own paper** with names and years, and **a re
 - Every rule in the docstring before it runs. Numbers from the study, not from trying. Show the opposite group too: if both ends win, it was the market.
 - Add a test to `tests/test_lab.py` that changes the future and checks that the past doesn't move.
 - Add the idea to its kind in `lab/families.json` and to `lab/queue-stocks.txt`, and commit all of it together. GitHub runs it.
-- At most two new ideas a day. The luck bar rises with every one (`ranked.bar`).
+- At most two new ideas a day. The luck bar rises with every one: `ranked.run` uses it by itself, and with the other two shapes pass it on (`need=ranked.bar(id)` to `clock.judge`, `bar=ranked.bar(id)` to `insiders.experiment`).
 
 ## 5. Afterwards
 - Update "Last round:" at the top of `lab/ideas-stocks.md`, and add a dated line under Learned when something was learned.

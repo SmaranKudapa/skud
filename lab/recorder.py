@@ -22,8 +22,8 @@ WHO = {"User-Agent": "Skud Research/1.0 (https://github.com/SmaranKudapa/skud)",
 GREENHOUSE = {"NET": "cloudflare", "DDOG": "datadog", "MDB": "mongodb", "ESTC": "elastic", "OKTA": "okta", "ZS": "zscaler", "COIN": "coinbase", "HOOD": "robinhood", "ABNB": "airbnb", "PINS": "pinterest", "RDDT": "reddit",
               "DBX": "dropbox", "LYFT": "lyft", "RBLX": "roblox", "TWLO": "twilio", "DUOL": "duolingo", "AFRM": "affirm", "TOST": "toast", "CART": "instacart", "IOT": "samsara", "KVYO": "klaviyo", "HUBS": "hubspotjobs", "ASAN": "asana",
               "GTLB": "gitlab", "CVNA": "carvana", "SOFI": "sofi", "RBRK": "rubrik", "FIG": "figma", "TRIP": "tripadvisor", "XYZ": "block", "CHYM": "chime", "PTON": "peloton", "UPST": "upstart", "BRZE": "braze", "FSLY": "fastly",
-              "PD": "pagerduty", "NTNX": "nutanix", "SNAP": "snapchat", "RKLB": "rocketlab", "PL": "planetlabs", "FLYW": "flywire", "LMND": "lemonade", "ROOT": "root", "MQ": "marqeta", "YEXT": "yext", "SMAR": "smartsheet"}
-LEVER = {"PLTR": "palantir", "SPOT": "spotify", "OUST": "ouster", "QS": "quantumscape", "MTCH": "matchgroup", "VEEV": "veeva"}
+              "PD": "pagerduty", "RKLB": "rocketlab", "PL": "planetlabs", "YEXT": "yext", "SMAR": "smartsheet"}
+LEVER = {"PLTR": "palantir", "SPOT": "spotify", "MTCH": "matchgroup", "VEEV": "veeva"}
 PORTWATCH = "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/{}/FeatureServer/0/query?"
 SALES, BUILD = re.compile(r"sales|account (exec|manag)|business dev|customer success", re.I), re.compile(r"engineer|developer|scientist|research|machine learning", re.I)
 

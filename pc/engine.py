@@ -26,8 +26,8 @@ SETTINGS, LOG, REPO = HOME / "settings.json", HOME / "log.txt", "SmaranKudapa/sk
 KEYS = {"ALPACA_KEY_ID": "Alpaca key ID", "ALPACA_SECRET_KEY": "Alpaca secret key", "TIINGO_KEY": "Tiingo token"}
 AGENTS = {"scout": "Thinking up ideas", "tester": "Testing ideas", "judge": "Judging", "trader": "Paper trading", "coach": "Learning from the results"}
 BEAT, LIVE, COLLECT, LOOK, UPDATE = 20 * 60, 10 * 60, 15 * 60, 10 * 60, 60 * 60        # seconds
-NUDGES = [("queue", 10, 45), ("watch", 15, 35), ("bets", 17, 5), ("bets", 21, 55), ("watch", 23, 5)]       # UTC. GitHub should have started these by then
-LATE = timedelta(hours=3)
+NUDGES = [("queue", 10, 45), ("watch", 15, 35), ("bets", 17, 5), ("record", 20, 10), ("bets", 21, 55), ("watch", 23, 5)]       # UTC. GitHub should have started these by then
+LATE, SHORT = timedelta(hours=3), 15 * 60
 QUIET = {"creationflags": 0x08000000 | 0x00000040} if os.name == "nt" else {}          # no window, and only when nothing else wants the processor
 
 
@@ -82,7 +82,7 @@ class Engine:
         self.vault, self.lock, self.stopping, self.child = vault, threading.Lock(), threading.Event(), None
         self.s = {"on": True, "until": None, "battery": True, "games": True, "ready": False, "last": {}} | (json.loads(SETTINGS.read_text(encoding="utf-8")) if SETTINGS.exists() else {})
         self.fresh = lambda: None                                             # called when the program itself has a newer version
-        self.doing, self.trouble, self.told, self.last, self.nudged = "Starting", None, None, {}, set()
+        self.doing, self.trouble, self.told, self.last, self.nudged, self.since = "Starting", None, None, {}, set(), None
         self.sh = self.find_sh()
 
     # ---- small things
@@ -135,11 +135,11 @@ class Engine:
         exe = Path(sys.executable)
         return self.call([str(exe.with_name("python.exe") if exe.name.lower() == "pythonw.exe" else exe), "-m", *what], **env)
 
-    def says(self, *what, **env):
+    def says(self, *what, quiet=False, **env):
         """Runs a step that answers the way GitHub's steps do, as name=value lines in a file."""
         f = Path(tempfile.mkdtemp()) / "said"
         f.touch()
-        self.python(*what, GITHUB_OUTPUT=str(f), **env)
+        self.python(*what, quiet=quiet, GITHUB_OUTPUT=str(f), **env)
         return dict(x.split("=", 1) for x in f.read_text(encoding="utf-8").split())
 
     def token(self):
@@ -178,21 +178,28 @@ class Engine:
         self.last[what] = time.time()
         return True
 
-    def beat(self, on):
+    def beat(self, on, running=False):
         """Tells GitHub whether this computer is doing the runs."""
-        (ROOT / "site" / "pc.json").write_text(json.dumps({"on": on, "ready": self.s["ready"], "at": utc().strftime("%Y-%m-%dT%H:%M:%SZ")}), encoding="utf-8")
+        (ROOT / "site" / "pc.json").write_text(json.dumps({"on": on, "running": running, "ready": self.s["ready"], "at": utc().strftime("%Y-%m-%dT%H:%M:%SZ")}), encoding="utf-8")
         self.call([self.sh, "pc/put.sh", "Computer", "site/pc.json"], 120)
         self.told, self.last["beat"] = on, time.time()
 
     # ---- the jobs
     def update(self):
         """The newest code, so that this computer and GitHub always do the same thing. This folder is Skud's own, so nothing of yours is overwritten."""
+        old = self.call(["git", "rev-parse", "HEAD"], 30, quiet=True).strip()
         before, mine = (ROOT / "requirements.txt").read_bytes(), self.call(["git", "rev-parse", "HEAD:pc"], 30, quiet=True)
         self.call(["git", "fetch", "-q", "origin", "main"], 120)
         self.call(["git", "reset", "-q", "--hard", "origin/main"], 120)
         if (ROOT / "requirements.txt").read_bytes() != before:
             self.call(["uv", "pip", "install", "-q", "--python", sys.executable, "-r", "requirements.txt"], 1200)
         if self.call(["git", "rev-parse", "HEAD:pc"], 30, quiet=True) != mine:
+            try:                                                               # a version that can't start mustn't replace one that works
+                self.python("compileall", "-q", "pc", "skud")
+                self.python("pc", "--try")
+            except RuntimeError:
+                self.call(["git", "reset", "-q", "--hard", old], 120)
+                return self.log("The new version doesn't start, so this one stays")
             self.log("Skud has a new version, starting it")
             self.stopping.set()
             self.fresh()
@@ -219,31 +226,46 @@ class Engine:
     def stocks(self):
         keys = self.vault.get()
         self.load()
-        if not (self.s["ready"] and (ROOT / "cache" / "history.json").exists()) and self.every("older", 3700):
+        go, ready = self.says("skud.due", quiet=True).get("go") == "yes", self.s["ready"] and (ROOT / "cache" / "history.json").exists()
+        if go if ready else self.every("older", 3700):                         # also before every run, in case a new name was added to the list
             ready = self.says("skud.tiingo", TIINGO_KEY=keys["TIINGO_KEY"]).get("ready") == "yes"
             if ready != self.s["ready"]:
                 self.keep(ready=ready)
                 self.beat(True)
-        if not self.s["ready"] or self.says("skud.due", GITHUB_EVENT_NAME="schedule").get("go") != "yes":
+        if not self.s["ready"] or not go:
             return
         if any(self.github(f"run.yml/runs?per_page=1&status={s}").get("total_count") for s in ("in_progress", "queued")):
             return self.log("GitHub is already doing this one")
-        self.beat(True)
+        self.beat(True, running=True)
         shared = Path(tempfile.gettempdir()) / "skud-prices.pkl"
         shared.unlink(missing_ok=True)
         try:
             for who, words in AGENTS.items():
                 self.doing = words
+                if who == "coach":
+                    self.runs_page()
                 self.python("skud.run", who, **keys)
                 self.call([self.sh, "save.sh", who.capitalize()], 180)
             self.keep(last={**self.s["last"], "stocks": time.time()})
         except Exception:
             if not self.stopping.is_set():
-                self.python("skud.run", "stopped")
-                self.call([self.sh, "save.sh", "Stopped"], 180)
+                try:
+                    self.python("skud.run", "stopped")
+                    self.call([self.sh, "save.sh", "Stopped"], 180)
+                except RuntimeError:
+                    pass                                                       # save.sh refuses when GitHub has done the run meanwhile, for example while this computer slept
             raise
         finally:
             shared.unlink(missing_ok=True)
+            if not self.stopping.is_set():
+                self.beat(True)
+
+    def runs_page(self):
+        """How GitHub's own jobs went, for the Health tab. Without it that page would only be fresh after GitHub's runs."""
+        try:
+            self.python("skud.health", GITHUB_TOKEN=self.token() or "", GITHUB_REPOSITORY=REPO)
+        except Exception as e:
+            self.log(f"No news about GitHub's jobs ({type(e).__name__})")
 
     def live(self):
         keys = self.vault.get()
@@ -258,20 +280,22 @@ class Engine:
 
     def nudge(self, name, h, at):
         """Starts a GitHub job that its own timer missed."""
-        runs = self.github(f"{name}.yml/runs?per_page=10").get("workflow_runs", [])
+        self.nudged.add((name, h, at.date().isoformat()))                      # once is enough, even if GitHub refuses
+        runs = self.github(f"{name}.yml/runs?per_page=10&branch=main").get("workflow_runs", [])
         if not any(r["status"] != "completed" or r["created_at"] >= (at - timedelta(minutes=70)).strftime("%Y-%m-%dT%H:%M:%SZ") for r in runs):
             self.github(f"{name}.yml/dispatches", {"ref": "main"})
             self.log(f"Started {name} on GitHub, its timer had missed it")
-        self.nudged.add((name, h, at.date().isoformat()))
 
     def step(self):
         why = self.held()
         if why:
             self.doing = why
-            if self.told is not False and all(self.vault.get().values()):
+            self.since = self.since or time.time()
+            short = self.s["on"] and time.time() - self.since < SHORT           # a video or a minute unplugged isn't worth telling GitHub
+            if self.told is not False and not short and all(self.vault.get().values()):
                 self.beat(False)
             return
-        t = utc()
+        self.since, t = None, utc()
         if self.told is not True or self.every("beat", BEAT):
             self.doing = "Telling GitHub this computer is on"
             self.beat(True)

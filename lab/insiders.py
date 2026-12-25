@@ -136,7 +136,7 @@ def portfolio(done, days, cost=COST):
     return np.divide(lead, n, out=np.zeros_like(lead), where=n > 0), own / np.maximum(n, MOST), n
 
 
-def judge(done, days, spy, cost=COST, cash=None):
+def judge(done, days, spy, cost=COST, cash=None, need=.01):
     lead, own, n = portfolio(done, days, cost)
     idle = None if cash is None else bills.daily(cash, days)
     own = own if idle is None else own + idle * np.maximum(1 - n / MOST, 0)
@@ -145,7 +145,7 @@ def judge(done, days, spy, cost=COST, cash=None):
     two = E.stats(portfolio(done, days, 2 * cost)[1])["yearly"]
     ok, said = checks.beats_spy(own, spy, idle)
     parts = [float(q.mean()) for q in np.array_split(lead[on], 4)] if on.sum() > 4 else [0.0] * 4
-    c = [{"check": "costs", "ok": bool(two > 0), "got": two}, {"check": "luck", "ok": bool(checks.tail(z) <= 0.01), "got": checks.tail(z), "z": z},
+    c = [{"check": "costs", "ok": bool(two > 0), "got": two}, {"check": "luck", "ok": bool(checks.tail(z) <= need), "got": checks.tail(z), "z": z, "need": need},
          {"check": "spy", "ok": ok, **said}, {"check": "eras", "ok": sum(q > 0 for q in parts) >= 3, "got": sum(q > 0 for q in parts)}]
     return {"checks": c, "stats": E.stats(own), "spy": E.stats(spy), "z": z}, own
 
@@ -156,9 +156,10 @@ def per_trade(done):
     return {"n": len(x), "ahead": float(x.mean()) if len(x) else 0.0, "margin": float(2 * x.std() / max(len(x), 1) ** 0.5), "won": float((x > 0).mean()) if len(x) else 0.0}
 
 
-def experiment(years, spy, opened=None, levels=(1, 2, NEED), main=NEED, hold=HOLD, liquid=LIQUID, cost=COST, cash=None, late=0.05):
+def experiment(years, spy, opened=None, levels=(1, 2, NEED), main=NEED, hold=HOLD, liquid=LIQUID, cost=COST, cash=None, late=0.05, bar=.01):
     """years: {year: ({level: events}, close, dollars, maybe names to shun as lookalikes)}. spy: daily returns as a Series. Sealed years are only touched on a pass. Only the
-    main level is tested; the others are there to look at. cash: rates from skud.bills, paid on idle money. late: how small p must be in the hidden years."""
+    main level is tested; the others are there to look at. cash: rates from skud.bills, paid on idle money. late: how small p must be in the hidden years. bar: the same for the
+    research years. New experiments pass ranked.bar(id)."""
     def run(need, keep):
         done, tally = [], {}
         for y, (ev, close, dollars, *shun) in years.items():
@@ -176,14 +177,14 @@ def experiment(years, spy, opened=None, levels=(1, 2, NEED), main=NEED, hold=HOL
         said[need] = {**per_trade(trim(done)), **tally}
     done = trim(run(main, early)[0])
     days = spy.index[(spy.index >= f"{min(years)}-01-01") & (spy.index < SEALED)]
-    res, own = judge(done, days, spy[days].to_numpy(), cost, cash)
+    res, own = judge(done, days, spy[days].to_numpy(), cost, cash, bar)
     pts = np.linspace(0, len(days) - 1, 90).astype(int)
     res |= {"levels": said, "from": str(days[0].date()), "line": [round(float(v), 4) for v in np.cumprod(1 + own)[pts]],
             "spy_line": [round(float(v), 4) for v in np.cumprod(1 + spy[days].to_numpy())[pts]], "sealed": opened}
     if all(k["ok"] for k in res["checks"]) and opened is None:
         done, tally = run(main, hidden)
         days = spy.index[spy.index >= SEALED]
-        r, _ = judge(done, days, spy[days].to_numpy(), cost, cash)
+        r, _ = judge(done, days, spy[days].to_numpy(), cost, cash, bar)
         res["sealed"] = {**r, **tally, "ok": bool(r["checks"][1]["got"] <= late and r["checks"][2]["ok"]), "at": now()}
     return res
 
