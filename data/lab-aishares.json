@@ -1,0 +1,56 @@
+{
+ "id": "aishares",
+ "name": "Which AI is used most today",
+ "labels": [
+  "Share of requests",
+  "Share of money spent"
+ ],
+ "note": "Average gain on a question that pays $1, after fees",
+ "at": "2026-12-25T11:03:32Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": false,
+   "got": -0.29275369457832157,
+   "buys": 62
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.9262545149658425,
+   "z": -1.4484509654133662,
+   "need": 0.003703703703703704
+  },
+  {
+   "check": "cash",
+   "ok": false,
+   "got": -79.95834907720393,
+   "need": 0.03865692307692308
+  },
+  {
+   "check": "eras",
+   "ok": false,
+   "got": 1
+  }
+ ],
+ "bets": 62,
+ "won": 0.20967741935483872,
+ "paid": 0.25870967741935474,
+ "ahead": -0.05881758064516128,
+ "per_dollar": -0.21906397007453127,
+ "line": [],
+ "kind": "bets",
+ "unit": "bets",
+ "from": "2026-09-22",
+ "levels": {
+  "0": {
+   "n": 31,
+   "ahead": -0.01912951612903224
+  },
+  "1": {
+   "n": 31,
+   "ahead": -0.09850564516129032
+  }
+ },
+ "sealed": null
+}
