@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
  
-from lab import (clouds, coach, mentions, proof, recorder, revolving, crashday, habits, lastmonth, leaders, neighbours, ranked, tugofwar, airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, later, live, minutes, monthend, moon, mortgages, patient, peak, polls, pump, quakes, screened, ships, wet_month, words, rain,
+from lab import (aishares, clouds, coach, mentions, proof, recorder, revolving, crashday, habits, lastmonth, leaders, neighbours, ranked, tugofwar, airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, later, live, minutes, monthend, moon, mortgages, patient, peak, polls, pump, quakes, screened, ships, wet_month, words, rain,
                  opening, spinoffs, storms, surprise, teams, themes, timing as T, watch, wording, worldquant as Q)
 from skud import big, bills, checks, market, strategy, team
 from skud import due
@@ -1208,3 +1208,35 @@ def test_the_month_end_bond_test_finds_what_is_there_and_nothing_else():
         flip = c.copy(); flip.loc["2023-01-02":] *= g.uniform(.5, 2, (len(flip.loc["2023-01-02":]), 1))
         assert clock.judge(last, flip, spy, longer.START, longer.REACH, {}, cost=longer.COST, need=.003)["checks"][1]["got"] == p[edge]      # hidden years don't leak
     assert p[.0025] < .003 < p[0]
+
+
+def test_ai_shares_are_guessed_from_earlier_days_only():
+    g = np.random.default_rng(6); d = pd.date_range("2025-10-01", "2026-12-24"); weekend = (d.dayofweek >= 5) * .5
+    p = pd.Series(100 / (1 + np.exp(2 + weekend + g.normal(0, .05, len(d)))), d); y, day = aishares.odds(p), pd.Timestamp("2026-11-07"); a = aishares.guesses(p)
+    z = slice("2026-06-01", "2026-12-24"); assert (y - a)[z].abs().mean() < .6 * y.diff()[z].abs().mean()                                                  # finds the weekend habit
+    q = p.copy(); q[q.index >= day] = 60.; b = aishares.guesses(q); assert np.isclose(a[day], b[day]) and not np.isclose(a[day + aishares.DAY], b[day + aishares.DAY])
+    x = aishares.possible(y, a, day); assert len(x) == 60 and np.allclose(x, aishares.possible(aishares.odds(q), b, day)) and aishares.possible(y, a, pd.Timestamp("2026-01-05")) is None
+    assert aishares.day_of({"rules_primary": "If the Google Vercel share of AI Gateway requests across the top labs for Dec 18, 2026 is above 9.7%, then"}) == pd.Timestamp("2026-12-18") and pd.isna(aishares.day_of({}))
+    assert len(aishares.SERIES) == 10
+
+
+def test_a_lost_question_or_a_changed_key_does_not_stop_the_paper_bets(tmp_path, monkeypatch):
+    from lab import club
+    def ask(path):
+        if path == "historical/markets/OLD":
+            return {"market": {"result": "yes"}}
+        raise OSError("404")
+    monkeypatch.setattr(club, "ask", ask)
+    book = {"base": {}, "bets": [{"answer": a, "side": "yes", "paid": .5, "won": None} for a in ("GONE", "OLD")]}
+    club.settle(book)
+    assert [b["won"] for b in book["bets"]] == [None, 1]
+    monkeypatch.setenv("TIINGO_KEY", "old"); club.save(tmp_path / "x.bin", book)
+    monkeypatch.setenv("TIINGO_KEY", "new")
+    assert club.load(tmp_path / "x.bin", tmp_path / "none.json") == {"base": {}, "bets": []}
+
+
+def test_bonds_at_month_end_are_followed():
+    d = pd.DatetimeIndex(["2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31"])
+    assert watch.last_days(pd.DataFrame({"tlt": 100., "spy": 100.}, d[:2])) is None
+    r = watch.last_days(pd.DataFrame({"tlt": [100, 100, 101, 102, 103.], "spy": 100.}, d))
+    assert r["used"] == 1 and r["gain"] == pytest.approx(.029, abs=1e-3)
