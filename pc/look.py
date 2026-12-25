@@ -53,6 +53,7 @@ shot("keys")
 win.form.destroy()
 for n in engine.KEYS:
     e.vault.put(n, "x")
+print("made-up keys:", e.check())
 e.s["ready"], e.s["last"], e.doing = True, {"stocks": time.time() - 9000, "live": time.time() - 200, "collect": time.time() - 30}, "Waiting for the next job"
 shot("working")
 win.nap()

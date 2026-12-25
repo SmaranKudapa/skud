@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
  
-from lab import (coach, proof, crashday, habits, lastmonth, leaders, neighbours, ranked, tugofwar, airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, later, live, minutes, monthend, moon, mortgages, patient, peak, polls, pump, quakes, screened, ships, wet_month, words, rain,
+from lab import (clouds, coach, mentions, proof, recorder, revolving, crashday, habits, lastmonth, leaders, neighbours, ranked, tugofwar, airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, later, live, minutes, monthend, moon, mortgages, patient, peak, polls, pump, quakes, screened, ships, wet_month, words, rain,
                  opening, spinoffs, storms, surprise, teams, themes, timing as T, watch, wording, worldquant as Q)
 from skud import big, bills, checks, market, strategy, team
 from skud import due
@@ -975,3 +975,62 @@ def test_every_experiment_belongs_to_a_kind():
     for lab_, f in (("stocks", "queue-stocks.txt"), ("bets", "queue.txt")):
         ids = [i for i in (root / f).read_text().split("\n") if i and not i.startswith("#")]
         assert set(ids) <= {i for v in fam[lab_].values() for i in v} and all((root / f"{i}.py").exists() for i in ids)
+
+
+def test_word_bets_are_made_the_day_before_and_only_on_no():
+    m = {"ticker": "KXTRUMPMENTION-26NOV06-TESL", "open_time": "2026-11-04T16:50:00Z", "close_time": "2026-11-06T23:44:31Z"}
+    assert mentions.moment(m["ticker"]) == pd.Timestamp("2026-11-05 17:00", tz="UTC") and mentions.usable(m)
+    assert not mentions.usable({**m, "close_time": "2026-11-05T16:00:00Z"}) and not mentions.usable({**m, "ticker": "KXAMENTION-TESL"})
+    d = mentions.picks(pd.DataFrame({"ticker": list("abc"), "event": "e", "at": mentions.moment(m["ticker"]), "seen": [.10, .4, .9]}))
+    assert list(d.ticker) == ["b"] and d.side.iloc[0] == "no" and abs(d.limit.iloc[0] - .61) < 1e-9
+
+
+def test_clouds_are_used_only_after_the_week_is_over():
+    days = pd.date_range("2013-01-01", "2015-12-31")
+    sky = pd.Series(np.random.default_rng(0).uniform(0, 100, len(days)), days)
+    open_ = pd.bdate_range("2013-01-01", "2015-12-31")
+    h = clouds.holding(clouds.weeks(sky), open_)
+    cut = pd.Timestamp("2015-06-04")                                                             # a Thursday
+    later_ = sky.copy()
+    later_[days > cut] = 0
+    g = clouds.holding(clouds.weeks(later_), open_)
+    a = slice(None, pd.Timestamp("2015-06-12"))                                                  # bought on Friday the 5th, so the gains of the 8th to the 12th are known on the 4th
+    assert h.loc[a].equals(g.loc[a]) and not h.loc["2015-06-15":].equals(g.loc["2015-06-15":]) and (h.sum(axis=1) <= 1).all()
+    assert h.clear.groupby(open_.to_period("W-FRI")).nunique().max() == 1
+
+
+def test_lobbying_reports_and_names_are_read_right():
+    f = revolving.matcher({"BA": "Boeing Company", "GD": "General Dynamics Corporation", "AXON": "Axon Enterprise, Inc. Common Stock", "V": "Visa Inc.", "MAR": "Marriott International, Inc. Class A Common Stock"})
+    assert [f(n) for n in ("THE BOEING COMPANY", "General Dynamics Land Systems", "Axon Enterprise, Inc.", "Marriott International", "Visa Bulletin Reform Coalition", "Axon", "Greenberg LLP on behalf of Boeing")] == ["BA", "GD", "AXON", "MAR", None, None, None]
+    who = lambda first, last, was: f"<lobbyist><lobbyistFirstName>{first}</lobbyistFirstName><lobbyistLastName>{last}</lobbyistLastName><coveredPosition>{was}</coveredPosition></lobbyist>"
+    x = "<clientName>Boeing</clientName><signedDate>1/18/2019 12:45:18 PM</signedDate>" + who("Ann", "Lee", "Chief of staff, Sen. X") + who("Bo", "Ray", "N/A") + who(" ", " ", " ") + who("ANN", "LEE", "Chief of staff")
+    assert revolving.report(x) == ("Boeing", pd.Timestamp("2019-01-18"), {"ANN LEE"})
+
+
+def test_insiders_are_counted_from_signed_reports_and_traded_a_quarter_later():
+    t = tables(1)
+    day = lambda s: pd.Timestamp(s)
+    f = pd.DataFrame([("S1", day("2018-11-01"), "A"), ("S1", day("2018-12-01"), "B"), ("S1", day("2018-05-01"), "A"), ("S2", day("2018-11-01"), "C"), ("S3", day("2018-04-01"), "D"), ("S1", day("2019-01-02"), "E")], columns=["ticker", "day", "who"])
+    s = revolving.scores(f, day("2018-12-31"))
+    assert s.S1 == 1 and s.S2 == 1 and s.S3 == -1
+    W = revolving.maker(f, {2018: {"S1", "S3"}})(t, 2019)
+    c = t[2019]["close"]
+    q2 = (c.index >= "2019-04-01") & (c.index < "2019-07-01")
+    held = lambda k, i: set(c.columns[(W[k][i] > 0).any(0)])
+    assert held("best", q2) == {"S1"} and held("all", q2) == {"S1", "S2"} and held("fell", q2) == {"S3"} and not W["best"][c.index < "2019-01-01"].any()
+
+
+def test_the_recorder_writes_one_line_a_day_and_survives_a_dead_source(tmp_path):
+    import json
+
+    def good():
+        return [1]
+
+    def dead():
+        raise OSError("gone")
+    now = datetime(2026, 12, 25, 15, tzinfo=timezone.utc)
+    for d in (now, now, now.replace(day=26)):
+        recorder.main((good, dead), tmp_path, d)
+    rows = [json.loads(x) for x in gzip.decompress((tmp_path / "record-2026-12.jsonl.gz").read_bytes()).splitlines()]
+    assert [r["at"][:10] for r in rows] == ["2026-12-25", "2026-12-26"] and rows[0]["good"] == [1] and "dead" not in rows[0]
+    assert recorder.count(["Sales Lead", "Software Engineer", "Chef"]) == [3, 1, 1]

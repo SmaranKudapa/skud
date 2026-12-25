@@ -1,8 +1,11 @@
 # Ideas for stock experiments
 
-Last round: 2026-12-24. Found four ideas to test
+Last round: 2026-12-25. Looked for outside data that has worked for others. Two ideas to test, and a daily recorder for the rest
 
 ## Waiting, best first
+- **Containers counted from space.** Yu and others (2023) counted containers in 83,672 free Sentinel-2 pictures of 48 ports. More containers were followed by lower stock prices the next day, with a return for risk of 1.2, before costs. Needs our own counter and pictures within a day. IMF PortWatch's ready-made counts come about a week late, which is too late for this.
+- **Open jobs at a company.** The recorder (`recorder.py`) writes them down daily from 25 December 2026. Look once there are six months.
+- **App downloads before results.** Same recorder, Apple's top 100. Look once there are two rounds of quarterly results.
 - **Stocks that funds must soon buy.** When a stock starts to look good by many known measures at once, every fund that follows those measures has to buy it in the same weeks. Counting how many lists a stock has just joined predicted its next months in a 2026 study. Skud already has the 13 themes and 101 formulas to count with. Rules needed for which lists count.
 - **Before an index changes.** Millennium was reported to have made $3.7 billion in June 2026 on index changes. The well-known part, buying after the announcement, has shrunk to almost nothing in ten years, so the edge is in guessing the change early. Russell's lists follow size on a known day in spring, which can be worked out. Needs share counts as they stood then.
 - **Night buyers and the whole market.** Lou, Polk and Skouras (June 2026) find that when SPY's gains have come mostly overnight for years, the next quarter is worse. Strong in their data, but it is one slow number: about 70 independent quarters, so our luck check could hardly pass it. Better as a brake on other strategies than as a strategy.
@@ -11,12 +14,16 @@ Last round: 2026-12-24. Found four ideas to test
 - **Watching strategies age.** The same betting method that referees live bets can also say when a strategy has stopped working, sooner than a yearly look (arXiv 2609.27051). For the paper page, not a test.
 
 ## Turned down
+- **Drug trials that are delayed, drug shortages and recalls.** "Quiet Signals" (github.com/yangyiz2026/quiet-signals, 2026) tested 1,639 delays and 2,409 recalls with rules fixed beforehand. What looked real vanished when each was compared with the same companies on other days.
+- **Cars in parking lots.** The best-known satellite success (4.8% around results, Katona and others, 2025), but the counts are sold, not free.
+- **Late reports, accounting warnings, finance chiefs who leave.** The strongest signals in an open tracker (github.com/Aidan-Gersh/altdata-trackers): such stocks did 5 to 12% worse over three months. They only pay when betting against stocks, they are mostly tiny companies, and the filings are the SEC's, which refuses our machines.
 - **Trades made off the exchanges.** One of the two results that held up in "Hard to Fool" (arXiv 2611.06607). The data comes from FINRA, which refuses automatic readers, and we don't work around that.
 - **Selling options that end today.** In the same paper a rule with a return-for-risk of 3 fell to 0.26 the one time it was tried on hidden months. Skud also has no option prices.
 - **Overnight only, buying every close and selling every open.** Two trades a day eat more than the whole gain at our costs.
 - **Being faster.** Much of what the big trading firms do is being first by thousandths of a second. Not possible here.
 
 ## Learned
+- 2026-12-25: Outside data that worked for others mostly tells what NOT to own. In one open tracker with four years of cases, every warning sign worked, while activists buying in did worse than small stocks in general.
 - 2026-12-25: Four ideas from new papers, none close. The month read day by day, night against day, leaders and followers: each at most 2% a year ahead of similar stocks before fees, where luck alone does that a third of the time.
 - 2026-12-25: Buying the losers of a crash day lost to similar stocks. Losers of ordinary days did better, so a crash is not the reason they come back.
 - 2026-12-25: What works in a paper by betting on one group and against another often shrinks to nothing when you can only buy. Prefer ideas whose gain sits on the buying side.

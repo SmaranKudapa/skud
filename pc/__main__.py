@@ -2,6 +2,7 @@
 import ctypes
 import os
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -151,13 +152,44 @@ class Window:
             boxes[n] = tk.Entry(w, show="•", width=44, font=("Segoe UI", 10), relief="solid", bd=1)
             boxes[n].pack(fill="x", ipady=self.px(4))
 
+        said = tk.Label(w, bg=PAPER, fg=INK, font=("Segoe UI", 10), justify="left", wraplength=self.px(340))
+        answer = []
+
         def done():
             for n, b in boxes.items():
                 if b.get().strip():
                     self.e.vault.put(n, b.get().strip())
-            w.destroy()
-        tk.Button(w, text="Save keys", command=done, font=("Segoe UI Semibold", 10), bg=GREEN, fg="white", activebackground="#2B4D3B", activeforeground="white", relief="flat", padx=self.px(16), pady=self.px(6), cursor="hand2").pack(anchor="w", pady=(self.px(16), 0))
+                    b.delete(0, "end")
+            said.config(text="Asking Alpaca and Tiingo ...", fg=SOFT)
+            said.pack(anchor="w", pady=(self.px(12), 0))
+            answer.clear()
+
+            def ask():
+                try:
+                    answer.append(self.e.check())
+                except Exception as e:
+                    answer.append(f"Couldn't check ({type(e).__name__})")
+            threading.Thread(target=ask, daemon=True).start()
+            show()
+
+        def show():
+            if not w.winfo_exists():
+                return
+            if not answer:
+                return w.after(300, show)
+            said.config(text=answer[0], fg=GREEN if answer[0].count("works") == 2 else RED)
+        tk.Button(w, text="Save and check", command=done, font=("Segoe UI Semibold", 10), bg=GREEN, fg="white", activebackground="#2B4D3B", activeforeground="white", relief="flat", padx=self.px(16), pady=self.px(6), cursor="hand2").pack(anchor="w", pady=(self.px(16), 0))
         next(iter(boxes.values())).focus_set()
+
+    def renew(self):
+        """Closes this program and starts the newer version in its place."""
+        hidden = self.root.state() == "withdrawn"
+        if getattr(self, "tray", None):
+            self.tray.stop()
+        if getattr(self, "door", None):
+            self.door.close()
+        subprocess.Popen([sys.executable, str(ROOT / "pc" / "start.pyw"), *(["--quiet"] if hidden else [])], cwd=ROOT)
+        self.root.destroy()
 
     def quit(self):
         self.title.config(text="Closing")
@@ -217,6 +249,7 @@ def main():
         return
     e = Engine(Vault())
     win = hold["win"] = Window(e, "--quiet" in sys.argv)
+    win.door, e.fresh = s, lambda: win.root.after(0, win.renew)
     tray(win)
     threading.Thread(target=e.run, daemon=True).start()
     win.root.mainloop()

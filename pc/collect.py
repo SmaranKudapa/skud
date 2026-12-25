@@ -13,6 +13,7 @@ from pathlib import Path
 KALSHI = "https://external-api.kalshi.com/trade-api/v2/markets?status=open&limit=1000&series_ticker="
 SERIES = """KXERCOTNORTHW KXERCOTWESTW KXERCOTHOUW KXMISOINDW KXPJMWESTW KXPJMDOMW KXPJMAEPDAYW KXTXERCOTPEAKD KXTSAW KXTSAD KX30YMORTW KXRAIN KXSNOW KXJOBLESSCLAIMS KXTGAW
             KXRAINNYCM KXRAINCHIM KXRAINMIAM KXRAINSEAM KXRAINSFOM KXRAINLAXM KXRAINHOUM KXRAINDALM KXRAINDENM KXRAINAUSM
+            KXTRUMPMENTION KXSECPRESSMENTION KXWARSHMENTION KXVANCEMENTION KXUSFLYCAN
             KXSUEZWEEKLY KXPANAMAWEEKLY KXHORMUZWEEKLY KXBABELMANDEBWEEKLY KXBIGGESTQUAKE""".split()
 OTHERS = {"ercot": "https://www.ercot.com/api/1/services/read/dashboards/systemWidePrices.json"}          # this week's Texas power prices, for the weekly question
 KEEP = ("ticker", "yes_bid_dollars", "yes_ask_dollars", "last_price_dollars", "volume_fp", "open_interest_fp", "yes_bid_size_fp", "yes_ask_size_fp")

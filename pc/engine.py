@@ -81,6 +81,7 @@ class Engine:
     def __init__(self, vault):
         self.vault, self.lock, self.stopping, self.child = vault, threading.Lock(), threading.Event(), None
         self.s = {"on": True, "until": None, "battery": True, "games": True, "ready": False, "last": {}} | (json.loads(SETTINGS.read_text(encoding="utf-8")) if SETTINGS.exists() else {})
+        self.fresh = lambda: None                                             # called when the program itself has a newer version
         self.doing, self.trouble, self.told, self.last, self.nudged = "Starting", None, None, {}, set()
         self.sh = self.find_sh()
 
@@ -106,7 +107,7 @@ class Engine:
         with LOG.open("a", encoding="utf-8") as f:
             f.write(f"{datetime.now():%b %d %H:%M:%S}  {text.rstrip()}\n")
 
-    def call(self, args, limit=1800, **env):
+    def call(self, args, limit=1800, quiet=False, **env):
         """Runs one step quietly, logs what it says, and raises if it breaks."""
         base = {**os.environ, "PYTHONUTF8": "1", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never", "SKUD_PC": "1"}
         self.child = subprocess.Popen(args, cwd=ROOT, env={**base, **env}, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", **QUIET)
@@ -116,7 +117,7 @@ class Engine:
             self.stop_child()
             raise RuntimeError("took too long")
         code, self.child = self.child.returncode, None
-        if out.strip():
+        if out.strip() and not quiet:
             self.log(out[-3000:])
         if code:
             raise RuntimeError(f"{Path(args[0]).stem} {' '.join(args[1:4])} ended with {code}")
@@ -186,11 +187,24 @@ class Engine:
     # ---- the jobs
     def update(self):
         """The newest code, so that this computer and GitHub always do the same thing. This folder is Skud's own, so nothing of yours is overwritten."""
-        before = (ROOT / "requirements.txt").read_bytes()
+        before, mine = (ROOT / "requirements.txt").read_bytes(), self.call(["git", "rev-parse", "HEAD:pc"], 30, quiet=True)
         self.call(["git", "fetch", "-q", "origin", "main"], 120)
         self.call(["git", "reset", "-q", "--hard", "origin/main"], 120)
         if (ROOT / "requirements.txt").read_bytes() != before:
             self.call(["uv", "pip", "install", "-q", "--python", sys.executable, "-r", "requirements.txt"], 1200)
+        if self.call(["git", "rev-parse", "HEAD:pc"], 30, quiet=True) != mine:
+            self.log("Skud has a new version, starting it")
+            self.stopping.set()
+            self.fresh()
+
+    def check(self):
+        """What Alpaca and Tiingo say about the saved keys. Works while resting too, and next to a running job."""
+        exe = Path(sys.executable)
+        r = subprocess.run([str(exe.with_name("python.exe") if exe.name.lower() == "pythonw.exe" else exe), "-m", "pc.check"], cwd=ROOT, env={**os.environ, "PYTHONUTF8": "1", **self.vault.get()},
+                           stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", timeout=120, **QUIET)
+        said = r.stdout.strip() or "The check itself broke"
+        self.log("Keys checked. " + said.replace("\n", " | "))
+        return said
 
     def unlock(self):
         for f in (ROOT / ".git").glob("*.lock"):                              # left behind when a step was stopped halfway
