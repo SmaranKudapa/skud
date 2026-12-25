@@ -17,7 +17,8 @@ every = [json.load(open(f)) for f in sorted(glob.glob('/tmp/lab-*.json'))]
 for name, keep in (('lab', lambda x: x.get('kind') != 'bets'), ('questions', lambda x: x.get('kind') == 'bets')):
     open(f'site/{name}.json', 'w').write(json.dumps([x for x in every if keep(x)], separators=(',', ':')))
 PY
-  git add -f site/lab.json site/questions.json
+  python3 -m lab.coach
+  git add -f site/lab.json site/questions.json site/labs.json
   tree=$(git write-tree)
   unset GIT_INDEX_FILE
   git push -q origin "$(git commit-tree "$tree" -p FETCH_HEAD -m "Lab: $1"):refs/heads/data" && exit 0

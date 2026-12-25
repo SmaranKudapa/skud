@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
  
-from lab import (airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, later, live, minutes, monthend, moon, mortgages, patient, peak, polls, pump, quakes, screened, ships, wet_month, words, rain,
+from lab import (coach, proof, crashday, habits, lastmonth, leaders, neighbours, ranked, tugofwar, airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, later, live, minutes, monthend, moon, mortgages, patient, peak, polls, pump, quakes, screened, ships, wet_month, words, rain,
                  opening, spinoffs, storms, surprise, teams, themes, timing as T, watch, wording, worldquant as Q)
 from skud import big, bills, checks, market, strategy, team
 from skud import due
@@ -875,3 +875,103 @@ def test_peak_uses_errors_up_to_two_days_before():
     d = pd.date_range("2026-07-01", periods=80); t = pd.DataFrame({"guess": 60000., "load": 63000.}, d); day = d[70]
     x = peak.peaks(t, day); assert len(x) == 45 and np.allclose(x, 63000)
     t.loc[t.index >= day - pd.Timedelta(days=1), "load"] = 1; assert np.allclose(peak.peaks(t, day), 63000) and peak.peaks(t, d[20]) is None
+
+
+def tables(seed, names=260, edge=None):
+    """Made-up yearly lists in the shape of skud/big.py."""
+    g, out = np.random.default_rng(seed), {}
+    for y in range(2017, 2025):
+        days = pd.bdate_range(max(pd.Timestamp(y - 2, 7, 1), pd.Timestamp(2016, 1, 1)), f"{y + 1}-01-31")
+        r = g.normal(0, .02, (len(days), names)) + g.normal(0, .009, (len(days), 1))
+        if edge:
+            edge(r, g)
+        c = 50 * np.exp(np.cumsum(r, 0))
+        o = np.vstack([c[:1], c[:-1]]) * np.exp(g.normal(0, .008, c.shape))
+        f = lambda x: pd.DataFrame(x, days, [f"S{k}" for k in range(names)])
+        out[y] = {"open": f(o), "high": f(np.maximum(o, c)), "low": f(np.minimum(o, c)), "close": f(c), "volume": f(c * 0 + 1e6), "vwap": f((o + c) / 2)}
+    return out
+
+
+@pytest.mark.parametrize("module", [lastmonth, tugofwar, crashday, leaders])
+def test_ranked_ideas_never_see_the_future(module):
+    crash = lambda r, g: r.__setitem__(slice(30, None, 40), r[30::40] - .04)
+    a = tables(3, edge=crash)
+    a = {y: a[y] for y in (2017, 2018)}
+    days = a[2018]["close"].index
+    cut = days.searchsorted(pd.Timestamp("2018-08-01"))
+    b = {y: {k: v.copy() for k, v in t.items()} for y, t in a.items()}
+    for k, v in b[2018].items():
+        v.iloc[cut + 1:] = v.iloc[cut + 1:].to_numpy() * np.random.default_rng(9).uniform(.5, 2, v.iloc[cut + 1:].shape)
+    late = b[2017]["close"].index >= pd.Timestamp("2018-01-02")                                  # last year's list runs on into this one, which must not be learned from
+    for v in b[2017].values():
+        v.iloc[late] = v.iloc[late].to_numpy() * 3
+    x, y = module.make(a, 2018), module.make(b, 2018)
+    for k in x:
+        assert x[k].shape == a[2018]["close"].shape and x[k].any() and x[k].sum(1).max() < 1 + 1e-9
+        assert np.allclose(x[k][:cut + 1], y[k][:cut + 1]), k
+
+
+def test_ranked_ideas_find_what_is_there_and_nothing_else():
+    def back(r, g):
+        for t in range(21, len(r)):
+            r[t] -= .004 * np.sign(r[t - 21:t - 1].sum(0))                                      # losers of the month come back
+    cash = pd.Series([.02], [pd.Timestamp("2010-01-01")])
+    for plant, found in ((back, True), (None, False)):
+        t = tables(5, edge=plant)
+        spy = t[2017]["close"].mean(axis=1).pct_change().fillna(0) * 0
+        spy = pd.Series(np.random.default_rng(1).normal(3e-4, .01, 2400), pd.bdate_range("2016-01-01", periods=2400))
+        r = ranked.experiment(t, spy, bills_flat(), lastmonth.make, "best", .0036)
+        assert (r["checks"][1]["got"] < 1e-6) == found and set(r["levels"]) == {"best", "worst", "losers"}
+
+
+def test_the_bar_for_experiments_rises():
+    assert ranked.bar("something new") <= .01
+
+
+def test_ladders_are_read_right_and_the_odd_step_is_found():
+    assert neighbours.step("KXA-26JAN-T65", "Above 65") == 65 and neighbours.step("KXA-26JAN-0.3", "Above 0.3%") == .3
+    assert np.isnan(neighbours.step("KXA-26JAN-T65", "Below 65")) and np.isnan(neighbours.step("KXA-26JAN-B65.5", "65 to 66")) and np.isnan(neighbours.step("KXA-26JAN-YES", "Above all"))
+    f = neighbours.fair([1, 2, 3, 4], [.9, .6, .4, .1])
+    assert np.isnan(f[0]) and np.isnan(f[3]) and .68 < f[1] < .76
+    at = pd.Timestamp("2025-01-02 17:00", tz="UTC")
+    look = pd.DataFrame({"ticker": [f"E-T{k}" for k in (10, 20, 30, 40)], "event": "E", "at": at, "seen": [.9, .4, .5, .1], "before": np.nan})
+    d = neighbours.picks(neighbours.table(look, {t: "Above it" for t in look.ticker}))
+    assert len(d) == 1 and d.ticker.iloc[0] == "E-T20" and d.side.iloc[0] == "yes" and d.limit.iloc[0] < d.chance.iloc[0]
+
+
+def test_habits_use_only_questions_already_settled():
+    at = pd.date_range("2024-01-01", periods=200, freq="D", tz="UTC")
+    d = pd.DataFrame({"ticker": [f"t{k}" for k in range(200)], "event": [f"e{k}" for k in range(200)], "series": "A", "at": at, "closed": at + pd.Timedelta(days=3), "seen": .3, "won": 0.0})
+    x = habits.learned(d)
+    assert x.chance.iloc[0] == .3 and abs(x.chance.iloc[100] - (.3 - 97 * .3 / 147)) < 1e-9          # three are still open on any day
+    d.loc[100:, "won"] = 1.0
+    assert np.allclose(habits.learned(d).chance[:100], x.chance[:100])
+
+
+def test_a_fair_price_hardly_ever_ruins_the_doubter():
+    g, high, better = np.random.default_rng(0), 0, 0
+    for _ in range(1500):
+        p = g.uniform(.2, .8, 200)
+        money = [proof.proof([(k // 2, q, int(g.random() < q + e)) for k, q in enumerate(p[:n])]) for n in (50, 100, 200) for e in (0,)]
+        high += max(money) >= 100
+        better += proof.proof([(k, q, int(g.random() < min(q + .2, 1))) for k, q in enumerate(p)]) >= 100
+    assert high / 1500 <= .01 and better / 1500 > .8
+
+
+def test_the_coach_sorts_kinds_and_reads_the_notes():
+    luck = lambda z, ok=True: [{"check": "costs", "ok": ok, "got": 1}, {"check": "luck", "ok": False, "got": .5, "z": z}]
+    R = [{"id": i, "name": i, "at": "2026-12-24T0%d:00:00Z" % k, "checks": luck(z, ok)} for k, (i, z, ok) in enumerate([("a", 2, True), ("b", 2.4, True), ("c", 3, False), ("d", -2, True), ("e", -2, True), ("f", -1, True)])]
+    out = coach.lab(R, {"good": ["a", "b"], "costly": ["c"], "bad": ["d", "e", "f"], "new": ["x"]}, "Last round: 2026-12-24. Read.\n\n## Waiting, best first\n- **One.** Text\n- **Two.** Text\n\n## Learned\n- 2026-12-23: Old\n- 2026-12-24: New\n", "# list\na\nx\n")
+    names = [k["name"] for k in out["kinds"]]
+    assert names[0] == "good" and names[-1] == "bad" and out["kinds"][names.index("costly")]["ahead"] == 0 and out["kinds"][0]["score"] == 1.1
+    assert out["waiting"] == ["One", "Two"] and out["learned"][0]["text"] == "New" and out["queue"] == ["x"] and out["newest"]["name"] == "f" and out["round"]["text"] == "Read."
+
+
+def test_every_experiment_belongs_to_a_kind():
+    import json
+    from pathlib import Path
+    root = Path(coach.__file__).parent
+    fam = json.loads((root / "families.json").read_text())
+    for lab_, f in (("stocks", "queue-stocks.txt"), ("bets", "queue.txt")):
+        ids = [i for i in (root / f).read_text().split("\n") if i and not i.startswith("#")]
+        assert set(ids) <= {i for v in fam[lab_].values() for i in v} and all((root / f"{i}.py").exists() for i in ids)

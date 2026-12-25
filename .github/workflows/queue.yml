@@ -1,27 +1,48 @@
 name: queue
 on:
-  # New ideas are tested as soon as they are added to lab/queue.txt. The daily run catches anything left over.
-  push: {branches: [main], paths: [lab/queue.txt]}
+  # New ideas are tested as soon as they are added to a list. The daily run catches anything left over. The two labs work side by side.
+  push: {branches: [main], paths: [lab/queue.txt, lab/queue-stocks.txt, lab/ideas.md, lab/ideas-stocks.md, lab/families.json]}
   schedule: [{cron: "26 10 * * *"}]
   workflow_dispatch:
 permissions: {contents: write}
-concurrency: {group: queue}
 jobs:
-  queue:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {lab: bets, list: lab/queue.txt}
+          - {lab: stocks, list: lab/queue-stocks.txt}
+    concurrency: {group: 'queue-${{ matrix.lab }}'}
     runs-on: ubuntu-latest
     timeout-minutes: 240
-    env: {OMP_NUM_THREADS: 1, OPENBLAS_NUM_THREADS: 1}
+    env:
+      ALPACA_KEY_ID: ${{ matrix.lab == 'stocks' && secrets.ALPACA_KEY_ID || '' }}
+      ALPACA_SECRET_KEY: ${{ matrix.lab == 'stocks' && secrets.ALPACA_SECRET_KEY || '' }}
+      TIINGO_KEY: ${{ matrix.lab == 'stocks' && secrets.TIINGO_KEY || '' }}
+      OMP_NUM_THREADS: 1
+      OPENBLAS_NUM_THREADS: 1
     steps:
       - uses: actions/checkout@v5
         with: {ref: '${{ github.ref_name }}'}
       - run: ./load.sh
+      - {name: Coach, run: python3 -m lab.coach && pc/put.sh "Lab coach" site/labs.json}
+      - id: left
+        run: |
+          for i in $(grep -v '^#' ${{ matrix.list }}); do test -f "data/lab-$i.json" || echo "some=yes" >> $GITHUB_OUTPUT; done
       - uses: actions/setup-python@v6
+        if: steps.left.outputs.some
         with: {python-version: "3.13", cache: pip}
-      - run: pip install -q -r requirements.txt pyarrow duckdb cryptography
-      - run: python -m pytest -q tests/test_lab.py
+      - if: steps.left.outputs.some
+        run: pip install -q -r requirements.txt pyarrow duckdb cryptography && python -m pytest -q tests/test_lab.py
       - uses: actions/cache/restore@v4
+        if: steps.left.outputs.some && matrix.lab == 'bets'
         with: {path: cache-lab, key: "lab-bets-${{ github.run_id }}", restore-keys: lab-bets-}
-      - run: lab/queue.sh
+      - uses: actions/cache/restore@v4
+        if: steps.left.outputs.some && matrix.lab == 'stocks'
+        with: {path: cache-big, key: "list-${{ github.run_id }}", restore-keys: list-}
+      - if: steps.left.outputs.some
+        run: lab/queue.sh ${{ matrix.list }}
       - uses: actions/cache/save@v4
-        if: always()
+        if: always() && steps.left.outputs.some && matrix.lab == 'bets'
         with: {path: cache-lab, key: "lab-bets-${{ hashFiles('cache-lab/bets-*.parquet') }}"}      # the archive never changes, so this only saves once

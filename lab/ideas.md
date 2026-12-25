@@ -1,5 +1,7 @@
 # Ideas for prediction markets
 
+Last round: 2026-12-24. Found two ideas to test
+
 ## Waiting, best first
 - **Weekly power prices.** Asked since October 2026 for seven regions (`KXERCOTNORTHW`, `KXERCOTWESTW`, `KXERCOTHOUW`, `KXMISOINDW`, three for PJM). The answer is a plain average of a week's real-time prices, Friday 22:00 to Friday 22:00 UTC, so by Wednesday most of it is known, and the day-ahead price says a lot about the rest. A sum of two sources, with little trading. Free, no login: ERCOT report 13061 (real-time by year), 13060 and 12331 (day-ahead) through `misapp/servlets/IceDocListJsonWS?reportTypeId=`, MISO's `marketreports/YYYYMMDD_rt_lmp_final.csv`. Only nine weeks so far, and the regions move together, so write the rules now, follow it live, and find a free source for this week's real-time prices first.
 - **Texas's peak demand, live.** `peak.py`: the data agree with 99.8% of 1,196 past answers, and it came out 8 cents ahead, but only 20 bets were cheap enough and could be filled. Little is traded in the morning. Follow it live with the same rules.
@@ -10,6 +12,9 @@
 - **Which polls drop out of an average next.** `polls.py` only used the last value and broke even. The list of polls in the average would say more, if it can be read freely.
 
 ## Turned down
+- **Flights cancelled this week.** A sum that is mostly known by Wednesday, which is what we look for. But the count comes from FlightAware, which objected to its use for betting, and the official count is out months later.
+- **Order books: which side is waiting, how wide the gap is.** Tested on 766 million Polymarket trades (arXiv 2612.15568): lost 14 to 53% after costs, and what looked like a doubling in the past lost half on new months.
+- **Inflation and jobs numbers against the experts.** A Federal Reserve paper and Bloomberg (2026) find the crowd about as good as Wall Street's forecasts. `inflation.py` broke even.
 - **Tomorrow's high from a better mix of forecasts, or bets made in the afternoon.** A 2026 paper (arXiv 2609.23969) finds the crowd beats every public forecast on tomorrow's high, and an open project with 19,549 station days finds its lead largest in the late afternoon.
 - **Diesel by the day, gas by the week.** `pump.py` showed the crowd already prices in where gas is going. The same page shows diesel.
 - **Flu hospital stays.** A study (Dudley and Magdaleno, Epidemics, 2026) found the CDC's combined forecast beats Polymarket's prices, but Polymarket stopped asking in September 2026. If it asks again, this goes to the top: the forecasts are free on GitHub (cdcepi/FluSight-forecast-hub).
@@ -20,6 +25,7 @@
 - **Posting offers and waiting.** `patient.py` lost 9 cents a bet on 9,409 offers, `house.py` 4 cents. Our offers are only taken when the price is about to go through them.
 
 ## Learned
+- 2026-12-24: The largest study so far (766 million trades, arXiv 2612.15568) found no way to profit from Polymarket's prices alone at any real size. Edges have to come from knowing something, such as a number that is nearly decided.
 - 2026-12-24: Numbers from official sources that are mostly decided early (rain, airport passengers, mortgage rates) all came out 10 to 15 cents a bet ahead, but on fewer than 100 bets each.
 - 2026-12-24: Charts have a memory and the crowd knows it: betting on or against yesterday's number one broke even.
 - 2026-12-24: "They won't say it" was a little ahead, on 33 bets. Too few to say anything.
