@@ -1,0 +1,106 @@
+{
+ "id": "longer",
+ "name": "Bond funds at the end of the month",
+ "labels": [
+  "The last three days",
+  "The first three days after",
+  "Last three, bonds not behind"
+ ],
+ "note": "What long government bonds did, compared with usual",
+ "at": "2026-12-25T07:46:17Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.029975562076242968
+  },
+  {
+   "check": "luck",
+   "ok": true,
+   "got": 0.00039998000099995,
+   "need": 0.002777777777777778
+  },
+  {
+   "check": "spy",
+   "ok": true,
+   "got": 0.042400974492867505,
+   "need": 0.09532432746594077,
+   "how": "partner",
+   "mix_drop": -0.305113096596619,
+   "spy_drop": -0.552011045721401
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 4
+  }
+ ],
+ "stats": {
+  "yearly": 0.042400974492867505,
+  "sharpe": 0.8481969273263916,
+  "worst_drop": -0.12471132195479084
+ },
+ "spy": {
+  "yearly": 0.09532432746594077,
+  "sharpe": 0.5723114140580003,
+  "worst_drop": -0.552011045721401
+ },
+ "held": 0.14299900695134063,
+ "sealed": {
+  "checks": [
+   {
+    "check": "costs",
+    "ok": true,
+    "got": 0.030236416656086895
+   },
+   {
+    "check": "luck",
+    "ok": false,
+    "got": 0.22368881555922204,
+    "need": 0.01
+   },
+   {
+    "check": "spy",
+    "ok": false,
+    "got": 0.04253777522971447,
+    "need": 0.1964353433920203,
+    "how": null,
+    "mix_drop": -0.08169439026194569,
+    "spy_drop": -0.18755388287430863
+   },
+   {
+    "check": "eras",
+    "ok": true,
+    "got": 3
+   }
+  ],
+  "stats": {
+   "yearly": 0.04253777522971447,
+   "sharpe": 0.9184848288341686,
+   "worst_drop": -0.06460047480137654
+  },
+  "spy": {
+   "yearly": 0.1964353433920203,
+   "sharpe": 1.2358182605234007,
+   "worst_drop": -0.18755388287430863
+  },
+  "held": 0.14114114114114115,
+  "ok": false
+ },
+ "from": "2003-01-02",
+ "unit": "months",
+ "levels": {
+  "last": {
+   "n": 240,
+   "ahead": 0.0031084018302031022
+  },
+  "first": {
+   "n": 240,
+   "ahead": -0.0034631911861942007
+  },
+  "others": {
+   "n": 129,
+   "ahead": 0.0031657616552109506
+  }
+ }
+}
