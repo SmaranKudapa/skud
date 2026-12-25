@@ -1,0 +1,56 @@
+{
+ "id": "mentions",
+ "name": "They won\u2019t say it, after the secret was out",
+ "labels": [
+  "February to June",
+  "July to December"
+ ],
+ "note": "Average gain on a question that pays $1, after fees",
+ "at": "2026-12-25T02:00:34Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": false,
+   "got": -0.028610082702426484,
+   "buys": 3041
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.13620159053010694,
+   "z": 1.0975450905204613,
+   "need": 0.004
+  },
+  {
+   "check": "cash",
+   "ok": true,
+   "got": 7.275166119508926,
+   "need": 0.036622945454545454
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 3
+  }
+ ],
+ "bets": 3041,
+ "won": 0.4649786254521539,
+ "paid": 0.4395593554751727,
+ "ahead": 0.011218578756987826,
+ "per_dollar": 0.02472359309440132,
+ "line": [],
+ "kind": "bets",
+ "unit": "bets",
+ "from": "2026-01-28",
+ "levels": {
+  "0": {
+   "n": 1679,
+   "ahead": 0.020385282310899342
+  },
+  "1": {
+   "n": 1362,
+   "ahead": -8.163803230544088e-05
+  }
+ },
+ "sealed": null
+}
