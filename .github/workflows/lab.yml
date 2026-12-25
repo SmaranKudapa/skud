@@ -13,6 +13,8 @@ jobs:
       ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
       ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
       TIINGO_KEY: ${{ secrets.TIINGO_KEY }}
+      ALPACA_NEWS_ID: ${{ secrets.ALPACA_NEWS_ID }}
+      ALPACA_NEWS_SECRET: ${{ secrets.ALPACA_NEWS_SECRET }}
       OMP_NUM_THREADS: 1
       OPENBLAS_NUM_THREADS: 1
     steps:
