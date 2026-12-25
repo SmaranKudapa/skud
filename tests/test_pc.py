@@ -144,3 +144,22 @@ def test_saving_one_file_leaves_the_rest_of_the_branch_alone(tmp_path):
     far = tmp_path / "far"
     assert git("show", "data:site/data.json", at=far) == "1" and git("show", "data:site/pc.json", at=far) == "2"
     assert git("rev-list", "--count", "data", at=far).strip() == "2"                                                    # the second time nothing had changed
+
+
+def test_the_key_check_says_what_is_wrong_and_never_the_key(monkeypatch):
+    import urllib.error
+    from pc import check
+    for n, v in (("ALPACA_KEY_ID", "PKsecret1"), ("ALPACA_SECRET_KEY", "secret2"), ("TIINGO_KEY", "secret3")):
+        monkeypatch.setenv(n, v)
+
+    def no(code):
+        def get(url, headers, form=None, tries=8):
+            raise urllib.error.HTTPError(url, code, "x", {}, None)
+        return get
+    yes = lambda url, headers, form=None, tries=8: {}
+    assert check.try_tiingo(yes) == "works" and check.try_alpaca(yes) == "works"
+    said = [check.try_tiingo(no(401)), check.try_tiingo(no(429)), check.try_alpaca(no(401))]
+    assert "again" in said[0] and "hour" in said[1] and "not accepted" in said[2] and "secret1" not in str(said) and "secret2" not in str(said)
+    monkeypatch.setenv("ALPACA_KEY_ID", "abc")
+    monkeypatch.setenv("ALPACA_SECRET_KEY", "PKabc")
+    assert "swapped" in check.try_alpaca(yes)
