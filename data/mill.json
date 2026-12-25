@@ -1,0 +1,743 @@
+[
+{
+"name": "Quiet drop bounces",
+"way": "bounce",
+"hold": 5,
+"formula": "-delta(c, 5) / c * less(v, adv(60))",
+"why": "A fall on little trading is a few sellers in a hurry, who pay for being served",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0021,
+"z": 0.05,
+"fees": 0.0454
+}
+},
+{
+"name": "Loud drop bounces",
+"way": "bounce",
+"hold": 5,
+"formula": "-rank(delta(c, 5) / c) * rank(v / adv(60))",
+"why": "Forced sellers, such as funds with outflows, sell a lot at once whatever the price",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0065,
+"z": 0.15,
+"fees": 0.0415
+}
+},
+{
+"name": "Drop against its own trend",
+"way": "bounce",
+"hold": 10,
+"formula": "rank(delta(c, 120) / lag(c, 120)) - rank(delta(c, 5) / lag(c, 5))",
+"why": "People take profits in winners too early",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0481,
+"z": 0.89,
+"fees": 0.0201
+}
+},
+{
+"name": "Close near the low",
+"way": "bounce",
+"hold": 5,
+"formula": "(h - c) / (h - l + 0.001) * spread(r, 20)",
+"why": "Late sellers want out before the night and take any price",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0304,
+"z": -0.82,
+"fees": 0.0337
+}
+},
+{
+"name": "Three red days",
+"way": "bounce",
+"hold": 5,
+"formula": "-(min(r, 0) + min(lag(r, 1), 0) + min(lag(r, 2), 0)) / spread(r, 60)",
+"why": "Fear grows with every red day in a row",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0281,
+"z": 0.65,
+"fees": 0.0471
+}
+},
+{
+"name": "Far below what was paid",
+"way": "bounce",
+"hold": 5,
+"formula": "mean(w, 5) / c - 1",
+"why": "Those who bought this week are under water and give up",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0598,
+"z": 1.08,
+"fees": 0.0448
+}
+},
+{
+"name": "Fell more than the market",
+"way": "bounce",
+"hold": 10,
+"formula": "-total(r - m, 10) / spread(r - m, 120)",
+"why": "A fall of its own without news tends to be somebody leaving",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0003,
+"z": -0.01,
+"fees": 0.0237
+}
+},
+{
+"name": "Lowest in a quarter on the day",
+"way": "bounce",
+"hold": 5,
+"formula": "-place(c, 60) * spread(r, 20)",
+"why": "New lows scare people and set off automatic sell orders",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0267,
+"z": 0.69,
+"fees": 0.0336
+}
+},
+{
+"name": "Year without the last month",
+"way": "trend",
+"hold": 20,
+"formula": "lag(c, 21) / lag(c, 250) - 1",
+"why": "Good news is taken in slowly. The best known trend there is",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0761,
+"z": 0.84,
+"fees": 0.0042
+}
+},
+{
+"name": "Smooth climb",
+"way": "trend",
+"hold": 20,
+"formula": "mean(r, 120) / spread(r, 120)",
+"why": "Small steps go unnoticed, big ones don't",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0089,
+"z": 0.13,
+"fees": 0.0065
+}
+},
+{
+"name": "Many green days",
+"way": "trend",
+"hold": 20,
+"formula": "mean(less(0 * r, r), 120)",
+"why": "A drip of small good news isn't noticed (frog in the pan, 2014)",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0196,
+"z": 0.41,
+"fees": 0.0059
+}
+},
+{
+"name": "Close to the year's high",
+"way": "trend",
+"hold": 20,
+"formula": "c / high(c, 250)",
+"why": "People hesitate to buy at a high, so the price lags behind",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0136,
+"z": -0.32,
+"fees": 0.0104
+}
+},
+{
+"name": "Half a year, risk taken out",
+"way": "trend",
+"hold": 20,
+"formula": "(lag(c, 10) / lag(c, 130) - 1) / spread(r, 120)",
+"why": "Funds that aim for steady risk buy calm winners",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0231,
+"z": 0.32,
+"fees": 0.0067
+}
+},
+{
+"name": "Trend of its own",
+"way": "trend",
+"hold": 20,
+"formula": "total(r - m, 120) / spread(r - m, 120)",
+"why": "What isn't due to the market is about the company",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0347,
+"z": 0.5,
+"fees": 0.0065
+}
+},
+{
+"name": "Speeding up",
+"way": "trend",
+"hold": 10,
+"formula": "delta(c, 20) / lag(c, 20) - delta(lag(c, 20), 20) / lag(c, 40)",
+"why": "A trend that gets faster draws in those who follow trends",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0556,
+"z": -1.07,
+"fees": 0.0192
+}
+},
+{
+"name": "Rising lows",
+"way": "trend",
+"hold": 20,
+"formula": "low(l, 20) / lag(low(l, 20), 20) - 1",
+"why": "Buyers step in earlier each time",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0144,
+"z": -0.27,
+"fees": 0.0111
+}
+},
+{
+"name": "Night buyers, day sellers",
+"way": "day and night",
+"hold": 10,
+"formula": "mean(o / lag(c, 1) - 1, 20) - mean(c / o - 1, 20)",
+"why": "Small investors buy at the open, funds sell during the day (Lou, Polk and Skouras, 2019)",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0168,
+"z": -0.25,
+"fees": 0.0161
+}
+},
+{
+"name": "Day buyers, night sellers",
+"way": "day and night",
+"hold": 10,
+"formula": "mean(c / o - 1, 20) - mean(o / lag(c, 1) - 1, 20)",
+"why": "Funds that buy all day aren't done after one day",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0044,
+"z": -0.1,
+"fees": 0.0169
+}
+},
+{
+"name": "Steady day buying",
+"way": "day and night",
+"hold": 10,
+"formula": "mean(c / o - 1, 60) / spread(c / o - 1, 60)",
+"why": "Large orders are cut into pieces over weeks",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0101,
+"z": -0.22,
+"fees": 0.0122
+}
+},
+{
+"name": "Weak open, strong close",
+"way": "day and night",
+"hold": 5,
+"formula": "(c - o) / (h - l + 0.001) - (o - lag(c, 1)) / c * 10",
+"why": "Overnight fear is corrected during the day",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0313,
+"z": -1.39,
+"fees": 0.0474
+}
+},
+{
+"name": "Night jumps fade",
+"way": "day and night",
+"hold": 5,
+"formula": "-total(o / lag(c, 1) - 1, 5)",
+"why": "Opening prices are pushed by small investors",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.023,
+"z": -0.54,
+"fees": 0.0461
+}
+},
+{
+"name": "Night trend",
+"way": "day and night",
+"hold": 20,
+"formula": "mean(o / lag(c, 1) - 1, 120)",
+"why": "The same people keep buying at the same time of day",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.057,
+"z": -0.98,
+"fees": 0.0046
+}
+},
+{
+"name": "Gap left open",
+"way": "day and night",
+"hold": 5,
+"formula": "(o / lag(h, 1) - 1) * less(lag(h, 1), l)",
+"why": "A gap that holds all day had a reason",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0018,
+"z": -0.06,
+"fees": 0.0285
+}
+},
+{
+"name": "Volume wakes up",
+"way": "volume",
+"hold": 10,
+"formula": "mean(v, 5) / mean(v, 60) * sign(delta(c, 5))",
+"why": "A stock people start to look at draws in more (Gervais, 2001)",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0354,
+"z": -1.04,
+"fees": 0.0233
+}
+},
+{
+"name": "Forgotten stocks",
+"way": "volume",
+"hold": 20,
+"formula": "-mean(v, 20) / mean(v, 250)",
+"why": "Nobody is looking, so nobody has bid the price up",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0112,
+"z": 0.32,
+"fees": 0.0086
+}
+},
+{
+"name": "Volume without movement",
+"way": "volume",
+"hold": 10,
+"formula": "rank(v / adv(60)) - rank(abs(r) / spread(r, 60))",
+"why": "Somebody big is buying quietly",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0266,
+"z": -1.95,
+"fees": 0.0234
+}
+},
+{
+"name": "Movement without volume",
+"way": "volume",
+"hold": 5,
+"formula": "-rank(abs(delta(c, 3) / c)) * rank(adv(60) / v) * sign(delta(c, 3))",
+"why": "Moves without trading behind them don't last",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0017,
+"z": -0.04,
+"fees": 0.045
+}
+},
+{
+"name": "Dollars drying up on a fall",
+"way": "volume",
+"hold": 10,
+"formula": "less(delta(c, 20), 0 * c) * mean(v, 60) / mean(v, 5)",
+"why": "Sellers are running out",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0403,
+"z": 1.0,
+"fees": 0.0213
+}
+},
+{
+"name": "Steady trading",
+"way": "volume",
+"hold": 20,
+"formula": "-spread(v, 60) / mean(v, 60)",
+"why": "Uneven trading is risk that calm holders are paid for",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0493,
+"z": -1.66,
+"fees": 0.0077
+}
+},
+{
+"name": "Easy to push",
+"way": "volume",
+"hold": 20,
+"formula": "mean(abs(r) / (v * c), 60)",
+"why": "Stocks that move a lot per dollar pay for being hard to trade (Amihud, 2002)",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0267,
+"z": -0.41,
+"fees": 0.0023
+}
+},
+{
+"name": "Volume rises with price",
+"way": "volume",
+"hold": 20,
+"formula": "corr(c, v, 60)",
+"why": "Buyers in a hurry leave a trace",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0197,
+"z": -0.45,
+"fees": 0.0092
+}
+},
+{
+"name": "Calm stocks",
+"way": "calm",
+"hold": 20,
+"formula": "-spread(r, 120)",
+"why": "Many can't borrow, so they buy wild stocks to get more risk and overpay (Frazzini and Pedersen, 2014)",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0291,
+"z": -1.5,
+"fees": 0.0033
+}
+},
+{
+"name": "No lottery tickets",
+"way": "calm",
+"hold": 20,
+"formula": "-high(r, 20)",
+"why": "People overpay for stocks that recently had a huge day (Bali, 2011)",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0184,
+"z": -0.96,
+"fees": 0.0097
+}
+},
+{
+"name": "Getting calmer",
+"way": "calm",
+"hold": 20,
+"formula": "spread(r, 120) / spread(r, 20)",
+"why": "Fear leaves more slowly than the danger",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0042,
+"z": 0.11,
+"fees": 0.0095
+}
+},
+{
+"name": "Calm for its own part",
+"way": "calm",
+"hold": 20,
+"formula": "-spread(r - m, 60)",
+"why": "Wild for no reason of the market's is what gamblers look for (Ang, 2006)",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0097,
+"z": 0.34,
+"fees": 0.0059
+}
+},
+{
+"name": "Narrow days",
+"way": "calm",
+"hold": 10,
+"formula": "-mean((h - l) / c, 20)",
+"why": "Wide days cost those who trade and draw in gamblers",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0246,
+"z": -1.31,
+"fees": 0.0089
+}
+},
+{
+"name": "Small worst day",
+"way": "calm",
+"hold": 20,
+"formula": "low(r, 60)",
+"why": "Stocks that crashed once tend to do it again",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0148,
+"z": -0.82,
+"fees": 0.0064
+}
+},
+{
+"name": "Follows the market little",
+"way": "calm",
+"hold": 20,
+"formula": "-cov(r, m, 120) / power(spread(m, 120), 2)",
+"why": "Bets against beta (2014)",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0303,
+"z": -0.48,
+"fees": 0.0031
+}
+},
+{
+"name": "Wild days without a gain",
+"way": "calm",
+"hold": 20,
+"formula": "-spread(r, 60) * less(mean(r, 60), 0 * r)",
+"why": "The worst of both, bought by hopeful losers",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0534,
+"z": 1.29,
+"fees": 0.0041
+}
+},
+{
+"name": "Squeezed",
+"way": "place",
+"hold": 10,
+"formula": "-(high(h, 10) - low(l, 10)) / (high(h, 60) - low(l, 60))",
+"why": "A tight range ends in a move, and up is likelier in a rising market",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0075,
+"z": 0.15,
+"fees": 0.0185
+}
+},
+{
+"name": "Breaks out of a range",
+"way": "place",
+"hold": 20,
+"formula": "c / lag(high(h, 60), 1) - 1",
+"why": "Sell orders wait just above old highs. Once they are gone the way is free",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0441,
+"z": -1.2,
+"fees": 0.0112
+}
+},
+{
+"name": "Upper half all month",
+"way": "place",
+"hold": 20,
+"formula": "mean((c - l) / (h - l + 0.001), 20)",
+"why": "Closing high day after day is somebody buying at the close",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.018,
+"z": -0.49,
+"fees": 0.0115
+}
+},
+{
+"name": "Time since the high",
+"way": "place",
+"hold": 20,
+"formula": "when(c, 120)",
+"why": "A fresh high means nobody is waiting to get out even",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0093,
+"z": -0.22,
+"fees": 0.0107
+}
+},
+{
+"name": "Time since the low",
+"way": "place",
+"hold": 20,
+"formula": "-place(l, 120) * when(-c, 120)",
+"why": "Bottoms take time",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0481,
+"z": 1.23,
+"fees": 0.0112
+}
+},
+{
+"name": "Below last year's price",
+"way": "place",
+"hold": 20,
+"formula": "-abs(c / lag(c, 250) - 1)",
+"why": "Those waiting to get out even sell exactly there",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0375,
+"z": -2.3,
+"fees": 0.0106
+}
+},
+{
+"name": "Middle of nowhere",
+"way": "place",
+"hold": 10,
+"formula": "-abs((c - low(l, 60)) / (high(h, 60) - low(l, 60)) - 0.5)",
+"why": "Neither greed nor fear at work, a control that should show nothing",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0322,
+"z": -1.31,
+"fees": 0.0229
+}
+},
+{
+"name": "Same month last year",
+"way": "calendar",
+"hold": 20,
+"formula": "lag(c, 230) / lag(c, 250) - 1",
+"why": "Seasons repeat, and few people plan for them (Heston and Sadka, 2008)",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0343,
+"z": -0.74,
+"fees": 0.0111
+}
+},
+{
+"name": "Quarter rhythm",
+"way": "calendar",
+"hold": 5,
+"formula": "lag(c, 58) / lag(c, 63) - 1",
+"why": "Announcements come every 63 trading days",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0101,
+"z": 0.21,
+"fees": 0.0453
+}
+},
+{
+"name": "Month rhythm",
+"way": "calendar",
+"hold": 5,
+"formula": "lag(c, 16) / lag(c, 21) - 1",
+"why": "Funds rebalance once a month",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0736,
+"z": -1.51,
+"fees": 0.0451
+}
+},
+{
+"name": "Opposite of a quarter ago",
+"way": "calendar",
+"hold": 5,
+"formula": "lag(c, 63) / lag(c, 58) - 1",
+"why": "The other side of the quarter rhythm, a control",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0177,
+"z": -0.31,
+"fees": 0.0447
+}
+},
+{
+"name": "Bought at a discount",
+"way": "pressure",
+"hold": 5,
+"formula": "mean(w - c, 5) / c",
+"why": "Somebody was willing to pay more than the close all week",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0143,
+"z": -0.3,
+"fees": 0.043
+}
+},
+{
+"name": "Average price rises faster",
+"way": "pressure",
+"hold": 10,
+"formula": "delta(w, 10) / w - delta(c, 10) / c",
+"why": "Big buyers trade during the day, not at the close",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0097,
+"z": -0.4,
+"fees": 0.0242
+}
+},
+{
+"name": "Pushed at the close",
+"way": "pressure",
+"hold": 5,
+"formula": "-(c - w) / (h - l + 0.001)",
+"why": "Closing prices are pushed by funds that must trade at the close",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0383,
+"z": -1.71,
+"fees": 0.0467
+}
+},
+{
+"name": "Buyers in charge",
+"way": "pressure",
+"hold": 10,
+"formula": "total((2 * c - h - l) / (h - l + 0.001) * v, 20) / total(v, 20)",
+"why": "More is traded near the high than near the low (Chaikin)",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": -0.0347,
+"z": -0.9,
+"fees": 0.0184
+}
+},
+{
+"name": "Heavy green days",
+"way": "pressure",
+"hold": 20,
+"formula": "total(max(r, 0) * v, 60) / total(abs(r) * v, 60)",
+"why": "Funds buying over weeks",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0386,
+"z": 0.64,
+"fees": 0.0069
+}
+},
+{
+"name": "Green days get quieter",
+"way": "pressure",
+"hold": 10,
+"formula": "-corr(r, v, 20)",
+"why": "Rising on less trading means sellers are gone",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0254,
+"z": 0.76,
+"fees": 0.0172
+}
+},
+{
+"name": "Paid more every day",
+"way": "pressure",
+"hold": 20,
+"formula": "mean(less(lag(w, 1), w), 60)",
+"why": "A patient buyer who has to finish an order",
+"at": "2026-12-25T22:25:17Z",
+"first": {
+"ahead": 0.0429,
+"z": 0.91,
+"fees": 0.0078
+}
+}
+]
