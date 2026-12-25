@@ -12,6 +12,7 @@ One round a day, up to four ideas in it. Write them together, test them together
 
 ## 1. Look at what is known
 - `site/labs.json` on the `data` branch, part `bets`: the coach says which kinds of idea came closest and where to look next. Start with its first two kinds. Leave them only for clearly better evidence.
+- `site/climb.json` on the `data` branch: what real offers have taught. `subjects` and `prices` hold, for each, how often Skud expected to win, how often it did, and how far its opinion is trusted now. Where it wins less than it expected over 20 bets or more, look for the reason (forecast too sure, wrong station, question read wrongly) and turn it into an idea or a lesson under Learned. Don't change the rules of a test or of a life because of it.
 - `site/questions.json` on the `data` branch: every idea tested, with results. Read it first and learn from it. Which kinds came close, which are crowded?
 - `lab/ideas.md`: ideas waiting, and ideas turned down with the reason. Never bring back a turned-down idea without new evidence.
 - An idea whose test broke (queued, but no result) is fixed first. Fix crashes only. The rules stay.

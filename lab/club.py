@@ -8,7 +8,7 @@ Rain       Kalshi no longer asks about New York alone. It now asks every day abo
 Airports   Unchanged. One bet a week, from Thursday 17:00 UTC for a day.
 Mortgages  Unchanged. One bet a week, from Wednesday 21:00 UTC for 16 hours, once Tuesday's yield is out.
 Heat       Since 25 December 2026. Tomorrow's highest temperature in eight cities, with the rules of heat.py, which came close on past questions. One bet per city and day, 20:30 to midnight UTC. live.py does the same on Polymarket.
-Lives      The same chances are then handed to stakes.py, which bets pretend money on them in three ways.
+Lives      The same chances are then handed to stakes.py, which bets pretend money on them in six ways, and at the end of the round to climb.py, which tries to get as far as it can from $5.
 Forecasts  Since 25 December 2026. Once a day a forecaster answers a dozen questions drawn by lot (ask.py), without seeing a price. Research finds AI about as good as the price and rarely better, so its answer counts for half
            and the price for the other half. Only what then looks 8 cents too cheap after fees is bet on, within a day of the answer. For every answer, bet or not, it is kept who was closer.
 Price      What 20 questions would really have cost from the offers on the table, 8 cents too cheap after fees, leaving at least 5.
@@ -34,7 +34,7 @@ from cryptography.fernet import Fernet, InvalidToken
 from skud.store import ROOT, now
 
 from .proof import proof
-from . import airports, ask as A, bets as B, heat, live, mortgages, rain, stakes as S
+from . import airports, ask as A, bets as B, climb as C, heat, live, mortgages, rain, stakes as S
 from .insiders import CACHE
 
 API, SHOWN, FEW = "https://external-api.kalshi.com/trade-api/v2", ROOT / "site" / "club.json", 5
@@ -296,10 +296,12 @@ def main(t=None):
     settle(book)
     day, lives = str(t.date()), S.load(box())
     S.settle(lives, result, day)
+    C.settle(lives, result, day)
     S.begin(lives, day)
+    C.begin(lives, day)
     if t.hour < 22:
         warm(pd.Timestamp(t.date()))
-    looked = set(map(tuple, book.setdefault("looked", [])))
+    looked, found = set(map(tuple, book.setdefault("looked", []))), []
     for idea, todo in (("rain", rain_now), ("airports", airports_now), ("mortgages", mortgages_now), ("heat", heat_now), ("forecasts", forecasts_now)):
         tried = made = trouble = 0
         try:
@@ -316,8 +318,14 @@ def main(t=None):
                 if b:
                     looked.add((idea, key))
                     chance, own = b.pop("all", {}), b.pop("own", None)
+                    tables = {}
+
+                    def look(ticker, tables=tables):
+                        tables[ticker] = table(ticker)
+                        return tables[ticker]
+                    found.append((idea, key, own or chance, tables))
                     try:
-                        S.take(lives, idea, key, chance, own or chance, table, day)
+                        S.take(lives, idea, key, chance, own or chance, look, day)
                     except Exception as e:
                         print(idea, "lives:", type(e).__name__, flush=True)
                     if "said" in b:
@@ -328,12 +336,17 @@ def main(t=None):
         except Exception as e:
             print(idea, "could not be asked:", type(e).__name__)
         print(f"{idea}: looked at {tried}, {made} bets, {trouble} errors", flush=True)
+    try:
+        C.play(lives, found, table, day)
+    except Exception as e:                                                                       # must not cost the other bets
+        print("climb:", type(e).__name__, flush=True)
     book["looked"] = sorted(looked)[-3000:]
     save(file, book)
     SHOWN.write_text(json.dumps(totals(book), separators=(",", ":")))
     S.mark(lives, day)
     done = json.loads((ROOT / "site" / "questions.json").read_text()) if (ROOT / "site" / "questions.json").exists() else []
     S.save(lives, box(), passed=sum(bool((x.get("sealed") or {}).get("ok")) for x in done), tested=len(done), closer=closer(book))
+    C.save(lives)
     print(SHOWN.read_text(), S.SHOWN.read_text())
 
 
