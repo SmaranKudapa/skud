@@ -12,9 +12,9 @@ Last round: 2026-12-25, second round. One test: how much each AI company is used
 - **Ships, without Hormuz.** `ships.py` was 9 cents ahead on the seven quieter passages, but on 27 bets, and picking them out afterwards proves nothing. Look again when there are 100 new weeks, using new weeks only.
 - **Jobless claims and leftover season patterns.** The seasonal adjustment is multiplicative and known to go wrong around holidays (BLS method notes, Dallas Fed 2022). Needs first releases, not revised numbers.
 - **Which polls drop out of an average next.** `polls.py` only used the last value and broke even. The list of polls in the average would say more, if it can be read freely.
-- **Open-weight models' share of AI use.** Asked daily since 28 August 2026 (`KXOPENSOURCESHARE`, 74 questions). The free file has shares by company, not by whether a model is open, so the sum needs a list of open models first. Only worth it if `aishares.py` comes out ahead.
 
 ## Turned down
+- **Open-weight models' share of AI use.** The same page as `aishares.py`, which came out 6 cents behind.
 - **The overnight lending rate (SOFR) by the day.** 97 questions, and the rate mostly moves by a hundredth of a point or not at all. At most 50 or so bets, which can't pass.
 - **Jobless claims, oil stocks, the oil reserve and mortgage applications, together.** Counted on 25 December 2026: 71, 17, 27 and 10 questions since Kalshi's present series began. At 5 cents a bet that passes about 1 time in 14. Nothing found says the crowd is far enough off: a study of 52 weeks of claims (CEI, November 2026)
   calls them one of its weaker numbers, but names no forecast that beat it. Back on the list when there are 400 questions.
@@ -36,6 +36,7 @@ Last round: 2026-12-25, second round. One test: how much each AI company is used
 - **Posting offers and waiting.** `patient.py` lost 9 cents a bet on 9,409 offers, `house.py` 4 cents. Our offers are only taken when the price is about to go through them.
 
 ## Learned
+- 2026-12-25: Which AI is used most today (`aishares.py`): 6 cents a bet behind, on 62 bets from 374 questions, though our data matched 99.2% of 2,888 past answers. Too few to say how bad it is, but nothing speaks for it. The first draft beat somebody who only knew yesterday's number by 12 cents. The real crowd wasn't that naive, and on most questions no price looked wrong enough. Beating a made-up crowd says little, and once more what stands on the page itself was in the price.
 - 2026-12-25: Repeated Time Seventeen's paper on 118 million of their trades (`seventeen.py`). Same as theirs: answers under 10 cents pay 0.2 cents less than they cost, answers over 60 cents pay 0.5 to 0.8 cents more. Fees eat that. Not the same: the direction of a trade can be guessed from the price move
   67% of the time here, 50% in the paper, however we counted. New: the first big trade in a question is no better than its price, 0.4 cents ahead, give or take 0.3, on 16,519 before any fee.
 - 2026-12-25: Even accounts with a long proven record were only 1.5 cents a bet ahead at their own price when three of them agreed. Half a day later it was 1 cent, and after fees 1 cent behind, on 974 bets. Seeing what winners do is not enough.

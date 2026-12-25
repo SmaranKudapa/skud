@@ -25,13 +25,13 @@ class Alpaca:
             assert self.own[body["symbol"]] > -1e-6 and self.cash > -1e-6
             if self.own[body["symbol"]] < 1e-7:
                 del self.own[body["symbol"]]
-            self.log.append({"id": str(len(self.log)), "client_order_id": body["client_order_id"], "status": "filled", "filled_qty": str(q), "filled_avg_price": str(p), "filled_at": self.day + "T15:05:00Z", "submitted_at": self.day + "T15:05:00Z"})
+            self.log.append({"id": str(len(self.log)), "client_order_id": body["client_order_id"], "status": "filled", "filled_qty": str(q), "filled_avg_price": str(p), "filled_at": self.day + "T00:00:00Z", "submitted_at": self.day + "T15:05:00Z"})
             return self.log[-1]
         what = url.split("/v2/")[1].split("?")[0]
         if what == "clock":
             return {"is_open": self.open, "timestamp": f"{self.day}T{self.time}.123-05:00", "next_open": "x"}
         if what == "calendar":
-            return [{"date": d, "close": "16:00"} for d in DAYS]
+            return [{"date": d, "close": "16:00"} for d in ["2026-12-24", *DAYS]]
         if what == "orders":
             since = re.search(r"after=([\d-]+)", url)[1]
             return [o for o in self.log if o["submitted_at"][:10] >= since]
@@ -50,10 +50,16 @@ def world():
     book, b = L.empty(), L.Broker(a, lambda s: None)
     pick = lambda day: [{"symbol": "BBB", "kind": "Earnings", "jump": .05}, {"symbol": "CCC", "kind": "Contract or partner", "jump": .04}] if day == DAYS[0] else []
 
+    a.picks = [{"symbol": "BBB", "kind": "Earnings"}, {"symbol": "CCC", "kind": "Contract or partner"}]
+
+    def listen(day, hour, closed):
+        out, a.picks = a.picks, []
+        return out, hour < "10:00"
+
     def go(day=None, time=None, **price):
         a.day, a.time = day or a.day, time or a.time
         a.price.update(price)
-        return L.run(book, b, lambda: (state, rows(), [], {}), pick)
+        return L.run(book, b, lambda: (state, rows(), [], {}), listen)
     return a, book, go
 
 
@@ -62,36 +68,50 @@ def test_three_lives_trade_side_by_side_and_match_alpaca(world):
     go()
     by = {x["how"]: x for x in book["lives"]}
     assert set(by) == {"mix", "full", "skud"} and not by["skud"]["news"] and len(by["full"]["news"]) == 2
-    assert by["full"]["cash"] == pytest.approx(16500) and by["mix"]["cash"] == pytest.approx(33000 * .75)
-    n = len(a.log); go(); assert len(a.log) == n                                               # news is bought once a day
+    assert by["full"]["cash"] == pytest.approx(33000 * .9) and by["mix"]["cash"] == pytest.approx(33000 * .95)
+    n = len(a.log); go(time="10:06:00"); assert len(a.log) == n
     go(time="15:20:00")
     h = L.holds(by["skud"])
     assert h["AAA"] * 100 == pytest.approx(33000 * .35, rel=.01) and h["TLT"] * 90 == pytest.approx(33000 * .3, rel=.01)       # three trading days are left, so near misses hold bonds
     assert by["mix"]["shares"]["AAA"] * 100 == pytest.approx(16500 * .35, rel=.02) and not by["full"]["shares"]
-    n = len(a.log); go(); assert len(a.log) == n
+    n = len(a.log); go(time="15:55:00"); assert len(a.log) == n                                   # bought today, so kept
     assert all(x["cash"] > -1 for x in book["lives"])
     total = {s: sum(L.holds(x).get(s, 0) for x in book["lives"]) for s in a.own}
     assert total == pytest.approx(a.own)
-    go(DAYS[1], "15:20:00"); assert by["full"]["news"]                                          # second day
-    go(DAYS[2], "15:20:00", BBB=60.); assert not by["full"]["news"] and not by["mix"]["news"]   # third close
+    go(DAYS[1], "15:20:00", BBB=60.); assert len(by["full"]["news"]) == 2
+    go(time="15:52:00"); assert not by["full"]["news"] and not by["mix"]["news"]                  # the next day's close
     assert [k["gain"] for k in book["picks"]] == [pytest.approx(.2), pytest.approx(0)]
-    assert by["full"]["cash"] == pytest.approx(33000 + 8250 * .2)
+    assert by["full"]["cash"] == pytest.approx(33000 + 1650 * .2)
     p = L.page(book)
     json.dumps(p); assert p["kinds"][0][0] in ("Earnings", "Contract or partner") and p["cost"] == 0 and len(p["ready"]) == 5 and not p["ready"][-1][2]
+
+
+def test_news_has_no_fixed_number_of_stocks_and_the_oldest_makes_room(world):
+    a, book, go = world
+    names = [f"N{i}" for i in range(60)]
+    a.price |= {s: 10. for s in names}
+    pick = lambda q: [{"symbol": s, "kind": "Earnings"} for s in q]
+    a.picks = pick(names[:30]); go(time="09:32:00")
+    full = next(x for x in book["lives"] if x["how"] == "full")
+    assert [p["symbol"] for p in full["news"]] == names[:10]                                      # overnight news: half the money
+    a.picks = pick(names[30:35]); go(time="10:32:00"); assert len(full["news"]) == 15
+    a.picks = pick(names[35:45]); go(time="11:02:00")
+    held = [p["symbol"] for p in full["news"]]
+    assert set(names[35:45]) <= set(held) and "N0" not in held and full["cash"] > -1 and 19 <= len(held) <= 20
+    assert any(t["why"] == "room" for t in book["trades"])
+    assert {s: sum(L.holds(x).get(s, 0) for x in book["lives"]) for s in a.own} == pytest.approx(a.own)
 
 
 def test_a_life_that_goes_bad_ends_and_a_new_one_starts_the_next_day(world):
     a, book, go = world
     go()
-    go(DAYS[1], "13:00:00", BBB=44.)                                                           # 12% down: only that one is sold
-    full = book["lives"][1]
-    assert [p["symbol"] for p in full["news"]] == ["CCC"] and not full["ended"]
-    go(DAYS[1], "13:30:00", CCC=17.9)
-    full["cash"] -= 10000; a.cash -= 10000                                                     # a very bad day
-    go(DAYS[1], "14:00:00")
-    assert full["ended"] == DAYS[1] and "Lost" in full["why"] and not L.holds(full)
-    assert sum(x["how"] == "full" for x in book["lives"]) == 1
-    go(DAYS[2], "10:30:00")
+    full = next(x for x in book["lives"] if x["how"] == "full")
+    full["cash"] -= 10000; a.cash -= 10000                                                       # a very bad day
+    go(time="14:00:00")
+    assert full["ended"] == DAYS[0] and "Lost" in full["why"] and not L.holds(full)
+    a.picks = [{"symbol": "AAA", "kind": "Earnings"}]
+    go(time="14:30:00"); assert sum(x["how"] == "full" for x in book["lives"]) == 1
+    go(DAYS[1], "10:30:00")
     new = [x for x in book["lives"] if x["how"] == "full"]
     assert [x["n"] for x in new] == [1, 2] and new[1]["cash"] == L.START and len(L.page(book)["lives"]) == 4
 
@@ -99,8 +119,9 @@ def test_a_life_that_goes_bad_ends_and_a_new_one_starts_the_next_day(world):
 def test_reset_split_mismatch_and_pause(world):
     a, book, go = world
     go()
+    full = next(x for x in book["lives"] if x["how"] == "full")
     a.own["BBB"] *= 2; a.price["BBB"] /= 2
-    go(time="13:00:00"); assert not book["trouble"] and book["lives"][1]["news"][0]["shares"] == pytest.approx(8250 / 25)
+    go(time="13:00:00"); assert not book["trouble"] and full["news"][0]["shares"] == pytest.approx(1650 / 25)
     a.own["BBB"] -= 7
     n = len(a.log); go(time="15:20:00"); assert "BBB" in book["trouble"] and len(a.log) == n
     a.own["BBB"] += 7
@@ -108,6 +129,25 @@ def test_reset_split_mismatch_and_pause(world):
     a.own.clear(); a.cash = 100000
     go(DAYS[1], "10:30:00"); assert all(x["why"] == "The Alpaca account was reset" for x in book["lives"])
     book["paused"] = False; go(DAYS[2], "10:30:00"); assert sum(not x["ended"] for x in book["lives"]) == 3 and len(book["lives"]) == 6
+
+
+def test_the_watch_goes_on_until_the_close_and_survives_a_bad_minute(world, monkeypatch):
+    a, book, _ = world
+    clock, said = [0.], []
+    def sleep(s):
+        clock[0] += s
+        h, m = divmod(15 * 60 + 50 + int(clock[0] // 60), 60); a.time = f"{h}:{m:02}:00"; a.open = h < 16
+    a.time = "15:50:00"
+    monkeypatch.setattr(L, "save", lambda *k: said.append(a.time)); monkeypatch.setattr(L, "latest", lambda: ({"slots": {}}, [], [], {}))
+    real, bad = L.run, [1]
+    def run(*k):
+        if bad.pop() if bad else 0: raise OSError("network")
+        return real(*k)
+    monkeypatch.setattr(L, "run", run)
+    a_clock = a.__class__.__call__
+    monkeypatch.setattr(a.__class__, "__call__", lambda self, m, u, body=None: {**a_clock(self, m, u, body), "timestamp": f"{self.day}T{self.time}-05:00", "next_open": "2026-12-29T09:30:00-05:00"} if u.endswith("/clock") else a_clock(self, m, u, body))
+    assert L.watch(book, L.Broker(a, lambda s: None), lambda *k: ([], False), sleep=sleep, clock=lambda: clock[0], online=False) is False
+    assert said and 9 * 60 <= clock[0] <= 11 * 60
 
 
 def test_only_the_paper_address_can_be_reached(monkeypatch):
@@ -131,23 +171,23 @@ def test_headlines():
     x = lambda t, s=("A",): {"symbols": list(s), "headline": t}
     assert H.useful(x("Acme Raises FY26 Guidance")) and not H.useful(x("Acme shares are trading higher")) and not H.useful(x("Good", "AB")) and not H.useful(x("Why Acme Stock Is Surging"))
     assert H.kind(["Acme Q3 EPS $1.10 Beats Estimate"]) == "Earnings" and H.kind(["FDA approval for Acme"]) == "Drug trial or approval" and H.kind(["Hello"]) == "Something else"
-    ok = {"price": 20, "busy": 1e8, "jump": .06, "usual": .02}
-    S = {"A": ok, "B": {**ok, "jump": .1}, "C": {**ok, "jump": .3}, "D": {**ok, "busy": 1e6}, "E": ok, "F": {**ok, "usual": .07}}
-    news = [{"symbol": s, "title": t} for s, t in (("A", "good"), ("B", "good"), ("B", "bad"), ("C", "good"), ("D", "good"), ("E", "to be acquired, good"), ("F", "good"), ("Z", "good"))]
-    assert [p["symbol"] for p in H.pick(S, news, lambda t: [1 if "good" in k else -1 for k in t])] == ["A"]
 
 
-def test_this_mornings_picks_use_only_what_was_known(monkeypatch):
-    asked = []
+def test_the_listener_gives_each_headline_once_and_uses_only_what_was_known(monkeypatch):
+    asked, news = [], [("GOOD", "good"), ("GOOD", "best"), ("BAD", "good"), ("BTCUSD", "good"), ("THIN", "good"), ("DEAL", "to be acquired, good"), ("MEH", "meh")]
     def bars(get, host, head, symbols, timeframe, start, end, **q):
-        asked.append((timeframe, end))
+        asked.append(end)
         if "BAD" in symbols:
             raise H.urllib.error.HTTPError("u", 400, "", {}, None)
-        days = [{"t": f"{d.date()}T05:00:00Z", "c": 100 + i % 2, "v": 1e6} for i, d in enumerate(pd.bdate_range(end="2026-12-21", periods=25))]
-        return {s: days if timeframe == "1Day" else [{"o": 104, "c": 106}] for s in symbols.split(",")}, 1
+        return {s: [{"c": 100, "v": 10 if s == "THIN" else 1e6}] * 25 for s in symbols.split(",")}, 1
+    spans = []
     monkeypatch.setattr(H, "bars", bars); monkeypatch.setenv("ALPACA_NEWS_ID", "x"); monkeypatch.setenv("ALPACA_NEWS_SECRET", "y")
-    seen = {}
-    monkeypatch.setattr(H, "stories", lambda host, head, a, b: seen.update(a=a, b=b) or [{"symbol": s, "title": "good"} for s in ("GOOD", "BAD", "BTCUSD")])
-    monkeypatch.setattr(H, "reader", lambda: lambda t: [1.] * len(t))
-    assert [p["symbol"] for p in H.today("2026-12-22")] == ["GOOD"]
-    assert seen == {"a": "2026-12-21T21:00:00Z", "b": "2026-12-22T14:45:00Z"} and all(e < "2026-12-22T05:00:00Z" for f, e in asked if f == "1Day")
+    monkeypatch.setattr(H, "stories", lambda host, head, a, b: spans.append(a) or [{"symbol": s, "title": t} for s, t in news])
+    monkeypatch.setattr(H, "reader", lambda: lambda t: [{"best": .97, "meh": .3}.get(k, .92) for k in t])
+    at = [H.datetime(2026, 12, 28, 14, 31, tzinfo=H.timezone.utc)]
+    ear = H.Listener(lambda: at[0])
+    got, night = ear("2026-12-28", "09:31", "2026-12-24T13:00")
+    assert night and [(k["symbol"], k["mark"]) for k in got] == [("GOOD", .97)] and spans == ["2026-12-24T17:47:00Z"] and set(asked) == {"2026-12-27T23:00:00Z"}
+    at[0] += H.timedelta(minutes=1); news.append(("MEH", "good"))
+    got, night = ear("2026-12-28", "09:32", "2026-12-24T13:00")
+    assert not night and [k["symbol"] for k in got] == ["MEH"] and spans[1] == "2026-12-28T14:28:00Z"

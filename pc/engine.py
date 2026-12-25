@@ -5,7 +5,7 @@
   collect   prediction market prices, every 15 minutes, kept on this computer
   nudge     starts GitHub's evening bets and other jobs when GitHub's own timer has missed them. The bets stay there, because their private record does
 
-  practice  asks GitHub to look after the three practice accounts (skud/lives.py), every 20 minutes while the market is open. Their keys are only on GitHub
+  practice  makes sure that GitHub is watching the news for the three practice accounts (skud/lives.py) while the market is open. Their keys are only on GitHub
 
 It never starts anything while paused, on battery or during a full-screen game, unless told otherwise. It can't place orders or bets itself, and nothing in Skud can reach real money.
 """
@@ -290,8 +290,10 @@ class Engine:
 
     def practice(self):
         """GitHub's timer skips too much for something that has an hour to do its job in."""
-        since = (utc() - timedelta(minutes=18)).strftime("%Y-%m-%dT%H:%M:%SZ")
-        if not any(r["status"] != "completed" or r["created_at"] >= since for r in self.github("lives.yml/runs?per_page=5&branch=main").get("workflow_runs", [])):
+        runs = self.github("lives.yml/runs?per_page=5&branch=main").get("workflow_runs", [])
+        calm = bool(runs) and runs[0]["conclusion"] == "success"               # it looked and had nothing to do, as on a holiday
+        since = (utc() - timedelta(minutes=55 if calm else 18)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        if not any(r["status"] != "completed" or r["created_at"] >= since for r in runs):
             self.github("lives.yml/dispatches", {"ref": "main"})
 
     def step(self):

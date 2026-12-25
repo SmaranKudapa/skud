@@ -1240,3 +1240,26 @@ def test_bonds_at_month_end_are_followed():
     assert watch.last_days(pd.DataFrame({"tlt": 100., "spy": 100.}, d[:2])) is None
     r = watch.last_days(pd.DataFrame({"tlt": [100, 100, 101, 102, 103.], "spy": 100.}, d))
     assert r["used"] == 1 and r["gain"] == pytest.approx(.029, abs=1e-3)
+
+
+def test_insurance_is_judged_on_what_spy_does_not_explain():
+    from lab import insurance
+    d = pd.bdate_range("2007-06-20", "2022-12-30"); g = np.random.default_rng(3)
+    m = pd.Series(g.normal(.0004, .01, len(d)), d); cash = pd.Series(.00005, d); need = .001
+    copy = insurance.judge(.6 * m + .4 * cash, m, cash, need)
+    assert abs(copy["beta"] - .6) < .03 and not copy["checks"][1]["ok"] and copy["sealed"] is None
+    x = .6 * m + pd.Series(g.normal(.0004, .002, len(d)), d)
+    assert insurance.judge(x, m, cash, need, {})["checks"][1]["ok"]
+
+
+def test_news_is_bought_after_it_came_in_and_never_twice():
+    from lab import instant as I
+    days = [tuple(pd.Timestamp(f"{d} {h}", tz=I.NY) for h in ("09:30", "16:00")) for d in ("2026-06-01", "2026-06-02", "2026-06-03", "2026-06-04")]
+    w = lambda t: str(I.when(t, days))[:16]
+    assert w("2026-06-01T14:00:20Z") == "2026-06-01 10:02" and w("2026-06-01T11:00:00Z") == "2026-06-01 09:31" and w("2026-06-01T19:55:00Z") == "2026-06-02 09:31" and I.when("2026-06-04T21:00:00Z", days) is None
+    dates = [str(a.date()) for a, _ in days]
+    def bar(d, f): ix = pd.date_range(f"{d} 09:30", f"{d} 15:59", freq="min", tz=I.NY); v = f(np.arange(len(ix))); return pd.DataFrame({"open": v, "close": v}, ix)
+    minute = {(d, s): bar(d, (lambda n, d=d: np.full(len(n), 100. + (d > dates[0]) * 10)) if s == "A" else (lambda n: np.full(len(n), 50.))) for d in dates for s in ("A", "SPY")}
+    t = pd.Timestamp("2026-06-01 10:02", tz=I.NY)
+    r = I.trades([("A", t, .95), ("A", t + pd.Timedelta(hours=1), .95), ("A", t + pd.Timedelta(days=1), .95), ("A", t + pd.Timedelta(days=2), .95), ("A", t, -.95)], minute, dates)
+    assert list(r.day) == [dates[0], dates[2]] and r.next.iloc[0] == pytest.approx(.1) and r.same.iloc[0] == 0 and r.next_spy.iloc[0] == 0

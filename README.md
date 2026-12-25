@@ -30,10 +30,10 @@ They run four times a day. A price check during market hours updates today's gai
 ## Three practice accounts
 `skud/lives.py` trades three ways side by side in one Alpaca paper account, each with $33,000 of practice money:
 - **Skud only** holds what the paper strategies hold, plus a small share for near misses from the watch list.
-- **Full send** buys up to four stocks a day that jumped on good news and holds them for three days. A free language model reads the headlines.
+- **Full send** buys any stock as soon as strongly good news about it lands, and sells it at the close of the next trading day. It looks every minute, and a free language model reads the headlines. The free feed itself comes in batches every half hour.
 - **Mix** does half of each.
 
-An account that has lost 30% is sold, stays on the record, and starts over. Every order is checked against what Alpaca really holds before the next one, and any mismatch stops everything. The workflow **lives** has a stop button. What orders really cost, and which kinds of news paid, feed back into the research, but only the lab's tests can make an idea count as passed. The news rule has no past test: free headlines only go back to April 2026.
+An account that has lost 30% is sold, stays on the record, and starts over. Every order is checked against what Alpaca really holds before the next one, and any mismatch stops everything. The workflow **practice switch** stops them within a minute. What orders really cost, and which kinds of news paid, feed back into the research, but only the lab's tests can make an idea count as passed. `lab/instant.py` tests the news rule on eight months of headlines, which is all there is for free.
 
 ## Prediction markets
 `lab/bets.py` and the experiments that use it test yes-or-no questions the same way: rules first, real prices somebody paid, fees, luck, and months kept hidden. Past prices are [a published record of every Kalshi trade](https://huggingface.co/datasets/TrevorJS/kalshi-trades) (CC-BY 4.0). `lab/live.py` makes paper bets on tomorrow's highs from offers on Polymarket, and `lab/club.py` on rain, airport passengers and mortgage rates from offers on Kalshi, of which only totals are shown. `lab/ask.py` has a language model answer a dozen questions a day without seeing the price. No code here can place a bet.

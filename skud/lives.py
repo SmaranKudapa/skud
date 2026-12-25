@@ -2,23 +2,25 @@
 
   skud   only what Skud's research says. 70% is split evenly between its strategies on paper. 30% is for near misses: it sits in SPY, moves to long government bonds (TLT) or whatever month-end picks for the last days of a month
          (monthend.py, longer.py), and lends a little to dips, split-off companies and 20 stocks dumped in December, drawn by lot, while those are on
-  full   everything on news: up to four stocks at a time, a quarter each, held for three trading days (lab/headlines.py picks them)
+  full   everything on news: any stock, the minute a strongly good headline about it comes in (lab/headlines.py). 5% of the life each time, as many at once as the money allows. When it runs out, the stock held longest makes room.
+         Sold at the close of the next trading day. The same rule was tested on May to October 2026 in lab/instant.py
   mix    half of each
 
 A life      starts with $33,000 of the account's $100,000. When it has lost 30% it sells everything and ends, and a new one starts on the next trading day. Ended lives stay in the book and on the dashboard for good.
-When        news is bought once a day from 10:00 to noon New York time. The rest is traded once a day in the last hour. In between only the emergency exits are looked at: a news stock that has lost 10% is sold, from its second day on.
+When        news is looked for every minute while the market is open. What came in overnight may use half of the news money at 9:31, so that something is left for the day. The rest is traded once a day in the last hour.
 Who is right  Alpaca. Its orders and holdings are compared with the book before every trade. If they don't match, nothing is traded and the dashboard says so. If the account has been reset, every life ends and new ones start.
-Brakes      paper address only, written into the code. No borrowing by a life and no bets on a fall. At most 250 orders a run. Nothing new on a day the three together have lost 8%. "stop" in the workflow lives.yml pauses everything.
+Brakes      paper address only, written into the code. No borrowing by a life and no bets on a fall. At most 250 orders a run. Nothing new on a day the three together have lost 8%. The workflow practice-switch.yml pauses everything within a minute.
 For research  what an order really cost against the price just before it, compared with the 0.05% the tests assume, and how each kind of news did. None of it counts as a pass: ideas still need the lab's tests.
 
 Known weakness  Alpaca fills paper orders of any size at the quoted price and pays no dividends.
 
-python -m skud.lives [due|look|stop|go]
+python -m skud.lives [due|watch]      watch: until the market closes
 """
 import hashlib
 import json
 import math
 import os
+import subprocess
 import sys
 import time
 import urllib.error
@@ -34,9 +36,10 @@ PAPER, PRICES = "https://paper-api.alpaca.markets/v2/", "https://data.alpaca.mar
 BOOK, SHOWN = ROOT / "data" / "lives.json", ROOT / "site" / "lives.json"
 NAMES = {"mix": "Mix", "full": "Full send", "skud": "Skud only"}
 START, OUT, NEWS = 33000.0, .70, {"mix": .5, "full": 1.0, "skud": 0.0}
-SLOTS, HOLD, STOP, SMALL, MOST, BAD_DAY, REACH, DRAWN = 4, 3, .10, 50.0, 250, .08, 1.3, 20
+PART, HOLD, REST, SMALL, MOST, BAD_DAY, REACH, DRAWN = 20, 2, 30, 50.0, 250, .08, 1.3, 20
+SWITCH = "data/lives-switch.json"
 NY = ZoneInfo("America/New_York")
-WHY = {"n": "news", "s": "plan", "x": "stop", "t": "time up", "e": "life over"}
+WHY = {"n": "news", "s": "plan", "x": "room", "t": "time up", "e": "life over"}
 
 
 class Mismatch(Exception):
@@ -131,7 +134,7 @@ def fill(book, o):
     t = (o.get("client_order_id") or "").split("~")
     if len(t) != 7 or o["id"] in book["done"] or o["status"] not in ("filled", "canceled", "expired", "rejected", "done_for_day"):
         return
-    book["done"] = (book["done"] + [o["id"]])[-3000:]
+    book["done"] = (book["done"] + [o["id"]])[-6000:]
     qty, life = float(o.get("filled_qty") or 0), next((x for x in book["lives"] if x["id"] == t[0]), None)
     if not qty or not life:
         return
@@ -140,7 +143,7 @@ def fill(book, o):
     life["cash"] -= sign * qty * price
     life["orders"] += 1
     if why == "n":
-        life["news"].append({"symbol": s, "shares": qty, "day": day, "paid": qty * price})
+        life["news"].append({"symbol": s, "shares": qty, "day": day, "at": o.get("filled_at") or now(), "paid": qty * price})
     elif why in ("x", "t") or (why == "e" and any(p["symbol"] == s for p in life["news"])):
         left = qty
         for p in list(life["news"]):
@@ -247,12 +250,13 @@ def plan(state, paper, watch, shown, day, left):
 
 # ------------------------------------------------------------------------------------------------ trading
 class Desk:
-    def __init__(self, book, broker, day, price):
-        self.book, self.b, self.day, self.price, self.sent = book, broker, day, price, 0
+    def __init__(self, book, broker, day, price, at="0000"):
+        self.book, self.b, self.day, self.price, self.at, self.sent, self.held = book, broker, day, price, at, 0, []
 
-    def send(self, life, when, why, symbol, side, dollars=None, qty=None):
+    def send(self, life, why, symbol, side, dollars=None, qty=None):
         if self.sent >= MOST or not self.price.get(symbol):
             return
+        when = self.at                                                         # the minute is part of the order's name
         self.sent += 1
         o = self.b.order(tag(life, self.day, when, why, symbol, side, self.price[symbol]), symbol, side, dollars, qty)
         if o is None and dollars and dollars > self.price[symbol]:             # not every stock can be bought in parts
@@ -272,26 +276,46 @@ class Desk:
         self.book["since"] = max(self.book["since"], (date.fromisoformat(self.day) - timedelta(days=6)).isoformat() + "T00:00:00Z")
         return True
 
-    def close(self, life, when):
+    def close(self, life):
         for s, q in holds(life).items():
-            self.send(life, when, "e", s, "sell", qty=q)
+            self.send(life, "e", s, "sell", qty=q)
 
-    def exits(self, life, when, days):
-        """News stocks whose three days are over (in the last hour), or that have lost 10% (any time)."""
+    def exits(self, life, days, closing):
+        """News stocks bought yesterday are sold in the last minutes of today. Anything older should have gone already, so it goes now."""
         for p in life["news"]:
-            old, lost = sum(p["day"] < d <= self.day for d in days) >= HOLD - 1, p["day"] < self.day and p["shares"] * self.price.get(p["symbol"], 1e9) < (1 - STOP) * p["paid"]
-            if lost or (old and when == "late"):
-                self.send(life, when, "x" if lost else "t", p["symbol"], "sell", qty=p["shares"])
+            old = sum(p["day"] < d <= self.day for d in days) - (HOLD - 1)
+            if old > 0 or (old == 0 and closing):
+                self.send(life, "t", p["symbol"], "sell", qty=p["shares"])
 
-    def news(self, life, picks):
-        share, v = NEWS[life["how"]], worth(life, self.price)
+    def money(self, life):
+        """What is left of the life's news money, and the size of one bet."""
+        v = worth(life, self.price) * NEWS[life["how"]]
+        return min(life["cash"], v - sum(p["shares"] * self.price.get(p["symbol"], 0) for p in life["news"])), v / PART
+
+    def room(self, life, picks, clock):
+        """Sells the news stocks held longest, one for each new headline there is no money for. None that was bought less than half an hour ago."""
         have = {p["symbol"] for p in life["news"]}
-        for k in [k for k in picks if k["symbol"] not in have][:max(0, SLOTS - len(have))] if share else []:
-            size = min(v * share / SLOTS, life["cash"] * .98 / 1)
-            if size > SMALL:
-                self.send(life, "news", "n", k["symbol"], "buy", dollars=size)
-                life["cash"] -= size                                           # set aside, so that four orders can't spend the same dollar
-                self.held.append((life, size))
+        left, one = self.money(life)
+        need = sum(k["symbol"] not in have for k in picks) - int(max(0, left) / max(one * .9, 1))
+        ready = [p for p in sorted(life["news"], key=lambda p: p.get("at", "")) if p.get("at", "") < clock and p["symbol"] not in {k["symbol"] for k in picks}]
+        for p in ready[:max(0, need)]:
+            self.send(life, "x", p["symbol"], "sell", qty=p["shares"])
+
+    def news(self, life, picks, night):
+        """Buys every pick there is money for, the strongest first."""
+        if not NEWS[life["how"]]:
+            return
+        have, (left, one) = {p["symbol"] for p in life["news"]}, self.money(life)
+        left -= one * PART / 2 if night else 0
+        for k in picks:
+            size = min(one, left * .98)
+            if k["symbol"] in have or size < max(SMALL, one * .4):
+                continue
+            self.send(life, "n", k["symbol"], "buy", dollars=size)
+            left -= size
+            have.add(k["symbol"])
+            life["cash"] -= size                                               # set aside, so that no two orders spend the same dollar
+            self.held.append((life, size))
 
     def shift(self, life, want, side):
         """Moves the research part towards the plan. Sells first, buys after they are through. Small changes aren't worth a trade."""
@@ -305,7 +329,7 @@ class Desk:
             goal, own = want.get(s, 0) * money, life["shares"].get(s, 0) * self.price[s]
             d = goal - own
             if side == "sell" and d < 0 and (goal == 0 or -d > max(SMALL, .15 * goal)):
-                self.send(life, "late", "s", s, "sell", qty=life["shares"][s] if goal == 0 else -d / self.price[s])
+                self.send(life, "s", s, "sell", qty=life["shares"][s] if goal == 0 else -d / self.price[s])
             if side == "buy" and d > max(SMALL, .15 * goal):
                 buys.append((s, d))
         spare = life["cash"] - (worth(life, self.price) * NEWS[life["how"]] - sum(p["shares"] * self.price.get(p["symbol"], 0) for p in life["news"]) if share < 1 else 0)
@@ -313,30 +337,30 @@ class Desk:
         fit = min(1, max(0, spare) * .995 / total) if total else 0
         for s, d in buys:
             if d * fit > 5:
-                self.send(life, "late", "s", s, "buy", dollars=d * fit)
+                self.send(life, "s", s, "buy", dollars=d * fit)
 
-    held = ()
+
+def moment(t):
+    """Alpaca's clock counts in billionths of a second, which Python can't read."""
+    return datetime.fromisoformat(t[:19] + t[-6:])
 
 
 def session(clock, cal, did, day):
-    """What is due now: "news", "late", "look", or None when the market is closed."""
+    """What is due now: "late" for the daily trades of the last hour, "look", or None when the market is closed. And whether these are the last minutes."""
     if not clock["is_open"]:
-        return None
-    t = datetime.fromisoformat(clock["timestamp"][:19]).replace(tzinfo=None)
+        return None, False
+    t = datetime.fromisoformat(clock["timestamp"][:19])
     end = datetime.fromisoformat(f"{day}T{next(c['close'] for c in cal if c['date'] == day)}:00")
-    if end - timedelta(minutes=57) <= t <= end - timedelta(minutes=4) and did.get("late") != day:
-        return "late"
-    if t.replace(hour=10, minute=1, second=0) <= t < t.replace(hour=12, minute=0, second=0) and did.get("news") != day:
-        return "news"
-    return "look"
+    late = end - timedelta(minutes=57) <= t <= end - timedelta(minutes=4) and did.get("late") != day
+    return "late" if late else "look", t >= end - timedelta(minutes=10)
 
 
-def run(book, b, load, picks=None):
-    """One visit. load: () -> (state, paper rows, watch picks, what the watch list shows). picks: () -> today's news picks."""
+def run(book, b, load, listen=None):
+    """One visit. load: () -> (state, paper rows, watch picks, what the watch list shows). listen: (day, time in New York, when the market last closed) -> (new strong headlines, best first; whether they are from overnight)."""
     clock = b.get("clock")
-    day = clock["timestamp"][:10]
+    day, hour = clock["timestamp"][:10], clock["timestamp"][11:16]
     cal = b.get("calendar", start=(date.fromisoformat(day) - timedelta(days=20)).isoformat(), end=(date.fromisoformat(day) + timedelta(days=35)).isoformat())
-    what = session(clock, cal, book["did"], day)
+    what, closing = session(clock, cal, book["did"], day)
     account = b.get("account")
     book["account"] = {"worth": round(float(account["equity"]), 2)}
     book["opens"] = clock["next_open"]
@@ -344,7 +368,7 @@ def run(book, b, load, picks=None):
         return "Market closed"
     book["since"] = book["since"] or f"{day}T00:00:00Z"
     price = {p["symbol"]: float(p["current_price"]) for p in b.get("positions")}
-    desk = Desk(book, b, day, price)
+    desk = Desk(book, b, day, price, hour.replace(":", ""))
     if not desk.settle():
         return "An order is still open. Waiting for it"
     try:
@@ -355,16 +379,15 @@ def run(book, b, load, picks=None):
     book["trouble"] = None
     begin(book, day)
     days, left = [c["date"] for c in cal], sum(day < c["date"] and c["date"][:7] == day[:7] for c in cal)
-    want = plan(*load(), day, left) if what == "late" else None
-    fresh_picks, read_it = [], True
-    if what == "news" and picks and not book["paused"]:
+    want, picks, night = plan(*load(), day, left) if what == "late" else None, [], False
+    if listen and not book["paused"] and hour >= "09:31" and not closing:
         try:
-            fresh_picks = picks(day)
-        except Exception as e:                                                 # no news is no reason to leave the rest alone. Tried again until noon
-            read_it = False
+            picks, night = listen(day, hour, max(f"{c['date']}T{c['close']}" for c in cal if c["date"] < day))
+            book["blind"] = None
+        except Exception as e:                                                 # no news is no reason to leave the rest alone. Asked again in a minute
+            book["blind"] = day
             print("The news couldn't be read:", type(e).__name__, str(e)[:200])
-    book["blind"] = day if not read_it else None if what == "news" else book.get("blind")
-    price |= b.last({*(want or {}), "SPY", *(k["symbol"] for k in fresh_picks), *(s for x in alive(book) for s in holds(x))} - set(price))
+    price |= b.last({*(want or {}), "SPY", *(k["symbol"] for k in picks), *(s for x in alive(book) for s in holds(x))} - set(price))
     lives, v = alive(book), {}
     for x in lives:
         if any(s not in price for s in holds(x)):
@@ -376,40 +399,43 @@ def run(book, b, load, picks=None):
         rough, full = sum(v.values()) < (1 - BAD_DAY) * before, sum(v.values()) > REACH * float(account["equity"])
         if full:
             book["trouble"] = "The Alpaca account is too small for three lives now. Reset it to $100,000"
+        rested = (moment(clock["timestamp"]).astimezone(timezone.utc) - timedelta(minutes=REST)).strftime("%Y-%m-%dT%H:%M")
         for x in lives:
             if x["why"] or v[x["id"]] < OUT * START:
-                desk.close(x, what)
+                desk.close(x)
                 x["why"] = x["why"] or f"Lost {1 - v[x['id']] / START:.0%}"
             else:
-                desk.exits(x, what, days)
+                desk.exits(x, days, closing)
+                if picks and not night and not rough and not full and NEWS[x["how"]]:
+                    desk.room(x, picks, rested)
                 if what == "late":
                     desk.shift(x, want, "sell")
-        desk.settle()
-        desk.held = []
+        if desk.sent:
+            desk.settle()
         for x in lives:
             if not x["why"] and not rough and not full:
-                if what == "news":
-                    desk.news(x, fresh_picks)
+                desk.news(x, picks, night)
                 if what == "late":
                     desk.shift(x, want, "buy")
         for x, size in desk.held:
             x["cash"] += size
-        desk.settle()
+        if desk.sent:
+            desk.settle()
         for x in lives:
             if x["why"] and not holds(x):
                 x["ended"] = day
-        if what == "news":
-            bought = {p["symbol"] for x in lives for p in x["news"] if p["day"] == day}
-            book["picks"] = (book["picks"] + [{"symbol": k["symbol"], "day": day, "kind": k["kind"], "jump": round(k["jump"], 4), "gain": None} for k in fresh_picks if k["symbol"] in bought])[-600:]
-        if what == "late" or (what == "news" and read_it):
-            book["did"][what] = day
+        bought = {p["symbol"] for x in lives for p in x["news"] if p["day"] == day}
+        known = {(k["symbol"], k["day"]) for k in book["picks"]}
+        book["picks"] = (book["picks"] + [{"symbol": k["symbol"], "day": day, "kind": k["kind"], "gain": None} for k in picks if k["symbol"] in bought and (k["symbol"], day) not in known])[-3000:]
+        if what == "late":
+            book["did"]["late"] = day
     price |= b.last({s for x in lives for s in holds(x)} - set(price))
     for x in lives:
         point = [day, round(worth(x, price), 2), round(x["spy"] * price["SPY"], 2)]
         x["curve"] = [c for c in x["curve"] if c[0] != day] + [point]
     book["at"] = now()
     book["now"] = {x["id"]: {s: round(q * price[s], 2) for s, q in holds(x).items()} for x in lives}
-    return f"{what}: {desk.sent} orders"
+    return f"{hour} {what}: {len(picks)} headlines, {desk.sent} orders"
 
 
 # ------------------------------------------------------------------------------------------------ the dashboard
@@ -432,7 +458,7 @@ def gathered(trades):
     out, place = [], {}
     for t in reversed(trades):
         k = (t["life"], t["at"][:10], t["side"], t["why"])
-        if t["why"] in ("plan", "life over") and k in place:
+        if t["why"] in ("plan", "life over", "time up") and k in place:
             place[k]["n"] += 1
             place[k]["dollars"] = round(place[k]["dollars"] + t["dollars"], 2)
         else:
@@ -462,33 +488,82 @@ def research():
     return read(ROOT / "data" / "state.json", {"slots": {}}), rows, read(ROOT / "data" / "watch.json", {}).get("picks", []), read(ROOT / "site" / "watch.json", {})
 
 
-def main(do="look"):
+def sh(*a):
+    return subprocess.run(a, cwd=ROOT, check=True, capture_output=True, text=True).stdout
+
+
+def switch():
+    """Whether the owner has pressed stop. The switch lies on the data branch, so it works while a watch is going on."""
+    sh("git", "fetch", "-q", "--depth", "1", "origin", "data")
+    try:
+        return bool(json.loads(sh("git", "show", f"FETCH_HEAD:{SWITCH}"))["stop"])
+    except (subprocess.CalledProcessError, ValueError, KeyError):
+        return False
+
+
+def latest():
+    sh("./load.sh")
+    return research()
+
+
+def save(book, online):
+    BOOK.write_text(json.dumps(book, indent=0), encoding="utf-8")
+    SHOWN.write_text(json.dumps(page(book, read(ROOT / "site" / "lab.json", []) + read(ROOT / "site" / "questions.json", []), read(ROOT / "site" / "data.json", {}))), encoding="utf-8")
+    if online:
+        sh("pc/put.sh", "Practice accounts", "data/lives.json", "site/lives.json")
+
+
+def watch(book, b, listen, hours=5.4, sleep=time.sleep, clock=time.monotonic, online=True):
+    """Looks every minute until the market closes, or until GitHub is about to end the job. True if there is something left of the day."""
+    start, saved, wrong = clock(), None, 0
+    while clock() - start < hours * 3600:
+        c = b.get("clock")
+        if not c["is_open"]:
+            wait = (datetime.fromisoformat(c["next_open"]) - moment(c["timestamp"])).total_seconds()
+            if wait > 95 * 60:
+                run(book, b, latest)
+                save(book, online)
+                return False
+            sleep(min(wait + 5, 300))
+            continue
+        began, n = clock(), len(book["trades"])
+        try:
+            book["paused"] = switch() if online else book["paused"]
+            said, wrong = run(book, b, latest, listen), 0
+            if len(book["trades"]) != n or saved is None or clock() - saved > 600 or book["trouble"]:
+                print(said, flush=True)
+                save(book, online)
+                saved = clock()
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403):
+                book["trouble"] = "Alpaca doesn’t take the keys. After a reset it hands out new ones, which belong in GitHub’s secrets"
+                save(book, online)
+                return False
+            wrong += 1
+        except (OSError, subprocess.CalledProcessError) as e:                  # the network, for a moment
+            wrong += 1
+            print("Trying again:", type(e).__name__, str(e)[:200], flush=True)
+        if wrong > 9:
+            raise RuntimeError("Ten tries in a row went wrong")
+        sleep(max(1, 60 - (clock() - began)))
+    return True
+
+
+def main(do="due"):
     book, b = {**empty(), **read(BOOK, {})}, Broker()
     if not b.head["APCA-API-KEY-ID"]:
         return print("No paper account keys yet")
-    if do == "due":                                                            # tells the workflow whether the news reader has to be installed
-        what = None
-        try:
-            clock = b.get("clock")
-            day = clock["timestamp"][:10]
-            what = session(clock, b.get("calendar", start=day, end=day), book["did"], day)
-        except urllib.error.HTTPError as e:
-            print("Alpaca said", e.code)
+    if do == "due":                                                            # is it worth getting the news reader ready?
+        c = b.get("clock")
+        soon = c["is_open"] or (datetime.fromisoformat(c["next_open"]) - moment(c["timestamp"])).total_seconds() < 95 * 60
         with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as f:
-            f.write(f"what={what or 'closed'}\n")
-        return print("Due:", what)
-    if do in ("stop", "go"):
-        book["paused"] = do == "stop"
-    from lab.headlines import today
-    try:
-        print(run(book, b, research, today))
-    except urllib.error.HTTPError as e:
-        if e.code not in (401, 403):
-            raise
-        book["trouble"] = "Alpaca doesn’t take the keys. After a reset it hands out new ones, which belong in GitHub’s secrets"
-        print(book["trouble"])
-    BOOK.write_text(json.dumps(book, indent=0), encoding="utf-8")
-    SHOWN.write_text(json.dumps(page(book, read(ROOT / "site" / "lab.json", []) + read(ROOT / "site" / "questions.json", []), read(ROOT / "site" / "data.json", {}))), encoding="utf-8")
+            f.write(f"open={'yes' if soon else ''}\n")
+        return print("Open or opening soon" if soon else "Closed")
+    from lab.headlines import Listener
+    if watch(book, b, Listener()):
+        print("Handing over to the next job")
+        with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as f:
+            f.write("more=yes\n")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,12 @@
+name: practice switch
+# Stops the three practice accounts within a minute, or lets them go on.
+on:
+  workflow_dispatch: {inputs: {do: {type: choice, options: [stop, go], default: stop}}}
+permissions: {contents: write}
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: {ref: main}
+      - run: mkdir -p data && echo '{"stop":${{ inputs.do == 'stop' }}}' > data/lives-switch.json && pc/put.sh "Practice accounts ${{ inputs.do }}" data/lives-switch.json
