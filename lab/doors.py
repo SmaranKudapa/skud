@@ -1,36 +1,38 @@
-"""How some young number questions settle, and how their answers move from one to the next. Saves nothing, prints no prices of bets."""
+"""Shares of AI companies on the AI Gateway leaderboard (CC-BY 4.0, Vercel): do they agree with how questions were settled? Saves nothing, prints no prices of bets."""
+import base64
+import gzip
 import json
 
-import numpy as np
 import pandas as pd
 
-from . import club, heat
+from . import heat
 from .later import pages
+
+URL = "https://vercel.com/api/ai/leaderboard-export?dataset={}&modality={}&from={}&to={}"
 
 
 def main():
-    names = [x["ticker"] for x in json.loads(heat.get(f"{club.API}/series"))["series"] if "Vercel" in json.dumps(x.get("settlement_sources") or "") or "OpenRouter" in json.dumps(x.get("settlement_sources") or "")]
-    print("LOOK", len(names), names)
-    shown = 0
-    for s in names + ["KXSOFRD", "KXJOBLESSCLAIMS", "KXSPRLVL", "KXCONTCLAIMS", "KXEIACRUDEW", "KXTECHLAYOFF"]:
+    out = {}
+    for ds, mod in (("labs", "all"), ("labs", "text"), ("models", "all")):
+        for a, b in (("2025-10-01", "2025-12-31"), ("2026-01-01", "2026-03-31"), ("2026-04-01", "2026-06-30"), ("2026-07-01", "2026-09-30"), ("2026-10-01", "2026-12-24")):
+            try:
+                d = json.loads(heat.get(URL.format(ds, mod, a, b)))
+            except Exception as e:
+                print("LOOK", ds, mod, a, repr(e)[:200])
+                continue
+            r = pd.DataFrame(d["rows"])
+            print("LOOK", ds, mod, a, {k: v for k, v in d.items() if k != "rows"}, len(r), list(r.columns), r.head(2).to_dict("records") if len(r) else "", flush=True)
+            if ds == "labs" and len(r):
+                out[f"{mod} {a}"] = r.to_csv(index=False)
+    vals = {}
+    for s in "KXZAIVSPEND KXZAIVREQ KXOSSPEND KXOPENVSPEND KXOPENVREQ KXOPENSOURCESHARE KXMOONVSPEND KXGOOGVSPEND KXGOOGVREQ KXDEEPVREQ KXANTHVSPEND KXANTHVREQ".split():
         ms = {m["ticker"]: m for p in ("historical/markets?", "markets?status=settled&") for m in pages(f"{p}series_ticker={s}", "markets")}
-        ms = sorted(ms.values(), key=lambda m: m["close_time"])
-        if len(ms) < 8:
-            continue
-        m = ms[-1]
-        d = pd.DataFrame([(q["event_ticker"], q["close_time"], pd.to_numeric(str(q.get("expiration_value")).replace("%", "").replace(",", "").replace("$", ""), errors="coerce"), float(q.get("volume_fp") or 0)) for q in ms], columns=["e", "t", "v", "n"])
-        g = d.groupby("e").agg(t=("t", "first"), v=("v", "first"), n=("n", "sum"), k=("e", "size")).sort_values("t")
-        c = g.v.diff().dropna()
-        print("LOOK", s, len(g), "questions", len(ms), "answers", g.t.iloc[0][:16], g.t.iloc[-1][:16], "values", int(g.v.notna().sum()), "typical", round(float(g.v.mean()), 2), "step", round(float(c.abs().median()), 3), "sd", round(float(c.std()), 3), "steps follow each other", round(float(c.autocorr(1)), 2), round(float(c.autocorr(2)), 2),
-              "traded per question", int(g.n.median()), "answers with 20 or more traded", int((d.n >= 20).sum()), "strikes", [q.get("floor_strike") for q in ms if q["event_ticker"] == m["event_ticker"]][:9], m.get("strike_type"), flush=True)
-        if shown < 2 or not s.endswith(("SPEND", "REQ")):
-            shown += 1
-            print("LOOK   rules", m["ticker"], m["open_time"][:16], m["close_time"][:16], "|", m["rules_primary"][:700], "|", (m.get("rules_secondary") or "")[:1500].replace("\n", " "), flush=True)
-    for u in ("https://vercel.com/ai-gateway/leaderboards", "https://openrouter.ai/rankings", "https://markets.newyorkfed.org/api/rates/secured/sofr/last/5.json"):
-        try:
-            print("LOOK DOOR", u, heat.get(u)[:300].replace("\n", " "))
-        except Exception as e:
-            print("LOOK DOOR", u, repr(e)[:150])
+        vals[s] = {e: v for e, v in {(m["event_ticker"].split("-")[1]): m.get("expiration_value") for m in ms.values()}.items()}
+        m = min(ms.values(), key=lambda m: m["close_time"])
+        print("LOOK first", s, m["open_time"][:16], m["close_time"][:16], m["rules_primary"][:260], "|", (m.get("rules_secondary") or "")[:420].replace("\n", " "), flush=True)
+    b = base64.b64encode(gzip.compress(json.dumps({"rows": out, "settled": vals}).encode(), 9)).decode()
+    for i in range(0, len(b), 4000):
+        print("BLOB", b[i:i + 4000])
 
 
 if __name__ == "__main__":
