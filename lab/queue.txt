@@ -7,3 +7,5 @@ quakes
 ships
 screened
 polls
+neighbours
+habits

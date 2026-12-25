@@ -3,6 +3,7 @@
 One round a day. A round with no idea good enough to test is a fine round.
 
 ## 1. Look at what is known
+- `site/labs.json` on the `data` branch, part `bets`: the coach says which kinds of idea came closest and where to look next. Start with its first two kinds. Leave them only for clearly better evidence.
 - `site/questions.json` on the `data` branch: every idea tested, with results. Read it first and learn from it. Which kinds came close, which are crowded?
 - `lab/ideas.md`: ideas waiting, and ideas turned down with the reason. Never bring back a turned-down idea without new evidence.
 - An idea whose test broke (queued, but no result) is fixed first. Fix crashes only. The rules stay.
@@ -24,13 +25,13 @@ Look for boring numbers from official sources that are mostly decided before the
 - One file in `lab/`, rules in the docstring, in the shape of `lab/mortgages.py`: question, research with names and years, data, why it might work, why it might not, forecast, chances, bet, everything else.
 - Everything known only later must be impossible to use. Add a test to `tests/test_lab.py` that changes the future and checks that the past doesn't move.
 - Standard numbers unless there is a reason written down first: 8 cents too cheap after fees, limit leaving 5, one bet per question.
-- Run the tests. Then commit the file **and** its line in `lab/queue.txt` together. GitHub runs it. Rules never change after a result. A better version of a failed idea is a new idea with a new name, and says so.
+- Add the idea to its kind in `lab/families.json`. Run the tests. Then commit the file **and** its line in `lab/queue.txt` together. GitHub runs it. Rules never change after a result. A better version of a failed idea is a new idea with a new name, and says so.
 - At most two new ideas a day. Every idea tried raises the luck bar for all later ones (`bets.bar`), so spend them well.
 
 ## 5. Read the result like a sceptic
 - A pass needs all checks, then the hidden months. Never open the hidden months by hand, never print anything from them.
 - Close but too few bets: consider following it live, with exactly the tested rules.
-- Write what was learned in one line in `lab/ideas.md`.
+- Write what was learned in one dated line in `lab/ideas.md`, and update "Last round:" at its top.
 
 ## Never
 - Place a bet or an order, or write code that could. Paper only.

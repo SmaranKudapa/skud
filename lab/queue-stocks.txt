@@ -1,0 +1,5 @@
+# Stock experiments waiting to be tested. One name a line.
+lastmonth
+tugofwar
+crashday
+leaders

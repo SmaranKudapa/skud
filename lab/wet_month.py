@@ -7,7 +7,8 @@ Research            Half way through the month the answer is what has fallen plu
                     People stretch the recent weather into the future instead (Kahneman and Tversky, 1973: predictions are not pulled back enough towards the average).
 Why it might be missed   It takes two sources put together: this month's daily reports, and decades of old ones. Gas prices (pump.py) taught us that whatever stands on one page is already in the price.
 Why it might not    The five or six days after the decision can be forecast, and that is left out here. The crowd sees it.
-Data                The weather service's daily climate reports, archived by Iowa State University, since 2001. A trace counts as nothing.
+Data                The weather service's daily climate reports since 2001. A trace counts as nothing. (First meant to come from Iowa State's archive, one year at a time, which took over three hours
+                    and was stopped before any result. The same reports now come from the Regional Climate Centers in one piece. Nothing else changed.)
 Chances             On the 15th, with reports up to the 14th: this month's total so far plus what fell from the 15th to the end of the month in each earlier year since 2001, and in the same stretch
                     a week earlier and a week later. At least 45 such stretches. How many end above the line, with a little smoothing.
 Bet                 On the 15th at 17:00 UTC, one per city and month, 8 cents too cheap after fees, limit leaving 5, filled within a day.
@@ -17,6 +18,7 @@ Everything else     Fees and checks as in bets.py. Private as in later.py.
 """
 import json
 import re
+from urllib.parse import quote
 
 import numpy as np
 import pandas as pd
@@ -27,9 +29,10 @@ DAY = pd.Timedelta(days=1)
 
 
 def reports(station, first=2001, last=2026):
-    rows = [r for y in range(first, last + 1) for r in json.loads(heat.get(f"{heat.IEM}/json/cli.py?station={station}&year={y}"))["results"]]
-    d = pd.DataFrame(rows).drop_duplicates("valid", keep="last")
-    return pd.Series(pd.to_numeric(d.precip.replace("T", 0), errors="coerce").to_numpy(float), pd.to_datetime(d.valid)).sort_index()
+    """The same stations' daily rain from the Regional Climate Centers, all years in one go."""
+    q = json.dumps({"sid": station, "sdate": f"{first}-01-01", "edate": f"{last}-12-31", "elems": [{"name": "pcpn"}]})
+    d = pd.DataFrame(json.loads(heat.get("https://data.rcc-acis.org/StnData?params=" + quote(q))).get("data", []), columns=["day", "rain"])
+    return pd.Series(pd.to_numeric(d.rain.replace("T", 0), errors="coerce").to_numpy(float), pd.to_datetime(d.day)).sort_index()
 
 
 def totals(r, month):

@@ -1,12 +1,13 @@
 name: lab
 on:
   workflow_dispatch:
-    inputs: {what: {default: insiders, type: choice, options: [insiders, attention, gas, crops, surprise, bettors, wording, december, dropped, spinoffs, auctions, monthend, storms, moon, fear, congress, breakout, opening, double, curve, expiry, dips, buybacks, dividends, teams, worldquant, themes, bets, sure, house, jumps, heat, rain, airports, inflation, charts, mortgages, words, rain_again, airports_again, mortgages_again, pump, quakes, ships, screened, polls, rain_more, wet_month, doors]}}
+    inputs: {what: {default: insiders, type: choice, options: [insiders, attention, gas, crops, surprise, bettors, wording, december, dropped, spinoffs, auctions, monthend, storms, moon, fear, congress, breakout, opening, double, curve, expiry, dips, buybacks, dividends, teams, worldquant, themes, bets, sure, house, jumps, heat, rain, airports, inflation, charts, mortgages, words, rain_again, airports_again, mortgages_again, pump, quakes, ships, screened, polls, rain_more, wet_month, patient, peak, doors]}}
 permissions: {contents: write}
 concurrency: {group: 'lab-${{ inputs.what }}'}
 jobs:
   lab:
     runs-on: ubuntu-latest
+    continue-on-error: true      # a broken experiment is news for whoever wrote it, not a fault in Skud
     timeout-minutes: 180
     env:
       ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
@@ -31,9 +32,12 @@ jobs:
         if: contains('worldquant themes', inputs.what)
         with: {path: cache-big, key: "list-${{ github.run_id }}", restore-keys: list-}
       - uses: actions/cache/restore@v4
-        if: contains('doors bets sure house jumps heat rain airports inflation charts mortgages words rain_again airports_again mortgages_again pump polls rain_more wet_month', inputs.what)
+        if: contains('doors bets sure house jumps heat rain airports inflation charts mortgages words rain_again airports_again mortgages_again pump polls rain_more wet_month patient', inputs.what)
         with: {path: cache-lab, key: "lab-bets-any", restore-keys: lab-bets-}
       - {name: Experiment, run: 'python -m lab.${{ inputs.what }} && (test ${{ inputs.what }} = doors || test ${{ inputs.what }} = bets || lab/save.sh ${{ inputs.what }})'}
+      # GitHub keeps 10 GB and throws out the oldest. The shared archive is big and has its own copy, so it is not saved again with every experiment.
+      - if: always() && inputs.what != 'bets'
+        run: rm -f cache-lab/bets-*.parquet
       - uses: actions/cache/save@v4
         if: always()
         with: {path: cache-lab, key: "lab-${{ inputs.what }}-${{ github.run_id }}"}

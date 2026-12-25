@@ -1,6 +1,6 @@
 name: run
 on:
-  push: {branches: [main], paths-ignore: ["data/**", "site/**", "lab/**", "tests/test_lab.py", ".github/workflows/*.yml", "README.md"]}
+  push: {branches: [main], paths-ignore: ["data/**", "pc/**", "tests/test_pc.py", "site/**", "lab/**", "tests/test_lab.py", ".github/workflows/*.yml", "README.md"]}
   schedule: [{cron: "17 * * * *"}, {cron: "41 * * * *"}]     # GitHub skips and delays these, so it is asked often and skud/due.py decides
   workflow_dispatch:
 permissions: {contents: write, actions: read}
@@ -44,13 +44,13 @@ jobs:
         with: {path: cache, key: "history-${{ github.run_id }}"}
       - uses: actions/cache/restore@v4
         with: {path: cache-big, key: "list-${{ github.run_id }}", restore-keys: list-}
-      - {name: Scout, run: python -m skud.run scout && ./save.sh Scout}
+      - {name: Scout, if: steps.older.outputs.ready == 'yes', run: python -m skud.run scout && ./save.sh Scout}
       - uses: actions/cache/save@v4
         with: {path: cache-big, key: "list-${{ hashFiles('cache-big/*.npz') }}"}      # finished years never change, so this only saves when one is added
-      - {name: Tester, run: python -m skud.run tester && ./save.sh Tester}
-      - {name: Judge, run: python -m skud.run judge && ./save.sh Judge}
-      - {name: Trader, run: python -m skud.run trader && ./save.sh Trader}
-      - {name: Coach, run: python -m skud.health || true; python -m skud.run coach && ./save.sh Coach}
+      - {name: Tester, if: steps.older.outputs.ready == 'yes', run: python -m skud.run tester && ./save.sh Tester}
+      - {name: Judge, if: steps.older.outputs.ready == 'yes', run: python -m skud.run judge && ./save.sh Judge}
+      - {name: Trader, if: steps.older.outputs.ready == 'yes', run: python -m skud.run trader && ./save.sh Trader}
+      - {name: Coach, if: steps.older.outputs.ready == 'yes', run: python -m skud.health || true; python -m skud.run coach && ./save.sh Coach}
       - name: Mark as stopped
         if: failure()
         run: python -m skud.run stopped && ./save.sh Stopped

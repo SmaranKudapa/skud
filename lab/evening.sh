@@ -1,0 +1,10 @@
+#!/bin/sh
+# One round of paper bets. Started in the afternoon, it also stays up for the evening rounds, because GitHub's timer often doesn't fire. Running a round twice changes nothing.
+round() { python -m lab.live && lab/save_bets.sh; python -m lab.club && lab/save_bets.sh; }
+START=$(date -u +%s); SECONDS_LEFT=19000; bad=0
+round || bad=1
+for t in 20:36 22:06 23:06; do
+  h=$(date -u +%H); wait=$(( $(date -u -d "$t" +%s) - $(date -u +%s) ))
+  if [ "$h" -ge 17 ] && [ $wait -gt 0 ] && [ $SECONDS_LEFT -gt $(( $(date -u +%s) - START + wait )) ]; then sleep $wait; bad=0; round || bad=1; fi
+done
+exit ${bad:-0}

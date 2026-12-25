@@ -711,3 +711,11 @@ def test_every_island_gets_a_few_paper_slots(tmp_path, monkeypatch):
     rows += more
     A.trader(st, m)
     assert count("companies") == 3 and sum(map(count, A.ISLANDS)) == A.LIVE and min(map(count, ("trend", "steady", "wild", "rebound", "funds"))) >= 3
+
+
+def test_a_broken_run_is_tried_again_without_waiting_for_the_next_planned_one():
+    from datetime import datetime, timedelta, timezone
+    from skud import due
+    t = datetime(2026, 12, 24, 13, 56, tzinfo=timezone.utc)
+    later = lambda h: t + timedelta(hours=h)
+    assert not due.owed(t, later(3)) and due.owed(t, later(3), broke=True) and not due.owed(t, later(1), broke=True) and due.owed(t, later(8.5))

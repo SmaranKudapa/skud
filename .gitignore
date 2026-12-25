@@ -14,4 +14,7 @@ site/live.json
 cache/
 cache-lab/
 site/lab.json
+site/labs.json
 cache-big/
+site/pc.json
+site/questions.json

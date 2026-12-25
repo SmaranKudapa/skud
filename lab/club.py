@@ -29,6 +29,7 @@ from cryptography.fernet import Fernet
 
 from skud.store import ROOT, now
 
+from .proof import proof
 from . import airports, bets as B, heat, live, mortgages, rain
 from .insiders import CACHE
 
@@ -56,6 +57,12 @@ def save(file, book):
     file.write_bytes(box().encrypt(json.dumps(book).encode()))
 
 
+def when(b):
+    """The day a bet belongs to."""
+    m = re.search(r"\d{4}-\d\d-\d\d", f"{b['key']}")
+    return m[0] if m else str(b["key"])
+
+
 def totals(book):
     out = []
     for id, name in IDEAS.items():
@@ -64,7 +71,8 @@ def totals(book):
         lost = base["gain"] is None and base["done"] > 0                                   # those gains were never shown, so they can't be counted
         n, won = len(done) + base["done"] * (not lost), sum(b["won"] for b in done) + (base["won"] or 0) * (not lost)
         gain = (sum(b["gain"] for b in done) + (base["gain"] or 0) * base["done"]) / n if n else 0
-        out.append({"id": id, "name": name, "bets": len(mine) + base["bets"], "done": n, "won": won if n >= FEW else None, "gain": round(gain, 4) if n >= FEW else None})
+        out.append({"id": id, "name": name, "bets": len(mine) + base["bets"], "done": n, "won": won if n >= FEW else None, "gain": round(gain, 4) if n >= FEW else None,
+                    "proof": proof((when(b), b["paid"] + B.fee(b["paid"]), b["won"]) for b in done) if len(done) >= FEW else None})
     return {"at": now(), "since": "2026-12-24", "ideas": out}
 
 

@@ -30,7 +30,7 @@ They run four times a day. An hourly check during market hours updates today's g
 ## Prediction markets
 `lab/bets.py` and the experiments that use it test yes-or-no questions the same way: rules first, real prices somebody paid, fees, luck, and months kept hidden. Past prices are [a published record of every Kalshi trade](https://huggingface.co/datasets/TrevorJS/kalshi-trades) (CC-BY 4.0). `lab/live.py` makes paper bets on tomorrow's highs from offers on Polymarket, and `lab/club.py` on rain, airport passengers and mortgage rates from offers on Kalshi, of which only totals are shown. No code here can place a bet.
 
-New ideas are looked for every day by the method in `lab/SCOUT.md`: evidence that the answer is predictable, and a reason the crowd may miss it, before anything is tested. Ideas and what was learned are in `lab/ideas.md`. Adding a name to `lab/queue.txt` gets it tested. The luck bar rises with every idea.
+New ideas are looked for every day by the method in `lab/SCOUT.md` (and `lab/SCOUT-stocks.md` for stock experiments). A coach (`lab/coach.py`) works out after every test which kinds of idea come closest and where to look next. The method: evidence that the answer is predictable, and a reason the crowd may miss it, before anything is tested. Ideas and what was learned are in `lab/ideas.md`. Adding a name to `lab/queue.txt` gets it tested. The luck bar rises with every idea.
 
 ## The checks
 Fixed in `skud/checks.py` before anything was scored: costs (double trading costs, and penny fees on a $300 account), luck, SPY (better than just holding it, or steadier when mixed with it), eras, exit (selling early must beat not doing so), nudge, sealed years. The luck bar rises with every idea tried, and the sealed bar with every family that sits it.
@@ -43,6 +43,8 @@ python -m skud.run all --practice    # bundled prices, no keys
 python -m skud.run prove             # made-up markets: does it tell real from fake, and does learning help?
 ```
 Real runs need `ALPACA_KEY_ID` and `ALPACA_SECRET_KEY` as Actions secrets. A Trading account's paper keys work, and so do a Broker sandbox's client ID and secret.
+
+It can also run in the background on a Windows computer, with GitHub as the backup: see [`pc/`](pc).
 
 ## Built on
 - Fixing the part that failed, rather than starting over: QuantaAlpha (2026).

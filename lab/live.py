@@ -23,6 +23,7 @@ import pandas as pd
 
 from skud.store import ROOT, now
 
+from .proof import proof
 from . import bets as B, heat
 from .insiders import CACHE
 
@@ -142,6 +143,7 @@ def summary(book, at=None):
     done = [b for b in bets if b.get("won") is not None]
     ahead = [b for b in bets if b.get("won") is None]
     return {"at": now(), "since": "2026-12-24", "looked": len(book), "bets": len(bets), "done": len(done), "won": sum(b["won"] for b in done), "gain": round(float(np.mean([b["gain"] for b in done])), 4) if done else None,
+            "proof": proof((b["day"], b["paid"] + B.fee(b["paid"]), b["won"]) for b in done),
             "open": [{"city": CITY[b["city"]], "day": b["day"], "answer": b["answer"], "side": b["side"], "paid": b["paid"], "chance": b["chance"]} for b in ahead],
             "last": [{"city": CITY[b["city"]], "day": b["day"], "answer": b["answer"], "side": b["side"], "paid": b["paid"], "won": b["won"], "gain": b["gain"]} for b in done[-12:]][::-1]}
 
