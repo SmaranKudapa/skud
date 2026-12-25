@@ -1,0 +1,61 @@
+{
+ "id": "clouds",
+ "name": "Clouds over the oil tanks",
+ "labels": [
+  "After a clear week",
+  "After a cloudy week"
+ ],
+ "note": "What oil did, compared with usual",
+ "at": "2026-12-25T01:10:35Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": false,
+   "got": -0.1094049000079178
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.5136341100644521,
+   "need": 0.003125
+  },
+  {
+   "check": "spy",
+   "ok": false,
+   "got": -0.09036854908688119,
+   "need": 0.10575678123321386,
+   "how": null,
+   "mix_drop": -0.33263797624546176,
+   "spy_drop": -0.3369994047055104
+  },
+  {
+   "check": "eras",
+   "ok": false,
+   "got": 2
+  }
+ ],
+ "stats": {
+  "yearly": -0.09036854908688119,
+  "sharpe": -0.20520521302202951,
+  "worst_drop": -0.7241858273705087
+ },
+ "spy": {
+  "yearly": 0.10575678123321386,
+  "sharpe": 0.6505000592676589,
+  "worst_drop": -0.3369994047055104
+ },
+ "held": 0.5097087378640777,
+ "sealed": null,
+ "from": "2014-01-02",
+ "unit": "spells",
+ "levels": {
+  "clear": {
+   "n": 95,
+   "ahead": -0.0003387205287523229
+  },
+  "cloudy": {
+   "n": 96,
+   "ahead": 0.00033519218991114735
+  }
+ }
+}
