@@ -21,12 +21,13 @@ def summarise(runs, step_of):
     t = lambda s: datetime.fromisoformat(s.replace("Z", "+00:00"))
     out, minutes, month = [], 0, datetime.now(timezone.utc).strftime("%Y-%m")
     for r in runs:
-        if r["status"] != "completed" or r["conclusion"] in ("cancelled", "skipped") or r.get("head_branch", "main") != "main":      # replaced by a newer one, or a tryout
+        if r["status"] != "completed":
             continue
         took = max(1, (t(r["updated_at"]) - t(r["run_started_at"])).total_seconds())
         if r["run_started_at"].startswith(month):
             minutes += math.ceil(took / 60)                   # GitHub rounds every job up to a minute
-        if len(out) < 30:
+        # Left out of the list: runs replaced by a newer one, and tryouts on other branches. Their minutes count all the same.
+        if len(out) < 30 and r["conclusion"] not in ("cancelled", "skipped") and r.get("head_branch", "main") == "main":
             ok = r["conclusion"] == "success"
             out.append({"what": r["name"], "at": r["run_started_at"], "ok": ok, "secs": round(took), "step": None if ok else step_of(r["id"]), "url": r["html_url"]})
     return {"runs": out, "minutes": minutes, "free": FREE_MINUTES}

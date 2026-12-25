@@ -719,3 +719,12 @@ def test_a_broken_run_is_tried_again_without_waiting_for_the_next_planned_one():
     t = datetime(2026, 12, 24, 13, 56, tzinfo=timezone.utc)
     later = lambda h: t + timedelta(hours=h)
     assert not due.owed(t, later(3)) and due.owed(t, later(3), broke=True) and not due.owed(t, later(1), broke=True) and due.owed(t, later(8.5))
+
+
+def test_replaced_runs_and_tryouts_are_not_failures_but_cost_minutes():
+    from datetime import datetime, timezone
+    from skud import health
+    t = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    run = lambda **k: {"status": "completed", "conclusion": "success", "head_branch": "main", "run_started_at": t, "updated_at": t, "name": "run", "id": 1, "html_url": ""} | k
+    h = health.summarise([run(), run(conclusion="cancelled"), run(conclusion="failure", head_branch="try"), run(conclusion="failure")], lambda i: "Judge")
+    assert [r["ok"] for r in h["runs"]] == [True, False] and h["minutes"] == 4
