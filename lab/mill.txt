@@ -101,3 +101,19 @@ Opens low after a good month | day and night | 5 | total(r, 20) - 5 * total(o / 
 Calm nights | day and night | 20 | -spread(o / lag(c, 1) - 1, 60) / spread(c / o - 1, 60) | Danger while the market is shut can't be sold, and gamblers like it
 Same weeks a year ago against the market | calendar | 10 | total(lag(r - m, 230), 20) | Seasons repeat, and few people plan for them (Heston and Sadka, 2008)
 Less trading than a year ago | volume | 20 | -mean(v, 60) / mean(lag(v, 180), 60) | Little growth in trading was the steadiest published idea in fame.py: nobody is crowding in
+
+# 26 December 2026, from competitions (lab/competitions.md). A new direction: big days
+Most of a year, big days only | big days | 20 | total(r * less(2 * spread(r, 60), abs(r)), 180) | Big days carry the news, and it is taken in slowly (Beckmeyer and Wiedemann, 2025, first place in the Quantpedia Awards 2026)
+Own big days only | big days | 20 | total((r - m) * less(2 * spread(r - m, 60), abs(r - m)), 120) | A big move that isn't the market's is news about the company
+What it did when the market jumped | big days | 20 | total((r - m) * less(2 * spread(m, 60), abs(m)), 180) | On wild days people show what they really want to keep
+Days everybody traded | big days | 20 | total(r * less(2 * adv(60), v), 180) | Heavy days are mostly results days, and prices drift on after results
+Small days don't count | big days | 20 | -total(r * less(abs(r), 0.5 * spread(r, 60)), 120) | A rise made of noise has no reason to go on
+Year, weighed by trading | big days | 20 | total(r * v, 250) / total(v, 250) | The same idea without a border between big and small
+Fell yesterday for no market reason | bounce | 2 | -(r - m) / spread(r - m, 60) | Whoever must sell today pays for it. Fourth place of 3,677 for the S&P 500 in Hull Tactical's contest was a rule of this kind
+Fell this week without a crowd | bounce | 5 | -total(r - m, 5) * less(v, 2 * adv(60)) | Without heavy trading there was no news, only somebody leaving
+Stretched against ten days | bounce | 5 | (mean(c, 10) / c - 1) / spread(r, 20) | The standard rule in IMC Prosperity: estimate a fair price, trade against what strays from it
+Late push fades | day and night | 2 | (w - c) / w | Orders that must be done at the close push it away from the day's average price (the subject of Optiver's contest)
+Pushed at every close | day and night | 10 | mean((w - c) / w, 20) | Funds that buy at the close pay up day after day, and stop one day
+Three trends in one | trend | 20 | rank(c / lag(c, 60)) + rank(c / lag(c, 120)) + rank(c / high(c, 250)) | Winners of forecasting contests average several plain guesses instead of picking one
+Trend, bought on a dip | trend | 10 | rank(lag(c, 21) / lag(c, 250)) - rank(total(r - m, 5)) | Two weak reasons that seldom fail together
+Calm, bought on a dip | calm | 10 | rank(-spread(r, 60)) - rank(total(r - m, 5)) | The same with calm stocks
