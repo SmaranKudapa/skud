@@ -18,7 +18,8 @@ Kalshi    three months each, started every third day, with the very code that be
 Corrected the same day after the first run: at first a side could only be bought if somebody else bought that very side soon after. Those who did often knew something, so even the monkey came out even, although it must lose about what
           the fees cost. Now it only takes a trade on either side. The monkey is the check: it should lose, about as much as it pays in fees.
 
-Shown     the average, the middle one, what one in ten falls short of or beats, how many end early (30% lost, or below $1), and how far off the average may be: twice its error, counting only time that doesn't overlap.
+Shown     the average, the middle one, what one in ten falls short of or beats, how many end early (30% lost, or below $1), and how far off the average may be: twice its error, counting only time that doesn't overlap. For Kalshi also the average of the newest
+          year of starts, because the crowd learns: what paid in 2022 needn't pay now.
 
 python -m lab.replay stocks|news|kalshi
 """
@@ -31,7 +32,7 @@ import pandas as pd
 
 from skud.store import ROOT, now
 
-YEAR, MONTHS3, COST, LOST = 252, 90, .001, .70
+YEAR, MONTHS3, COST, LOST, NEW = 252, 90, .001, .70, "2024-04-01"
 
 
 def say(ends, whole, start, over=None):
@@ -329,15 +330,16 @@ def kalshi():
     with mp.get_context("fork").Pool(4) as p:
         got = p.map(_one, starts, 4)
     whole, lives, five = len(days) / MONTHS3, {}, {}
+    new = [k for k, a in enumerate(starts) if a >= NEW]
     for k in S.NAMES:
         if k != "forecaster":
             x = [g[0][k] for g in got]
-            lives[k] = {**say([v[0] for v in x], whole, S.START, [v[1] for v in x]), "bets": round(float(np.mean([v[2] for v in x])))}
+            lives[k] = {**say([v[0] for v in x], whole, S.START, [v[1] for v in x]), "bets": round(float(np.mean([v[2] for v in x]))), "new": round(float(np.mean([x[i][0] for i in new])), 2)}
     for k in C.WAYS:
         x = [g[1][k] for g in got]
         peak = np.array([v[2] for v in x])
         five[k] = {**say([v[0] for v in x], whole, C.START, [v[1] for v in x]), "name": C.NAMES[k], "peak": round(float(np.median(peak)), 2), "best": round(float(peak.max()), 2), **{f"to{h}": round(float((peak >= h).mean()), 3) for h in (10, 25, 50, 100)}}
-    save("kalshi", {"from": days[0], "to": days[-1], "a_day": round(float(n[n.index >= days[0]].mean()), 1), "ways": lives, "five": five})
+    save("kalshi", {"from": days[0], "to": days[-1], "new": NEW, "a_day": round(float(n[n.index >= days[0]].mean()), 1), "ways": lives, "five": five})
 
 
 if __name__ == "__main__":
