@@ -30,6 +30,13 @@ def numbers():
             print("LOOK FRED", n, repr(e)[:200], flush=True)
 
 
+def date(t):
+    try:
+        return heat.when(t)
+    except ValueError:                                                                          # a district such as 25EFD45, not a date
+        return pd.NaT
+
+
 def favourites():
     kinds = {}
     for x in club.ask("series")["series"]:
@@ -45,7 +52,7 @@ def favourites():
     d = d[(d["at"] < B.SPLIT) & (d["at"] >= d.open_time + pd.Timedelta(days=1))]
     fair = 1 / (1 + ((1 - d.seen) / d.seen) ** 1.45)
     d["chance"] = fair
-    d["ends"] = d.ticker.map({t: heat.when(t) for t in d.ticker.unique()}).dt.tz_localize("UTC")
+    d["ends"] = d.ticker.map({t: date(t) for t in d.ticker.unique()}).astype("datetime64[ns]").dt.tz_localize("UTC")
     d["left"] = (d.ends - d["at"]).dt.total_seconds() / 86400
     yes, no = d.chance - d.seen - B.fee(d.seen), d.seen - d.chance - B.fee(d.seen)
     d["side"], d["edge"] = np.where(yes >= no, "yes", "no"), np.maximum(yes, no)
@@ -62,7 +69,6 @@ def favourites():
 
 
 def main():
-    numbers()
     favourites()
 
 
