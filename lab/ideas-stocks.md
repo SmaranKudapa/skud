@@ -1,6 +1,6 @@
 # Ideas for stock experiments
 
-Last round: 2026-12-25, second round. One test: long government bonds in the last three days of a month, when index funds must buy them. Two day trading ideas turned down: they earn less than they cost
+Last round: 2026-12-26. One test: SPY into the Fed's planned announcements. 24 new formulas for the mill, with a new direction (slow to follow). Turned down: bonds around Fed meetings, the even weeks after them, and day trades that follow the morning
 
 ## Waiting, best first
 - **Stocks at the turn of the month.** Etula and others, "Dash for Cash" (2020): funds sell shares before month-end to have cash for pensions and payouts, and prices come back from three days before to three days after. A repeat with SPY since it began (Quantseeker) still finds 0.05 to 0.12% a day more than on other days, fading over the last ten years; the older four-day version is gone. At 5% a year it would pass our luck check 42 times in 100, at 4.2% 27 times, and the hidden years hold only 47 months. Look again after `longer.py`, or with evidence from after the US moved to one-day settlement in May 2024.
@@ -23,6 +23,9 @@ Last round: 2026-12-25, second round. One test: long government bonds in the las
 - **Gone:** 12-month momentum (5.3% a year in its study, nothing since 2010), good results (4.0%, then 1.0%), the gap in option prices (8.2%, then 2.4%).
 
 ## Turned down
+- **Long bonds in the three days around a Fed meeting.** Hillenbrand (Review of Financial Studies, 2025) and a BIS study (paper 1252, 1990s to 2023) find that nearly the whole fall in long interest rates happened in those days. That is a fact about years when rates fell. Nobody is forced to sell then, and nothing says rates keep falling, so there is no reason to only buy.
+- **Stocks in the even weeks after a Fed meeting.** Cieslak, Morse and Vissing-Jorgensen (Journal of Finance, 2019): since 1994 stocks earned their lead over bills in weeks 0, 2, 4 and 6. We found no repeat on years after the study. If it is worth 2.5% a year over holding always, it would pass 6 times in 100.
+- **Following the morning in the last half hour, and other day trades by the clock.** A test of 16 such effects from 2020 to 2026 (MQL5 blog 785045: DAX, oil, Nikkei, currencies) found none that held up after costs, and 11 lost money. A repeat of the first-minutes breakout on five indexes (blog 776235) got the paper's result before costs and nothing after. Blogs, not studies, but they agree with our own tests.
 - **Buying the day's losers for the last half hour.** Baltussen, Da and Soebhag, "End-of-Day Reversal" (September 2026), 1993 to 2024: real and steady, but the biggest losers gain about 0.05% in that half hour and a round trip costs us 0.10%. The authors say themselves that most people couldn't earn it.
 - **Buying what fell overnight at the open, selling at the close.** The strongest day trading pattern on paper (Della Corte and Kosowski; a University of Turku thesis repeats it for 2011 to 2024). With big companies weighing more it is 0.12% a day before costs, for a bet on one group AND against another, so about half of that when only buying. After spreads the thesis finds it clearly negative.
 - **Drug trials that are delayed, drug shortages and recalls.** "Quiet Signals" (github.com/yangyiz2026/quiet-signals, 2026) tested 1,639 delays and 2,409 recalls with rules fixed beforehand. What looked real vanished when each was compared with the same companies on other days.
@@ -34,6 +37,7 @@ Last round: 2026-12-25, second round. One test: long government bonds in the las
 - **Being faster.** Much of what the big trading firms do is being first by thousandths of a second. Not possible here.
 
 ## Learned
+- 2026-12-26: The first 57 formulas of the mill: 22 were ahead after costs from 2017 to 2020, none by enough to go on. Bounces did best and still weren't clear of luck.
 - 2026-12-25: Buying a stock the minute strongly good news lands doesn't pay. On 5,323 trades from May to October 2026 it was 0.14% behind SPY a trade by the next close, before costs, even after half an hour, and bad news was 0.07% behind. Prices have taken the news in by the time a free feed shows it, and a little of it is given back.
 - 2026-12-25: Studies of machines that look for trading formulas agree: hand out directions, split the years, and expect the best ones to fall back. One tried 652 signals on big US companies from 2010 to 2025 and none reliably paid after costs.
 - 2026-12-25: Selling a put on the S&P 500 every month, by Cboe's own index, made 4.4% a year from 2007 to 2022 after 0.1% a month in costs, SPY 8.2%. About 63% of it is just SPY, and what is left over is nothing (+0.1% a year before costs). Selling calls and selling both sides with a net left over even less (-1.5% a year). So plain option selling on the index isn't worth finding prices for. Buying options is the other side of the same bet, plus costs.
