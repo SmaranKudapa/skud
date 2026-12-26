@@ -161,8 +161,9 @@ def load(box):
             return json.loads(box.decrypt(BOOK.read_bytes()))
         except InvalidToken:                                                   # the key was changed. What was shown is kept, and new lives start
             print("The book can't be opened any more. New lives start", flush=True)
+            from .climb import told
             old = json.loads(SHOWN.read_text())["lives"] if SHOWN.exists() else []
-            return {"lives": [{**{k: x[k] for k in ("id", "how", "n", "start")}, "ended": x["ended"] or x["start"], "why": x["why"] or "The key was changed", "cash": x["value"] or START, "bets": [], "curve": x["curve"], "shown": x["value"] is not None} for x in old]}
+            return {"lives": [{**{k: x[k] for k in ("id", "how", "n", "start")}, "ended": x["ended"] or x["start"], "why": x["why"] or "The key was changed", "cash": x["value"] or START, "bets": [], "curve": x["curve"], "shown": x["value"] is not None} for x in old], "tries": told()}
     return {"lives": []}
 
 

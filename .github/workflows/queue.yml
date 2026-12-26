@@ -39,7 +39,7 @@ jobs:
       - run: ./load.sh
       - uses: actions/setup-python@v6
         with: {python-version: "3.13", cache: pip}
-      - run: pip install -q -r requirements.txt pyarrow duckdb cryptography && python -m pytest -q tests/test_lab.py tests/test_stakes.py
+      - run: pip install -q -r requirements.txt pyarrow duckdb cryptography && python -m pytest -q tests/test_lab.py tests/test_stakes.py tests/test_climb.py
       - uses: actions/cache/restore@v4
         if: matrix.idea.lab == 'bets'
         with: {path: cache-lab, key: "lab-bets-${{ github.run_id }}", restore-keys: lab-bets-}

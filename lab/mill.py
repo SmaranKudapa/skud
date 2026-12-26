@@ -20,6 +20,7 @@ import ast
 import json
 import os
 import sys
+import warnings
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -100,7 +101,8 @@ YEARS = {}
 def work(job):
     f, first, last = job
     try:
-        with np.errstate(all="ignore"):
+        with np.errstate(all="ignore"), warnings.catch_warnings():
+            warnings.simplefilter("ignore")
             return daily(f, YEARS, first, last)
     except Exception as e:
         return repr(e)[:200]
@@ -147,7 +149,7 @@ def summary(kept):
     sorted_ = [k for k in ran if k.get("exam")]
     return {"at": max((k["at"] for k in kept), default=None), "tried": len(ran), "broke": sum("broke" in k for k in kept), "ahead": sum(k["first"]["ahead"] > 0 for k in ran), "sorted": len(sorted_), "twins": sum("twin" in k for k in ran), "passed": sum(k["exam"]["ok"] for k in sorted_),
             "hidden": sum(bool((k.get("hidden") or {}).get("ok")) for k in ran), "before": round(float(np.mean([k["first"]["ahead"] for k in sorted_])), 4) if sorted_ else None, "after": round(float(np.mean([k["exam"]["ahead"] for k in sorted_])), 4) if sorted_ else None,
-            "ways": sorted([[w, len(v), sum(bool(k.get("exam")) for k in v), round(float(np.mean([k["first"]["z"] for k in v])), 2)] for w, v in ways.items()], key=lambda x: -x[3]), "best": [show(k) for k in sorted(sorted_, key=lambda k: -k["exam"]["z"])[:8]]}
+            "ways": sorted([[w, len(v), sum(bool(k.get("exam")) for k in v), round(float(np.mean([k["first"]["z"] for k in v])), 2)] for w, v in ways.items()], key=lambda x: -x[3]), "best": [show(k) for k in (sorted(sorted_, key=lambda k: -k["exam"]["z"]) or sorted(ran, key=lambda k: -k["first"]["z"])[:5])[:8]]}
 
 
 def main():

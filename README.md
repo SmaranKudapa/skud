@@ -39,6 +39,9 @@ An account that has lost 30% is sold, stays on the record, and starts over. Fees
 ## Six lives on Kalshi's questions
 `lab/stakes.py` bets pretend money at the prices and amounts really on offer, $10,000 a life: **Weather**, **Forecaster** (a dozen questions a day, answered without seeing a price), **Careful**, **Full send**, **Favourites** and **Monkey**. Nothing is ever sent to Kalshi. Its book is kept encrypted, because Kalshi's data may not be passed on, and only totals are shown.
 
+### From $5
+`lab/climb.py` starts with $5 and tries to get as high as it can, five tries at a time, each betting in another way. Below $1 a try is over, stays on the record, and the next begins. It learns how far to trust Skud's opinion on each subject and at each kind of price, and which way climbs highest. The coach passes that on. In a fair game one try in ten reaches $50 by luck alone, so a high one proves little.
+
 ## The formula mill
 `lab/mill.py` tries short stock-picking formulas from `lab/mill.txt` by the dozen. Years 2017 to 2020 decide who may go on, 2021 and 2022 are the exam, and 2023 on is opened once for whoever passes it.
 
