@@ -37,6 +37,8 @@ Last round: 2026-12-26. One test: SPY into the Fed's planned announcements. 24 n
 - **Being faster.** Much of what the big trading firms do is being first by thousandths of a second. Not possible here.
 
 ## Learned
+- 2026-12-26: SPY did 0.28% better than usual on the day of 159 planned Fed announcements (2003 to 2022) and 0.28% worse the day after. All research checks passed. The hidden years from 2023 did not confirm it: 91% likely to be luck, behind the days around it. About 32 meetings are few, but nothing there points the right way.
+- 2026-12-26: Changing the mill's best formulas a little made them no clearer: 81 tried, 40 ahead after costs, none past step 1. "Follows a day late" was clearly behind (-8.8% a year). The other way round was not tried, and would be picked after seeing this.
 - 2026-12-26: The first 57 formulas of the mill: 22 were ahead after costs from 2017 to 2020, none by enough to go on. Bounces did best and still weren't clear of luck.
 - 2026-12-25: Buying a stock the minute strongly good news lands doesn't pay. On 5,323 trades from May to October 2026 it was 0.14% behind SPY a trade by the next close, before costs, even after half an hour, and bad news was 0.07% behind. Prices have taken the news in by the time a free feed shows it, and a little of it is given back.
 - 2026-12-25: Studies of machines that look for trading formulas agree: hand out directions, split the years, and expect the best ones to fall back. One tried 652 signals on big US companies from 2010 to 2025 and none reliably paid after costs.
