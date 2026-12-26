@@ -42,6 +42,9 @@ An account that has lost 30% is sold, stays on the record, and starts over. Fees
 ### From $5
 `lab/climb.py` starts with $5 and tries to get as high as it can, five tries at a time, each betting in another way. Below $1 a try is over, stays on the record, and the next begins. It learns how far to trust Skud's opinion on each subject and at each kind of price, and which way climbs highest. The coach passes that on. In a fair game one try in ten reaches $50 by luck alone, so a high one proves little.
 
+### On average, not just this one life
+`lab/replay.py` starts every kind of life on hundreds of past days and follows it with the same rules: a year for stocks, three months for Kalshi's questions, never touching the hidden years. The dashboard shows the average, the range eight in ten fall into, and how far off the average may be. News can only be replayed for half a year, and the forecaster not at all.
+
 ## The formula mill
 `lab/mill.py` tries short stock-picking formulas from `lab/mill.txt` by the dozen. Years 2017 to 2020 decide who may go on, 2021 and 2022 are the exam, and 2023 on is opened once for whoever passes it.
 

@@ -8,7 +8,8 @@ Why it might not    It has been public since 2011. Kurov, Wolfe and Gilbert, "Th
                     from April 2011 to 2023, too little to be sure of, and say that 2008 and 2009 made much of the average. Quantseeker (February 2025) finds it flat from 2016 to 2019 and back since. The first study overlaps with our years up to 2011.
 Not the same as     auctions.py, longer.py and monthend.py, which follow forced trading in bonds. Nobody is forced here: it is pay for a risk.
 Trade               Buy SPY at the last close before the day of the announcement, sell at the close of that day: one day, eight times a year. The study stops at 2 pm, before the news. We only use closing prices, so the two hours after the news are in it.
-Which meetings      Only the planned ones, by the Fed's own calendar: called "Meeting", and not marked unscheduled, cancelled, a conference call or a vote in writing. The announcement is on the last day of a meeting.
+Which meetings      Only the planned ones, by the Fed's own calendar: called "Meeting", and not marked unscheduled, cancelled, a conference call or a vote in writing. The announcement is on the last day of a meeting,
+                    and two meetings on neighbouring days are one.
                     Every year must have eight, and 2020 seven, or the test refuses to run. Idle money earns what short government bills pay.
 Costs               0.05% each way.
 Checks              costs (double), luck (each day moved by up to 10 days at random, with the bar in ranked.py), SPY, eras. 2003 to 2022.
@@ -33,7 +34,7 @@ from .hub import WHO
 from .insiders import publish
 
 START, REACH, COST, LATE, FIRST = "2003-01-02", 10, .0005, .01, 2003
-PAST = "https://www.federalreserve.gov/monetarypolicy/fomc_historical.htm"
+PAST = "https://www.federalreserve.gov/monetarypolicy/fomc_historical_year.htm"
 NOW = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
 MONTHS = {m: k + 1 for k, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split())}
 
@@ -52,10 +53,10 @@ def last_day(year, month, days):
 
 
 def old(page):
-    """Planned meetings on a page of one finished year: "April 30-May 1 Meeting - 2013"."""
+    """Planned meetings on a page of one finished year: "April 30-May 1 Meeting - 2013", or "April/May 30-1 Meeting - 2013"."""
     out = []
-    for months, year in re.findall(r"<h\d[^>]*>\s*([^<]*?)\s+Meeting\s*-\s*(\d{4})\s*</h\d>", html.unescape(page)):
-        m = re.fullmatch(r"([A-Z][a-z]+) (\d+)(?:\s*-\s*(?:([A-Z][a-z]+) )?(\d+))?", months)
+    for text, year in re.findall(r"<h\d[^>]*>\s*([^<]*?)\s+Meeting\s*-\s*(\d{4})\s*</h\d>", html.unescape(page)):
+        m = re.fullmatch(r"([A-Za-z/]+)\s+(\d+)(?:\s*-\s*(?:([A-Z][a-z]+)\s+)?(\d+))?", text)
         if m:
             out.append(last_day(int(year), m[3] or m[1], m[4] or m[2]))
     return out
@@ -78,7 +79,8 @@ def meetings(get=read):
     for y in sorted(links):
         if y >= FIRST:
             at += old(get(links[y]))
-    return sorted(set(at))
+    at = sorted(set(at))
+    return [d for d, after in zip(at, at[1:] + [None]) if after is None or (after - d).days > 1]          # two days in a row are one meeting (September 2003)
 
 
 def sound(at, until):

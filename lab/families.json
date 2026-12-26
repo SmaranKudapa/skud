@@ -1,7 +1,7 @@
 {
  "stocks": {
   "People who may know more": ["insiders", "congress", "bettors", "buybacks", "revolving"],
-  "Forced to buy or sell": ["monthend", "auctions", "dropped", "december", "spinoffs", "dividends", "expiry", "longer"],
+  "Forced to buy or sell": ["monthend", "auctions", "dropped", "december", "spinoffs", "dividends", "expiry", "longer"], "Paid for a risk": ["fedday"],
   "Facts from outside the market": ["crops", "gas", "storms", "moon", "clouds"],
   "What people pay attention to": ["attention", "fear", "insurance"],
   "Company news": ["surprise", "wording", "instant"],

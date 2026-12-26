@@ -49,3 +49,8 @@ def test_bets_run_with_the_live_code_and_know_nothing_early():
     lives, five = R.three_months(days[0], days, asked, tables, {"T": ("yes", days[2])})
     assert lives["weather"][0] == pytest.approx(10000 + 10 - 4 - .17) and lives["forecaster"][0] == 10000 and lives["full"][2] == 1
     assert five["all-value"][0] == pytest.approx(5 + 10 - 4 - .17) and five["all-long"][0] == 5 and set(five) == set(C.WAYS) and set(lives) == set(S.NAMES)
+
+
+def test_a_side_nobody_bought_still_has_a_price():
+    d = R.both(pd.DataFrame({"yes": [.40, -1, .30], "no": [.64, .55, -1], "n": [5, 5, 5]}))
+    assert list(d.yes) == [.40, .49, .30] and list(d.no) == [.64, .55, .74]

@@ -1263,3 +1263,37 @@ def test_news_is_bought_after_it_came_in_and_never_twice():
     t = pd.Timestamp("2026-06-01 10:02", tz=I.NY)
     r = I.trades([("A", t, .95), ("A", t + pd.Timedelta(hours=1), .95), ("A", t + pd.Timedelta(days=1), .95), ("A", t + pd.Timedelta(days=2), .95), ("A", t, -.95)], minute, dates)
     assert list(r.day) == [dates[0], dates[2]] and r.next.iloc[0] == pytest.approx(.1) and r.same.iloc[0] == 0 and r.next_spy.iloc[0] == 0
+
+
+def test_the_feds_calendar_is_read_and_only_planned_meetings_count():
+    from lab import fedday as F
+    past = '<a href="/monetarypolicy/fomchistorical2002.htm">2002</a><a href="/monetarypolicy/fomchistorical2013.htm">2013</a>'
+    y13 = "".join(f'<h5 class="panel-heading">{x} - 2013</h5>' for x in ("January 29-30 Meeting", "April/May 30-1 Meeting", "July 31-August 1  Meeting", "December 9 Meeting", "December 10 Meeting", "March 2 (unscheduled) Meeting", "March 17-18 (cancelled) Meeting", "October 16 Conference Call", "August 27 (notation vote)", "September 18 Meeting"))
+    row = lambda m, d: f'<div class="fomc-meeting__month col"><strong>{m}</strong></div>\n<div class="fomc-meeting__date col">{d}</div>'
+    now = "<h4><a>2024 FOMC Meetings</a></h4>" + row("January", "30-31") + row("Apr/May", "30-1") + row("March", "19-20*") + row("August", "22 (notation vote)") + "<h4><a>2023 FOMC Meetings</a></h4>" + row("Jan/Feb", "31-1")
+    asked = []
+    def get(url):
+        asked.append(url)
+        return past if url == F.PAST else now if url == F.NOW else y13
+    assert [str(d.date()) for d in F.meetings(get)] == ["2013-01-30", "2013-05-01", "2013-08-01", "2013-09-18", "2013-12-10", "2023-02-01", "2024-01-31", "2024-03-20", "2024-05-01"]
+    assert "https://www.federalreserve.gov/monetarypolicy/fomchistorical2013.htm" in asked and not any("2002" in u for u in asked)
+    full = [pd.Timestamp(y, m, 5) for y in range(2003, 2026) for m in range(1, 9) if (y, m) != (2020, 1)]
+    assert F.sound(full, 2025) == full
+    with pytest.raises(SystemExit):
+        F.sound(full[1:], 2025)
+
+
+def test_the_fed_day_earns_one_day_and_the_hidden_years_do_not_leak():
+    from lab import fedday as F
+    days, g = pd.bdate_range("2003-01-01", "2025-12-31"), np.random.default_rng(8)
+    at = [d for _, m in pd.Series(days, days).groupby(days.to_period("M")) if m.index[0].month in (1, 3, 5, 6, 7, 9, 11, 12) for d in [m.index[12]]]
+    held = clock.window(days, [*at, pd.Timestamp("2026-01-28")], 0, 0, "spy")                          # a meeting still to come changes nothing
+    assert held["spy"].sum() == len(at) and held.loc[at, "spy"].all()
+    r, p = g.normal(3e-4, .011, len(days)), {}
+    for edge in (0, .006):
+        c = pd.DataFrame({"spy": 100 * np.cumprod(1 + r + edge * held["spy"].to_numpy())}, days)
+        test = lambda c: clock.judge(held, c, c["spy"], F.START, F.REACH, {}, cost=F.COST, need=.0026)["checks"][1]["got"]
+        p[edge] = test(c)
+        flip = c.copy(); flip.loc["2023-01-02":] *= g.uniform(.5, 2, (len(flip.loc["2023-01-02":]), 1))
+        assert test(flip) == p[edge]
+    assert p[.006] < .0026 < p[0]

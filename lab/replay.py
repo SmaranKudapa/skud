@@ -10,12 +10,16 @@ Stocks    a year each, started every fifth trading day, 2009 to 2022
 News      full, quick and bad with the rules of skud/lives.py, minute by minute, May to October 2026, which is all the news there is for free. 0.1% off for every order, as in instant.py. A year is put together from random weeks of it
   monkey  random stocks out of those that were in the news in these months, as many as full buys, close to close
   mix     half skud, half full, each drawn from its own time
-Kalshi    three months each, started every third day, with the very code that bets now (stakes.py, climb.py) on past rain in New York, highs in eight cities, airport passengers and mortgage rates. Paid is the first price somebody really paid
-          for that side after the moment of decision, and never for more contracts than changed hands in that hour. No bet if nobody traded.
+Kalshi    three months each, started every third day, with the very code that bets now (stakes.py, climb.py) on past rain in New York, highs in eight cities, airport passengers and mortgage rates. Paid is what a side cost
+          in the first hour after the decision in which anybody traded, and never for more contracts than changed hands in that hour. If only the other side was bought, the usual gap between the two is added. No bet if nobody traded.
           The forecaster can't be replayed: it would know how things turned out. There were fewer questions a day then than now
   From $5 all nine ways, without starting over. What it learns, it learns within its three months
 
-Shown     the average, the middle one, what one in ten falls short of or beats, how many end early (30% lost, or below $1), and how far off the average may be: twice its error, counting only time that doesn't overlap.
+Corrected the same day after the first run: at first a side could only be bought if somebody else bought that very side soon after. Those who did often knew something, so even the monkey came out even, although it must lose about what
+          the fees cost. Now it only takes a trade on either side. The monkey is the check: it should lose, about as much as it pays in fees.
+
+Shown     the average, the middle one, what one in ten falls short of or beats, how many end early (30% lost, or below $1), and how far off the average may be: twice its error, counting only time that doesn't overlap. For Kalshi also the average of the newest
+          year of starts, because the crowd learns: what paid in 2022 needn't pay now.
 
 python -m lab.replay stocks|news|kalshi
 """
@@ -28,7 +32,7 @@ import pandas as pd
 
 from skud.store import ROOT, now
 
-YEAR, MONTHS3, COST, LOST = 252, 90, .001, .70
+YEAR, MONTHS3, COST, LOST, NEW = 252, 90, .001, .70, "2024-04-01"
 
 
 def say(ends, whole, start, over=None):
@@ -248,11 +252,20 @@ def chances(module):
 
 
 def offers(c, wants):
-    """The first price somebody paid for each side after the decision, and how many contracts went that hour. wants: ticker, at, hours."""
+    """What both sides would have cost in the first hour after the decision in which anybody traded, and how many contracts went. A side nobody bought is taken to cost a usual gap more than the other side's price says. wants: ticker, at, hours."""
     from . import bets as B
     c.register("w", wants[["ticker", "at", "hours"]].drop_duplicates("ticker"))
-    return c.execute(f"""SELECT w.ticker, h.side, arg_min(CASE WHEN h.side = 'yes' THEN h.first ELSE 100 - h.first END, h.hour) / 100.0 AS price, arg_min(h.n, h.hour) AS n FROM w JOIN '{B.HOURS}' h
-                         ON h.ticker = w.ticker AND h.hour >= w."at" AND h.hour < w."at" + to_hours(w.hours::BIGINT) GROUP BY ALL""").df()
+    d = c.execute(f"""WITH x AS (SELECT w.ticker, h.hour, max(CASE WHEN h.side = 'yes' THEN h.first END) / 100.0 AS yes, max(CASE WHEN h.side = 'no' THEN 100 - h.first END) / 100.0 AS no, sum(h.n) AS n FROM w JOIN '{B.HOURS}' h
+                      ON h.ticker = w.ticker AND h.hour >= w."at" AND h.hour < w."at" + to_hours(w.hours::BIGINT) GROUP BY ALL)
+                      SELECT ticker, arg_min(coalesce(yes, -1), hour) AS yes, arg_min(coalesce(no, -1), hour) AS no, arg_min(n, hour) AS n FROM x GROUP BY ticker""").df()
+    return both(d)
+
+
+def both(d):
+    both_ = d[(d.yes >= 0) & (d.no >= 0)]
+    gap = max(.01, float((both_.yes + both_.no - 1).mean())) if len(both_) else .02
+    print("the two sides together cost a dollar and", round(gap, 4), "in", len(both_), "of", len(d), flush=True)
+    return d.assign(yes=np.where(d.yes >= 0, d.yes, (1 - d.no + gap).round(2)), no=np.where(d.no >= 0, d.no, (1 - d.yes + gap).round(2)))
 
 
 def three_months(first, days, asked, tables, ends):
@@ -300,8 +313,8 @@ def kalshi():
     d["closed"] = pd.to_datetime(d.ticker.map(done.closed), utc=True)
     d = d[(d.closed > d["at"]) & (d.closed < B.SPLIT)]
     tables = {}
-    for t, side, p, n in offers(c, d).itertuples(index=False):
-        tables.setdefault(t, {"yes": [], "no": []})[side].append((float(p), float(n)))
+    for t, yes, no, n in offers(c, d).itertuples(index=False):
+        tables[t] = {"yes": [(float(yes), float(n))], "no": [(float(no), float(n))]}
     ends = {t: (done.result[t], str((x + pd.Timedelta(days=1)).date())) for t, x in zip(d.ticker, d.closed)}
     asked = {}
     for (at, idea, event), q in d.sort_values("at").groupby(["at", "idea", "event"]):
@@ -317,15 +330,16 @@ def kalshi():
     with mp.get_context("fork").Pool(4) as p:
         got = p.map(_one, starts, 4)
     whole, lives, five = len(days) / MONTHS3, {}, {}
+    new = [k for k, a in enumerate(starts) if a >= NEW]
     for k in S.NAMES:
         if k != "forecaster":
             x = [g[0][k] for g in got]
-            lives[k] = {**say([v[0] for v in x], whole, S.START, [v[1] for v in x]), "bets": round(float(np.mean([v[2] for v in x])))}
+            lives[k] = {**say([v[0] for v in x], whole, S.START, [v[1] for v in x]), "bets": round(float(np.mean([v[2] for v in x]))), "new": round(float(np.mean([x[i][0] for i in new])), 2)}
     for k in C.WAYS:
         x = [g[1][k] for g in got]
         peak = np.array([v[2] for v in x])
         five[k] = {**say([v[0] for v in x], whole, C.START, [v[1] for v in x]), "name": C.NAMES[k], "peak": round(float(np.median(peak)), 2), "best": round(float(peak.max()), 2), **{f"to{h}": round(float((peak >= h).mean()), 3) for h in (10, 25, 50, 100)}}
-    save("kalshi", {"from": days[0], "to": days[-1], "a_day": round(float(n[n.index >= days[0]].mean()), 1), "ways": lives, "five": five})
+    save("kalshi", {"from": days[0], "to": days[-1], "new": NEW, "a_day": round(float(n[n.index >= days[0]].mean()), 1), "ways": lives, "five": five})
 
 
 if __name__ == "__main__":
