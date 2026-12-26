@@ -1,49 +1,69 @@
-"""Power prices and peak demand: how questions settle, and which sources answer. Saves nothing, prints no prices of bets."""
-import io
-import json
-import urllib.request
-import zipfile
-
+"""How many favourites could be bought in political questions, and in questions whose end is far away? Counts only: no winners, no prices of bets. And the published history of some numbers. Saves nothing."""
+import numpy as np
 import pandas as pd
 
-from . import club, heat
+from . import airports, bets as B, club, heat
 from .later import pages
+from .mortgages import series
 
 
-def door(url, n=300):
+def numbers():
+    for s in "KXCHIPBURRITO KXMCDSBIGMAC KXAZDATACENTERS KXOILRIGS KXTSAD KXTSAXMASPEAKDAY KXAHEMOM".split():
+        try:
+            m = pages(f"historical/markets?series_ticker={s}", "markets") + pages(f"markets?status=settled&series_ticker={s}", "markets")
+            v = {q["event_ticker"]: (q["close_time"][:10], q.get("expiration_value")) for q in m}
+            print("LOOK VALUES", s, sorted(v.items(), key=lambda x: x[1])[-14:], flush=True)
+        except Exception as e:
+            print("LOOK VALUES", s, repr(e)[:200], flush=True)
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=heat.WHO), timeout=60) as r:
-            b = r.read()
-            print("LOOK DOOR", r.status, len(b), url[:130], b[:n] if n else "", flush=True)
-            return b
+        t = pd.concat([airports.read(heat.get(f"https://www.tsa.gov/travel/passenger-volumes/{y}")) for y in (2022, 2023, 2024, 2025)] + [airports.read(heat.get("https://www.tsa.gov/travel/passenger-volumes"))])
+        t = t[~t.index.duplicated()].sort_index()
+        for y in range(2022, 2027):
+            print("LOOK TSA", y, [(d.strftime("%a%d"), int(v / 1000)) for d, v in t[f"{y}-12-08":f"{y + 1}-01-04"].items()], flush=True)
     except Exception as e:
-        print("LOOK DOOR", repr(e)[:160], url[:130], flush=True)
+        print("LOOK TSA", repr(e)[:200], flush=True)
+    for n in ("CES0500000003", "ICSA", "ICNSA"):
+        try:
+            x = series(n)
+            print("LOOK FRED", n, [(str(d.date()), v) for d, v in x.tail(110 if n != "CES0500000003" else 40).items()], flush=True)
+        except Exception as e:
+            print("LOOK FRED", n, repr(e)[:200], flush=True)
+
+
+def favourites():
+    kinds = {}
+    for x in club.ask("series")["series"]:
+        kinds[x["ticker"]] = x.get("category")
+    c = B.prepare()
+    d = B.daily_look(c)
+    m = c.execute(f"SELECT ticker, series, title, open_time, close_time FROM '{B.MARKETS}'").df()
+    d = d.merge(m, on="ticker")
+    k = lambda s: kinds.get(s) or kinds.get("KX" + s) or "unknown"
+    d["kind"] = d.series.map({s: k(s) for s in d.series.unique()})
+    print("LOOK kinds of question", d.drop_duplicates("event").kind.value_counts().to_dict())
+    print("LOOK unknown", d[d.kind == "unknown"].drop_duplicates("event").series.value_counts().head(60).to_dict())
+    d = d[(d["at"] < B.SPLIT) & (d["at"] >= d.open_time + pd.Timedelta(days=1))]
+    fair = 1 / (1 + ((1 - d.seen) / d.seen) ** 1.45)
+    d["chance"] = fair
+    d["ends"] = d.ticker.map({t: heat.when(t) for t in d.ticker.unique()}).dt.tz_localize("UTC")
+    d["left"] = (d.ends - d["at"]).dt.total_seconds() / 86400
+    yes, no = d.chance - d.seen - B.fee(d.seen), d.seen - d.chance - B.fee(d.seen)
+    d["side"], d["edge"] = np.where(yes >= no, "yes", "no"), np.maximum(yes, no)
+    p = np.where(d.side == "yes", d.chance, 1 - d.chance)
+    d["limit"] = p - B.fee(p) - .02
+    d = d[(d.edge >= .05) & ~d.title.str.contains(r"\bsay\b|mention", case=False)]
+    pol = d[d.kind.isin(["Politics", "Elections"])]
+    far = d[~d.kind.isin(["Politics", "Elections"]) & (d.left >= 14)]
+    for name, x in (("politics", pol), ("politics, 2 days or more left", pol[pol.left >= 2]), ("politics, no date in the name", pol[pol.left.isna()]), ("others, 14 days or more", far), ("others, 30 days or more", far[far.left >= 30])):
+        x = x.sort_values(["at", "edge"], ascending=[True, False]).drop_duplicates("event")
+        f = B.fill(c, x[["ticker", "event", "side", "at", "limit"]], 24)
+        print("LOOK COUNT", name, "wanted", len(x), "filled", len(f), "average price", round(float(f.paid.mean()), 3), "different last days", f.closed.dt.date.nunique(), "most on one day", f.closed.dt.date.value_counts().head(3).to_dict(),
+              "years", f["at"].dt.year.value_counts().sort_index().to_dict(), "side", f.side.value_counts().to_dict(), "kinds", x[x.event.isin(f.event)].kind.value_counts().head(8).to_dict(), "series", x[x.event.isin(f.event)].series.value_counts().head(15).to_dict(), flush=True)
 
 
 def main():
-    for s in "KXERCOTNORTHW KXERCOTWESTW KXERCOTHOUW KXMISOINDW KXPJMWESTW KXPJMDOMW KXPJMAEPDAYW KXTXERCOTPEAKD".split():
-        m = pages(f"historical/markets?series_ticker={s}", "markets") + pages(f"markets?status=settled&series_ticker={s}", "markets")
-        m = sorted({q["ticker"]: q for q in m}.values(), key=lambda q: q["close_time"])
-        if m:
-            q = m[-1]
-            print("LOOK", s, len(m), "answers", len({x["event_ticker"] for x in m}), "questions", m[0]["close_time"][:10], q["close_time"][:10], q["ticker"], q["open_time"][:16], q["close_time"][:16], "value", q.get("expiration_value"), "|", q["rules_primary"][:500], "|", q.get("rules_secondary", "")[:600].replace("\n", " "), flush=True)
-    a = door("https://www.ercot.com/misapp/servlets/IceDocListJsonWS?reportTypeId=12331", 0)
-    if a:
-        d = json.loads(a)["ListDocsByRptTypeRes"]["DocumentList"]
-        print("LOOK daily files", len(d), d[0]["Document"]["ConstructedName"], d[-1]["Document"]["ConstructedName"])
-    a = door("https://www.ercot.com/misapp/servlets/IceDocListJsonWS?reportTypeId=13060", 0)
-    if a:
-        d = json.loads(a)["ListDocsByRptTypeRes"]["DocumentList"]
-        print("LOOK yearly files", [(x["Document"]["FriendlyName"], x["Document"]["DocID"]) for x in d][:6])
-        b = door("https://www.ercot.com/misdownload/servlets/mirDownload?doclookupId=" + d[0]["Document"]["DocID"], 0)
-        if b:
-            print("LOOK zip", zipfile.ZipFile(io.BytesIO(b)).namelist())
-    door("https://www.ercot.com/misapp/servlets/IceDocListJsonWS?reportTypeId=13061")
-    door("https://docs.misoenergy.org/marketreports/20260901_da_expost_lmp.csv")
-    door("https://docs.misoenergy.org/marketreports/20260901_rt_lmp_final.csv")
-    door("https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2026_Jul_Dec.csv", 400)
-    door("https://www.ercot.com/files/docs/2026/02/05/Native_Load_2026.zip")
-    door("https://www.ercot.com/api/1/services/read/dashboards/loadForecastVsActual.json")
+    numbers()
+    favourites()
 
 
 if __name__ == "__main__":
