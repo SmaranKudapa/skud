@@ -1051,5 +1051,187 @@
 "z": -0.1,
 "fees": 0.0054
 }
+},
+{
+"name": "Most of a year, big days only",
+"way": "big days",
+"hold": 20,
+"formula": "total(r * less(2 * spread(r, 60), abs(r)), 180)",
+"why": "Big days carry the news, and it is taken in slowly (Beckmeyer and Wiedemann, 2025, first place in the Quantpedia Awards 2026)",
+"at": "2026-12-26T09:49:42Z",
+"first": {
+"ahead": -0.0039,
+"z": -0.06,
+"fees": 0.0042
+}
+},
+{
+"name": "Own big days only",
+"way": "big days",
+"hold": 20,
+"formula": "total((r - m) * less(2 * spread(r - m, 60), abs(r - m)), 120)",
+"why": "A big move that isn't the market's is news about the company",
+"at": "2026-12-26T09:49:42Z",
+"first": {
+"ahead": -0.0097,
+"z": -0.16,
+"fees": 0.005
+}
+},
+{
+"name": "What it did when the market jumped",
+"way": "big days",
+"hold": 20,
+"formula": "total((r - m) * less(2 * spread(m, 60), abs(m)), 180)",
+"why": "On wild days people show what they really want to keep",
+"at": "2026-12-26T09:49:42Z",
+"first": {
+"ahead": 0.0139,
+"z": 0.26,
+"fees": 0.0042
+}
+},
+{
+"name": "Days everybody traded",
+"way": "big days",
+"hold": 20,
+"formula": "total(r * less(2 * adv(60), v), 180)",
+"why": "Heavy days are mostly results days, and prices drift on after results",
+"at": "2026-12-26T09:49:42Z",
+"first": {
+"ahead": 0.0349,
+"z": 0.58,
+"fees": 0.004
+}
+},
+{
+"name": "Small days don't count",
+"way": "big days",
+"hold": 20,
+"formula": "-total(r * less(abs(r), 0.5 * spread(r, 60)), 120)",
+"why": "A rise made of noise has no reason to go on",
+"at": "2026-12-26T09:49:42Z",
+"first": {
+"ahead": -0.0378,
+"z": -0.75,
+"fees": 0.0052
+}
+},
+{
+"name": "Year, weighed by trading",
+"way": "big days",
+"hold": 20,
+"formula": "total(r * v, 250) / total(v, 250)",
+"why": "The same idea without a border between big and small",
+"at": "2026-12-26T09:49:42Z",
+"first": {
+"ahead": 0.0416,
+"z": 0.65,
+"fees": 0.0031
+}
+},
+{
+"name": "Fell yesterday for no market reason",
+"way": "bounce",
+"hold": 2,
+"formula": "-(r - m) / spread(r - m, 60)",
+"why": "Whoever must sell today pays for it. Fourth place of 3,677 for the S&P 500 in Hull Tactical's contest was a rule of this kind",
+"at": "2026-12-26T09:49:42Z",
+"first": {
+"ahead": -0.098,
+"z": -2.14,
+"fees": 0.1171
+}
+},
+{
+"name": "Fell this week without a crowd",
+"way": "bounce",
+"hold": 5,
+"formula": "-total(r - m, 5) * less(v, 2 * adv(60))",
+"why": "Without heavy trading there was no news, only somebody leaving",
+"at": "2026-12-26T09:49:42Z",
+"first": {
+"ahead": 0.0312,
+"z": 0.63,
+"fees": 0.0451
+}
+},
+{
+"name": "Stretched against ten days",
+"way": "bounce",
+"hold": 5,
+"formula": "(mean(c, 10) / c - 1) / spread(r, 20)",
+"why": "The standard rule in IMC Prosperity: estimate a fair price, trade against what strays from it",
+"at": "2026-12-26T09:49:42Z",
+"first": {
+"ahead": 0.0459,
+"z": 0.81,
+"fees": 0.0429
+}
+},
+{
+"name": "Late push fades",
+"way": "day and night",
+"hold": 2,
+"formula": "(w - c) / w",
+"why": "Orders that must be done at the close push it away from the day's average price (the subject of Optiver's contest)",
+"at": "2026-12-26T09:49:42Z",
+"first": {
+"ahead": -0.0459,
+"z": -0.95,
+"fees": 0.1088
+}
+},
+{
+"name": "Pushed at every close",
+"way": "day and night",
+"hold": 10,
+"formula": "mean((w - c) / w, 20)",
+"why": "Funds that buy at the close pay up day after day, and stop one day",
+"at": "2026-12-26T09:49:42Z",
+"first": {
+"ahead": -0.0659,
+"z": -1.16,
+"fees": 0.0156
+}
+},
+{
+"name": "Three trends in one",
+"way": "trend",
+"hold": 20,
+"formula": "rank(c / lag(c, 60)) + rank(c / lag(c, 120)) + rank(c / high(c, 250))",
+"why": "Winners of forecasting contests average several plain guesses instead of picking one",
+"at": "2026-12-26T09:49:42Z",
+"first": {
+"ahead": 0.0398,
+"z": 0.62,
+"fees": 0.0083
+}
+},
+{
+"name": "Trend, bought on a dip",
+"way": "trend",
+"hold": 10,
+"formula": "rank(lag(c, 21) / lag(c, 250)) - rank(total(r - m, 5))",
+"why": "Two weak reasons that seldom fail together",
+"at": "2026-12-26T09:49:42Z",
+"first": {
+"ahead": 0.0508,
+"z": 0.81,
+"fees": 0.0195
+}
+},
+{
+"name": "Calm, bought on a dip",
+"way": "calm",
+"hold": 10,
+"formula": "rank(-spread(r, 60)) - rank(total(r - m, 5))",
+"why": "The same with calm stocks",
+"at": "2026-12-26T09:49:42Z",
+"first": {
+"ahead": -0.0198,
+"z": -0.82,
+"fees": 0.0206
+}
 }
 ]
