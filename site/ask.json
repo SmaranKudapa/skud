@@ -1,58 +1,112 @@
 {
-"at": "2026-12-25T05:22:53+00:00",
+"at": "2026-12-26T00:25:07+00:00",
 "questions": [
 {
-"ticker": "KXLFPRATE-27JAN08-B61.7",
-"question": "US labor force participation rate at year-end 2026",
-"answer": "61.5% to 61.9%",
-"rules": "If the US labor force participation rate for December 2026 is between 61.5% and 61.9%, as represented by the one-decimal place value reported by the U.S. Bureau of Labor Statistics, then the market resolves to Yes.",
-"more": "For purposes of this market, “year-end 2026” means the December 2026 reference month.\n\nThe U.S. Bureau of Labor Statistics (BLS) is the primary source for the labor force participation rate. Trading Economics may be used as a secondary source for the same official figure. The first non-preliminary BLS release for December 2026 controls, even if Trading Economics reports a different figure. Later revisions, corrections, or updates do not count.",
-"ends": "2027-01-15T15:00:00Z",
+"ticker": "KXAHEMOM-27JAN08-T0.2",
+"question": "US hourly earnings growth in December",
+"answer": "Above 0.2%",
+"rules": "If the U.S. average hourly earnings growth for December 2026, measured as the seasonally adjusted month-over-month percentage change for all employees on private nonfarm payrolls, is above 0.2%, then the market resolves to Yes.",
+"more": "Resolution will use the monthly percentage change in average hourly earnings for all employees on private nonfarm payrolls stated in the initial Employment Situation release for the reference month. The measure is seasonally adjusted and is not adjusted for inflation.\n\nThe percentage change will be used at BLS’s published precision, rather than recalculated from the hourly earnings dollar amounts. Subsequent revisions will not affect the outcome.",
+"ends": "2027-01-15T13:30:00Z",
 "subject": "Economics"
 },
 {
-"ticker": "KXGGCOUNT-10JAN27WHN-3",
-"question": "How many awards will Wild Horse Nine win at the 84th Golden Globe Awards?",
-"answer": "At least 3",
-"rules": "If Wild Horse Nine has had at least 3 wins in nominated categories at the 84th Golden Globe Awards, then the market resolves to Yes.",
-"more": "When the nominee is a project, an individual award for work on that project counts as a win for the project. Kalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Golden Globes. All trademarks, logos, and brand names are the property of their respective owners.",
-"ends": "2027-01-10T15:00:00Z",
-"subject": "Entertainment"
+"ticker": "KXTSAXMASPEAKDAY-26-26DEC27",
+"question": "What will be the busiest day for Christmas air travel?",
+"answer": "Dec. 27",
+"rules": "If TSA reports that December 27, 2026 had the highest nationwide daily number of travelers screened at TSA security checkpoints from December 18 through December 28, 2026, inclusive, the market resolves to Yes.",
+"more": "If two or more dates tie for the highest count, Yes holders on each tied date receive $1 divided by the number of tied dates, rounded down to the nearest cent. No holders on those dates receive the remainder of $1. TSA’s reported nationwide daily counts govern. Forecasts are excluded.\n\nThe first published count for each date governs unless the Exchange explicitly specifies otherwise or determines that a correction published before expiration fixes a material error. If the Exchange identifies a material error, it may delay expiration until corrected data are published or the Expiration Date arrives, whichever comes first. Changes after expiration are excluded.",
+"ends": "2026-12-29T15:00:00Z",
+"subject": "Economics"
 },
 {
-"ticker": "KXGGWINNER-TVDRA27-PIT",
-"question": "Golden Globe Winner:  Best Television Series - Drama",
-"answer": "The Pitt",
-"rules": "If The Pitt wins a Golden Globe for  Best Television Series - Drama at the 84th Golden Globe Awards, then the market resolves to Yes.",
-"more": "This market and these products have not been endorsed by the Golden Globes. Any references to the “Golden Globes,” or any other associated marks are descriptive only, and do not indicate an endorsement of this product or any affiliation between the Golden Globes and Kalshi. The 84th Golden Globe Awards are expected to be held on January 10, 2027.",
-"ends": "2027-01-11T04:59:00Z",
-"subject": "Entertainment"
-},
-{
-"ticker": "KXROLLINGSTONECOVER-27-TAY",
-"question": "Who will be on the cover of Rolling Stone in 2026?",
-"answer": "Taylor Swift",
-"rules": "If it is announced that Taylor Swift is on the cover of Rolling Stone, then the market resolves to Yes.",
+"ticker": "KXJOBLESSCLAIMS-26DEC31-190000",
+"question": "Initial jobless claims for the week ending December 26, 2026",
+"answer": "At least 190,000",
+"rules": "If there are at least 190,000 seasonally adjusted initial jobless claims for the week ending Dec 26, 2026, then the market resolves to Yes.",
 "more": "",
-"ends": "2027-01-04T15:00:00Z",
-"subject": "Entertainment"
-},
-{
-"ticker": "KXMBAAPPS-26DEC30-T-10",
-"question": "US mortgage applications change in the next MBA report",
-"answer": "Above -10%",
-"rules": "If the percentage change in the seasonally adjusted Market Composite Index in the first MBA Weekly Applications Survey release after market Issuance is above \n\n-10%, then the market resolves to Yes.",
-"more": "The Underlying is the first-published percentage change in MBA’s seasonally adjusted Market Composite Index in the first new Weekly Applications Survey results release after market Issuance. All strikes use the same release, including strikes added later.\n\nThe reported change is used directly, including holiday adjustments and regardless of the comparison period; no calculation is required. If separate changes are reported for multiple reference weeks, the latest reference week controls. Increases are positive, decreases negative, and unchanged is 0%. “Above” means strictly greater than the strike.\n\nLater revisions, corrections, and subsequent releases are ignored. If publication is delayed, trading remains closed pending the qualifying release, subject to the latest expiration and the contract’s missing-data provisions.",
-"ends": "2027-01-06T12:00:00Z",
+"ends": "2026-12-31T14:59:00Z",
 "subject": "Economics"
 },
 {
-"ticker": "KXBAFTANOM-VFX27-SPI",
-"question": "BAFTA Film nominations for Special Visual Effects",
-"answer": "Spider-Man: Brand New Day",
-"rules": "If Spider-Man: Brand New Day is on the list of nominees for Special Visual Effects at The 80th EE BAFTA Film Awards, then the market resolves to Yes.",
-"more": "Nominees for the 80th EE BAFTA Film Awards are expected to be announced on Tuesday, January 19, 2027.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the EE BAFTA Film Awards. All trademarks, logos, and brand names are the property of their respective owners.",
-"ends": "2027-01-20T15:00:00Z",
+"ticker": "KXAZDATACENTERS-26DEC31-T220",
+"question": "Number of data centers in Arizona this year?",
+"answer": "Above 220",
+"rules": "If the number of data centers listed by Data Center Map in Arizona at the end of December 31, 2026 at 11:59 PM ET is above 220, then the market resolves to Yes.",
+"more": "The Measurement Time is December 31, 2026 at 11:59:59 PM ET. The whole-number summary count displayed on the Data Center Map directory page for Arizona at that time governs the outcome. Subsequent changes to the displayed count do not change that measurement. Refer to the contract terms for contingencies and the full trading prohibitions.",
+"ends": "2027-01-01T04:59:59Z",
+"subject": "Science and Technology"
+},
+{
+"ticker": "KXCHIPBURRITO-27JAN02-T9.89",
+"question": "Chipotle Chicken Burrito price in December",
+"answer": "At least $9.89",
+"rules": "If the average U.S. price of a Chipotle Chicken Burrito for December 2026 is at least $9.89, then the market resolves to Yes.",
+"more": "For purposes of this market, \"the average U.S. price of a Chipotle Chicken Burrito” means the first December 2026 value reported by Spice Data for “Chipotle Chicken Burrito Price” / “Price (USD)”. Corrections or revisions made after the market has been settled will not affect the outcome.\n\nThis market and these products have not been endorsed by Chipotle Mexican Grill, Inc. Any references to Chipotle, Chipotle Mexican Grill, Chipotle Chicken Burrito, or any associated marks are descriptive only and do not indicate an endorsement of this product or any affiliation between Chipotle Mexican Grill, Inc. and Kalshi.",
+"ends": "2027-01-09T06:30:00Z",
+"subject": "Economics"
+},
+{
+"ticker": "KXMCDSBIGMAC-27JAN02-T6.23",
+"question": "McDonald's Big Mac price in December",
+"answer": "At least $6.23",
+"rules": "If the average U.S. price of a McDonald's Big Mac for December 2026 is at least $6.23, then the market resolves to Yes.",
+"more": "For purposes of this market, \"the average U.S. price of a McDonald's Big Mac” means the first December 2026 value reported by Spice Data for “McDonald's Big Mac Price” / “Price (USD)”. Corrections or revisions made after settlement will not affect the outcome.\n\nThis market and these products have not been endorsed by McDonald’s Corporation or its affiliates. Any references to McDonald’s, Big Mac, or any associated marks are descriptive only and do not indicate an endorsement of this product or any affiliation between McDonald’s Corporation or its affiliates and Kalshi.",
+"ends": "2027-01-09T06:30:00Z",
+"subject": "Economics"
+},
+{
+"ticker": "KXOILRIGS-26-480",
+"question": "Number of US oil rigs at end of 2026",
+"answer": "At least 480",
+"rules": "If the number of oil rigs in the United States reported at the end of 2026 is at least 480, then the market resolves to Yes.",
+"more": "For the purposes of this market, the relevant value is the figure in the “Oil” column, not the figure in the “Total Rigs” column.",
+"ends": "2027-01-07T15:00:00Z",
+"subject": "Economics"
+},
+{
+"ticker": "KXTSAD-26DEC25-T1900000",
+"question": "TSA passenger screenings on Dec 25, 2026",
+"answer": "At least 1,900,000 passengers",
+"rules": "If the first published number of nationwide TSA passenger screenings on December 25, 2026 is at least 1,900,000 passengers, then the market resolves to Yes.",
+"more": "The Underlying is the nationwide checkpoint travel number reported on TSA’s Passenger Volumes page for the specified date, regardless of when it is published. The exact count is used without rounding. Only the first published value is used; later corrections and revisions are ignored. If publication is delayed, resolution waits for the specified date’s data, subject to the contract’s expiration and contingency provisions.",
+"ends": "2026-12-28T14:30:00Z",
+"subject": "Economics"
+},
+{
+"ticker": "KXSAGAWARD-CASTDRAM27-PIT",
+"question": "Actor Award for Outstanding Performance by an Ensemble in a Drama Series",
+"answer": "The Pitt",
+"rules": "If The Pitt has won Outstanding Performance by an Ensemble in a Drama Series at the 33rd Actor Awards, then the market resolves to Yes.",
+"more": "The 33rd Actor Awards (formerly known as the SAG Awards) will take place on Sunday, February 28, 2027.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with SAG-AFTRA. All trademarks, logos, and brand names are the property of their respective owners.",
+"ends": "2027-01-02T00:00:00Z",
+"subject": "Entertainment"
+},
+{
+"ticker": "KXBAFTA-DEBUT27-ANI",
+"question": "BAFTA for Outstanding Debut by a British Writer, Director or Producer",
+"answer": "Animol",
+"rules": "If  Animol has won Outstanding Debut by a British Writer, Director or Producer at the 80th BAFTA Awards, then the market resolves to Yes.",
+"more": "Kalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with BAFTA. All trademarks, logos, and brand names are the property of their respective owners.",
+"ends": "2027-01-02T00:00:00Z",
+"subject": "Entertainment"
+},
+{
+"ticker": "KXHUANGWHVISIT-26NOV11-27APR01",
+"question": "Will Jensen Huang visit the White House again?",
+"answer": "Before Apr 1, 2027",
+"rules": "If Jensen Huang has physically travelled to and been present within the geographic boundaries of the White House after Issuance and before Apr 1, 2027 (ET), then the market resolves to Yes.",
+"more": "The following do NOT constitute a visit:\n\nFlying over the area without landing\nLayovers during which the person remains in an airplane\nVirtual or remote appearances\nPresence in international waters adjacent to the area\nPresence solely within embassy or consulate grounds\nPlans, announcements, or scheduling of future visits that do not occur during the applicable time period\n\nFor the avoidance of doubt, a visit occurs only when the person exits an aircraft, vehicle, vessel, or train within the area, or otherwise physically enters the area not aboard one. Remaining aboard, including during flyovers, drive-throughs, and non-exit refueling stops, does not constitute a visit. Exiting within the area constitutes a visit regardless of duration or method of exit.\n\nThe White House means any of the following:\n\nThe Executive Residence\nThe West Wing\nThe East Wing\nThe Eisenhower Executive Office Building\nAll gardens, lawns, and outdoor spaces within the secured perimeter of the White House, including the Rose Garden and the South Lawn",
+"ends": "2027-01-01T15:00:00Z",
+"subject": "Politics"
+},
+{
+"ticker": "KXCRITICSDRAMASUPACTR-27-LPET",
+"question": "Critics Choice Awards: Best Supporting Actress in a Drama Series",
+"answer": "Lola Petticrew",
+"rules": "If Lola Petticrew has won Best Supporting Actress in a Drama Series at the 32nd Critics Choice Awards, then the market resolves to Yes.",
+"more": "The 32nd Critics Choice Awards are expected to be held on January 03, 2027.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the 32nd Critics Choice Awards. All trademarks, logos, and brand names are the property of their respective owners.",
+"ends": "2027-01-03T15:00:00Z",
 "subject": "Entertainment"
 }
 ]
