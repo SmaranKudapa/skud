@@ -11,14 +11,16 @@
    "state": "idle"
   },
   "scout": {
-   "at": "2026-12-26T07:33:35Z",
-   "last": "199 ideas, 70 repairing failures",
+   "at": "2026-12-26T13:21:58Z",
+   "last": "200 ideas, 67 repairing failures",
    "state": "idle"
   },
   "tester": {
    "at": "2026-12-26T07:35:25Z",
+   "doing": "Backtesting 200 strategies",
    "last": "Tested 199, 0 passed",
-   "state": "idle"
+   "since": "2026-12-26T13:21:58Z",
+   "state": "working"
   },
   "trader": {
    "at": "2026-12-26T07:36:13Z",
@@ -113,9 +115,5671 @@
   "source": "data.sandbox.alpaca.markets",
   "wanted": 130
  },
- "queue": [],
+ "queue": [
+  {
+   "from": "crossed",
+   "id": "1eee83b6ec",
+   "island": "trend",
+   "name": "Smooth risers 60, hold 21, pick 2",
+   "other": "726e123f58",
+   "parent": "141ebe31b2",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 21,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "smooth",
+     "min": 0.0,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "average the spans",
+   "from": "fixed",
+   "id": "a269a300f3",
+   "island": "trend",
+   "name": "Risers 250~, hold 1, pick 8",
+   "parent": "664fb73592",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "stocks",
+    "signal": {
+     "blend": true,
+     "kind": "momentum",
+     "min": null,
+     "n": 250,
+     "skip": 21
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "fa4e12fd46",
+   "island": "trend",
+   "name": "Smooth risers 60, hold 5, pick 8",
+   "other": "e24738af38",
+   "parent": "4972253d43",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "calm_market",
+     "n": 20
+    },
+    "hold": 5,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "smooth",
+     "min": 0.0,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "look further back",
+   "from": "fixed",
+   "id": "d6520f8caf",
+   "island": "trend",
+   "name": "Trend 200~, hold 5, pick 5",
+   "parent": "f2a9dcdcf4",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 200
+    },
+    "hold": 5,
+    "pool": "stocks",
+    "signal": {
+     "blend": true,
+     "kind": "above_average",
+     "min": null,
+     "n": 200,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "6160859089",
+   "island": "companies",
+   "name": "Companies: smooth risers 60, hold 5, pick 12",
+   "other": "66616bf4b7",
+   "parent": "4972253d43",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 200
+    },
+    "hold": 5,
+    "pool": "companies",
+    "signal": {
+     "blend": false,
+     "kind": "smooth",
+     "min": 0.0,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 12
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "drop the filter",
+   "from": "fixed",
+   "id": "659be64e2e",
+   "island": "trend",
+   "name": "Trend 100, hold 3, pick 2",
+   "parent": "744de3160e",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.08
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 3,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "above_average",
+     "min": null,
+     "n": 100,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "even out risk",
+   "from": "fixed",
+   "id": "395c985de3",
+   "island": "trend",
+   "name": "Near highs 50~, hold 10, pick 5",
+   "parent": "61c9827e7c",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 10,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "breakout",
+     "min": null,
+     "n": 50,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "f3e8f7a371",
+   "island": "trend",
+   "name": "Trend 20, hold 42, pick 2",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.08
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 42,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "above_average",
+     "min": 0.0,
+     "n": 20,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "more names",
+   "from": "fixed",
+   "id": "8d4148b97c",
+   "island": "trend",
+   "name": "Near highs 50~, hold 10, pick 8",
+   "parent": "61c9827e7c",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 10,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "breakout",
+     "min": null,
+     "n": 50,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "fewer names",
+   "from": "fixed",
+   "id": "1dadc0d573",
+   "island": "trend",
+   "name": "Trend 200~, hold 1, pick 2",
+   "parent": "6a732f06ad",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "above_average",
+     "min": 0.0,
+     "n": 200,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 2
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "2635a9b3ec",
+   "island": "trend",
+   "name": "Smooth risers 60, hold 5, pick 3",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.08
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 200
+    },
+    "hold": 5,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "smooth",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 3
+   }
+  },
+  {
+   "from": "random",
+   "id": "1d1c5d8e27",
+   "island": "trend",
+   "name": "Smooth risers 250, hold 5, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 1.5
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 50
+    },
+    "hold": 5,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "smooth",
+     "min": 0.0,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "cured": "useless exit",
+   "fix": "drop the exit",
+   "from": "fixed",
+   "id": "95d3cadc04",
+   "island": "trend",
+   "name": "Smooth risers 60, hold 5, pick 2",
+   "parent": "141ebe31b2",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 5,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "smooth",
+     "min": 0.0,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 2
+   }
+  },
+  {
+   "from": "random",
+   "id": "20e3616451",
+   "island": "trend",
+   "name": "Near highs 100, hold 10, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.08
+    },
+    "filter": {
+     "kind": "calm_market",
+     "n": 20
+    },
+    "hold": 10,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "breakout",
+     "min": null,
+     "n": 100,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "from": "random",
+   "id": "55d97ac6eb",
+   "island": "trend",
+   "name": "Risers 180, hold 3, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 3,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "momentum",
+     "min": null,
+     "n": 180,
+     "skip": 21
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "from": "random",
+   "id": "23114e7f9c",
+   "island": "trend",
+   "name": "Crossover 100, hold 21, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.08
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 50
+    },
+    "hold": 21,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "cross",
+     "min": 0.0,
+     "n": 100,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "stick to stocks",
+   "from": "fixed",
+   "id": "b40dd55b99",
+   "island": "trend",
+   "name": "Near highs 20~, hold 10, pick 5",
+   "parent": "114fadbbfd",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 10,
+    "pool": "stocks",
+    "signal": {
+     "blend": true,
+     "kind": "breakout",
+     "min": null,
+     "n": 20,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "da2308845c",
+   "island": "trend",
+   "name": "Leaders 250~, hold 42, pick 2",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 100
+    },
+    "hold": 42,
+    "pool": "stocks",
+    "signal": {
+     "blend": true,
+     "kind": "residual",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 2
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "bcb212bc8b",
+   "island": "trend",
+   "name": "Near highs 20~, hold 42, pick 5",
+   "other": "d4671ac6ae",
+   "parent": "114fadbbfd",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 42,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "breakout",
+     "min": null,
+     "n": 20,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "d7b56006ef",
+   "island": "trend",
+   "name": "Risers 60, hold 42, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 50
+    },
+    "hold": 42,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "momentum",
+     "min": 0.0,
+     "n": 60,
+     "skip": 21
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "only rising names",
+   "from": "fixed",
+   "id": "3169fbce7f",
+   "island": "trend",
+   "name": "Leaders 250~, hold 3, pick 3",
+   "parent": "e7e6b85c96",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 200
+    },
+    "hold": 3,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "residual",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "33de29cec5",
+   "island": "trend",
+   "name": "Risers 180, hold 1, pick 3",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.08
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "momentum",
+     "min": null,
+     "n": 180,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "8c2ede253e",
+   "island": "trend",
+   "name": "Trend 100, hold 10, pick 2",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.2
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 10,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "above_average",
+     "min": null,
+     "n": 100,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 2
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "even out risk",
+   "from": "fixed",
+   "id": "93f108b007",
+   "island": "trend",
+   "name": "Smooth risers 60, hold 1, pick 3",
+   "parent": "fd8c593552",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "smooth",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "from": "random",
+   "id": "a3d1b084b0",
+   "island": "trend",
+   "name": "Crossover 40, hold 10, pick 3",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.08
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 200
+    },
+    "hold": 10,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "cross",
+     "min": null,
+     "n": 40,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "average the spans",
+   "from": "fixed",
+   "id": "17afe0e6aa",
+   "island": "trend",
+   "name": "Trend 200~, hold 1, pick 8",
+   "parent": "22c818d09e",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 100
+    },
+    "hold": 1,
+    "pool": "stocks",
+    "signal": {
+     "blend": true,
+     "kind": "above_average",
+     "min": null,
+     "n": 200,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "hold longer",
+   "from": "fixed",
+   "id": "23068fa437",
+   "island": "trend",
+   "name": "Smooth risers 250, hold 5, pick 5",
+   "parent": "e70db67e24",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.08
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 5,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "smooth",
+     "min": 0.0,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "b369f85481",
+   "island": "trend",
+   "name": "Near highs 20, hold 10, pick 2",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 100
+    },
+    "hold": 10,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "breakout",
+     "min": null,
+     "n": 20,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "fewer names",
+   "from": "fixed",
+   "id": "9fdb5aa5ec",
+   "island": "trend",
+   "name": "Risers 180, hold 1, pick 5",
+   "parent": "fb83e70d82",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "momentum",
+     "min": null,
+     "n": 180,
+     "skip": 21
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "0c6894f7ed",
+   "island": "trend",
+   "name": "Steady risers 60, hold 5, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 1.5
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 100
+    },
+    "hold": 5,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "consistent",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "only rising names",
+   "from": "fixed",
+   "id": "be7388c3de",
+   "island": "trend",
+   "name": "Near highs 50~, hold 10, pick 5",
+   "parent": "61c9827e7c",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 200
+    },
+    "hold": 10,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "breakout",
+     "min": null,
+     "n": 50,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "more names",
+   "from": "fixed",
+   "id": "aa7ae8a69d",
+   "island": "trend",
+   "name": "Leaders 250~, hold 3, pick 5",
+   "parent": "e7e6b85c96",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 3,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "residual",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "e4851b5290",
+   "island": "trend",
+   "name": "Leaders 180~, hold 3, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 3,
+    "pool": "stocks",
+    "signal": {
+     "blend": true,
+     "kind": "residual",
+     "min": null,
+     "n": 180,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "4cb9814b7d",
+   "island": "trend",
+   "name": "Steady risers 250, hold 42, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "calm_market",
+     "n": 60
+    },
+    "hold": 42,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "consistent",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "1039623370",
+   "island": "rebound",
+   "name": "Winners on sale 120~, hold 42, pick 2",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 50
+    },
+    "hold": 42,
+    "pool": "stocks",
+    "signal": {
+     "blend": true,
+     "kind": "pullback",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "from": "random",
+   "id": "66033c7f2a",
+   "island": "rebound",
+   "name": "Fallers 3, hold 1, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "reversal",
+     "min": null,
+     "n": 3,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "686cf38652",
+   "island": "rebound",
+   "name": "Fallers 5~, hold 10, pick 2",
+   "other": "37ad9c08da",
+   "parent": "7ab4be667c",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 5
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 10,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "reversal",
+     "min": null,
+     "n": 5,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "016ad1ef6c",
+   "island": "rebound",
+   "name": "Fallers 10, hold 10, pick 2",
+   "other": "0eb9dddac5",
+   "parent": "00a950a685",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 10,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "reversal",
+     "min": null,
+     "n": 10,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 2
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "e2dc5da3f3",
+   "island": "rebound",
+   "name": "Fallers 20, hold 5, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 5
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 5,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "reversal",
+     "min": null,
+     "n": 20,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "average the spans",
+   "from": "fixed",
+   "id": "f7d9c2bfbd",
+   "island": "rebound",
+   "name": "Fallers 5~, hold 1, pick 5",
+   "parent": "651d1cc9cb",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 10
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "stocks",
+    "signal": {
+     "blend": true,
+     "kind": "reversal",
+     "min": null,
+     "n": 5,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "0116f53460",
+   "island": "rebound",
+   "name": "Winners on sale 120~, hold 10, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 10,
+    "pool": "stocks",
+    "signal": {
+     "blend": true,
+     "kind": "pullback",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "drop the filter",
+   "from": "fixed",
+   "id": "bdb497834a",
+   "island": "rebound",
+   "name": "Below bands 10, hold 3, pick 3",
+   "parent": "d64b534bde",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 3,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "bands",
+     "min": 1.0,
+     "n": 10,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 3
+   }
+  },
+  {
+   "cured": "too few trades",
+   "fix": "take anything",
+   "from": "fixed",
+   "id": "19e75b24b6",
+   "island": "rebound",
+   "name": "Oversold 14, hold 1, pick 3",
+   "parent": "40af9e3510",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "oversold",
+     "min": null,
+     "n": 14,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "from": "random",
+   "id": "f3672d96a8",
+   "island": "rebound",
+   "name": "Winners on sale 120, hold 1, pick 3",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 200
+    },
+    "hold": 1,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "pullback",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 3
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "458891be03",
+   "island": "rebound",
+   "name": "Fallers 3, hold 3, pick 3",
+   "other": "ced1f80362",
+   "parent": "3e63438092",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 5
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 3,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "reversal",
+     "min": null,
+     "n": 3,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "hold longer",
+   "from": "fixed",
+   "id": "9e81a4a34b",
+   "island": "rebound",
+   "name": "Below bands 20~, hold 21, pick 2",
+   "parent": "469f845941",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 10
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 200
+    },
+    "hold": 21,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "bands",
+     "min": 1.0,
+     "n": 20,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "4b86d4b7e3",
+   "island": "rebound",
+   "name": "Winners on sale 250, hold 10, pick 3",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 10,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "pullback",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "look further back",
+   "from": "fixed",
+   "id": "4fdce18575",
+   "island": "rebound",
+   "name": "Fallers 5, hold 1, pick 3",
+   "parent": "e3456b4de9",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 5
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "reversal",
+     "min": null,
+     "n": 5,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "3089b39650",
+   "island": "rebound",
+   "name": "Fallers 2, hold 1, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "reversal",
+     "min": null,
+     "n": 2,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "more names",
+   "from": "fixed",
+   "id": "3ecce5be4a",
+   "island": "rebound",
+   "name": "Fallers 2~, hold 3, pick 5",
+   "parent": "25349d97fa",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 5
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 3,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "reversal",
+     "min": null,
+     "n": 2,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "a548634681",
+   "island": "rebound",
+   "name": "Winners on sale 180, hold 1, pick 3",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 100
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "pullback",
+     "min": null,
+     "n": 180,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "a977379233",
+   "island": "rebound",
+   "name": "Winners on sale 180, hold 3, pick 2",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 50
+    },
+    "hold": 3,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "pullback",
+     "min": null,
+     "n": 180,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 2
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "751a6d4383",
+   "island": "rebound",
+   "name": "Fallers 5~, hold 1, pick 5",
+   "other": "a3e1a13ce0",
+   "parent": "7ab4be667c",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "reversal",
+     "min": null,
+     "n": 5,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "e244b5c295",
+   "island": "rebound",
+   "name": "Fallers 10~, hold 1, pick 2",
+   "other": "844c22d0d9",
+   "parent": "1ed32c29d5",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 200
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "reversal",
+     "min": null,
+     "n": 10,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "look further back",
+   "from": "fixed",
+   "id": "daf423382d",
+   "island": "rebound",
+   "name": "Fallers 3~, hold 21, pick 3",
+   "parent": "da227e4766",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 5
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 21,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "reversal",
+     "min": null,
+     "n": 3,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 3
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "only rising names",
+   "from": "fixed",
+   "id": "7c0f9cc5c2",
+   "island": "rebound",
+   "name": "Oversold 3~, hold 3, pick 8",
+   "parent": "585cbf6224",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 200
+    },
+    "hold": 3,
+    "pool": "stocks",
+    "signal": {
+     "blend": true,
+     "kind": "oversold",
+     "min": null,
+     "n": 3,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "bd1da2a628",
+   "island": "rebound",
+   "name": "Fallers 5~, hold 3, pick 3",
+   "other": "585cbf6224",
+   "parent": "a2a526c0df",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 3,
+    "pool": "stocks",
+    "signal": {
+     "blend": true,
+     "kind": "reversal",
+     "min": null,
+     "n": 5,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "c52f99885a",
+   "island": "rebound",
+   "name": "Below bands 50, hold 5, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "calm_market",
+     "n": 60
+    },
+    "hold": 5,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "bands",
+     "min": 1.0,
+     "n": 50,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "681637af8f",
+   "island": "rebound",
+   "name": "Fallers 2, hold 10, pick 3",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 10
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 10,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "reversal",
+     "min": null,
+     "n": 2,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 3
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "look less far back",
+   "from": "fixed",
+   "id": "21d2f42e1d",
+   "island": "rebound",
+   "name": "Below bands 10~, hold 5, pick 2",
+   "parent": "85dfb30bb4",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 5
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 5,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "bands",
+     "min": 1.0,
+     "n": 10,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "7093ad24b9",
+   "island": "rebound",
+   "name": "Fallers 2~, hold 21, pick 3",
+   "other": "09b92936c5",
+   "parent": "25349d97fa",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 5
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 21,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "reversal",
+     "min": null,
+     "n": 2,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 3
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "b3ee742a7a",
+   "island": "rebound",
+   "name": "Oversold 3, hold 3, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "calm_market",
+     "n": 60
+    },
+    "hold": 3,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "oversold",
+     "min": null,
+     "n": 3,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "ecc0b3c726",
+   "island": "rebound",
+   "name": "Winners on sale 180, hold 1, pick 2",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "pullback",
+     "min": null,
+     "n": 180,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "average the spans",
+   "from": "fixed",
+   "id": "97b219896b",
+   "island": "rebound",
+   "name": "Fallers 2~, hold 1, pick 2",
+   "parent": "302b4788c6",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 5
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "stocks",
+    "signal": {
+     "blend": true,
+     "kind": "reversal",
+     "min": null,
+     "n": 2,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 2
+   }
+  },
+  {
+   "from": "random",
+   "id": "b10a4ed90d",
+   "island": "steady",
+   "name": "Leaders 250, hold 10, pick 2",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.12
+    },
+    "filter": {
+     "kind": "calm_market",
+     "n": 60
+    },
+    "hold": 10,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "residual",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 2
+   }
+  },
+  {
+   "from": "random",
+   "id": "06d980de64",
+   "island": "steady",
+   "name": "Smooth risers 180~, hold 42, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 3.0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 42,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "smooth",
+     "min": 0.0,
+     "n": 180,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "fbf9c9270f",
+   "island": "steady",
+   "name": "Low beta 120, hold 3, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 3,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "beta",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "fewer names",
+   "from": "fixed",
+   "id": "2468fa4a22",
+   "island": "steady",
+   "name": "Smooth risers 250, hold 1, pick 2",
+   "parent": "b01565a82c",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "smooth",
+     "min": 0.0,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "even out risk",
+   "from": "fixed",
+   "id": "491e6de4ff",
+   "island": "steady",
+   "name": "Low beta 60, hold 1, pick 8",
+   "parent": "8a8f22a821",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 1,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "beta",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "hold longer",
+   "from": "fixed",
+   "id": "86b9284dc1",
+   "island": "steady",
+   "name": "Calm names 120, hold 5, pick 8",
+   "parent": "72bba423ff",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 50
+    },
+    "hold": 5,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "calm",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "look further back",
+   "from": "fixed",
+   "id": "9a21f373e9",
+   "island": "steady",
+   "name": "Low beta 250~, hold 5, pick 8",
+   "parent": "4d9e758271",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 5,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "beta",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "look further back",
+   "from": "fixed",
+   "id": "d6b56aa64e",
+   "island": "steady",
+   "name": "Smooth risers 250, hold 1, pick 8",
+   "parent": "462967c298",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "smooth",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "stick to stocks",
+   "from": "fixed",
+   "id": "20f965f846",
+   "island": "steady",
+   "name": "Smooth risers 60~, hold 10, pick 5",
+   "parent": "8de115e37c",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 10,
+    "pool": "stocks",
+    "signal": {
+     "blend": true,
+     "kind": "smooth",
+     "min": 0.0,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "look further back",
+   "from": "fixed",
+   "id": "d34e5c31c3",
+   "island": "steady",
+   "name": "Calm names 250, hold 1, pick 8",
+   "parent": "a3d5a9a97f",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "calm",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "from": "random",
+   "id": "020d095590",
+   "island": "steady",
+   "name": "Leaders 250, hold 42, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.08
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 42,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "residual",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "d3b98ee9ed",
+   "island": "steady",
+   "name": "Low beta 250, hold 1, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "beta",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "even out risk",
+   "from": "fixed",
+   "id": "97cf94761d",
+   "island": "steady",
+   "name": "Smooth risers 60~, hold 10, pick 5",
+   "parent": "8de115e37c",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 10,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "smooth",
+     "min": 0.0,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "df9174d163",
+   "island": "steady",
+   "name": "Low beta 250, hold 42, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 100
+    },
+    "hold": 42,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "beta",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "from": "random",
+   "id": "7efa4eb0a2",
+   "island": "steady",
+   "name": "Calm names 250, hold 21, pick 3",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "calm_market",
+     "n": 20
+    },
+    "hold": 21,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "calm",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "from": "random",
+   "id": "b636e2c7fa",
+   "island": "steady",
+   "name": "Low beta 120~, hold 1, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "beta",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "d6808885fc",
+   "island": "steady",
+   "name": "Leaders 180, hold 21, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 3.0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 21,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "residual",
+     "min": null,
+     "n": 180,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "cfd09f851f",
+   "island": "steady",
+   "name": "Smooth risers 60~, hold 3, pick 8",
+   "other": "e24738af38",
+   "parent": "8de115e37c",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 3,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "smooth",
+     "min": 0.0,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "from": "random",
+   "id": "97d63f6509",
+   "island": "steady",
+   "name": "Leaders 120~, hold 3, pick 2",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 50
+    },
+    "hold": 3,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "residual",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "860693f945",
+   "island": "steady",
+   "name": "Low beta 120, hold 21, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 50
+    },
+    "hold": 21,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "beta",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "look further back",
+   "from": "fixed",
+   "id": "daf71cec77",
+   "island": "steady",
+   "name": "Calm names 60~, hold 1, pick 2",
+   "parent": "c0c1562ac1",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "stocks",
+    "signal": {
+     "blend": true,
+     "kind": "calm",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 2
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "look further back",
+   "from": "fixed",
+   "id": "9394bd3fe7",
+   "island": "steady",
+   "name": "Leaders 120~, hold 1, pick 2",
+   "parent": "a68fa5bce2",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "residual",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "d93165ae39",
+   "island": "steady",
+   "name": "Leaders 60, hold 3, pick 2",
+   "other": "744de3160e",
+   "parent": "a839d84d04",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 3.0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 3,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "residual",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 2
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "look further back",
+   "from": "fixed",
+   "id": "4d9b01d19c",
+   "island": "steady",
+   "name": "Calm names 120, hold 1, pick 5",
+   "parent": "44162b8b57",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "calm",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "982fb45e2b",
+   "island": "steady",
+   "name": "Low beta 250, hold 10, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 50
+    },
+    "hold": 10,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "beta",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "e408e757bb",
+   "island": "steady",
+   "name": "Leaders 180, hold 3, pick 2",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 100
+    },
+    "hold": 3,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "residual",
+     "min": null,
+     "n": 180,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 2
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "58d72fca3e",
+   "island": "steady",
+   "name": "Smooth risers 60, hold 21, pick 3",
+   "other": "e0b01027c2",
+   "parent": "02e747fcee",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 50
+    },
+    "hold": 21,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "smooth",
+     "min": 0.0,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 3
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "5b0167a4ad",
+   "island": "steady",
+   "name": "Calm names 20, hold 1, pick 2",
+   "other": "492a35e490",
+   "parent": "63406fca65",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "calm",
+     "min": null,
+     "n": 20,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "66db12a615",
+   "island": "steady",
+   "name": "Smooth risers 250, hold 42, pick 2",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 100
+    },
+    "hold": 42,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "smooth",
+     "min": 0.0,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 2
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "51977f1438",
+   "island": "steady",
+   "name": "Leaders 60, hold 1, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.08
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "residual",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "bcff21db84",
+   "island": "steady",
+   "name": "Low beta 60, hold 5, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 50
+    },
+    "hold": 5,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "beta",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "only rising names",
+   "from": "fixed",
+   "id": "586ac81628",
+   "island": "steady",
+   "name": "Leaders 120~, hold 1, pick 3",
+   "parent": "3654bf1c19",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 200
+    },
+    "hold": 1,
+    "pool": "stocks",
+    "signal": {
+     "blend": true,
+     "kind": "residual",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 3
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "8f72a916bd",
+   "island": "wild",
+   "name": "Crossover 40~, hold 3, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "calm_market",
+     "n": 20
+    },
+    "hold": 3,
+    "pool": "stocks",
+    "signal": {
+     "blend": true,
+     "kind": "cross",
+     "min": null,
+     "n": 40,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "eb0e5062c2",
+   "island": "wild",
+   "name": "Crossover 100, hold 21, pick 3",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 1.5
+    },
+    "filter": {
+     "kind": "calm_market",
+     "n": 20
+    },
+    "hold": 21,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "cross",
+     "min": null,
+     "n": 100,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 3
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "a77b1a7b7c",
+   "island": "funds",
+   "name": "Broad funds: smooth risers 60, hold 3, pick 3",
+   "other": "ced1f80362",
+   "parent": "141ebe31b2",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 3,
+    "pool": "funds",
+    "signal": {
+     "blend": false,
+     "kind": "smooth",
+     "min": 0.0,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "fb20d5736c",
+   "island": "companies",
+   "name": "Companies: trend 50, hold 1, pick 5",
+   "other": "e0b01027c2",
+   "parent": "a3e1a13ce0",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "companies",
+    "signal": {
+     "blend": false,
+     "kind": "above_average",
+     "min": null,
+     "n": 50,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "cea34caeeb",
+   "island": "wild",
+   "name": "Below bands 10~, hold 1, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 5
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "bands",
+     "min": 1.0,
+     "n": 10,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "a70aeb39b3",
+   "island": "wild",
+   "name": "Trend 200, hold 1, pick 2",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "calm_market",
+     "n": 60
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "above_average",
+     "min": null,
+     "n": 200,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "hold longer",
+   "from": "fixed",
+   "id": "05da84ace5",
+   "island": "wild",
+   "name": "Calm names 20, hold 5, pick 5",
+   "parent": "9706a2df77",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 5,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "calm",
+     "min": null,
+     "n": 20,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "2f8c3efe30",
+   "island": "wild",
+   "name": "Winners on sale 250~, hold 1, pick 3",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "stocks",
+    "signal": {
+     "blend": true,
+     "kind": "pullback",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "9dff2ed0be",
+   "island": "wild",
+   "name": "Below bands 10, hold 3, pick 3",
+   "other": "0eb9dddac5",
+   "parent": "d64b534bde",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 50
+    },
+    "hold": 3,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "bands",
+     "min": 1.0,
+     "n": 10,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 3
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "3e8955ae0b",
+   "island": "wild",
+   "name": "Crossover 40, hold 1, pick 3",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.08
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "cross",
+     "min": null,
+     "n": 40,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 3
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "look further back",
+   "from": "fixed",
+   "id": "f4aaff206e",
+   "island": "wild",
+   "name": "Fallers 5~, hold 1, pick 2",
+   "parent": "19a9edd05c",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 5
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "reversal",
+     "min": null,
+     "n": 5,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 2
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "dbf69f751e",
+   "island": "wild",
+   "name": "Fallers 10~, hold 21, pick 2",
+   "other": "09b92936c5",
+   "parent": "e0b01027c2",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 50
+    },
+    "hold": 21,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "reversal",
+     "min": null,
+     "n": 10,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "ba944f94dd",
+   "island": "wild",
+   "name": "Steady risers 60, hold 21, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 50
+    },
+    "hold": 21,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "consistent",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "from": "random",
+   "id": "77426cc91d",
+   "island": "wild",
+   "name": "Crossover 40~, hold 42, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 42,
+    "pool": "stocks",
+    "signal": {
+     "blend": true,
+     "kind": "cross",
+     "min": 0.0,
+     "n": 40,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "from": "random",
+   "id": "28c946a6f9",
+   "island": "wild",
+   "name": "Low beta 250, hold 1, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "beta",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "59b9ea398b",
+   "island": "companies",
+   "name": "Companies: risers 250, hold 1, pick 5",
+   "other": "492a35e490",
+   "parent": "e24738af38",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "companies",
+    "signal": {
+     "blend": false,
+     "kind": "momentum",
+     "min": null,
+     "n": 250,
+     "skip": 21
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "e353202aeb",
+   "island": "wild",
+   "name": "Risers 180, hold 21, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 1.5
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 50
+    },
+    "hold": 21,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "momentum",
+     "min": 0.0,
+     "n": 180,
+     "skip": 21
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "look further back",
+   "from": "fixed",
+   "id": "d922748537",
+   "island": "wild",
+   "name": "Calm names 60~, hold 1, pick 3",
+   "parent": "e91af53a05",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "calm",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "80ad74ef16",
+   "island": "wild",
+   "name": "Below bands 20, hold 21, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 10
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 21,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "bands",
+     "min": 1.0,
+     "n": 20,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "3ff2fb9dd0",
+   "island": "companies",
+   "name": "Companies: near highs 20, hold 42, pick 20",
+   "other": "767364e867",
+   "parent": "40dc29bb4f",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 42,
+    "pool": "companies",
+    "signal": {
+     "blend": false,
+     "kind": "breakout",
+     "min": null,
+     "n": 20,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 20
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "hold longer",
+   "from": "fixed",
+   "id": "c1362246bd",
+   "island": "wild",
+   "name": "Near highs 250~, hold 5, pick 3",
+   "parent": "a6566da693",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "calm_market",
+     "n": 60
+    },
+    "hold": 5,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "breakout",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "look less far back",
+   "from": "fixed",
+   "id": "c4497d09ee",
+   "island": "wild",
+   "name": "Risers 60, hold 3, pick 2",
+   "parent": "3351465d65",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 3,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "momentum",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "98d3428964",
+   "island": "wild",
+   "name": "Fallers 3~, hold 3, pick 3",
+   "other": "844c22d0d9",
+   "parent": "767364e867",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 3,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "reversal",
+     "min": null,
+     "n": 3,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "look further back",
+   "from": "fixed",
+   "id": "a9639f875b",
+   "island": "wild",
+   "name": "Fallers 20~, hold 3, pick 8",
+   "parent": "26ba4c5271",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 10
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 3,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "reversal",
+     "min": null,
+     "n": 20,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "1180892374",
+   "island": "wild",
+   "name": "Steady risers 120, hold 10, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.12
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 200
+    },
+    "hold": 10,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "consistent",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "from": "random",
+   "id": "8e786a5600",
+   "island": "wild",
+   "name": "Crossover 200, hold 1, pick 2",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 200
+    },
+    "hold": 1,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "cross",
+     "min": 0.0,
+     "n": 200,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "2c07ddb454",
+   "island": "wild",
+   "name": "Trend 20, hold 1, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 50
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "above_average",
+     "min": null,
+     "n": 20,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "from": "random",
+   "id": "bc141e5074",
+   "island": "wild",
+   "name": "Crossover 200, hold 3, pick 3",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.08
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 3,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "cross",
+     "min": null,
+     "n": 200,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "53bf461d7a",
+   "island": "wild",
+   "name": "Winners on sale 250, hold 10, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 200
+    },
+    "hold": 10,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "pullback",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "508c6945ea",
+   "island": "wild",
+   "name": "Low beta 60, hold 42, pick 3",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 200
+    },
+    "hold": 42,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "beta",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 3
+   }
+  },
+  {
+   "from": "random",
+   "id": "ae5647d8d5",
+   "island": "wild",
+   "name": "Fallers 10~, hold 1, pick 2",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "calm_market",
+     "n": 60
+    },
+    "hold": 1,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "reversal",
+     "min": null,
+     "n": 10,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "from": "random",
+   "id": "e2deea306c",
+   "island": "wild",
+   "name": "Winners on sale 120, hold 3, pick 2",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 3,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "pullback",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "27eb83b316",
+   "island": "wild",
+   "name": "Calm names 250, hold 3, pick 3",
+   "other": "d64b534bde",
+   "parent": "0eb9dddac5",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 50
+    },
+    "hold": 3,
+    "pool": "stocks",
+    "signal": {
+     "blend": false,
+     "kind": "calm",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 3
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "6cf81101bb",
+   "island": "wild",
+   "name": "Crossover 100, hold 3, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 3,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "cross",
+     "min": null,
+     "n": 100,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "59a8e2f827",
+   "island": "wild",
+   "name": "Calm names 60, hold 21, pick 2",
+   "other": "141ebe31b2",
+   "parent": "36cb8461dd",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 21,
+    "pool": "all",
+    "signal": {
+     "blend": false,
+     "kind": "calm",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 2
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "hold longer",
+   "from": "fixed",
+   "id": "36f3f9a9b5",
+   "island": "wild",
+   "name": "Fallers 5~, hold 5, pick 2",
+   "parent": "c0a9662da3",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 5
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 5,
+    "pool": "all",
+    "signal": {
+     "blend": true,
+     "kind": "reversal",
+     "min": null,
+     "n": 5,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "from": "random",
+   "id": "4ecb4a53ce",
+   "island": "funds",
+   "name": "Broad funds: leaders 120, hold 5, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 3.0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 5,
+    "pool": "funds",
+    "signal": {
+     "blend": false,
+     "kind": "residual",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "look less far back",
+   "from": "fixed",
+   "id": "7f7c28aa51",
+   "island": "funds",
+   "name": "Broad funds: low beta 60~, hold 5, pick 5",
+   "parent": "081de50db5",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 5,
+    "pool": "funds",
+    "signal": {
+     "blend": true,
+     "kind": "beta",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "look further back",
+   "from": "fixed",
+   "id": "8c295c8e90",
+   "island": "funds",
+   "name": "Funds: fallers 5~, hold 1, pick 3",
+   "parent": "8851f11b2d",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 5
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "etfs",
+    "signal": {
+     "blend": true,
+     "kind": "reversal",
+     "min": null,
+     "n": 5,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 3
+   }
+  },
+  {
+   "from": "random",
+   "id": "ca47a2155e",
+   "island": "funds",
+   "name": "Broad funds: steady risers 60, hold 1, pick 3",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.08
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "funds",
+    "signal": {
+     "blend": false,
+     "kind": "consistent",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 3
+   }
+  },
+  {
+   "from": "random",
+   "id": "b0db7f504c",
+   "island": "funds",
+   "name": "Countries: trend 200, hold 5, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.08
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 100
+    },
+    "hold": 5,
+    "pool": "countries",
+    "signal": {
+     "blend": false,
+     "kind": "above_average",
+     "min": null,
+     "n": 200,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "49ed994cff",
+   "island": "funds",
+   "name": "Industries: risers 250, hold 1, pick 2",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 3.0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "industries",
+    "signal": {
+     "blend": false,
+     "kind": "momentum",
+     "min": 0.0,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 2
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "b069305826",
+   "island": "funds",
+   "name": "Sectors: calm names 120, hold 10, pick 3",
+   "other": "3628f412ff",
+   "parent": "80016aa154",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 10,
+    "pool": "sectors",
+    "signal": {
+     "blend": false,
+     "kind": "calm",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "even out risk",
+   "from": "fixed",
+   "id": "f22ce4fa17",
+   "island": "funds",
+   "name": "Classes: near highs 100, hold 42, pick 5",
+   "parent": "c369ae23f0",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.08
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 42,
+    "pool": "classes",
+    "signal": {
+     "blend": false,
+     "kind": "breakout",
+     "min": null,
+     "n": 100,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "1ff8107739",
+   "island": "funds",
+   "name": "Classes: near highs 50~, hold 5, pick 2",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "calm_market",
+     "n": 60
+    },
+    "hold": 5,
+    "pool": "classes",
+    "signal": {
+     "blend": true,
+     "kind": "breakout",
+     "min": null,
+     "n": 50,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 2
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "fewer names",
+   "from": "fixed",
+   "id": "0c3af78912",
+   "island": "funds",
+   "name": "Classes: trend 200, hold 1, pick 2",
+   "parent": "ccd3aac3df",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "classes",
+    "signal": {
+     "blend": false,
+     "kind": "above_average",
+     "min": 0.0,
+     "n": 200,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "only rising names",
+   "from": "fixed",
+   "id": "2058d69a73",
+   "island": "funds",
+   "name": "Broad funds: low beta 120~, hold 5, pick 5",
+   "parent": "081de50db5",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 200
+    },
+    "hold": 5,
+    "pool": "funds",
+    "signal": {
+     "blend": true,
+     "kind": "beta",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "78805032e6",
+   "island": "funds",
+   "name": "Classes: calm names 20~, hold 1, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "calm_market",
+     "n": 20
+    },
+    "hold": 1,
+    "pool": "classes",
+    "signal": {
+     "blend": true,
+     "kind": "calm",
+     "min": null,
+     "n": 20,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "52d419b299",
+   "island": "funds",
+   "name": "Classes: crossover 40, hold 3, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.12
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 3,
+    "pool": "classes",
+    "signal": {
+     "blend": false,
+     "kind": "cross",
+     "min": 0.0,
+     "n": 40,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "average the spans",
+   "from": "fixed",
+   "id": "8a18a6ad2d",
+   "island": "funds",
+   "name": "Sectors: steady risers 120~, hold 1, pick 2",
+   "parent": "b1a178aa5f",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 3.0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "sectors",
+    "signal": {
+     "blend": true,
+     "kind": "consistent",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "average the spans",
+   "from": "fixed",
+   "id": "6967bd7b75",
+   "island": "funds",
+   "name": "Classes: trend 20~, hold 1, pick 8",
+   "parent": "8959623848",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 1.5
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "classes",
+    "signal": {
+     "blend": true,
+     "kind": "above_average",
+     "min": null,
+     "n": 20,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "only rising names",
+   "from": "fixed",
+   "id": "be612e16f4",
+   "island": "funds",
+   "name": "Funds: fallers 2~, hold 1, pick 3",
+   "parent": "02637a91ff",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 5
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 200
+    },
+    "hold": 1,
+    "pool": "etfs",
+    "signal": {
+     "blend": true,
+     "kind": "reversal",
+     "min": null,
+     "n": 2,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "average the spans",
+   "from": "fixed",
+   "id": "8a4269e772",
+   "island": "funds",
+   "name": "Industries: risers 250~, hold 1, pick 3",
+   "parent": "1c684ceb7a",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.12
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "industries",
+    "signal": {
+     "blend": true,
+     "kind": "momentum",
+     "min": null,
+     "n": 250,
+     "skip": 21
+    },
+    "size": "equal",
+    "top": 3
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "b14b660eb0",
+   "island": "funds",
+   "name": "Sectors: steady risers 120, hold 42, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 3.0
+    },
+    "filter": {
+     "kind": "calm_market",
+     "n": 20
+    },
+    "hold": 42,
+    "pool": "sectors",
+    "signal": {
+     "blend": false,
+     "kind": "consistent",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "look further back",
+   "from": "fixed",
+   "id": "26ee23e25a",
+   "island": "funds",
+   "name": "Broad funds: smooth risers 250, hold 21, pick 5",
+   "parent": "c3f1b83969",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 3.0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 200
+    },
+    "hold": 21,
+    "pool": "funds",
+    "signal": {
+     "blend": false,
+     "kind": "smooth",
+     "min": 0.0,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "5ae48f87fa",
+   "island": "funds",
+   "name": "Industries: below bands 50, hold 1, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 5
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 1,
+    "pool": "industries",
+    "signal": {
+     "blend": false,
+     "kind": "bands",
+     "min": 2.0,
+     "n": 50,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "from": "random",
+   "id": "05f3b90292",
+   "island": "funds",
+   "name": "Sectors: oversold 3, hold 1, pick 3",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 5
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "sectors",
+    "signal": {
+     "blend": false,
+     "kind": "oversold",
+     "min": null,
+     "n": 3,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 3
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "7bf5b893e0",
+   "island": "funds",
+   "name": "Countries: near highs 50~, hold 1, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "countries",
+    "signal": {
+     "blend": true,
+     "kind": "breakout",
+     "min": null,
+     "n": 50,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "a4bb2b98c5",
+   "island": "funds",
+   "name": "Countries: trend 20~, hold 1, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "countries",
+    "signal": {
+     "blend": true,
+     "kind": "above_average",
+     "min": null,
+     "n": 20,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "fewer names",
+   "from": "fixed",
+   "id": "4b549f2046",
+   "island": "funds",
+   "name": "Industries: leaders 180, hold 1, pick 3",
+   "parent": "120be40dd8",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "industries",
+    "signal": {
+     "blend": false,
+     "kind": "residual",
+     "min": null,
+     "n": 180,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "hold longer",
+   "from": "fixed",
+   "id": "a14074ac2d",
+   "island": "funds",
+   "name": "Sectors: fallers 20, hold 5, pick 5",
+   "parent": "85d041780c",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 5
+    },
+    "filter": {
+     "kind": "calm_market",
+     "n": 20
+    },
+    "hold": 5,
+    "pool": "sectors",
+    "signal": {
+     "blend": false,
+     "kind": "reversal",
+     "min": null,
+     "n": 20,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "8f209f37a3",
+   "island": "funds",
+   "name": "Sectors: trend 200~, hold 1, pick 3",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.08
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 100
+    },
+    "hold": 1,
+    "pool": "sectors",
+    "signal": {
+     "blend": true,
+     "kind": "above_average",
+     "min": 0.0,
+     "n": 200,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "from": "random",
+   "id": "9268e0d7fd",
+   "island": "funds",
+   "name": "Funds: oversold 3, hold 10, pick 3",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 10,
+    "pool": "etfs",
+    "signal": {
+     "blend": false,
+     "kind": "oversold",
+     "min": -30,
+     "n": 3,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "from": "random",
+   "id": "bf79d7ae5e",
+   "island": "funds",
+   "name": "Countries: crossover 200, hold 1, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 1.5
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "countries",
+    "signal": {
+     "blend": false,
+     "kind": "cross",
+     "min": null,
+     "n": 200,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "2bcedea81f",
+   "island": "funds",
+   "name": "Countries: oversold 3, hold 1, pick 3",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 5
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 1,
+    "pool": "countries",
+    "signal": {
+     "blend": false,
+     "kind": "oversold",
+     "min": null,
+     "n": 3,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 3
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "more names",
+   "from": "fixed",
+   "id": "1d2f3cd4b6",
+   "island": "funds",
+   "name": "Sectors: calm names 120, hold 21, pick 5",
+   "parent": "80016aa154",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 200
+    },
+    "hold": 21,
+    "pool": "sectors",
+    "signal": {
+     "blend": false,
+     "kind": "calm",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "68969f8333",
+   "island": "funds",
+   "name": "Classes: oversold 2, hold 10, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 50
+    },
+    "hold": 10,
+    "pool": "classes",
+    "signal": {
+     "blend": false,
+     "kind": "oversold",
+     "min": -30,
+     "n": 2,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "76cd70cd74",
+   "island": "funds",
+   "name": "Broad funds: trend 200, hold 21, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 21,
+    "pool": "funds",
+    "signal": {
+     "blend": false,
+     "kind": "above_average",
+     "min": 0.0,
+     "n": 200,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "from": "random",
+   "id": "0a1ce93372",
+   "island": "funds",
+   "name": "Countries: near highs 100, hold 10, pick 3",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 1.5
+    },
+    "filter": {
+     "kind": "calm_market",
+     "n": 60
+    },
+    "hold": 10,
+    "pool": "countries",
+    "signal": {
+     "blend": false,
+     "kind": "breakout",
+     "min": null,
+     "n": 100,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "look further back",
+   "from": "fixed",
+   "id": "e47a57412e",
+   "island": "funds",
+   "name": "Sectors: risers 120, hold 1, pick 2",
+   "parent": "7ae4f957a3",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "sectors",
+    "signal": {
+     "blend": false,
+     "kind": "momentum",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 2
+   }
+  },
+  {
+   "from": "random",
+   "id": "ef4ec71e2d",
+   "island": "funds",
+   "name": "Industries: trend 200, hold 21, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 50
+    },
+    "hold": 21,
+    "pool": "industries",
+    "signal": {
+     "blend": false,
+     "kind": "above_average",
+     "min": 0.0,
+     "n": 200,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "b3b99f1518",
+   "island": "funds",
+   "name": "Funds: low beta 120~, hold 5, pick 20",
+   "other": "aa1a055aab",
+   "parent": "081de50db5",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 5,
+    "pool": "etfs",
+    "signal": {
+     "blend": true,
+     "kind": "beta",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 20
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "hold longer",
+   "from": "fixed",
+   "id": "34456614f7",
+   "island": "funds",
+   "name": "Broad funds: season 250, hold 3, pick 8",
+   "parent": "dc53f22448",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "calm_market",
+     "n": 60
+    },
+    "hold": 3,
+    "pool": "funds",
+    "signal": {
+     "blend": false,
+     "kind": "seasonal",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "from": "random",
+   "id": "209d8c65b2",
+   "island": "companies",
+   "name": "Companies: low beta 120~, hold 42, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 100
+    },
+    "hold": 42,
+    "pool": "companies",
+    "signal": {
+     "blend": true,
+     "kind": "beta",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "from": "random",
+   "id": "51642ef385",
+   "island": "companies",
+   "name": "Companies: leaders 250~, hold 21, pick 12",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 21,
+    "pool": "companies",
+    "signal": {
+     "blend": true,
+     "kind": "residual",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 12
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "ca551cc696",
+   "island": "companies",
+   "name": "Companies: smooth risers 250~, hold 21, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.2
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 21,
+    "pool": "companies",
+    "signal": {
+     "blend": true,
+     "kind": "smooth",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "average the spans",
+   "from": "fixed",
+   "id": "d7eb86a54f",
+   "island": "companies",
+   "name": "Companies: smooth risers 60~, hold 21, pick 20",
+   "parent": "fabb0912aa",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 21,
+    "pool": "companies",
+    "signal": {
+     "blend": true,
+     "kind": "smooth",
+     "min": 0.0,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 20
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "5f7ec724e2",
+   "island": "companies",
+   "name": "Companies: near highs 50~, hold 42, pick 8",
+   "other": "f659172eae",
+   "parent": "33d1868670",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 200
+    },
+    "hold": 42,
+    "pool": "companies",
+    "signal": {
+     "blend": true,
+     "kind": "breakout",
+     "min": null,
+     "n": 50,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "average the spans",
+   "from": "fixed",
+   "id": "b7a5083f7f",
+   "island": "companies",
+   "name": "Companies: crossover 40~, hold 1, pick 8",
+   "parent": "e133051849",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 1.5
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 200
+    },
+    "hold": 1,
+    "pool": "companies",
+    "signal": {
+     "blend": true,
+     "kind": "cross",
+     "min": 0.0,
+     "n": 40,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "average the spans",
+   "from": "fixed",
+   "id": "1b814bd8c3",
+   "island": "companies",
+   "name": "Companies: risers 250~, hold 1, pick 20",
+   "parent": "957f1fbba3",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 3.0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "companies",
+    "signal": {
+     "blend": true,
+     "kind": "momentum",
+     "min": 0.0,
+     "n": 250,
+     "skip": 21
+    },
+    "size": "steady",
+    "top": 20
+   }
+  },
+  {
+   "from": "random",
+   "id": "a2b0e4c866",
+   "island": "companies",
+   "name": "Companies: smooth risers 60, hold 1, pick 20",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.2
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 1,
+    "pool": "companies",
+    "signal": {
+     "blend": false,
+     "kind": "smooth",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 20
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "130b667acd",
+   "island": "companies",
+   "name": "Companies: leaders 180, hold 42, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 42,
+    "pool": "companies",
+    "signal": {
+     "blend": false,
+     "kind": "residual",
+     "min": null,
+     "n": 180,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "ca0742a034",
+   "island": "companies",
+   "name": "Companies: near highs 100, hold 21, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.08
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 100
+    },
+    "hold": 21,
+    "pool": "companies",
+    "signal": {
+     "blend": false,
+     "kind": "breakout",
+     "min": null,
+     "n": 100,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "3734a90478",
+   "island": "companies",
+   "name": "Companies: winners on sale 180~, hold 21, pick 5",
+   "other": "63406fca65",
+   "parent": "7277ee2c82",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 21,
+    "pool": "companies",
+    "signal": {
+     "blend": true,
+     "kind": "pullback",
+     "min": null,
+     "n": 180,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "562924740e",
+   "island": "companies",
+   "name": "Companies: low beta 120, hold 3, pick 20",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 200
+    },
+    "hold": 3,
+    "pool": "companies",
+    "signal": {
+     "blend": false,
+     "kind": "beta",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 20
+   }
+  },
+  {
+   "from": "random",
+   "id": "caa1a0a0a9",
+   "island": "companies",
+   "name": "Companies: oversold 5~, hold 10, pick 20",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 200
+    },
+    "hold": 10,
+    "pool": "companies",
+    "signal": {
+     "blend": true,
+     "kind": "oversold",
+     "min": -10,
+     "n": 5,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 20
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "82d6026ffe",
+   "island": "companies",
+   "name": "Companies: season 250, hold 42, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 200
+    },
+    "hold": 42,
+    "pool": "companies",
+    "signal": {
+     "blend": false,
+     "kind": "seasonal",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 8
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "d8f5df7561",
+   "island": "companies",
+   "name": "Companies: smooth risers 250, hold 1, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "companies",
+    "signal": {
+     "blend": false,
+     "kind": "smooth",
+     "min": 0.0,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "cured": "costs",
+   "fix": "hold longer",
+   "from": "fixed",
+   "id": "42765deedc",
+   "island": "companies",
+   "name": "Companies: low beta 250, hold 3, pick 12",
+   "parent": "28ea0b331a",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_buffer",
+     "n": 200
+    },
+    "hold": 3,
+    "pool": "companies",
+    "signal": {
+     "blend": false,
+     "kind": "beta",
+     "min": null,
+     "n": 250,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 12
+   }
+  },
+  {
+   "cured": "too few trades",
+   "fix": "hold shorter",
+   "from": "fixed",
+   "id": "60b6b2f358",
+   "island": "companies",
+   "name": "Companies: calm names 60~, hold 21, pick 3",
+   "parent": "6881582b76",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 21,
+    "pool": "companies",
+    "signal": {
+     "blend": true,
+     "kind": "calm",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 3
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "134ffec615",
+   "island": "companies",
+   "name": "Companies: crossover 200, hold 3, pick 8",
+   "other": "d64b534bde",
+   "parent": "07f772259a",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.08
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 50
+    },
+    "hold": 3,
+    "pool": "companies",
+    "signal": {
+     "blend": false,
+     "kind": "cross",
+     "min": null,
+     "n": 200,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "767a64c88c",
+   "island": "companies",
+   "name": "Companies: leaders 60~, hold 3, pick 8",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 3.0
+    },
+    "filter": {
+     "kind": "calm_market",
+     "n": 60
+    },
+    "hold": 3,
+    "pool": "companies",
+    "signal": {
+     "blend": true,
+     "kind": "residual",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "from": "random",
+   "id": "8d98bb7139",
+   "island": "companies",
+   "name": "Companies: leaders 60, hold 1, pick 12",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "month_turn",
+     "n": 4
+    },
+    "hold": 1,
+    "pool": "companies",
+    "signal": {
+     "blend": false,
+     "kind": "residual",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 12
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "3713690501",
+   "island": "companies",
+   "name": "Companies: below bands 20, hold 5, pick 12",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 5,
+    "pool": "companies",
+    "signal": {
+     "blend": false,
+     "kind": "bands",
+     "min": 1.0,
+     "n": 20,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 12
+   }
+  },
+  {
+   "from": "random",
+   "id": "c04648dd98",
+   "island": "companies",
+   "name": "Companies: low beta 120, hold 3, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 50
+    },
+    "hold": 3,
+    "pool": "companies",
+    "signal": {
+     "blend": false,
+     "kind": "beta",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "f36ed1dd73",
+   "island": "companies",
+   "name": "Companies: oversold 3, hold 42, pick 20",
+   "spec": {
+    "exit": {
+     "kind": "bounce",
+     "x": 10
+    },
+    "filter": {
+     "kind": "calm_market",
+     "n": 20
+    },
+    "hold": 42,
+    "pool": "companies",
+    "signal": {
+     "blend": false,
+     "kind": "oversold",
+     "min": -30,
+     "n": 3,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 20
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "even out risk",
+   "from": "fixed",
+   "id": "83b9feeedf",
+   "island": "companies",
+   "name": "Companies: steady risers 60~, hold 10, pick 5",
+   "parent": "ff4177efd3",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 200
+    },
+    "hold": 10,
+    "pool": "companies",
+    "signal": {
+     "blend": true,
+     "kind": "consistent",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "random",
+   "id": "0e6f414709",
+   "island": "companies",
+   "name": "Companies: oversold 14, hold 10, pick 12",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 10,
+    "pool": "companies",
+    "signal": {
+     "blend": false,
+     "kind": "oversold",
+     "min": null,
+     "n": 14,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 12
+   }
+  },
+  {
+   "from": "random",
+   "id": "54aebc530f",
+   "island": "companies",
+   "name": "Companies: risers 120, hold 10, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.08
+    },
+    "filter": {
+     "kind": "above_average",
+     "n": 100
+    },
+    "hold": 10,
+    "pool": "companies",
+    "signal": {
+     "blend": false,
+     "kind": "momentum",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "look less far back",
+   "from": "fixed",
+   "id": "65d027456e",
+   "island": "companies",
+   "name": "Companies: winners on sale 120~, hold 10, pick 5",
+   "parent": "7277ee2c82",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 10,
+    "pool": "companies",
+    "signal": {
+     "blend": true,
+     "kind": "pullback",
+     "min": null,
+     "n": 120,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "from": "leaning",
+   "id": "26ccece13b",
+   "island": "companies",
+   "name": "Companies: steady risers 60~, hold 5, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "drop",
+     "x": 0.2
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 5,
+    "pool": "companies",
+    "signal": {
+     "blend": true,
+     "kind": "consistent",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "steady",
+    "top": 5
+   }
+  },
+  {
+   "cured": "luck",
+   "fix": "suit the exit",
+   "from": "fixed",
+   "id": "0154ef89e0",
+   "island": "companies",
+   "name": "Companies: crossover 200, hold 3, pick 8",
+   "parent": "07f772259a",
+   "spec": {
+    "exit": {
+     "kind": "vol",
+     "x": 2.0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 3,
+    "pool": "companies",
+    "signal": {
+     "blend": false,
+     "kind": "cross",
+     "min": null,
+     "n": 200,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 8
+   }
+  },
+  {
+   "from": "random",
+   "id": "7fe68cbac2",
+   "island": "companies",
+   "name": "Companies: oversold 5, hold 5, pick 5",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "none",
+     "n": 0
+    },
+    "hold": 5,
+    "pool": "companies",
+    "signal": {
+     "blend": false,
+     "kind": "oversold",
+     "min": null,
+     "n": 5,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  },
+  {
+   "from": "crossed",
+   "id": "9bbe18db46",
+   "island": "companies",
+   "name": "Companies: steady risers 60~, hold 21, pick 5",
+   "other": "726e123f58",
+   "parent": "ff4177efd3",
+   "spec": {
+    "exit": {
+     "kind": "none",
+     "x": 0
+    },
+    "filter": {
+     "kind": "market_above_average",
+     "n": 200
+    },
+    "hold": 21,
+    "pool": "companies",
+    "signal": {
+     "blend": true,
+     "kind": "consistent",
+     "min": null,
+     "n": 60,
+     "skip": 0
+    },
+    "size": "equal",
+    "top": 5
+   }
+  }
+ ],
  "repairs": [],
- "round": 23,
+ "round": 24,
  "slots": {
   "01c22cfc7a": {
    "health": "new",

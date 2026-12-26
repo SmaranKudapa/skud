@@ -73,3 +73,47 @@ Buyers in charge | pressure | 10 | total((2 * c - h - l) / (h - l + 0.001) * v, 
 Heavy green days | pressure | 20 | total(max(r, 0) * v, 60) / total(abs(r) * v, 60) | Funds buying over weeks
 Green days get quieter | pressure | 10 | -corr(r, v, 20) | Rising on less trading means sellers are gone
 Paid more every day | pressure | 20 | mean(less(lag(w, 1), w), 60) | A patient buyer who has to finish an order
+
+# 26 December 2026. Changes to what did best in step 1
+Wild half year without a gain | calm | 20 | -spread(r, 120) * less(mean(r, 120), 0 * r) | Hopeful losers buy what is wild and falling, and overpay for longer than a quarter
+Wild on its own without a gain | calm | 20 | -spread(r - m, 60) * less(mean(r - m, 60), 0 * r) | The same, for moves that aren't the market's
+Biggest day in a falling stock | calm | 20 | -high(r, 60) * less(mean(r, 60), 0 * r) | One huge day keeps the hope alive in a stock that falls
+Months since the low | place | 20 | -place(l, 250) * when(-c, 250) | Bottoms take time, and a year is what people look back on
+Low long ago, calm since | place | 20 | -when(-c, 120) / spread(r, 20) | Sellers have been gone for months and nobody has noticed
+Far below what was paid this month | bounce | 10 | mean(w, 20) / c - 1 | Everybody who bought this month is under water and gives up
+Far below what was paid, weighted | bounce | 5 | total(w * v, 10) / total(v, 10) / c - 1 | The same, counting the days when most people bought
+Below what was paid for no market reason | bounce | 5 | (mean(w, 5) / c - 1) / spread(r - m, 60) | A gap that is big for this stock is somebody in a hurry
+Drying up over two weeks | volume | 5 | less(delta(c, 10), 0 * c) * mean(v, 60) / mean(v, 3) | Sellers are running out, seen sooner
+Drying up after a deep fall | volume | 10 | max(lag(c, 20) / c - 1, 0) * mean(v, 60) / mean(v, 5) | The deeper the fall, the more a lack of sellers says
+Paid more every day, half a year | pressure | 20 | mean(less(lag(w, 1), w), 120) | Very large orders take months to finish
+Paid more than the market every day | pressure | 20 | mean(less(m, w / lag(w, 1) - 1), 60) | A patient buyer shows best on days when the market falls
+
+# New ones, and a new direction: slow to follow
+Behind the market this week | slow | 5 | cov(r, m, 120) / power(spread(m, 120), 2) * total(m, 5) - total(r, 5) | News for everybody reaches the less watched stocks last (Lo and MacKinlay, 1990)
+Follows a day late | slow | 5 | corr(r, lag(m, 1), 120) * total(m, 3) | Where yesterday's market shows up today, few people are watching (Hou and Moskowitz, 2005)
+Late to a rise only | slow | 10 | max(total(m, 10), 0 * r) - total(r, 10) | People wait to buy what hasn't moved yet until it has
+Ignores the market | slow | 20 | -abs(corr(r, m, 60)) | A stock that moves for its own reasons is left out by those who buy the whole market
+Trends in its own small steps | trend | 20 | mean(r - m, 120) / mean(abs(r - m), 120) | Small steps go unnoticed, big ones don't
+Trend without its best day | trend | 20 | total(r, 120) - high(r, 120) | A rise made by one day is luck or old news, the rest is slow buying
+Falls less on bad days | trend | 20 | mean(less(m, 0 * r) * (r - m), 120) | Funds that want in buy on days when others sell
+More small falls than big rises | calm | 20 | -mean(power(max(r, 0), 3), 60) / power(spread(r, 60), 3) | People overpay for a chance of a huge gain (Boyer, Mitton and Vorkink, 2010)
+Opens low after a good month | day and night | 5 | total(r, 20) - 5 * total(o / lag(c, 1) - 1, 3) | Winners sold by small investors at the open are bought back by funds
+Calm nights | day and night | 20 | -spread(o / lag(c, 1) - 1, 60) / spread(c / o - 1, 60) | Danger while the market is shut can't be sold, and gamblers like it
+Same weeks a year ago against the market | calendar | 10 | total(lag(r - m, 230), 20) | Seasons repeat, and few people plan for them (Heston and Sadka, 2008)
+Less trading than a year ago | volume | 20 | -mean(v, 60) / mean(lag(v, 180), 60) | Little growth in trading was the steadiest published idea in fame.py: nobody is crowding in
+
+# 26 December 2026, from competitions (lab/competitions.md). A new direction: big days
+Most of a year, big days only | big days | 20 | total(r * less(2 * spread(r, 60), abs(r)), 180) | Big days carry the news, and it is taken in slowly (Beckmeyer and Wiedemann, 2025, first place in the Quantpedia Awards 2026)
+Own big days only | big days | 20 | total((r - m) * less(2 * spread(r - m, 60), abs(r - m)), 120) | A big move that isn't the market's is news about the company
+What it did when the market jumped | big days | 20 | total((r - m) * less(2 * spread(m, 60), abs(m)), 180) | On wild days people show what they really want to keep
+Days everybody traded | big days | 20 | total(r * less(2 * adv(60), v), 180) | Heavy days are mostly results days, and prices drift on after results
+Small days don't count | big days | 20 | -total(r * less(abs(r), 0.5 * spread(r, 60)), 120) | A rise made of noise has no reason to go on
+Year, weighed by trading | big days | 20 | total(r * v, 250) / total(v, 250) | The same idea without a border between big and small
+Fell yesterday for no market reason | bounce | 2 | -(r - m) / spread(r - m, 60) | Whoever must sell today pays for it. Fourth place of 3,677 for the S&P 500 in Hull Tactical's contest was a rule of this kind
+Fell this week without a crowd | bounce | 5 | -total(r - m, 5) * less(v, 2 * adv(60)) | Without heavy trading there was no news, only somebody leaving
+Stretched against ten days | bounce | 5 | (mean(c, 10) / c - 1) / spread(r, 20) | The standard rule in IMC Prosperity: estimate a fair price, trade against what strays from it
+Late push fades | day and night | 2 | (w - c) / w | Orders that must be done at the close push it away from the day's average price (the subject of Optiver's contest)
+Pushed at every close | day and night | 10 | mean((w - c) / w, 20) | Funds that buy at the close pay up day after day, and stop one day
+Three trends in one | trend | 20 | rank(c / lag(c, 60)) + rank(c / lag(c, 120)) + rank(c / high(c, 250)) | Winners of forecasting contests average several plain guesses instead of picking one
+Trend, bought on a dip | trend | 10 | rank(lag(c, 21) / lag(c, 250)) - rank(total(r - m, 5)) | Two weak reasons that seldom fail together
+Calm, bought on a dip | calm | 10 | rank(-spread(r, 60)) - rank(total(r - m, 5)) | The same with calm stocks

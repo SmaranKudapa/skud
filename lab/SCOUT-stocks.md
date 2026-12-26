@@ -18,6 +18,8 @@ One round a day, up to four ideas in it, pushed together. A round with no idea g
 ## 2. Research
 An idea needs **a study or a firm's own paper** with names and years, and **a reason somebody keeps losing the money**: they are forced to trade, not allowed to, slow, or paid for a risk nobody wants. "It worked in the past" is not a reason. Start from `lab/fame.py`: 177 published ideas, ranked by how they did after everybody knew them (its result is in `lab/ideas-stocks.md`). Prefer studies from the last two years that use data after 2016, and look for the paper that disagrees.
 
+**Competitions** are a source of their own (`lab/competitions.md`). At least once a week take one from its list or a new one: Kaggle contests by trading firms, Numerai, IMC Prosperity, Quant League, university contests. Read what several good entries share and the results on days after the entries closed, not only the first place. Judge it by the five questions there, add a line to the table, and turn what holds up into formulas or a test.
+
 ## 3. Check before writing the test
 - Free data, allowed for this use, and as it stood then. Later corrections and lists of today's survivors are traps.
 - It must survive buying at the NEXT close, 0.05% a side, no betting against stocks, and a $300 account.
