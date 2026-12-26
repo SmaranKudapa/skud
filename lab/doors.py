@@ -1,75 +1,45 @@
-"""How many favourites could be bought in political questions, and in questions whose end is far away? Counts only: no winners, no prices of bets. And the published history of some numbers. Saves nothing."""
-import numpy as np
+"""How many favourites could be bought in political questions, old and new? Counts only: no winners, no prices of single bets. Saves nothing."""
+import random
+import time
+
 import pandas as pd
 
-from . import airports, bets as B, club, heat
-from .later import pages
-from .mortgages import series
+from . import bets as B, club, favourites as F
 
 
-def numbers():
-    for s in "KXCHIPBURRITO KXMCDSBIGMAC KXAZDATACENTERS KXOILRIGS KXTSAD KXTSAXMASPEAKDAY KXAHEMOM".split():
-        try:
-            m = pages(f"historical/markets?series_ticker={s}", "markets") + pages(f"markets?status=settled&series_ticker={s}", "markets")
-            v = {q["event_ticker"]: (q["close_time"][:10], q.get("expiration_value")) for q in m}
-            print("LOOK VALUES", s, sorted(v.items(), key=lambda x: x[1])[-14:], flush=True)
-        except Exception as e:
-            print("LOOK VALUES", s, repr(e)[:200], flush=True)
-    try:
-        t = pd.concat([airports.read(heat.get(f"https://www.tsa.gov/travel/passenger-volumes/{y}")) for y in (2022, 2023, 2024, 2025)] + [airports.read(heat.get("https://www.tsa.gov/travel/passenger-volumes"))])
-        t = t[~t.index.duplicated()].sort_index()
-        for y in range(2022, 2027):
-            print("LOOK TSA", y, [(d.strftime("%a%d"), int(v / 1000)) for d, v in t[f"{y}-12-08":f"{y + 1}-01-04"].items()], flush=True)
-    except Exception as e:
-        print("LOOK TSA", repr(e)[:200], flush=True)
-    for n in ("CES0500000003", "ICSA", "ICNSA"):
-        try:
-            x = series(n)
-            print("LOOK FRED", n, [(str(d.date()), v) for d, v in x.tail(110 if n != "CES0500000003" else 40).items()], flush=True)
-        except Exception as e:
-            print("LOOK FRED", n, repr(e)[:200], flush=True)
-
-
-def date(t):
-    try:
-        return heat.when(t)
-    except ValueError:                                                                          # a district such as 25EFD45, not a date
-        return pd.NaT
-
-
-def favourites():
-    kinds = {}
-    for x in club.ask("series")["series"]:
-        kinds[x["ticker"]] = x.get("category")
-    c = B.prepare()
-    d = B.daily_look(c)
-    m = c.execute(f"SELECT ticker, series, title, open_time, close_time FROM '{B.MARKETS}'").df()
-    d = d.merge(m, on="ticker")
-    k = lambda s: kinds.get(s) or kinds.get("KX" + s) or "unknown"
-    d["kind"] = d.series.map({s: k(s) for s in d.series.unique()})
-    print("LOOK kinds of question", d.drop_duplicates("event").kind.value_counts().to_dict())
-    print("LOOK unknown", d[d.kind == "unknown"].drop_duplicates("event").series.value_counts().head(60).to_dict())
-    d = d[(d["at"] < B.SPLIT) & (d["at"] >= d.open_time + pd.Timedelta(days=1))]
-    fair = 1 / (1 + ((1 - d.seen) / d.seen) ** 1.45)
-    d["chance"] = fair
-    d["ends"] = d.ticker.map({t: date(t) for t in d.ticker.unique()}).astype("datetime64[ns]").dt.tz_localize("UTC")
-    d["left"] = (d.ends - d["at"]).dt.total_seconds() / 86400
-    yes, no = d.chance - d.seen - B.fee(d.seen), d.seen - d.chance - B.fee(d.seen)
-    d["side"], d["edge"] = np.where(yes >= no, "yes", "no"), np.maximum(yes, no)
-    p = np.where(d.side == "yes", d.chance, 1 - d.chance)
-    d["limit"] = p - B.fee(p) - .02
-    d = d[(d.edge >= .05) & ~d.title.str.contains(r"\bsay\b|mention", case=False)]
-    pol = d[d.kind.isin(["Politics", "Elections"])]
-    far = d[~d.kind.isin(["Politics", "Elections"]) & (d.left >= 14)]
-    for name, x in (("politics", pol), ("politics, 2 days or more left", pol[pol.left >= 2]), ("politics, no date in the name", pol[pol.left.isna()]), ("others, 14 days or more", far), ("others, 30 days or more", far[far.left >= 30])):
-        x = x.sort_values(["at", "edge"], ascending=[True, False]).drop_duplicates("event")
-        f = B.fill(c, x[["ticker", "event", "side", "at", "limit"]], 24)
-        print("LOOK COUNT", name, "wanted", len(x), "filled", len(f), "average price", round(float(f.paid.mean()), 3), "different last days", f.closed.dt.date.nunique(), "most on one day", f.closed.dt.date.value_counts().head(3).to_dict(),
-              "years", f["at"].dt.year.value_counts().sort_index().to_dict(), "side", f.side.value_counts().to_dict(), "kinds", x[x.event.isin(f.event)].kind.value_counts().head(8).to_dict(), "series", x[x.event.isin(f.event)].series.value_counts().head(15).to_dict(), flush=True)
+def count(name, f):
+    print("LOOK COUNT", name, "filled", len(f), "average price", round(float(f.paid.mean()), 3), "last days", f.closed.dt.date.nunique(), "most on one day", f.closed.dt.date.value_counts().head(3).to_dict(),
+          "months", f["at"].dt.strftime("%Y").value_counts().sort_index().to_dict(), "side", f.side.value_counts().to_dict(), "kinds", f.ticker.str.split("-").str[0].value_counts().head(20).to_dict(), flush=True)
 
 
 def main():
-    favourites()
+    s = F.political()
+    c = B.prepare()
+    m = c.execute(f"SELECT ticker, event_ticker AS event, series, title, open_time, close_time FROM '{B.MARKETS}'").df()
+    m = m[m.series.isin(s) & ~m.title.str.contains(F.WORDS, case=False)]
+    d = F.bets(c, m)
+    count("archive before July 2025", d[d["at"] < B.SPLIT])
+    print("LOOK hidden months, how many", int((d["at"] >= B.SPLIT).sum()))
+    big = {x["ticker"] for x in club.ask("series?include_volume=true")["series"] if float(x.get("volume_fp") or x.get("volume") or 0) >= 1000} & s
+    print("LOOK series", len(s), "with trading", len(big), flush=True)
+    t = time.time()
+    ms = F.fetch(big or s)
+    print("LOOK new answers", len(ms), "questions", len({x["event_ticker"] for x in ms}), round(time.time() - t), "seconds", flush=True)
+    early = [x for x in ms if x.get("can_close_early") and pd.Timestamp(x["close_time"]) < pd.Timestamp(x["latest_expiration_time"]) - pd.Timedelta(days=30)]
+    print("LOOK ended more than a month before the latest day", len(early))
+    for x in random.Random(1).sample(early, min(12, len(early))) + random.Random(2).sample(ms, min(8, len(ms))):
+        print("LOOK dates", x["ticker"], {k: (x.get(k) or "")[:10] for k in ("open_time", "close_time", "expected_expiration_time", "latest_expiration_time", "settlement_ts")}, x.get("title", "")[:80])
+    ms = [x for x in ms if not pd.Series([x.get("title") or ""]).str.contains(F.WORDS, case=False)[0]]
+    ev = sorted({x["event_ticker"] for x in ms})
+    pick = set(random.Random(3).sample(ev, min(500, len(ev))))
+    part = [x for x in ms if x["event_ticker"] in pick]
+    t = time.time()
+    a, b = F.trades(part)
+    B.MARKETS, B.HOURS = a, b
+    c = B.db()
+    m = c.execute(f"SELECT ticker, event_ticker AS event, open_time, close_time FROM '{a}'").df()
+    print("LOOK sample", len(pick), "of", len(ev), round(time.time() - t), "seconds")
+    count("new months, sample", F.bets(c, m, F.START, F.END))
 
 
 if __name__ == "__main__":
