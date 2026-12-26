@@ -1,0 +1,106 @@
+{
+ "id": "fedday",
+ "name": "The day the Fed speaks",
+ "labels": [
+  "Into the announcement",
+  "The day before that",
+  "The day after"
+ ],
+ "note": "What SPY did that day, compared with usual",
+ "at": "2026-12-26T07:55:02Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.021370093888872344
+  },
+  {
+   "check": "luck",
+   "ok": true,
+   "got": 0.00044997750112494374,
+   "need": 0.002564102564102564
+  },
+  {
+   "check": "spy",
+   "ok": true,
+   "got": 0.029523612562402102,
+   "need": 0.09532432746594077,
+   "how": "partner",
+   "mix_drop": -0.26017861570862344,
+   "spy_drop": -0.552011045721401
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 4
+  }
+ ],
+ "stats": {
+  "yearly": 0.029523612562402102,
+  "sharpe": 0.8444729635243154,
+  "worst_drop": -0.04567992535050214
+ },
+ "spy": {
+  "yearly": 0.09532432746594077,
+  "sharpe": 0.5723114140580003,
+  "worst_drop": -0.552011045721401
+ },
+ "held": 0.031578947368421054,
+ "sealed": {
+  "checks": [
+   {
+    "check": "costs",
+    "ok": true,
+    "got": 0.018011143245863837
+   },
+   {
+    "check": "luck",
+    "ok": false,
+    "got": 0.9144042797860107,
+    "need": 0.01
+   },
+   {
+    "check": "spy",
+    "ok": false,
+    "got": 0.02626401743958362,
+    "need": 0.19622078603511728,
+    "how": null,
+    "mix_drop": -0.09770798755289467,
+    "spy_drop": -0.18755388287430863
+   },
+   {
+    "check": "eras",
+    "ok": false,
+    "got": 1
+   }
+  ],
+  "stats": {
+   "yearly": 0.02626401743958362,
+   "sharpe": 0.9031062983728095,
+   "worst_drop": -0.03364246397399362
+  },
+  "spy": {
+   "yearly": 0.19622078603511728,
+   "sharpe": 1.2351964538882918,
+   "worst_drop": -0.18755388287430863
+  },
+  "held": 0.032,
+  "ok": false
+ },
+ "from": "2003-01-02",
+ "unit": "meetings",
+ "levels": {
+  "day": {
+   "n": 159,
+   "ahead": 0.002846548660284708
+  },
+  "before": {
+   "n": 159,
+   "ahead": 0.000654871954982051
+  },
+  "after": {
+   "n": 159,
+   "ahead": -0.0027656377915257955
+  }
+ }
+}
