@@ -1,0 +1,62 @@
+{
+ "id": "favourites",
+ "name": "The likelier answer in politics",
+ "labels": [
+  "Old months, 2021 to June 2025",
+  "New months, February to December 2026"
+ ],
+ "note": "Average gain on a question that pays $1, after fees",
+ "at": "2026-12-26T22:05:57Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": false,
+   "got": -0.01701235316205796,
+   "buys": 1327
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.2614341077795896,
+   "z": 0.6389303922380409,
+   "need": 0.0035714285714285718
+  },
+  {
+   "check": "cash",
+   "ok": true,
+   "got": 0.07160076294571445,
+   "need": 0.03648242063492063
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 3
+  }
+ ],
+ "bets": 1327,
+ "won": 0.8123587038432555,
+ "paid": 0.7941770911831199,
+ "ahead": 0.007242344408440087,
+ "per_dollar": 0.008995400880344982,
+ "line": [],
+ "kind": "bets",
+ "unit": "bets",
+ "from": "2021-08-02",
+ "levels": {
+  "0": {
+   "n": 548,
+   "ahead": 0.007676499999999995
+  },
+  "1": {
+   "n": 779,
+   "ahead": 0.006936930718870339
+  }
+ },
+ "alone": {
+  "bets": 779,
+  "luck": 0.3322834336227608,
+  "won": 0.8112965340179717,
+  "paid": 0.7934955070603338
+ },
+ "sealed": null
+}
