@@ -28,5 +28,53 @@
 "chance": 0.35,
 "why": "One of ten on the Oscar shortlist, for five BAFTA places. The Odyssey, Dune, Project Hail Mary and Star Wars look stronger. BAFTA has nominated some Marvel films here but left others out.",
 "written": "2026-12-25T10:12:51+00:00"
+},
+{
+"ticker": "KXAHEMOM-27JAN08-T0.2",
+"chance": 0.49,
+"why": "Pay has grown 3.0% in a year, about 0.25% a month, so 0.3% or more is about even: 6 of the last 12 months. The pay period around the 12th doesn't reach the 15th, which usually holds the number down a little.",
+"written": "2026-12-26T09:33:09+00:00"
+},
+{
+"ticker": "KXTSAXMASPEAKDAY-26-26DEC27",
+"chance": 0.48,
+"why": "December 23 leads with 2,855,105. The Sunday after Christmas was 3.6% above December 23 last year, but this December runs 1 to 5% below last year. The 27th must also beat the 26th and the 28th.",
+"written": "2026-12-26T09:33:09+00:00"
+},
+{
+"ticker": "KXJOBLESSCLAIMS-26DEC31-190000",
+"chance": 0.12,
+"why": "181,000 in each of the last two weeks. In both 2024 and 2025 the number fell in this very week, by 7,000 and 12,000. It would have to jump by 9,000.",
+"written": "2026-12-26T09:33:09+00:00"
+},
+{
+"ticker": "KXAZDATACENTERS-26DEC31-T220",
+"chance": 0.2,
+"why": "The page last seen listed exactly 220, and one more is needed within days, over the holidays. How old that view of the page was is not known.",
+"written": "2026-12-26T09:33:09+00:00"
+},
+{
+"ticker": "KXCHIPBURRITO-27JAN02-T9.89",
+"chance": 0.74,
+"why": "9.75, 9.77, 9.81, 9.82, 9.84 and 9.87 from June to November. It rose by at least the 2 cents needed in four of five months.",
+"written": "2026-12-26T09:33:09+00:00"
+},
+{
+"ticker": "KXOILRIGS-26-480",
+"chance": 0.27,
+"why": "477 at the last count, after 476 and 472. One more weekly report is left this year, and it would have to rise by 3 in a holiday week.",
+"written": "2026-12-26T09:33:09+00:00"
+},
+{
+"ticker": "KXTSAD-26DEC25-T1900000",
+"chance": 0.91,
+"why": "December 24 had 2.11 million. Christmas Day was 92 to 103% of the day before in the last four years, which gives 1.95 to 2.17 million. Last year it was 2.07 million.",
+"written": "2026-12-26T09:33:09+00:00"
+},
+{
+"ticker": "KXSAGAWARD-CASTDRAM27-PIT",
+"chance": 0.57,
+"why": "It won this award last time and is expected to lead the nominations again. Drama casts often win twice running (Downton Abbey, The Crown, This Is Us), but nominations aren't out yet.",
+"written": "2026-12-26T09:33:09+00:00"
 }
 ]
