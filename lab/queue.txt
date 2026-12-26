@@ -12,3 +12,4 @@ habits
 mentions
 wallets
 aishares
+favourites

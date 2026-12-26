@@ -1,9 +1,10 @@
 # Ideas for prediction markets
 
-Last round: 2026-12-25, second round. One test: how much each AI company is used today. Listed every number question asked at least eight times, to see where enough bets could come from
+Last round: 2026-12-26. One test: the likelier answer in political questions. Three ideas turned down
 
 ## Waiting, best first
-- **Official numbers, all together, with a real forecasting model.** Airports, mortgages and pump prices were each tested alone with a simple rule and had too few bets to pass (`power.py`: 114 bets need 9 cents to be found 1 time in 5). Put every weekly or monthly number that Kalshi asks about and that has a free, first-published history
+- **The likelier answer in politics, on the other half.** `favourites.py` used every second question of 2026. If it passes or comes close, the other half has never been looked at.
+- **Official numbers, all together, with a real forecasting model.** Counted on 26 December 2026: not yet. The weekly and monthly numbers not used so far have about 300 questions since their series began, so at most 150 bets, and at 5 cents a bet that passes about 1 time in 14. Look again in summer. Airports, mortgages and pump prices were each tested alone with a simple rule and had too few bets to pass (`power.py`: 114 bets need 9 cents to be found 1 time in 5). Put every weekly or monthly number that Kalshi asks about and that has a free, first-published history
   into ONE test: one free forecasting model (Chronos or TimesFM, both open), the full history, one set of rules, one bet per question. Only questions and months not used before count.
 - **Weekly power prices.** Asked since October 2026 for seven regions (`KXERCOTNORTHW`, `KXERCOTWESTW`, `KXERCOTHOUW`, `KXMISOINDW`, three for PJM). The answer is a plain average of a week's real-time prices, Friday 22:00 to Friday 22:00 UTC, so by Wednesday most of it is known, and the day-ahead price says a lot about the rest. A sum of two sources, with little trading. Free, no login: ERCOT report 13061 (real-time by year), 13060 and 12331 (day-ahead) through `misapp/servlets/IceDocListJsonWS?reportTypeId=`, MISO's `marketreports/YYYYMMDD_rt_lmp_final.csv`. Only nine weeks so far, and the regions move together, so write the rules now, follow it live, and find a free source for this week's real-time prices first.
 - **Texas's peak demand, live.** `peak.py`: the data agree with 99.8% of 1,196 past answers, and it came out 8 cents ahead, but only 20 bets were cheap enough and could be filled. Little is traded in the morning. Follow it live with the same rules.
@@ -14,6 +15,9 @@ Last round: 2026-12-25, second round. One test: how much each AI company is used
 - **Which polls drop out of an average next.** `polls.py` only used the last value and broke even. The list of polls in the average would say more, if it can be read freely.
 
 ## Turned down
+- **The likelier answer in anything but politics, far from the end.** The same study (arXiv 2602.19520) finds prices pressed towards the middle there too, but only 114 such bets with two weeks or more to go could be filled before July 2025, sports left out. Too few to pass.
+- **Always "no", because nothing ever happens.** 73% of Polymarket's questions end in no, but the bot everybody writes about has shown no real results, and prices already know. Of what is left of the idea, `favourites.py` tests the part with evidence.
+- **Against the likelier answer in weather questions.** The same study finds those a little too dear in the last two days. That is temperatures again, where four careful tests lost to the price.
 - **Open-weight models' share of AI use.** The same page as `aishares.py`, which came out 6 cents behind.
 - **The overnight lending rate (SOFR) by the day.** 97 questions, and the rate mostly moves by a hundredth of a point or not at all. At most 50 or so bets, which can't pass.
 - **Jobless claims, oil stocks, the oil reserve and mortgage applications, together.** Counted on 25 December 2026: 71, 17, 27 and 10 questions since Kalshi's present series began. At 5 cents a bet that passes about 1 time in 14. Nothing found says the crowd is far enough off: a study of 52 weeks of claims (CEI, November 2026)
@@ -36,6 +40,9 @@ Last round: 2026-12-25, second round. One test: how much each AI company is used
 - **Posting offers and waiting.** `patient.py` lost 9 cents a bet on 9,409 offers, `house.py` 4 cents. Our offers are only taken when the price is about to go through them.
 
 ## Learned
+- 2026-12-26: How a study counts matters more than its size. Political prices look badly off when every trade has a voice (slope 1.8), and much less when every answer has one (1.28). Expect the smaller number.
+- 2026-12-26: Kalshi's list of settled questions holds long questions only if they ended early. "Before 2027" is in it when it happened and missing when it hasn't yet. Leave out every deadline after the data end.
+- 2026-12-26: Politics is where the bets are: 6,300 questions settled between February and December 2026, about one in four with a bet that could be filled.
 - 2026-12-25: Which AI is used most today (`aishares.py`): 6 cents a bet behind, on 62 bets from 374 questions, though our data matched 99.2% of 2,888 past answers. Too few to say how bad it is, but nothing speaks for it. The first draft beat somebody who only knew yesterday's number by 12 cents. The real crowd wasn't that naive, and on most questions no price looked wrong enough. Beating a made-up crowd says little, and once more what stands on the page itself was in the price.
 - 2026-12-25: Repeated Time Seventeen's paper on 118 million of their trades (`seventeen.py`). Same as theirs: answers under 10 cents pay 0.2 cents less than they cost, answers over 60 cents pay 0.5 to 0.8 cents more. Fees eat that. Not the same: the direction of a trade can be guessed from the price move
   67% of the time here, 50% in the paper, however we counted. New: the first big trade in a question is no better than its price, 0.4 cents ahead, give or take 0.3, on 16,519 before any fee.

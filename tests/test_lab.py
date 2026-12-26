@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
  
-from lab import (aishares, clouds, coach, mentions, proof, recorder, revolving, crashday, habits, lastmonth, leaders, neighbours, ranked, tugofwar, airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, later, live, minutes, monthend, moon, mortgages, patient, peak, polls, pump, quakes, screened, ships, wet_month, words, rain,
+from lab import (aishares, favourites, clouds, coach, mentions, proof, recorder, revolving, crashday, habits, lastmonth, leaders, neighbours, ranked, tugofwar, airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, later, live, minutes, monthend, moon, mortgages, patient, peak, polls, pump, quakes, screened, ships, wet_month, words, rain,
                  opening, spinoffs, storms, surprise, teams, themes, timing as T, watch, wording, worldquant as Q)
 from skud import big, bills, checks, market, strategy, team
 from skud import due
@@ -1297,3 +1297,34 @@ def test_the_fed_day_earns_one_day_and_the_hidden_years_do_not_leak():
         flip = c.copy(); flip.loc["2023-01-02":] *= g.uniform(.5, 2, (len(flip.loc["2023-01-02":]), 1))
         assert test(flip) == p[edge]
     assert p[.006] < .0026 < p[0]
+
+
+def test_political_favourites_know_nothing_of_the_future(tmp_path, monkeypatch):
+    utc = lambda s: pd.Timestamp(s, tz="UTC")
+    assert favourites.looks(utc("2024-01-10 15:00"), utc("2024-03-01 12:00")) == [utc("2024-01-13 17:00"), utc("2024-02-01 17:00")]
+    assert favourites.looks(utc("2024-01-10"), utc("2024-01-12")) == [] and favourites.looks(utc("2024-01-10"), utc("2024-02-20"), first=utc("2024-02-01")) == [utc("2024-02-01 17:00")]
+    assert np.isclose(favourites.stretched(.5), .5) and .77 < favourites.stretched(.7) < .78 and np.isclose(favourites.stretched(.3) + favourites.stretched(.7), 1)
+    at = utc("2024-01-13 17:00")
+    w = favourites.wanted(pd.DataFrame({"ticker": list("abcd"), "event": ["E", "E", "F", "G"], "at": at, "seen": [.8, .4, .2, .55]}))
+    assert dict(zip(w.ticker, w.side)) == {"a": "yes", "c": "no"} and (w.edge < .08).all()
+
+    markets = pd.DataFrame({"ticker": ["a", "b"], "event_ticker": ["E", "F"], "result": ["yes", "no"], "open_time": utc("2024-01-10 15:00"), "close_time": utc("2024-03-05"), "volume": 99.0})
+    def run(late):
+        rows = [("a", "2024-01-13 10:00", "yes", 80), ("a", "2024-01-13 18:00", "yes", 97), ("a", "2024-02-01 10:00", "yes", 75), ("a", "2024-02-01 19:00", "yes", 76), ("a", "2024-03-01 10:00", "yes", late), ("a", "2024-03-01 19:00", "yes", late)]
+        h = pd.DataFrame([{"ticker": t, "hour": utc(d), "side": s, "first": float(p), "last": float(p), "n": 50.0} for t, d, s, p in rows])
+        markets.to_parquet(tmp_path / "m.parquet"); h.to_parquet(tmp_path / "h.parquet")
+        monkeypatch.setattr(bets, "MARKETS", tmp_path / "m.parquet"); monkeypatch.setattr(bets, "HOURS", tmp_path / "h.parquet")
+        monkeypatch.setattr(bets, "CACHE", tmp_path)
+        c = bets.db()
+        return favourites.bets(c, c.execute(f"SELECT ticker, event_ticker AS event, open_time, close_time FROM '{tmp_path / 'm.parquet'}'").df())
+    a, b = run(80), run(20)
+    assert len(a) == 1 and a["at"].iloc[0] == utc("2024-02-01 17:00") and a.paid.iloc[0] == .76                    # too dear the first time, filled the second
+    assert a[["ticker", "side", "at", "paid"]].equals(b[["ticker", "side", "at", "paid"]])
+
+
+def test_deadlines_after_the_data_end_are_left_out():
+    end, ok = pd.Timestamp("2026-12-24", tz="UTC"), favourites.usable
+    assert not ok("Will Dario Amodei visit the White House before Jan 1, 2027?", end) and not ok("Will a justice retire in 2026?", end) and not ok("Will it pass by December 2026?", end) and not ok("Will it pass before 2027?", end)
+    assert ok("Will it pass before Jun 1, 2026?", end) and ok("Will Thien Ho place first in the 2026 CA-06 primary?", end) and ok("Will Katie Hobbs win Pinal County?", end) and ok("Will he win by May 2026?", end)
+    assert not ok("What will the president say in May?", end)
+    assert favourites.half("KXA-26") == favourites.half("KXA-26") and 400 < sum(favourites.half(f"E{i}") for i in range(1000)) < 600
