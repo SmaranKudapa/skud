@@ -1,0 +1,47 @@
+name: replay
+# How each kind of life would have done when started on many past days. Only totals are saved.
+on:
+  schedule: [{cron: "47 8 * * 0"}]
+  workflow_dispatch: {inputs: {part: {default: all, type: choice, options: [all, stocks, news, kalshi]}}}
+permissions: {contents: write}
+concurrency: {group: "replay-${{ github.ref_name }}"}
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: {part: [stocks, kalshi, news]}
+    env:
+      ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      TIINGO_KEY: ${{ secrets.TIINGO_KEY }}
+      ALPACA_NEWS_ID: ${{ secrets.ALPACA_NEWS_ID }}
+      ALPACA_NEWS_SECRET: ${{ secrets.ALPACA_NEWS_SECRET }}
+      OMP_NUM_THREADS: 1
+      GO: ${{ github.event_name == 'schedule' && matrix.part == 'stocks' || inputs.part == 'all' || inputs.part == matrix.part }}      # past news and past questions don't change, so only the stocks are done again every week
+    steps:
+      - if: env.GO == 'true'
+        uses: actions/checkout@v5
+        with: {ref: '${{ github.ref_name }}'}
+      - if: env.GO == 'true'
+        run: ./load.sh
+      - if: env.GO == 'true'
+        uses: actions/setup-python@v6
+        with: {python-version: "3.13", cache: pip}
+      - if: env.GO == 'true'
+        run: pip install -q -r requirements.txt pyarrow duckdb cryptography
+      - if: env.GO == 'true' && matrix.part == 'news'
+        run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q transformers
+      - if: env.GO == 'true' && matrix.part == 'stocks'
+        uses: actions/cache/restore@v4
+        with: {path: cache, key: "history-${{ github.run_id }}", restore-keys: history-}
+      - if: env.GO == 'true' && matrix.part == 'stocks'
+        uses: actions/cache/restore@v4
+        with: {path: cache-big, key: "list-${{ github.run_id }}", restore-keys: list-}
+      - if: env.GO == 'true' && matrix.part == 'kalshi'
+        uses: actions/cache/restore@v4
+        with: {path: cache-lab, key: "lab-bets-any", restore-keys: lab-bets-}
+      - if: env.GO == 'true'
+        run: python -m lab.replay ${{ matrix.part }} && pc/put.sh "Replay" site/replay-${{ matrix.part }}.json

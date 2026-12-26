@@ -129,7 +129,11 @@ def decide(city, day, today):
 def settle(book):
     for b in book:
         if b.get("answer") and b.get("won") is None:
-            e = event(b["city"], pd.Timestamp(b["day"]))
+            try:
+                e = event(b["city"], pd.Timestamp(b["day"]))
+            except Exception as x:                                                             # asked again next time
+                print("settling", b["city"], type(x).__name__)
+                continue
             m = next((m for m in e["markets"] if m["groupItemTitle"] == b["answer"]), None) if e else None
             if m and m.get("closed"):
                 p = [float(x) for x in json.loads(m["outcomePrices"])]

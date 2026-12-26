@@ -81,8 +81,8 @@ def bar(tried):
 
 def tried(id):
     """How many ideas have been tested so far, this one included."""
-    f = ROOT / "site" / "questions.json"
-    return len({x["id"] for x in json.loads(f.read_text())} | {id}) if f.exists() else 1
+    from .ranked import place
+    return place("questions.json", "queue.txt", id)
 
 
 def fee(p):

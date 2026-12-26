@@ -1,6 +1,6 @@
 """The watch list: ideas that came close, followed from today on with the rules they were tested with.
 
-Started on 23 December 2026. Nothing here is bought, not even on paper. Each pick and its lookalikes are written down and saved on the data
+Started on 23 December 2026. Nothing is bought here. The practice accounts (skud/lives.py) do put a little into these picks. Each pick and its lookalikes are written down and saved on the data
 branch BEFORE the day it would be bought, and are never changed after. What happens next can't have been fitted to anything.
 
 december   december.py: down 30% or more on the fifth-last trading day of the year, followed for 20 trading days.
@@ -15,6 +15,9 @@ dips       dips.py: sharp dips in ten big funds, bought the next morning, at mos
            but luck (2 in 100, and it needs 1). Starts with buys from the morning of 28 December. After its 0.05% costs each way, with interest
            left out, and compared with holding SPY for a quarter of the money, since that is how much it uses on average.
 
+longer     longer.py: long government bonds from the fourth-last close of every month to the last, against SPY over the same days. Added 25 December
+           2026 after it passed every check in the research years and missed luck and SPY in the hidden ones. After 0.05% each way.
+
 python -m lab.watch   safe to run as often as you like
 """
 import json
@@ -28,7 +31,7 @@ import pandas as pd
 from skud.alpaca import keys, sign_in
 from skud.store import ROOT, now
 
-from . import december, dips, hub, insiders as L, monthend, spinoffs, timing as T
+from . import december, dips, hub, insiders as L, longer, monthend, spinoffs, timing as T
 
 BEGAN, BOOK, SHOWN = pd.Timestamp("2026-12-23"), ROOT / "data" / "watch.json", ROOT / "site" / "watch.json"
 HOLD = {"december": december.HOLD, "spinoffs": spinoffs.HOLD}
@@ -120,6 +123,17 @@ def switching(book, close):
     return {"days": len(c) - 1, "gain": round(mine, 4), "ahead": round(mine - spy, 4), "used": used}
 
 
+def last_days(close):
+    """Long government bonds in the last three days of every month since December 2026 (longer.py)."""
+    got = []
+    for m in sorted({str(d.date())[:7] for d in close.index if d >= pd.Timestamp("2026-12-25")}):
+        c = close[close.index.isin(month(m + "-01")[-longer.HOLD - 1:])]
+        if len(c) > 1:
+            g = c.iloc[-1] / c.iloc[0] - 1
+            got.append((g["tlt"] - 2 * longer.COST, g["tlt"] - 2 * longer.COST - g["spy"]))
+    return {"used": len(got), "gain": round(float(np.mean([g for g, _ in got])), 4), "ahead": round(float(np.mean([a for _, a in got])), 4)} if got else None
+
+
 def dipping(o, c):
     """The dips rule since it began. o, c: opens and closes of its funds, with a year before the start for the averages."""
     W, r = dips.book(c), o.pct_change(fill_method=None).fillna(0)
@@ -159,7 +173,7 @@ def waiting(close, form):
     return sorted(out, key=lambda x: x[1])
 
 
-def summary(book, wait, today, switch=None, dip=None):
+def summary(book, wait, today, switch=None, dip=None, bonds=None):
     """What the dashboard shows."""
     out = []
     for idea, name, vs in (("december", "Stocks dumped in December", "similar stocks"), ("spinoffs", "Companies split off", "similar stocks"), ("monthend", "Month-end pension buying", "the other one")):
@@ -174,6 +188,10 @@ def summary(book, wait, today, switch=None, dip=None):
     v = dip or {"used": 0, "ahead": None, "gain": None, "now": []}
     out.append({"id": "dips", "name": "Sharp dips in big funds", "vs": "a quarter in SPY", "unit": "buy" if v["used"] == 1 else "buys", "picks": v["used"], "following": 1, "done": 0, "ahead": v["ahead"], "gain": v["gain"], "names": [],
                 "next": "Holding " + ", ".join(v["now"]) if v["now"] else f"Starts on {DIPS:%B} {DIPS.day}" if today < DIPS else "Waiting for a dip"})
+    b, m = bonds or {"used": 0, "ahead": None, "gain": None}, month(today)
+    m = m if today < m[-1] else month(m[0] + pd.offsets.MonthBegin(1))
+    out.append({"id": "longer", "name": "Long bonds, last days of a month", "vs": "SPY", "unit": "month" if b["used"] == 1 else "months", "picks": b["used"], "following": 1, "done": 0, "ahead": b["ahead"], "gain": b["gain"], "names": [],
+                "next": f"From {m[-longer.HOLD - 1]:%B} {m[-longer.HOLD - 1].day} to {m[-1]:%B} {m[-1].day}"})
     return {"at": now(), "since": str(BEGAN.date()), "ideas": out}
 
 
@@ -181,7 +199,7 @@ def plan(idea, book, wait, today):
     """One plain line about what comes next."""
     say = lambda d: f"{d:%B} {d.day}"
     if idea == "spinoffs":
-        return "Next: " + ", ".join(f"{s} in {n} trading days" for s, n in wait[:3]) if wait else "None waiting"
+        return "Next: " + ", ".join(f"{s} in {n} trading day{'s' if n > 1 else ''}" for s, n in wait[:3]) if wait else "None waiting"
     if idea == "december":
         y = today.year if today <= month(f"{today.year}-12-01")[-december.DAY] else today.year + 1
         d = month(f"{y}-12-01")
@@ -230,7 +248,7 @@ def main():
     got = {f: dips.both(f, key, start) for f in dips.FUNDS}
     o, c = (pd.DataFrame({f: got[f][k] for f in dips.FUNDS}).dropna() for k in (0, 1))
     BOOK.write_text(json.dumps(state, separators=(",", ":")))
-    SHOWN.write_text(json.dumps(summary(book, state["waiting"], today, switching(book, close), dipping(o, c)), separators=(",", ":")))
+    SHOWN.write_text(json.dumps(summary(book, state["waiting"], today, switching(book, close), dipping(o, c), last_days(close)), separators=(",", ":")))
     print(SHOWN.read_text()[:3000])
 
 

@@ -1,14 +1,14 @@
 name: lab
 on:
   workflow_dispatch:
-    inputs: {what: {default: insiders, type: choice, options: [insiders, attention, gas, crops, surprise, bettors, wording, december, dropped, spinoffs, auctions, monthend, storms, moon, fear, congress, breakout, opening, double, curve, expiry, dips, buybacks, dividends, teams, worldquant, themes, bets, sure, house, jumps, heat, rain, airports, inflation, charts, mortgages, words, rain_again, airports_again, mortgages_again, pump, quakes, ships, screened, polls, rain_more, wet_month, patient, peak, wallets, seventeen, fame, survivors, inplay, doors]}}
+    inputs: {what: {default: insiders, type: choice, options: [insiders, attention, gas, crops, surprise, bettors, wording, december, dropped, spinoffs, auctions, monthend, storms, moon, fear, congress, breakout, opening, double, curve, expiry, dips, buybacks, dividends, teams, worldquant, themes, bets, sure, house, jumps, heat, rain, airports, inflation, charts, mortgages, words, rain_again, airports_again, mortgages_again, pump, quakes, ships, screened, polls, rain_more, wet_month, patient, peak, wallets, seventeen, fame, survivors, inplay, longer, insurance, instant, doors]}}
 permissions: {contents: write}
-concurrency: {group: 'lab-${{ inputs.what }}'}
+concurrency: {group: 'lab-${{ github.ref_name }}-${{ inputs.what }}'}
 jobs:
   lab:
     runs-on: ubuntu-latest
     continue-on-error: true      # a broken experiment is news for whoever wrote it, not a fault in Skud
-    timeout-minutes: 180
+    timeout-minutes: 350
     env:
       ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
       ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
@@ -24,7 +24,9 @@ jobs:
       - uses: actions/setup-python@v6
         with: {python-version: "3.13", cache: pip}
       - run: pip install -q -r requirements.txt pyarrow duckdb cryptography
-      - run: python -m pytest -q tests/test_lab.py
+      - if: contains('instant doors', inputs.what)
+        run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q transformers
+      - run: python -m pytest -q tests/test_lab.py tests/test_lives.py tests/test_mill.py tests/test_stakes.py tests/test_climb.py tests/test_replay.py
       - uses: actions/cache/restore@v4
         with: {path: cache-lab, key: "lab-${{ inputs.what }}-${{ github.run_id }}", restore-keys: 'lab-${{ inputs.what }}-'}
       - uses: actions/cache/restore@v4

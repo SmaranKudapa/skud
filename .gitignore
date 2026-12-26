@@ -7,17 +7,12 @@ venv/
 # results, kept on the data branch
 data/*
 !data/proof.json
-site/data.json
-site/live.json
+site/*.json
+!site/vercel.json
 
 # licensed prices never go in the repo
 cache/
 cache-lab/
-site/lab.json
-site/labs.json
 cache-big/
-site/pc.json
-site/questions.json
 cache-wallets/
-site/ask.json
 data/forecasts.json

@@ -1,6 +1,6 @@
 # Skud
 
-Looks for trading strategies, throws out the fakes, paper trades the rest, and learns from what goes wrong. Paper only: no code here can place an order. Not financial advice.
+Looks for trading strategies, throws out the fakes, paper trades the rest, and learns from what goes wrong. Pretend money only: the one place that sends orders (`skud/lives.py`) can reach nothing but Alpaca's practice account. Not financial advice.
 
 ## The agents
 | Agent | Job |
@@ -27,8 +27,26 @@ They run four times a day. A price check during market hours updates today's gai
 - At least a quarter of ideas stay **random**, as a control group. If learned ideas stop beating them, the random share rises to half.
 - Sealed results never steer the search. A strategy bred from an opened family can only be called good by passing a paper exam: every 60 days, ahead of SPY and 99.8% of random picks.
 
+## Nine practice accounts
+`skud/lives.py` trades nine ways side by side in one Alpaca paper account, $10,000 of practice money each, so every order goes out at its true size:
+- **Skud only**, **Top three**, **Near misses** and **Half SPY** follow the research in different ways.
+- **Full send** buys any stock as soon as strongly good news about it lands and sells at the close of the next trading day. **Quick news** sells after half an hour. **Bad news** buys after bad news instead. A free language model reads the headlines, which come in batches every half hour.
+- **Mix** is half Skud, half Full send.
+- **Monkey** buys random stocks. Whoever can't beat it knows nothing.
+
+An account that has lost 30% is sold, stays on the record, and starts over. Fees are taken off on top of what Alpaca charges, which is nothing. Every order is checked against what Alpaca really holds before the next one, and any mismatch stops everything. The workflow **practice switch** stops them within a minute. Only the lab's tests can make an idea count as passed. `lab/instant.py` tested the news rules on eight months of headlines, all there is for free: none beat SPY.
+
+## Six lives on Kalshi's questions
+`lab/stakes.py` bets pretend money at the prices and amounts really on offer, $10,000 a life: **Weather**, **Forecaster** (a dozen questions a day, answered without seeing a price), **Careful**, **Full send**, **Favourites** and **Monkey**. Nothing is ever sent to Kalshi. Its book is kept encrypted, because Kalshi's data may not be passed on, and only totals are shown.
+
+### From $5
+`lab/climb.py` starts with $5 and tries to get as high as it can, five tries at a time, each betting in another way. Below $1 a try is over, stays on the record, and the next begins. It learns how far to trust Skud's opinion on each subject and at each kind of price, and which way climbs highest. The coach passes that on. In a fair game one try in ten reaches $50 by luck alone, so a high one proves little.
+
+## The formula mill
+`lab/mill.py` tries short stock-picking formulas from `lab/mill.txt` by the dozen. Years 2017 to 2020 decide who may go on, 2021 and 2022 are the exam, and 2023 on is opened once for whoever passes it.
+
 ## Prediction markets
-`lab/bets.py` and the experiments that use it test yes-or-no questions the same way: rules first, real prices somebody paid, fees, luck, and months kept hidden. Past prices are [a published record of every Kalshi trade](https://huggingface.co/datasets/TrevorJS/kalshi-trades) (CC-BY 4.0). `lab/live.py` makes paper bets on tomorrow's highs from offers on Polymarket, and `lab/club.py` on rain, airport passengers and mortgage rates from offers on Kalshi, of which only totals are shown. No code here can place a bet.
+`lab/bets.py` and the experiments that use it test yes-or-no questions the same way: rules first, real prices somebody paid, fees, luck, and months kept hidden. Past prices are [a published record of every Kalshi trade](https://huggingface.co/datasets/TrevorJS/kalshi-trades) (CC-BY 4.0). `lab/live.py` makes paper bets on tomorrow's highs from offers on Polymarket, and `lab/club.py` on rain, airport passengers and mortgage rates from offers on Kalshi, of which only totals are shown. `lab/ask.py` has a language model answer a dozen questions a day without seeing the price. No code here can place a bet.
 
 New ideas are looked for every day by the method in `lab/SCOUT.md` (and `lab/SCOUT-stocks.md` for stock experiments). A coach (`lab/coach.py`) works out after every test which kinds of idea come closest and where to look next. The method: evidence that the answer is predictable, and a reason the crowd may miss it, before anything is tested. Ideas and what was learned are in `lab/ideas.md`. Adding a name to `lab/queue.txt` gets it tested. The luck bar rises with every idea.
 
@@ -42,7 +60,7 @@ python -m pytest -q tests
 python -m skud.run all --practice    # bundled prices, no keys
 python -m skud.run prove             # made-up markets: does it tell real from fake, and does learning help?
 ```
-Real runs need `ALPACA_KEY_ID` and `ALPACA_SECRET_KEY` as Actions secrets. A Trading account's paper keys work, and so do a Broker sandbox's client ID and secret.
+Real runs need `ALPACA_KEY_ID` and `ALPACA_SECRET_KEY` as Actions secrets. A Trading account's paper keys work, and so do a Broker sandbox's client ID and secret. The practice accounts need `ALPACA_NEWS_ID` and `ALPACA_NEWS_SECRET`, the paper keys of a Trading account.
 
 It can also run in the background on a Windows computer, with GitHub as the backup: see [`pc/`](pc). Whichever finishes a run first counts: `save.sh` refuses results that started from an older state.
 
@@ -56,6 +74,6 @@ It can also run in the background on a Windows computer, with GitHub as the back
 ## Limits
 - The 1,000 companies only have prices since 2016, so six research years. The last fall of a company that goes bust can be missing from its prices.
 - The list of 30 big stocks was picked today, so it leans towards winners. Random controls swap like for like, which removes most of that.
-- Paper fills are simulated at the next day's close plus 0.05% a side and penny fees. No orders are sent.
+- Paper fills are simulated at the next day's close plus 0.05% a side and penny fees. The practice accounts send real orders to a paper account, which fills any size at the quoted price.
 - Small real edges are usually rejected. See `data/proof.json`.
 - "On trial" means not proven.

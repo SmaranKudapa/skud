@@ -7,6 +7,14 @@ One round a day, up to four ideas in it, pushed together. A round with no idea g
 - `site/lab.json`: every experiment with its results. `lab/ideas-stocks.md`: ideas waiting, turned down, and lessons. Never bring back a turned-down idea without new evidence.
 - An idea whose test broke (in line, but no result) is fixed first. Fix crashes only. The rules stay.
 
+## 1b. Feed the mill, every day
+`lab/mill.py` tries formulas by the dozen, so a round brings many answers instead of four. They cost no luck in step 1, so write 20 to 40 new lines in `lab/mill.txt` a round.
+- Read `site/mill.json` first: what each direction did, and how far the survivors fell in the exam years (`before` and `after`). That gap is the price of searching.
+- Spread them: at least five directions, at most a third in one, and always one new direction. Machines left to choose freely dig in one place and find less (AutoAlphaBench, 2026).
+- Every line needs its reason. Half of them new ideas, half changes to those that did best in step 1, never to those that did best in the exam: that would use the exam twice.
+- Names are never reused, and a line that has run is never edited. `python -m lab.mill check`, then `pytest -q tests/test_mill.py`.
+- A formula that passes the exam and the hidden years becomes a hand-made experiment of its own.
+
 ## 2. Research
 An idea needs **a study or a firm's own paper** with names and years, and **a reason somebody keeps losing the money**: they are forced to trade, not allowed to, slow, or paid for a risk nobody wants. "It worked in the past" is not a reason. Start from `lab/fame.py`: 177 published ideas, ranked by how they did after everybody knew them (its result is in `lab/ideas-stocks.md`). Prefer studies from the last two years that use data after 2016, and look for the paper that disagrees.
 
@@ -22,7 +30,7 @@ An idea needs **a study or a firm's own paper** with names and years, and **a re
 - Picks from the 1,000 most traded companies: the shape of `lab/tugofwar.py`, with `lab/ranked.py`. Events: `lab/december.py`. One fund on certain days: `lab/auctions.py`.
 - Every rule in the docstring before it runs. Numbers from the study, not from trying. Show the opposite group too: if both ends win, it was the market.
 - Add a test to `tests/test_lab.py` that changes the future and checks that the past doesn't move.
-- Add the idea to its kind in `lab/families.json` and to `lab/queue-stocks.txt`, and commit all of it together. GitHub runs it.
+- Add the idea to its kind in `lab/families.json` and to `lab/queue-stocks.txt`, and commit all of it together. GitHub runs it, up to eight ideas at the same time.
 - At most four new ideas a day. The luck bar rises with every one: `ranked.run` uses it by itself, and with the other two shapes pass it on (`need=ranked.bar(id)` to `clock.judge`, `bar=ranked.bar(id)` to `insiders.experiment`).
 
 ## 5. Afterwards

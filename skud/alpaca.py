@@ -1,5 +1,5 @@
 """Signing in to Alpaca and asking for prices. Standard library only, so the hourly price check needs nothing installed.
-Reads data only: nothing here can place an order."""
+Reads data only. Practice orders are sent from lives.py."""
 import base64
 import json
 import os

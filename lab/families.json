@@ -3,8 +3,8 @@
   "People who may know more": ["insiders", "congress", "bettors", "buybacks", "revolving"],
   "Forced to buy or sell": ["monthend", "auctions", "dropped", "december", "spinoffs", "dividends", "expiry", "longer"],
   "Facts from outside the market": ["crops", "gas", "storms", "moon", "clouds"],
-  "What people pay attention to": ["attention", "fear"],
-  "Company news": ["surprise", "wording"],
+  "What people pay attention to": ["attention", "fear", "insurance"],
+  "Company news": ["surprise", "wording", "instant"],
   "Price patterns": ["breakout", "opening", "inplay", "dips", "double", "curve", "crashday"],
   "Many weak signs together": ["worldquant", "themes", "teams", "lastmonth", "survivors"],
   "Who trades when": ["tugofwar", "leaders"]

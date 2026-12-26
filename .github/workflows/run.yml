@@ -1,6 +1,6 @@
 name: run
 on:
-  push: {branches: [main], paths-ignore: ["data/**", "pc/**", "tests/test_pc.py", "site/**", "lab/**", "tests/test_lab.py", ".github/workflows/*.yml", "README.md"]}
+  push: {branches: [main], paths-ignore: ["data/**", "pc/**", "tests/test_pc.py", "site/**", "lab/**", "tests/test_lab.py", "tests/test_lives.py", "skud/lives.py", ".github/workflows/*.yml", "README.md"]}
   schedule: [{cron: "17 * * * *"}, {cron: "41 * * * *"}]     # GitHub skips and delays these, so it is asked often and skud/due.py decides
   workflow_dispatch:
 permissions: {contents: write, actions: read}
@@ -16,7 +16,7 @@ jobs:
         with: {ref: main}
       - uses: actions/setup-python@v6
         with: {python-version: "3.13", cache: pip}
-      - run: pip install -q -r requirements.txt && python -m pytest -q tests/test_skud.py
+      - run: pip install -q -r requirements.txt && python -m pytest -q tests/test_skud.py tests/test_lives.py
   due:
     runs-on: ubuntu-latest
     outputs: {go: "${{ steps.due.outputs.go }}"}

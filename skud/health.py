@@ -28,14 +28,16 @@ def summarise(runs, step_of):
             minutes += math.ceil(took / 60)                   # GitHub rounds every job up to a minute
         # Left out of the list: runs replaced by a newer one, and tryouts on other branches. Their minutes count all the same.
         if len(out) < 30 and r["conclusion"] not in ("cancelled", "skipped") and r.get("head_branch", "main") == "main":
-            ok = r["conclusion"] == "success"
+            ok = r["conclusion"] == "success" or (r["name"] == "lives" and r["conclusion"] == "cancelled")         # one that waited in line and wasn't needed
+            if ok and r["name"] in ("live", "lives"):         # many a day, and they would push everything else off the list
+                continue
             out.append({"what": r["name"], "at": r["run_started_at"], "ok": ok, "secs": round(took), "step": None if ok else step_of(r["id"]), "url": r["html_url"]})
     return {"runs": out, "minutes": minutes, "free": FREE_MINUTES}
 
 
 def main():
     month, runs = datetime.now(timezone.utc).strftime("%Y-%m-01"), []
-    for page in range(1, 8):
+    for page in range(1, 11):
         got = _ask(f"actions/runs?per_page=100&page={page}&created=>={month}")["workflow_runs"]
         runs += got
         if len(got) < 100:

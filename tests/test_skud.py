@@ -376,9 +376,17 @@ def test_broker_accounts_sign_in_with_a_token():
     assert alpaca.sign_in("C", "S", get) == ("https://data.sandbox.alpaca.markets", {"Authorization": "Bearer T"})
 
 
-def test_no_code_can_place_an_order():
-    src = "".join(p.read_text() for p in (run.ROOT / "skud").glob("*.py"))
-    assert "/v2/orders" not in src and "api.alpaca.markets" not in src and "broker-api" not in src
+def test_only_the_practice_accounts_can_send_orders_and_only_to_the_paper_address():
+    for d in ("skud", "lab", "pc"):
+        for p in (run.ROOT / d).glob("*.py"):
+            t = p.read_text(encoding="utf-8")
+            if p.name == "lives.py":
+                t = t.replace("https://paper-api.alpaca.markets/v2/", "")
+            if p.name == "revolving.py":                                       # only reads the list of company names
+                t = t.replace("https://broker-api.sandbox.alpaca.markets/v1/assets", "").replace("https://paper-api.alpaca.markets/v2/assets", "")
+            if p.name == "instant.py":                                         # only reads the opening hours
+                t = t.replace("https://paper-api.alpaca.markets/v2/calendar", "")
+            assert "v2/orders" not in t and "api.alpaca.markets" not in t and "broker-api" not in t, p.name
 
 
 def late(seed=5, days=3000):
