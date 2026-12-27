@@ -2,8 +2,10 @@
  "agents": {
   "coach": {
    "at": "2026-12-26T23:44:08Z",
+   "doing": "Reviewing results",
    "last": "When selling early doesn\u2019t help, removing the sell-early rule helped 82% of the time",
-   "state": "idle"
+   "since": "2026-12-27T03:21:09Z",
+   "state": "working"
   },
   "judge": {
    "at": "2026-12-27T03:20:36Z",
@@ -21,11 +23,9 @@
    "state": "idle"
   },
   "trader": {
-   "at": "2026-12-26T23:43:57Z",
-   "doing": "Paper trading",
-   "last": "Waiting for new prices",
-   "since": "2026-12-27T03:20:36Z",
-   "state": "working"
+   "at": "2026-12-27T03:21:09Z",
+   "last": "20 on paper and the team, 3 on the bench, 1 started",
+   "state": "idle"
   }
  },
  "format": 2,
@@ -57,6 +57,10 @@
   "7feb65e5fe": {
    "at": "2026-12-22",
    "why": "too weak"
+  },
+  "817b9a8999": {
+   "at": "2026-12-24",
+   "why": "made room"
   },
   "89aea28dd4": {
    "at": "2026-12-22",
@@ -190,13 +194,6 @@
    "start": "2026-12-23",
    "state": "live"
   },
-  "817b9a8999": {
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-23",
-   "start": "2026-12-23",
-   "state": "live"
-  },
   "8657829d89": {
    "health": "new",
    "returns": 0,
@@ -252,6 +249,12 @@
    "returns": 0,
    "since": "2026-12-23",
    "start": "2026-12-23",
+   "state": "live"
+  },
+  "cba9068d2a": {
+   "returns": 0,
+   "since": "2026-12-24",
+   "start": "2026-12-24",
    "state": "live"
   },
   "cbd9bcd62a": {

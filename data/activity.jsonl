@@ -126,3 +126,4 @@
 {"agent":"scout","at":"2026-12-27T03:16:38Z","did":"200 ideas, 53 repairing failures"}
 {"agent":"tester","at":"2026-12-27T03:18:54Z","did":"Tested 200, 0 passed"}
 {"agent":"judge","at":"2026-12-27T03:20:36Z","did":"Nothing to judge. Picked a team of 8"}
+{"agent":"trader","at":"2026-12-27T03:21:09Z","did":"20 on paper and the team, 3 on the bench, 1 started"}
