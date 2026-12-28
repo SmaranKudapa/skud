@@ -2,8 +2,10 @@
  "agents": {
   "coach": {
    "at": "2026-12-27T22:56:20Z",
+   "doing": "Reviewing results",
    "last": "When selling early doesn\u2019t help, removing the sell-early rule helped 82% of the time",
-   "state": "idle"
+   "since": "2026-12-28T01:30:55Z",
+   "state": "working"
   },
   "judge": {
    "at": "2026-12-28T01:30:17Z",
@@ -21,11 +23,9 @@
    "state": "idle"
   },
   "trader": {
-   "at": "2026-12-27T22:56:08Z",
-   "doing": "Paper trading",
+   "at": "2026-12-28T01:30:55Z",
    "last": "Waiting for new prices",
-   "since": "2026-12-28T01:30:17Z",
-   "state": "working"
+   "state": "idle"
   }
  },
  "format": 2,
