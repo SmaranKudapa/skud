@@ -1,45 +1,33 @@
-"""How many favourites could be bought in political questions, old and new? Counts only: no winners, no prices of single bets. Saves nothing."""
-import random
-import time
+"""Which kinds of question have been asked most since February 2026, leaving out sports, coins, stock indexes and speeches? Counts only: no prices, no winners. Saves nothing."""
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 
-import pandas as pd
+from . import club, later
 
-from . import bets as B, club, favourites as F
+SKIP = {"Sports", "Crypto", "Financials", "Mentions"}
 
 
-def count(name, f):
-    print("LOOK COUNT", name, "filled", len(f), "average price", round(float(f.paid.mean()), 3), "last days", f.closed.dt.date.nunique(), "most on one day", f.closed.dt.date.value_counts().head(3).to_dict(),
-          "months", f["at"].dt.strftime("%Y").value_counts().sort_index().to_dict(), "side", f.side.value_counts().to_dict(), "kinds", f.ticker.str.split("-").str[0].value_counts().head(20).to_dict(), flush=True)
+def count(s):
+    try:
+        ms = {m["ticker"]: m for p in ("historical/markets?", "markets?status=settled&") for m in later.pages(f"{p}series_ticker={s['ticker']}", "markets")
+              if m.get("result") in ("yes", "no") and m["close_time"] >= "2026-01-29" and float(m.get("volume_fp") or 0) >= 200}
+    except Exception as e:
+        return s, None, str(e)[:80]
+    return s, ms, ""
 
 
 def main():
-    s = F.political()
-    c = B.prepare()
-    m = c.execute(f"SELECT ticker, event_ticker AS event, series, title, open_time, close_time FROM '{B.MARKETS}'").df()
-    m = m[m.series.isin(s) & ~m.title.str.contains(F.WORDS, case=False)]
-    d = F.bets(c, m)
-    count("archive before July 2025", d[d["at"] < B.SPLIT])
-    print("LOOK hidden months, how many", int((d["at"] >= B.SPLIT).sum()))
-    big = {x["ticker"] for x in club.ask("series?include_volume=true")["series"] if float(x.get("volume_fp") or x.get("volume") or 0) >= 1000} & s
-    print("LOOK series", len(s), "with trading", len(big), flush=True)
-    t = time.time()
-    ms = F.fetch(big or s)
-    print("LOOK new answers", len(ms), "questions", len({x["event_ticker"] for x in ms}), round(time.time() - t), "seconds", flush=True)
-    early = [x for x in ms if x.get("can_close_early") and pd.Timestamp(x["close_time"]) < pd.Timestamp(x["latest_expiration_time"]) - pd.Timedelta(days=30)]
-    print("LOOK ended more than a month before the latest day", len(early))
-    for x in random.Random(1).sample(early, min(12, len(early))) + random.Random(2).sample(ms, min(8, len(ms))):
-        print("LOOK dates", x["ticker"], {k: (x.get(k) or "")[:10] for k in ("open_time", "close_time", "expected_expiration_time", "latest_expiration_time", "settlement_ts")}, x.get("title", "")[:80])
-    ms = [x for x in ms if not pd.Series([x.get("title") or ""]).str.contains(F.WORDS, case=False)[0]]
-    ev = sorted({x["event_ticker"] for x in ms})
-    pick = set(random.Random(3).sample(ev, min(500, len(ev))))
-    part = [x for x in ms if x["event_ticker"] in pick]
-    t = time.time()
-    a, b = F.trades(part)
-    B.MARKETS, B.HOURS = a, b
-    c = B.db()
-    m = c.execute(f"SELECT ticker, event_ticker AS event, open_time, close_time FROM '{a}'").df()
-    print("LOOK sample", len(pick), "of", len(ev), round(time.time() - t), "seconds")
-    count("new months, sample", F.bets(c, m, F.START, F.END))
+    every = [s for s in club.ask("series?include_volume=true")["series"] if s.get("category") not in SKIP and "MENTION" not in s["ticker"]]
+    print("LOOK series", len(every), Counter(s.get("category") for s in every).most_common(), flush=True)
+    often = [s for s in every if s.get("frequency") in ("hourly", "daily", "weekly", "monthly") and float(s.get("volume_fp") or s.get("volume") or 0) >= 20000]
+    print("LOOK asked often and traded", len(often), flush=True)
+    with ThreadPoolExecutor(4) as pool:
+        got = list(pool.map(count, often))
+    print("LOOK failed", [(s["ticker"], e) for s, ms, e in got if ms is None][:10])
+    rows = [(len({m["event_ticker"] for m in ms.values()}), len(ms), s, max(m["close_time"] for m in ms.values())[:10]) for s, ms, e in got if ms]
+    for q, n, s, last in sorted(rows, key=lambda r: -r[0])[:230]:
+        src = ",".join(x.get("name", "") for x in (s.get("settlement_sources") or []))[:40]
+        print("LOOK", s["category"][:13], "|", s["ticker"], "|", s["title"][:60], "|", s["frequency"], "| questions", q, "| answers", n, "| last", last, "|", src)
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@ One round a day, up to four ideas in it. Write them together, test them together
 - **Never look at a price first.** Don't open Kalshi, Polymarket, Metaculus or any page of odds, and don't search for them. If a page shows the crowd's number for that question, leave that question out.
 - Read the rules word by word. What exactly must happen, by when, according to whom? The way things are usually done (dates, votes, how a number is rounded) decides more questions than the headline does.
 - Start from how often such a thing happens, then move for what is known today. Say what would have to happen for "yes".
+- **Then argue against yourself.** Write a first answer. As a critic, make the best case that it is wrong and give your own number. Settle on one, or on the middle if neither wins. The best program of the Metaculus summer tournament 2026 worked like this. Don't move an answer without a reason from the rules, the base rate or a fact.
 - At most one search a question, two if it is close. No answer is better than a guess about something that couldn't be looked up.
 - `git fetch origin data && git restore --source origin/data -- data/forecasts.json site/ask.json` (the first file may not exist yet), then `python -m lab.ask write < answers.json`, then `pc/put.sh "Forecasts" data/forecasts.json`. This touches neither `main` nor the website. The first answer stands and is never changed.
 
@@ -34,6 +35,8 @@ What people who win, and the firms, have in common (read on 25 December 2026):
   crowd was far ahead of every machine. On published numbers, such as fuel stocks, pump prices and trade, free forecasting models beat simple rules, and more so with the full history than with the last 60 values.
 
 Big, watched questions (index levels, Bitcoin, elections, sports) have professionals in them.
+
+**Competitions** are a source of their own (`lab/competitions.md`): forecasting tournaments, hackathons by Kalshi or Polymarket, open programs with real results. At least once a week read one, judge it by the five questions there and add a line to its table.
 
 ## 3. Check before writing the test
 - Are there at least 60 past questions with prices? `lab/bets.py` holds the archive up to January 2026, and `lab/later.py` fetches what came after (`young` for questions with no older history). A pass needs 100 bets, so prefer questions asked often.
