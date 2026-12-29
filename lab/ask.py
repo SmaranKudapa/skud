@@ -64,10 +64,10 @@ def write(answers, now):
 
 
 def main(now=None):
-    from .club import ask
     now = now or datetime.now(timezone.utc)
-    if sys.argv[1:] == ["write"]:
+    if sys.argv[1:] == ["write"]:                                                              # needs no packages, so it comes before the import
         return write(json.load(sys.stdin), now)
+    from .club import ask
     last = json.loads(ASK.read_text(encoding="utf-8")) if ASK.exists() else {"at": ""}
     if last["at"][:10] == now.strftime("%Y-%m-%d"):
         return print("already asked today")
