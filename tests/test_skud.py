@@ -298,6 +298,12 @@ def test_everything_different_is_tracked_and_the_core_is_the_best_of_it(tmp_path
     assert crowd == first and {o["id"] for o in data["strategies"]} == core and len(crowd["rows"]) == 30
     assert all([crowd["days"][q[0]][0] for q in o["d"]] == [r["day"] for r in log[o["id"]]] for o in crowd["rows"])
     from skud import lives
+    monkeypatch.setattr("skud.store.FULL", 100)              # the log goes on in a second file, and the practice accounts read that too
+    st.add("paper", [{**log[sid(specs[0])][-1], "day": "2099-01-01"}])
+    assert (st.root / "paper.2.jsonl").exists()
+    monkeypatch.setattr(lives, "Store", lambda: st)
+    assert lives.research()[1][-1]["day"] == "2099-01-01"
+    (st.root / "paper.2.jsonl").unlink()
     names = {c for i in core for c in log[i][-1]["w"]}
     assert set(lives.strategies(st.state, st.read("paper"))[0]) == names
     monkeypatch.setattr(A, "MOST", 50)                      # full, and nobody has had a fair go yet: a newcomer waits
@@ -575,7 +581,7 @@ def test_team_forms_once_per_size_sits_one_exam_and_trades(tmp_path, monkeypatch
     exams = [r for r in st.read("sealed") if r["id"] in {t["id"] for t in rows}]
     assert len(exams) <= 1
     newest = [t for t in rows if t["spec"]["team"]][-1]
-    assert newest["id"] in st.state["slots"] and sum(k in {t["id"] for t in rows} for k in st.state["slots"]) == 1
+    assert newest["id"] in st.state["slots"] and st.state["slots"][newest["id"]]["core"] and sum(k in {t["id"] for t in rows} for k in st.state["slots"]) == 1
     page.build(st, m)
     s = next(s for s in json.loads(st.page.read_text())["strategies"] if s.get("members"))
     assert len(s["members"]) == len(newest["spec"]["team"]) >= 3 and len(s["line"]) == 90 and len(s["checks"]) == 7

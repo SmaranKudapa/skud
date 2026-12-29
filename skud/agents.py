@@ -359,7 +359,7 @@ def pick_core(slots, by, seen):
             if i not in core and len(core) < LIVE and sum(by[j]["island"] == by[i]["island"] for j in core) < most:
                 core.append(i)
     for i, s in slots.items():
-        s["core"] = i in core
+        s["core"] = i in core or (s["state"] == "live" and by[i]["island"] == "team")          # the team always counts: there is only ever one
 
 
 def trader(st, m):
