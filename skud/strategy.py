@@ -148,6 +148,8 @@ def name(s):
 
 def _memo(m, key, fn):
     if key not in m.cache:
+        if len(m.cache) >= 250:                             # some 6 MB each: hundreds of strategies on paper would fill the memory
+            m.cache.clear()
         m.cache[key] = fn()
     return m.cache[key]
 

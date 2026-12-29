@@ -325,6 +325,45 @@ def test_recent_weeks_are_the_end_of_the_whole_history_and_samples_are_kept(tmp_
     assert np.allclose(x, A.sample(A.weights(EASY, m), m))
 
 
+def test_kept_samples_are_thrown_away_when_the_list_of_names_changes(tmp_path):
+    m = market.synthetic(9001, days=2000, edge_bps=8)
+    st = planted(tmp_path, m)
+    A.trader(st, cut(m, 1990))
+    assert A.load_samples(st, m) and A.load_samples(st, cut(m, 1995))                      # more days are fine
+    moved = market.Market(m.prices[m.prices.columns[::-1]], m.name, m.sealed_from, m.groups)
+    assert A.load_samples(st, moved) == {}
+
+
+def test_recent_weeks_hold_over_new_year():
+    t, spy, *_ = tables(5, 60)
+    days = spy.index
+    for y in sorted(t)[1:]:
+        for extra in (1, 2, 3, 30):
+            end = days[days.searchsorted(pd.Timestamp(y, 1, 1)) + extra - 1]
+            b = big.Big({k: v[v.index <= end] for k, v in t.items() if k <= y}, spy[spy.index <= end], "2021-01-01")
+            for h in (1, 5, 21):
+                assert np.allclose(A.recent({**BIG, "hold": h}, b, 4), A.weights({**BIG, "hold": h}, b)[-4:]), (y, extra, h)
+
+
+def test_a_strict_exam_stops_early_but_agrees():
+    g = np.random.default_rng(0)
+    W, R = np.zeros((60, 30)), g.normal(0, .01, (60, 30))
+    W[:, :5] = .2
+    for lift in (0, .002, .02):
+        R2 = R.copy()
+        R2[:, :5] += lift
+        full, quick = E.names_only(W, R2, np.zeros(30, int), 3000, 1), E.names_only(W, R2, np.zeros(30, int), 3000, 1, .002)
+        assert (full <= .002) == (quick <= .002)
+
+
+def test_memory_stays_bounded_and_answers_do_not_change():
+    m, s = market.synthetic(3, days=900), [random_spec(np.random.default_rng(k)) for k in range(400)]
+    got = [A.weights(x, m) for x in s]
+    assert len(m.cache) <= 260
+    fresh = market.synthetic(3, days=900)
+    assert all(np.array_equal(A.weights(s[k], fresh), got[k]) for k in (0, 200, 399))
+
+
 def test_the_bar_for_proof_rises_with_how_many_are_on_paper(tmp_path, monkeypatch):
     def draws(crowd):
         m, used = market.synthetic(9001, days=2000, edge_bps=8), []
@@ -332,7 +371,7 @@ def test_the_bar_for_proof_rises_with_how_many_are_on_paper(tmp_path, monkeypatc
         A.trader(st, cut(m, 1900))
         st.add("paper", [{"id": f"x{k}", "day": "2000-01-01", "w": {}, "r": 0, "b": 0, "s": 0, "spy": 0} for k in range(crowd)])
         bad_days(st, m, 1900, 60, .01)
-        monkeypatch.setattr(A.E, "names_only", lambda W, r, g, n, seed: used.append(n) or .001)
+        monkeypatch.setattr(A.E, "names_only", lambda W, r, g, n, seed, bar=None: used.append(n) or .001)
         A.coach(st, cut(m, 1960))
         return used, bool(st.state["slots"][sid(EASY)].get("proved"))
     assert draws(0) == ([2000], True) and draws(399) == ([2000, 100000], False)

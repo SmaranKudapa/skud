@@ -14,6 +14,8 @@ beating the random ones, the random share goes up.
 What the coach learns comes only from research years and paper results. Sealed results never steer the search: a strategy bred from one
 whose family has been opened can only earn "good" by proving itself on paper.
 """
+import hashlib
+import json
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -307,11 +309,20 @@ def _kept(st):
     return (ROOT if st.root == ROOT / "data" else st.root) / "cache-paper" / "samples.npz"
 
 
+def _shape(m):
+    """Says whether kept samples still fit: the same names in the same places on the same days. A fund added to the list moves all the others along."""
+    research = lambda q: int(q.prices.index.searchsorted(q.sealed_from))
+    said = [m.name, checks.VERSION, str(m.prices.index[0]), research(m), list(m.prices.columns)]
+    if m.big is not None:
+        said += [research(m.big), m.big.returns.shape[1], [(y, list(t.columns)) for y, t in m.big.tables.items() if y < m.big.sealed_from.year]]
+    return hashlib.sha256(json.dumps(said).encode()).hexdigest()[:16]
+
+
 def load_samples(st, m):
     """Research years never change, so what a strategy held in them is worked out once and kept: {id: (length, places, shares)}. Lost? Then it is worked out again."""
     try:
         with np.load(_kept(st)) as z:
-            if str(z["for"]) != f"{m.name} {checks.VERSION}":
+            if str(z["for"]) != _shape(m):
                 return {}
             at, size = np.cumsum([0, *z["counts"]]), z["sizes"]
             places, shares = z["places"], z["shares"]
@@ -323,7 +334,7 @@ def load_samples(st, m):
 def save_samples(st, m, got):
     if got:
         _kept(st).parent.mkdir(exist_ok=True)
-        np.savez_compressed(_kept(st), **{"for": f"{m.name} {checks.VERSION}", "ids": np.array(list(got)), "sizes": np.array([v[0] for v in got.values()]),
+        np.savez_compressed(_kept(st), **{"for": _shape(m), "ids": np.array(list(got)), "sizes": np.array([v[0] for v in got.values()]),
                                      "counts": np.array([len(v[1]) for v in got.values()]), "places": np.concatenate([v[1] for v in got.values()]), "shares": np.concatenate([v[2] for v in got.values()])})
 
 
@@ -522,7 +533,7 @@ def coach(st, m):
                 a = days.index(rows[0]["day"])
                 p = E.names_only(W[a:], q.control[a:], q.groups, 2000, seed_of(i))
                 if bar < p <= PROOF:                         # close enough to be worth the many draws a strict bar needs
-                    p = E.names_only(W[a:], q.control[a:], q.groups, int(10 / bar), seed_of(i) + 1)
+                    p = E.names_only(W[a:], q.control[a:], q.groups, int(10 / bar), seed_of(i) + 1, bar)
                 if p <= bar and small_account(rows, by[i]).sum() > max(0, sum(r["spy"] or 0 for r in rows[1:])):
                     s["proved"] = True
                     said.append(f"{by[i]['name']} proved itself on paper")

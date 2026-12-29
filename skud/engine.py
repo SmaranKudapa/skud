@@ -80,8 +80,9 @@ def shuffled(held, turn, returns, draws, seed, cost=COST, groups=None):
     return out, float(mean.mean())
 
 
-def names_only(W, returns, groups, draws, seed):
-    """How often random names of the same types, on the same days, would have done at least this well. For paper results."""
+def names_only(W, returns, groups, draws, seed, bar=None):
+    """How often random names of the same types, on the same days, would have done at least this well. For paper results.
+    With a bar, it stops as soon as the answer is certain to be above it, so only the few that pass cost all the draws."""
     g = np.random.default_rng(seed)
     x, held, turn = daily(W, returns)
     beat, sets = 0, [np.flatnonzero(groups == q) for q in np.unique(groups)]
@@ -90,4 +91,6 @@ def names_only(W, returns, groups, draws, seed):
         for q in sets:
             perm[q] = g.permutation(q)
         beat += ((held * returns[:, perm]).sum(1) - turn * COST).mean() >= x.mean()
+        if bar and 1 + beat > bar * (1 + draws):
+            break
     return (1 + beat) / (1 + draws)
