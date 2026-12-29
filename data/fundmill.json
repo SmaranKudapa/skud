@@ -1096,5 +1096,239 @@
 "fees": 0.0128,
 "paid": -0.037
 }
+},
+{
+"name": "Oil, but not while contracts run out",
+"way": "oil contracts",
+"funds": "uso",
+"rule": "(date < 19) + (date > 23)",
+"why": "Whoever can't take the oil itself must be out by then, at any price",
+"at": "2026-12-29T12:15:20Z",
+"first": {
+"ahead": -0.0144,
+"z": -0.17,
+"spells": 82,
+"fees": 0.0082,
+"paid": -0.0226
+}
+},
+{
+"name": "Shares while oil contracts run out",
+"way": "oil contracts",
+"funds": "spy+xle",
+"rule": "(date > 18) & (date < 24)",
+"why": "The study says this is a bad time, so it should come out behind. A control",
+"at": "2026-12-29T12:15:20Z",
+"first": {
+"ahead": -0.0491,
+"z": -1.46,
+"spells": 120,
+"fees": 0.012,
+"paid": -0.0611
+}
+},
+{
+"name": "Up again after a tenth lost",
+"way": "after a fall",
+"funds": "spy+qqq+iwm",
+"rule": "(low(c, 120) < 0.9 * high(c, 250)) & (gain(c, 60) > 0)",
+"why": "Those who sold in the fall wait too long before they come back",
+"at": "2026-12-29T12:15:20Z",
+"first": {
+"ahead": -0.0107,
+"z": -0.27,
+"spells": 75,
+"fees": 0.0056,
+"paid": -0.0163
+}
+},
+{
+"name": "Up again after a tenth lost, abroad",
+"way": "after a fall",
+"funds": "efa+eem+ewj+ewg+ewu",
+"rule": "(low(c, 120) < 0.9 * high(c, 250)) & (gain(c, 60) > 0)",
+"why": "The same people, elsewhere",
+"at": "2026-12-29T12:15:20Z",
+"first": {
+"ahead": -0.0041,
+"z": -0.1,
+"spells": 47,
+"fees": 0.0059,
+"paid": -0.01
+}
+},
+{
+"name": "Still falling after a tenth lost",
+"way": "after a fall",
+"funds": "spy+qqq+iwm",
+"rule": "(c < 0.9 * high(c, 250)) & (gain(c, 60) < 0)",
+"why": "The control: if this does as well, waiting for the turn is not the reason",
+"at": "2026-12-29T12:15:20Z",
+"first": {
+"ahead": 0.0116,
+"z": 0.24,
+"spells": 54,
+"fees": 0.0044,
+"paid": 0.0073
+}
+},
+{
+"name": "Sectors in last year's good month",
+"way": "sector season",
+"funds": "xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb",
+"rule": "lag(gain(c, 20), 231) > lag(gain(spy, 20), 231) + 0.01",
+"why": "The business year of an industry repeats, and few plan for it",
+"at": "2026-12-29T12:15:20Z",
+"few": "only 4 spells"
+},
+{
+"name": "Sectors in a month good two years running",
+"way": "sector season",
+"funds": "xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb",
+"rule": "(lag(gain(c, 20), 231) > lag(gain(spy, 20), 231)) & (lag(lag(gain(c, 20), 250), 233) > lag(lag(gain(spy, 20), 250), 233))",
+"why": "Twice is harder to reach by luck than once",
+"at": "2026-12-29T12:15:20Z",
+"first": {
+"ahead": -0.0142,
+"z": -0.71,
+"spells": 78,
+"fees": 0.0119,
+"paid": -0.0261
+}
+},
+{
+"name": "Small companies lead, industry follows",
+"way": "small ones lead",
+"funds": "xli+xlb+xlf",
+"rule": "gain(iwm, 60) > gain(spy, 60) + 0.03",
+"why": "Small companies live from the home economy and feel growth first",
+"at": "2026-12-29T12:15:20Z",
+"first": {
+"ahead": -0.0189,
+"z": -0.49,
+"spells": 64,
+"fees": 0.0064,
+"paid": -0.0253
+}
+},
+{
+"name": "Small companies fall behind, safe bonds follow",
+"way": "small ones lead",
+"funds": "tlt+ief",
+"rule": "gain(iwm, 60) < gain(spy, 60) - 0.03",
+"why": "Weak small companies mean less growth and lower rates later",
+"at": "2026-12-29T12:15:20Z",
+"first": {
+"ahead": 0.0077,
+"z": 0.5,
+"spells": 65,
+"fees": 0.0065,
+"paid": 0.0012
+}
+},
+{
+"name": "Tuesdays after a bad week, nervous times",
+"way": "bad week",
+"funds": "spy+iwm+qqq+efa+eem",
+"rule": "(weekday == 1) & (gain(c, 5) < -0.02) & (vix > 25)",
+"why": "If forced sellers are the reason, it should be strongest when many are forced",
+"at": "2026-12-29T12:15:20Z",
+"first": {
+"ahead": 0.0376,
+"z": 1.77,
+"spells": 56,
+"fees": 0.0041,
+"paid": 0.0335
+}
+},
+{
+"name": "Tuesdays after a bad week, calm times",
+"way": "bad week",
+"funds": "spy+iwm+qqq+efa+eem",
+"rule": "(weekday == 1) & (gain(c, 5) < -0.015) & (vix < 20)",
+"why": "The control for the one before",
+"at": "2026-12-29T12:15:20Z",
+"first": {
+"ahead": -0.0027,
+"z": -0.33,
+"spells": 97,
+"fees": 0.0048,
+"paid": -0.0075
+}
+},
+{
+"name": "Tuesdays after a very bad week, small industries",
+"way": "bad week",
+"funds": "smh+xbi+xhb+xrt+kre+iyt",
+"rule": "(weekday == 1) & (gain(c, 5) < -0.04)",
+"why": "The same with wilder funds that hardly anybody has looked at",
+"at": "2026-12-29T12:15:20Z",
+"first": {
+"ahead": 0.0339,
+"z": 1.67,
+"spells": 140,
+"fees": 0.007,
+"paid": 0.0268
+}
+},
+{
+"name": "Behind for half a year, now turning",
+"way": "catching up",
+"funds": "efa+eem+ewj+ewg+ewu+ewa",
+"rule": "(gain(c, 120) < gain(spy, 120) - 0.07) & (gain(c, 20) > gain(spy, 20))",
+"why": "Foreign shares left behind did best of its kind. The same, seen sooner",
+"at": "2026-12-29T12:15:20Z",
+"first": {
+"ahead": -0.003,
+"z": -0.17,
+"spells": 79,
+"fees": 0.003,
+"paid": -0.006
+}
+},
+{
+"name": "Silver behind gold in calm times",
+"way": "catching up",
+"funds": "slv",
+"rule": "(gain(gld, 20) > gain(slv, 20) + 0.03) & (vix < 20)",
+"why": "In a scare gold runs ahead for a reason, in calm times silver is only late",
+"at": "2026-12-29T12:15:20Z",
+"first": {
+"ahead": -0.0034,
+"z": -0.11,
+"spells": 37,
+"fees": 0.0037,
+"paid": -0.0071
+}
+},
+{
+"name": "First day after a losing month",
+"way": "calendar",
+"funds": "spy+qqq+iwm+mdy+efa+eem",
+"rule": "(day == 1) & (gain(c, 20) < 0)",
+"why": "Funds with fixed shares of stocks and bonds must top up what has fallen",
+"at": "2026-12-29T12:15:20Z",
+"first": {
+"ahead": -0.0018,
+"z": -0.13,
+"spells": 75,
+"fees": 0.0048,
+"paid": -0.0066
+}
+},
+{
+"name": "Small industries sold for ten days",
+"way": "rest",
+"funds": "smh+xbi+xhb+xrt+kre+iyt",
+"rule": "(gain(c, 10) < -0.08) & (c > mean(c, 200))",
+"why": "Whoever wanted out is out",
+"at": "2026-12-29T12:15:20Z",
+"first": {
+"ahead": 0.0044,
+"z": 0.66,
+"spells": 33,
+"fees": 0.001,
+"paid": 0.0034
+}
 }
 ]
