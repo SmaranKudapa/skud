@@ -318,3 +318,11 @@ Strong, resting and calm, the weakest counts | kept apart | 20 | min(min(rank(to
 Strong and hit on the worst days, the weaker counts | kept apart | 10 | min(rank(mean(r - m, 120)), rank(total(r * min(m, 0 * m), 20))) | Good companies are sold with the rest when cash is needed, and only those with both count
 One huge fall months ago, strong since | rare shocks | 20 | min(rank(-low(lag(r - m, 60), 180) / spread(r - m, 250)), rank(total(r - m, 60))) | The shock is remembered longer than it matters
 The great sell-off is over, strong before | volume | 10 | rank(high(v, 60) / mean(v, 5)) + rank(-total(r - m, 60)) + rank(total(lag(r - m, 60), 180)) | The day everybody left is past, and the company was a good one before
+
+# 29 December 2026, evening. Market mood did best in step 1. Other moods than a good year, and the same mood with other picks
+Winners while hardly anything moves alone | market mood | 21 | total(lag(r, 21), 180) * (less(mean(corr(r, m, 60), 5), 0.5 + 0 * r) - 0.5) | When everything moves together, winners are sold with the rest
+Calm ones after a bad year for all | market mood | 21 | spread(r, 120) * (less(0 * r, total(m, 250)) - 0.5) | Fear pays for calm at first and for wild things once it ends
+Near its low after a good year for all | market mood | 21 | -c / low(c, 250) * (less(0 * r, total(m, 250)) - 0.5) | Control: the losers of a good year should do badly in it
+Winners once the market is near its high | market mood | 21 | total(lag(r, 21), 180) * (less(-0.05 + 0 * r, total(m, 60)) - 0.5) | Winners crash when the market turns up from a deep fall
+Up at night, down by day, after a good year | market mood | 21 | (total(o / lag(c, 1) - 1, 60) - total(c / o - 1, 60)) * (less(0 * r, total(m, 250)) - 0.5) | Small buyers push at the open when they feel rich
+Strong for a year, calm lately | calm | 21 | rank(total(lag(r - m, 21), 220)) + rank(-spread(r, 20) / spread(r, 250)) | Quiet strength is noticed late

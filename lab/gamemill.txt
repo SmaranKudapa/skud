@@ -78,3 +78,15 @@ Against whoever got dearer since yesterday | moves | no | (game == 1) & (due == 
 Against a loser that got cheap | own past | no | (game == 1) & (due == 0) & (form < -0.25) & (p > 0.1) | Buying it lost 3 cents: perhaps prices move too slowly after all
 Against last night's loser | own past | no | (game == 1) & (due == 0) & (won == 0) & (rest < 1.5) & (p > 0.1) | Buying it lost 3 cents, so ask from the other side
 Women's basketball favourite | against favourites | no | (women == 1) & (game == 1) & (due == 0) & (p > 0.6) & (p < 0.92) | New bettors know two or three famous names
+
+# 29 December 2026, third batch. Against a favourite who won last time: 3.2 cents ahead. Against one who lost last time: 0.5 behind. So it may be the last win that is overpaid, not being favourite
+Against the winner, Monday to Thursday | last win overpaid | no | (game == 1) & (due == 0) & (weekday < 4) & (won == 1) & (p > 0.55) & (p < 0.9) | Two weak reasons together: a fresh win, and few professionals about
+Against the winner, Friday to Sunday | last win overpaid | no | (game == 1) & (due == 0) & (weekday > 3) & (won == 1) & (p > 0.55) & (p < 0.9) | Must not be the opposite of the weekdays
+Against the winner of two or more | last win overpaid | no | (game == 1) & (due == 0) & (streak > 1) & (p > 0.55) & (p < 0.9) | If wins are overpaid, two should be overpaid more
+Against the favourite who won and cost less last time | last win overpaid | no | (game == 1) & (due == 0) & (won == 1) & (p > 0.55) & (p < 0.9) & (p > lastp) | Its price rose since the win
+Against the favourite who won and cost more last time | last win overpaid | no | (game == 1) & (due == 0) & (won == 1) & (p > 0.55) & (p < 0.9) & (p < lastp) | Control: here the win didn't lift the price
+Outsider who lost last time | last win overpaid | yes | (game == 1) & (due == 0) & (draw == 0) & (won == 0) & (p > 0.1) & (p < 0.45) | The mirror image: a fresh loss makes the outsider look hopeless
+Outsider who won last time | last win overpaid | yes | (game == 1) & (due == 0) & (draw == 0) & (won == 1) & (p > 0.1) & (p < 0.45) | Control for the line above
+Against the baseball favourite who won last time | last win overpaid | no | (mlb == 1) & (game == 1) & (due == 0) & (won == 1) & (p > 0.55) | In baseball yesterday says least of all
+Clear outsider, Monday to Thursday | against favourites | yes | (game == 1) & (due == 0) & (weekday < 4) & (draw == 0) & (p > 0.1) & (p < 0.25) | Which prices the lead of the weekday outsiders comes from
+Near even outsider, Monday to Thursday | against favourites | yes | (game == 1) & (due == 0) & (weekday < 4) & (draw == 0) & (p > 0.25) & (p < 0.45) | The other half of it
