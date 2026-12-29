@@ -2165,5 +2165,144 @@
 "z": -1.1,
 "fees": 0.0118
 }
+},
+{
+"name": "Strong, down with all",
+"way": "strong after a setback",
+"hold": 10,
+"formula": "rank(total(lag(r - m, 20), 120)) - rank(total(less(m, 0 * m) * r, 20))",
+"why": "Good companies are sold with the rest when cash is needed",
+"at": "2026-12-29T09:58:55Z",
+"first": {
+"ahead": 0.1286,
+"z": 2.54,
+"fees": 0.014
+},
+"sorted": true,
+"exam": {
+"ahead": -0.0014,
+"z": -0.01,
+"fees": 0.012,
+"p": 0.50399,
+"need": 0.01,
+"ok": false
+}
+},
+{
+"name": "Strong, down on its own",
+"way": "strong after a setback",
+"hold": 10,
+"formula": "rank(total(lag(r - m, 10), 120)) - rank(total(r - m, 10))",
+"why": "The control: if this does as well, the market's fall isn't the reason",
+"at": "2026-12-29T09:58:55Z",
+"first": {
+"ahead": 0.0416,
+"z": 0.75,
+"fees": 0.0211
+}
+},
+{
+"name": "Strong year, weak month",
+"way": "strong after a setback",
+"hold": 20,
+"formula": "rank(lag(c, 21) / lag(c, 250)) - rank(c / lag(c, 21))",
+"why": "Owners take profits after a good year whatever comes next",
+"at": "2026-12-29T09:58:55Z",
+"first": {
+"ahead": 0.0751,
+"z": 1.38,
+"fees": 0.0103
+}
+},
+{
+"name": "Strong and calm, down a week",
+"way": "strong after a setback",
+"hold": 5,
+"formula": "rank(mean(r - m, 120) / (spread(r - m, 120) + 0.001)) - 2 * rank(total(r - m, 5))",
+"why": "A pause in a quiet climb scares only newcomers",
+"at": "2026-12-29T09:58:55Z",
+"first": {
+"ahead": 0.0384,
+"z": 0.74,
+"fees": 0.0425
+}
+},
+{
+"name": "Setback on little trading",
+"way": "strong after a setback",
+"hold": 10,
+"formula": "rank(total(lag(r - m, 20), 100)) - rank(total(r - m, 20)) - rank(mean(v, 20) / mean(v, 120))",
+"why": "Nobody important is leaving",
+"at": "2026-12-29T09:58:55Z",
+"first": {
+"ahead": 0.0415,
+"z": 1.07,
+"fees": 0.0161
+}
+},
+{
+"name": "Setback on heavy trading",
+"way": "strong after a setback",
+"hold": 10,
+"formula": "rank(total(lag(r - m, 20), 100)) - rank(total(r - m, 20)) + rank(mean(v, 20) / mean(v, 120))",
+"why": "Somebody was forced out, and is done",
+"at": "2026-12-29T09:58:55Z",
+"first": {
+"ahead": 0.0413,
+"z": 0.87,
+"fees": 0.0168
+}
+},
+{
+"name": "Back above its average after a dip",
+"way": "strong after a setback",
+"hold": 20,
+"formula": "(c / mean(c, 200) - 1) * (c / low(l, 20) - 1) / (spread(r, 60) + 0.002)",
+"why": "The dip is over and few believe it",
+"at": "2026-12-29T09:58:55Z",
+"first": {
+"ahead": 0.0483,
+"z": 0.66,
+"fees": 0.0094
+}
+},
+{
+"name": "Fell least when all fell, strong year",
+"way": "strong after a setback",
+"hold": 20,
+"formula": "rank(total(less(m, 0 * m) * (r - m), 60)) + rank(lag(c, 21) / lag(c, 250))",
+"why": "Who owns it isn't forced to sell, and others notice late",
+"at": "2026-12-29T09:58:55Z",
+"first": {
+"ahead": 0.0466,
+"z": 0.65,
+"fees": 0.0059
+}
+},
+{
+"name": "Money comes in after a setback",
+"way": "strong after a setback",
+"hold": 10,
+"formula": "rank(total(v * w, 20) / total(v * w, 120)) - rank(total(r, 20)) + rank(total(lag(r - m, 20), 100))",
+"why": "Somebody buys what others drop",
+"at": "2026-12-29T09:58:55Z",
+"first": {
+"ahead": 0.054,
+"z": 1.0,
+"fees": 0.0169
+}
+},
+{
+"name": "Moves that go on for a day",
+"way": "shape",
+"hold": 5,
+"formula": "corr(r, lag(r, 1), 60) * r / (spread(r, 60) + 0.001)",
+"why": "The opposite did worst of all in the second batch",
+"at": "2026-12-29T09:58:55Z",
+"first": {
+"ahead": -0.0311,
+"z": -1.65,
+"fees": 0.0443
+}
 }
 ]
