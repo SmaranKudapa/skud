@@ -1,0 +1,830 @@
+[
+{
+"name": "Foreign funds that closed at their low",
+"way": "panic",
+"funds": "ewj+ewg+ewu+ewh+ewy+ewa+fxi",
+"rule": "(c - l) / (h - l) < 0.1",
+"why": "American hours are the wrong hours for foreign shares, so scared sellers there meet few buyers",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0322,
+"z": -1.14,
+"spells": 524,
+"fees": 0.0213,
+"paid": -0.0535
+}
+},
+{
+"name": "Big funds that closed at their low",
+"way": "panic",
+"funds": "spy+qqq+iwm+dia+mdy",
+"rule": "(c - l) / (h - l) < 0.1",
+"why": "Whoever must be out before the night takes any price",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0079,
+"z": -0.31,
+"spells": 430,
+"fees": 0.0259,
+"paid": -0.0338
+}
+},
+{
+"name": "Sectors that closed at their low",
+"way": "panic",
+"funds": "xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb",
+"rule": "(c - l) / (h - l) < 0.1",
+"why": "The same, one trade at a time",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0111,
+"z": -0.52,
+"spells": 564,
+"fees": 0.0259,
+"paid": -0.037
+}
+},
+{
+"name": "Low close in a rising market",
+"way": "panic",
+"funds": "spy+qqq+iwm+dia+mdy",
+"rule": "((c - l) / (h - l) < 0.2) & (c > mean(c, 200))",
+"why": "Fear without a reason passes sooner when things go well",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0224,
+"z": -1.49,
+"spells": 426,
+"fees": 0.0256,
+"paid": -0.0479
+}
+},
+{
+"name": "Two low closes in a row",
+"way": "panic",
+"funds": "spy+qqq+iwm+efa+eem",
+"rule": "((c - l) / (h - l) < 0.25) & (lag((c - l) / (h - l), 1) < 0.25)",
+"why": "Two days of late selling is somebody being forced",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": 0.0061,
+"z": 0.31,
+"spells": 222,
+"fees": 0.0109,
+"paid": -0.0048
+}
+},
+{
+"name": "Bonds that closed at their low",
+"way": "panic",
+"funds": "tlt+ief+lqd+hyg",
+"rule": "(c - l) / (h - l) < 0.1",
+"why": "Bond funds are sold for cash at the end of the day",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0198,
+"z": -2.6,
+"spells": 492,
+"fees": 0.0238,
+"paid": -0.0436
+}
+},
+{
+"name": "Wide day, low close",
+"way": "panic",
+"funds": "spy+qqq+iwm+xlf+xle+smh",
+"rule": "((h - l) / c > 1.5 * mean((h - l) / c, 20)) & ((c - l) / (h - l) < 0.3)",
+"why": "A wild day scares out those who borrowed",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0249,
+"z": -1.21,
+"spells": 286,
+"fees": 0.012,
+"paid": -0.0369
+}
+},
+{
+"name": "Oil up while fear rises",
+"way": "oil and fear",
+"funds": "spy+efa+eem",
+"rule": "(gain(oil, 20) > 0.1) & (gain(vix, 20) > 0.2)",
+"why": "A supply shock looks worse at first than it is",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0052,
+"z": -0.47,
+"spells": 27,
+"fees": 0.0027,
+"paid": -0.0079
+}
+},
+{
+"name": "Oil down while fear rises",
+"way": "oil and fear",
+"funds": "tlt+ief",
+"rule": "(gain(oil, 20) < -0.1) & (gain(vix, 20) > 0.2)",
+"why": "Slowing demand is good for safe bonds, and shares notice first",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0061,
+"z": -0.63,
+"spells": 16,
+"fees": 0.0016,
+"paid": -0.0077
+}
+},
+{
+"name": "Oil up while fear falls",
+"way": "oil and fear",
+"funds": "eem+ewz+xlb+xle",
+"rule": "(gain(oil, 20) > 0.05) & (gain(vix, 20) < -0.1)",
+"why": "Growth abroad is priced slowly",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.035,
+"z": -1.23,
+"spells": 85,
+"fees": 0.0085,
+"paid": -0.0435
+}
+},
+{
+"name": "Oil and calm",
+"way": "oil and fear",
+"funds": "xly+xrt+iyt",
+"rule": "(gain(oil, 60) < -0.1) & (vix < 20)",
+"why": "Cheap fuel reaches shops and airlines a season later",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0019,
+"z": -0.16,
+"spells": 29,
+"fees": 0.0029,
+"paid": -0.0048
+}
+},
+{
+"name": "Fear falling from a height",
+"way": "oil and fear",
+"funds": "spy+iwm+xlf",
+"rule": "(vix < 0.8 * high(vix, 20)) & (high(vix, 20) > 25)",
+"why": "People stay scared longer than the danger lasts",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.039,
+"z": -0.93,
+"spells": 70,
+"fees": 0.007,
+"paid": -0.046
+}
+},
+{
+"name": "Lenders relax",
+"way": "lenders",
+"funds": "spy+iwm+hyg",
+"rule": "baa < mean(baa, 60) - 0.05",
+"why": "Lenders watch the books, share buyers watch the news",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.012,
+"z": -0.36,
+"spells": 59,
+"fees": 0.0059,
+"paid": -0.0179
+}
+},
+{
+"name": "Lenders relax after a scare",
+"way": "lenders",
+"funds": "iwm+kre+xlf",
+"rule": "(gain(baa, 20) < -0.05) & (baa > mean(baa, 250))",
+"why": "Banks gain most when credit thaws, and few dare to buy them then",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0367,
+"z": -1.05,
+"spells": 17,
+"fees": 0.0017,
+"paid": -0.0384
+}
+},
+{
+"name": "Short rates above long ones",
+"way": "lenders",
+"funds": "gld+tlt",
+"rule": "slope < 0",
+"why": "Such times end in rate cuts, and most wait until the cut is there",
+"at": "2026-12-29T09:35:50Z",
+"few": "only 7 spells"
+},
+{
+"name": "The slope turns up again",
+"way": "lenders",
+"funds": "tlt+ief+gld",
+"rule": "(slope > lag(slope, 60) + 0.3) & (lag(slope, 60) < 0.2)",
+"why": "The turn, not the low, is when trouble starts",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": 0.0026,
+"z": 0.53,
+"spells": 11,
+"fees": 0.0011,
+"paid": 0.0015
+}
+},
+{
+"name": "Junk bonds lead shares",
+"way": "lenders",
+"funds": "spy+iwm",
+"rule": "(gain(hyg, 10) > 0.01) & (gain(spy, 10) < 0)",
+"why": "The two should agree, and lenders are usually right",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": 0.001,
+"z": 0.06,
+"spells": 31,
+"fees": 0.0031,
+"paid": -0.0021
+}
+},
+{
+"name": "Junk bonds hold while shares fall",
+"way": "lenders",
+"funds": "spy+qqq",
+"rule": "(gain(hyg, 5) > -0.002) & (gain(spy, 5) < -0.02)",
+"why": "A fall that lenders ignore is only nerves",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0035,
+"z": -0.29,
+"spells": 37,
+"fees": 0.0037,
+"paid": -0.0072
+}
+},
+{
+"name": "Copper miners' country leads",
+"way": "followers",
+"funds": "ewz+ewa+eem",
+"rule": "gain(xlb, 20) > gain(spy, 20) + 0.02",
+"why": "Mining countries follow the demand that American suppliers see first",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0011,
+"z": -0.02,
+"spells": 119,
+"fees": 0.0119,
+"paid": -0.0129
+}
+},
+{
+"name": "Semiconductors lead Asia",
+"way": "followers",
+"funds": "ewy+ewj",
+"rule": "gain(smh, 10) > 0.05",
+"why": "Korea and Japan make the parts, and trade while Americans sleep",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0212,
+"z": -0.59,
+"spells": 125,
+"fees": 0.0125,
+"paid": -0.0338
+}
+},
+{
+"name": "Home builders lead shops",
+"way": "followers",
+"funds": "xrt+xly",
+"rule": "gain(xhb, 60) > gain(spy, 60) + 0.03",
+"why": "New homes are filled with things later",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0573,
+"z": -1.39,
+"spells": 47,
+"fees": 0.0047,
+"paid": -0.0619
+}
+},
+{
+"name": "Transport leads industry",
+"way": "followers",
+"funds": "xli+xlb",
+"rule": "gain(iyt, 20) > gain(spy, 20) + 0.02",
+"why": "Goods move before the factory reports it",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0134,
+"z": -0.37,
+"spells": 114,
+"fees": 0.0114,
+"paid": -0.0247
+}
+},
+{
+"name": "Gold miners lead gold",
+"way": "followers",
+"funds": "gld+slv",
+"rule": "gain(gdx, 10) > gain(gld, 10) * 2 + 0.02",
+"why": "Miners are a bet on where gold will be",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": 0.0009,
+"z": 0.03,
+"spells": 110,
+"fees": 0.011,
+"paid": -0.0101
+}
+},
+{
+"name": "Small banks lag big ones",
+"way": "followers",
+"funds": "kre",
+"rule": "gain(xlf, 10) > gain(kre, 10) + 0.03",
+"why": "Small ones are read about last",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.017,
+"z": -0.38,
+"spells": 73,
+"fees": 0.0073,
+"paid": -0.0244
+}
+},
+{
+"name": "Dollar falls, others rise",
+"way": "followers",
+"funds": "eem+ewz+gld",
+"rule": "gain(uup, 60) < -0.02",
+"why": "Debts in dollars get lighter abroad, which shows only over months",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": 0.0066,
+"z": 0.19,
+"spells": 42,
+"fees": 0.0042,
+"paid": 0.0024
+}
+},
+{
+"name": "Silver behind gold",
+"way": "followers",
+"funds": "slv",
+"rule": "gain(gld, 20) > gain(slv, 20) + 0.04",
+"why": "The poor man's gold catches up",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": 0.0469,
+"z": 0.8,
+"spells": 69,
+"fees": 0.0069,
+"paid": 0.0401
+}
+},
+{
+"name": "Bonds jump, shares follow",
+"way": "followers",
+"funds": "spy+vnq+xlu",
+"rule": "gain(tlt, 5) > 0.02",
+"why": "Cheaper loans are worth something to those who borrow most",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0118,
+"z": -0.3,
+"spells": 141,
+"fees": 0.0141,
+"paid": -0.0259
+}
+},
+{
+"name": "Technology weak, defence strong",
+"way": "followers",
+"funds": "xlp+xlv+xlu",
+"rule": "(gain(xlk, 20) < gain(spy, 20) - 0.02) & (gain(xlp, 20) > gain(spy, 20))",
+"why": "Funds move slowly from one to the other",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.038,
+"z": -2.25,
+"spells": 55,
+"fees": 0.0055,
+"paid": -0.0435
+}
+},
+{
+"name": "First month of the quarter",
+"way": "calendar",
+"funds": "spy+qqq+iwm",
+"rule": "quarter == 1",
+"why": "Results come in then, and people are paid for sitting through them (Quantpedia, December 2026)",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": 0.0047,
+"z": 0.11,
+"spells": 40,
+"fees": 0.004,
+"paid": 0.0007
+}
+},
+{
+"name": "Middle of the month",
+"way": "calendar",
+"funds": "spy+iwm",
+"rule": "(day > 8) & (left > 6)",
+"why": "Pay goes into pension plans twice a month",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": 0.0043,
+"z": 0.11,
+"spells": 120,
+"fees": 0.012,
+"paid": -0.0077
+}
+},
+{
+"name": "First day of the month",
+"way": "calendar",
+"funds": "spy+qqq+iwm+mdy",
+"rule": "day == 1",
+"why": "Automatic saving plans buy on the first",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": 0.0129,
+"z": 0.69,
+"spells": 120,
+"fees": 0.012,
+"paid": 0.0009
+}
+},
+{
+"name": "Winning sectors before month-end",
+"way": "calendar",
+"funds": "xlk+xly+xli+xlf",
+"rule": "(left > 4) & (left < 10) & (gain(c, 250) > gain(spy, 250))",
+"why": "Funds that need cash sell losers, not winners, then (Quantpedia's sector cycle, June 2026)",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0184,
+"z": -1.14,
+"spells": 118,
+"fees": 0.0072,
+"paid": -0.0256
+}
+},
+{
+"name": "Losing sectors after month-end",
+"way": "calendar",
+"funds": "xle+xlf+xlb+xlu+xlp+xlv",
+"rule": "(day > 1) & (day < 4) & (gain(c, 250) < gain(spy, 250))",
+"why": "What was sold for cash comes back in days two and three (the same study)",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": 0.0042,
+"z": 0.44,
+"spells": 120,
+"fees": 0.0061,
+"paid": -0.002
+}
+},
+{
+"name": "Before a holiday",
+"way": "calendar",
+"funds": "spy+iwm+qqq",
+"rule": "eve == 1",
+"why": "Those who bet against shares close their bets before days off",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0005,
+"z": -0.04,
+"spells": 90,
+"fees": 0.009,
+"paid": -0.0094
+}
+},
+{
+"name": "After a holiday",
+"way": "calendar",
+"funds": "spy+iwm+qqq",
+"rule": "after == 1",
+"why": "Buyers who waited come back at once",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": 0.0037,
+"z": 0.26,
+"spells": 90,
+"fees": 0.009,
+"paid": -0.0053
+}
+},
+{
+"name": "Friday the 13th",
+"way": "calendar",
+"funds": "spy+iwm+qqq",
+"rule": "odd == 1",
+"why": "A joke with a purpose: if this passes, the mill is broken",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0032,
+"z": -0.83,
+"spells": 17,
+"fees": 0.0017,
+"paid": -0.0049
+}
+},
+{
+"name": "Mondays after a bad week",
+"way": "calendar",
+"funds": "spy+iwm+qqq",
+"rule": "(weekday == 1) & (gain(c, 5) < -0.02)",
+"why": "Bad news is read all weekend, and the last sellers come on Monday",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": 0.0203,
+"z": 0.97,
+"spells": 131,
+"fees": 0.0092,
+"paid": 0.0111
+}
+},
+{
+"name": "The days after options expire",
+"way": "calendar",
+"funds": "spy+qqq+iwm",
+"rule": "(expiry < 0) & (expiry > -4)",
+"why": "Hedges are taken off, and with them a weight on prices",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0094,
+"z": -0.36,
+"spells": 120,
+"fees": 0.012,
+"paid": -0.0214
+}
+},
+{
+"name": "Before options expire",
+"way": "calendar",
+"funds": "spy+qqq+iwm",
+"rule": "(expiry > 0) & (expiry < 5)",
+"why": "Sellers of options buy shares back as time runs out",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0119,
+"z": -0.36,
+"spells": 120,
+"fees": 0.012,
+"paid": -0.024
+}
+},
+{
+"name": "Winter in stocks",
+"way": "season",
+"funds": "spy+iwm+efa",
+"rule": "(month > 10) + (month < 5)",
+"why": "Bouman and Jacobsen (2002): sell in May. Known to everybody, kept as a yardstick",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": 0.0233,
+"z": 0.48,
+"spells": 11,
+"fees": 0.0011,
+"paid": 0.0223
+}
+},
+{
+"name": "Days getting longer",
+"way": "season",
+"funds": "spy+iwm+ewg+ewu",
+"rule": "(dark == 0) & (light < 13)",
+"why": "Less gloom, more risk (Kamstra and others, 2003)",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": 0.0019,
+"z": 0.05,
+"spells": 11,
+"fees": 0.0011,
+"paid": 0.0008
+}
+},
+{
+"name": "Days getting shorter",
+"way": "season",
+"funds": "tlt+ief",
+"rule": "(dark == 1) & (light < 13)",
+"why": "The same gloom sends people into safe bonds",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": 0.0089,
+"z": 0.45,
+"spells": 10,
+"fees": 0.001,
+"paid": 0.0079
+}
+},
+{
+"name": "The year before an election",
+"way": "season",
+"funds": "spy+iwm",
+"rule": "vote == 3",
+"why": "Governments spend before they are voted on",
+"at": "2026-12-29T09:35:50Z",
+"few": "only 3 spells"
+},
+{
+"name": "Gold before the wedding season",
+"way": "season",
+"funds": "gld",
+"rule": "(month > 7) & (month < 11)",
+"why": "Indian weddings and Diwali take a fifth of the world's jewellery",
+"at": "2026-12-29T09:35:50Z",
+"few": "only 8 spells"
+},
+{
+"name": "Gold in January",
+"way": "season",
+"funds": "gld+gdx",
+"rule": "(month == 1)",
+"why": "Chinese New Year presents",
+"at": "2026-12-29T09:35:50Z",
+"few": "only 8 spells"
+},
+{
+"name": "Fuel before the driving season",
+"way": "season",
+"funds": "uso+xle",
+"rule": "(month > 2) & (month < 6)",
+"why": "Refineries stock up, and that is known every year",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": 0.0183,
+"z": 0.44,
+"spells": 10,
+"fees": 0.001,
+"paid": 0.0173
+}
+},
+{
+"name": "Gas after the storm season",
+"way": "season",
+"funds": "ung",
+"rule": "month == 10",
+"why": "Storage is full and everybody is afraid of a warm winter",
+"at": "2026-12-29T09:35:50Z",
+"few": "only 6 spells"
+},
+{
+"name": "Corn and wheat before the harvest",
+"way": "season",
+"funds": "dba",
+"rule": "(month > 4) & (month < 7)",
+"why": "Farmers pay to be rid of the weather risk",
+"at": "2026-12-29T09:35:50Z",
+"few": "only 6 spells"
+},
+{
+"name": "Shops before Christmas",
+"way": "season",
+"funds": "xrt+xly",
+"rule": "(month == 10) + (month == 11)",
+"why": "Every year people are surprised that others buy presents",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0126,
+"z": -0.32,
+"spells": 10,
+"fees": 0.001,
+"paid": -0.0136
+}
+},
+{
+"name": "House builders in winter",
+"way": "season",
+"funds": "xhb",
+"rule": "(month == 11) + (month == 12) + (month == 1)",
+"why": "Bought before the spring selling season, when nobody looks",
+"at": "2026-12-29T09:35:50Z",
+"few": "only 7 spells"
+},
+{
+"name": "Biotech in January",
+"way": "season",
+"funds": "xbi+xlv",
+"rule": "month == 1",
+"why": "The industry's big conference is in the second week of January",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": 0.0002,
+"z": 0.01,
+"spells": 10,
+"fees": 0.001,
+"paid": -0.0008
+}
+},
+{
+"name": "Small companies in January",
+"way": "season",
+"funds": "iwm+mdy",
+"rule": "(month == 1) & (day < 11)",
+"why": "Sold for the taxes in December, bought back after",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0033,
+"z": -0.27,
+"spells": 10,
+"fees": 0.001,
+"paid": -0.0043
+}
+},
+{
+"name": "Sold for ten days",
+"way": "rest",
+"funds": "xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb",
+"rule": "(gain(c, 10) < -0.06) & (c > mean(c, 200))",
+"why": "Whoever wanted out is out",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": 0.0032,
+"z": 0.71,
+"spells": 44,
+"fees": 0.001,
+"paid": 0.0022
+}
+},
+{
+"name": "Calm before a move",
+"way": "rest",
+"funds": "spy+qqq+iwm+efa",
+"rule": "(wild(c, 10) < 0.6 * wild(c, 120)) & (c > mean(c, 50))",
+"why": "Funds that hold steady risk buy more when it is calm",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": 0.0009,
+"z": 0.06,
+"spells": 103,
+"fees": 0.0059,
+"paid": -0.005
+}
+},
+{
+"name": "Bonds sold too far",
+"way": "rest",
+"funds": "tlt+ief+lqd",
+"rule": "gain(c, 20) < -2 * wild(c, 120) * 4.5",
+"why": "Those who must sell bonds do it in the same weeks",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.003,
+"z": -0.53,
+"spells": 18,
+"fees": 0.0011,
+"paid": -0.0041
+}
+},
+{
+"name": "Foreign shares left behind",
+"way": "rest",
+"funds": "efa+ewj+ewg+ewu",
+"rule": "(gain(c, 250) < gain(spy, 250) - 0.1) & (gain(c, 20) > gain(spy, 20))",
+"why": "The turn after a long bad spell is believed late",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": 0.0097,
+"z": 0.74,
+"spells": 88,
+"fees": 0.0034,
+"paid": 0.0062
+}
+},
+{
+"name": "Worst country of the quarter",
+"way": "rest",
+"funds": "ewj+ewg+ewu+ewh+ewy+ewa+ewz+fxi",
+"rule": "gain(c, 60) < -0.15",
+"why": "Money flees a whole country for one headline",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0014,
+"z": -0.03,
+"spells": 53,
+"fees": 0.0024,
+"paid": -0.0037
+}
+},
+{
+"name": "New high after a long wait",
+"way": "rest",
+"funds": "spy+qqq+iwm+efa+eem",
+"rule": "(c >= high(c, 250)) & (lag(high(c, 60), 1) < lag(high(c, 250), 1))",
+"why": "Old owners who waited to get out even are gone",
+"at": "2026-12-29T09:35:50Z",
+"first": {
+"ahead": -0.0017,
+"z": -2.02,
+"spells": 25,
+"fees": 0.0007,
+"paid": -0.0024
+}
+}
+]
