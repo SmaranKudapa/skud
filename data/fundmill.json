@@ -826,5 +826,230 @@
 "fees": 0.0007,
 "paid": -0.0024
 }
+},
+{
+"name": "Bonds that closed at their high",
+"way": "late buyers",
+"funds": "tlt+ief+lqd+hyg",
+"rule": "(c - l) / (h - l) > 0.9",
+"why": "Funds that must buy bonds aren't done in one day",
+"at": "2026-12-29T09:59:02Z",
+"first": {
+"ahead": -0.0285,
+"z": -3.28,
+"spells": 574,
+"fees": 0.0342,
+"paid": -0.0627
+}
+},
+{
+"name": "Bonds, two high closes",
+"way": "late buyers",
+"funds": "tlt+ief+lqd",
+"rule": "((c - l) / (h - l) > 0.7) & (lag((c - l) / (h - l), 1) > 0.7)",
+"why": "The same, surer",
+"at": "2026-12-29T09:59:02Z",
+"first": {
+"ahead": -0.0292,
+"z": -3.59,
+"spells": 325,
+"fees": 0.021,
+"paid": -0.0502
+}
+},
+{
+"name": "Shares that closed at their high in a rising market",
+"way": "late buyers",
+"funds": "spy+qqq+iwm+dia+mdy",
+"rule": "((c - l) / (h - l) > 0.9) & (c > mean(c, 200))",
+"why": "Large buyers cut their orders into days",
+"at": "2026-12-29T09:59:02Z",
+"first": {
+"ahead": -0.0195,
+"z": -1.46,
+"spells": 441,
+"fees": 0.0253,
+"paid": -0.0449
+}
+},
+{
+"name": "Foreign funds that closed at their high",
+"way": "late buyers",
+"funds": "ewj+ewg+ewu+ewh+ewy+ewa+fxi",
+"rule": "(c - l) / (h - l) > 0.9",
+"why": "Their own markets catch up while America sleeps",
+"at": "2026-12-29T09:59:02Z",
+"first": {
+"ahead": -0.0475,
+"z": -1.79,
+"spells": 618,
+"fees": 0.0333,
+"paid": -0.0808
+}
+},
+{
+"name": "Mondays after a bad week, all sectors",
+"way": "bad week",
+"funds": "xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb",
+"rule": "(weekday == 1) & (gain(c, 5) < -0.02)",
+"why": "Bad news is read all weekend, and the last sellers come on Monday",
+"at": "2026-12-29T09:59:02Z",
+"first": {
+"ahead": 0.0205,
+"z": 1.11,
+"spells": 219,
+"fees": 0.0086,
+"paid": 0.0119
+}
+},
+{
+"name": "Tuesday after a bad Monday",
+"way": "bad week",
+"funds": "spy+iwm+qqq+mdy",
+"rule": "(weekday == 1) & (gain(c, 3) < -0.015)",
+"why": "The control with a shorter fall",
+"at": "2026-12-29T09:59:02Z",
+"first": {
+"ahead": 0.0241,
+"z": 1.15,
+"spells": 148,
+"fees": 0.0102,
+"paid": 0.0139
+}
+},
+{
+"name": "Mondays after a bad week, abroad",
+"way": "bad week",
+"funds": "efa+eem+ewj+ewg+ewu",
+"rule": "(weekday == 1) & (gain(c, 5) < -0.02)",
+"why": "The same people, elsewhere",
+"at": "2026-12-29T09:59:02Z",
+"first": {
+"ahead": 0.0315,
+"z": 1.24,
+"spells": 179,
+"fees": 0.0102,
+"paid": 0.0213
+}
+},
+{
+"name": "Middle of the week after a bad week",
+"way": "bad week",
+"funds": "spy+iwm+qqq",
+"rule": "(weekday == 3) & (gain(c, 5) < -0.02)",
+"why": "If this does as well, Monday isn't the reason",
+"at": "2026-12-29T09:59:02Z",
+"first": {
+"ahead": -0.0054,
+"z": -0.28,
+"spells": 132,
+"fees": 0.0093,
+"paid": -0.0148
+}
+},
+{
+"name": "Silver far behind gold",
+"way": "catching up",
+"funds": "slv",
+"rule": "gain(gld, 60) > gain(slv, 60) + 0.08",
+"why": "The poor man's gold catches up, over a longer time",
+"at": "2026-12-29T09:59:02Z",
+"first": {
+"ahead": 0.0279,
+"z": 0.51,
+"spells": 27,
+"fees": 0.0027,
+"paid": 0.0252
+}
+},
+{
+"name": "Silver behind gold while gold rises",
+"way": "catching up",
+"funds": "slv",
+"rule": "(gain(gld, 20) > gain(slv, 20) + 0.03) & (gain(gld, 60) > 0)",
+"why": "It only has something to catch up with when gold rises",
+"at": "2026-12-29T09:59:02Z",
+"first": {
+"ahead": 0.0147,
+"z": 0.35,
+"spells": 50,
+"fees": 0.005,
+"paid": 0.0097
+}
+},
+{
+"name": "Miners behind gold",
+"way": "catching up",
+"funds": "gdx",
+"rule": "(gain(gld, 20) > gain(gdx, 20) + 0.04) & (gain(gld, 60) > 0)",
+"why": "The same for the miners",
+"at": "2026-12-29T09:59:02Z",
+"first": {
+"ahead": 0.0218,
+"z": 0.5,
+"spells": 68,
+"fees": 0.0068,
+"paid": 0.015
+}
+},
+{
+"name": "Small companies far behind",
+"way": "catching up",
+"funds": "iwm+mdy",
+"rule": "(gain(iwm, 250) < gain(spy, 250) - 0.08) & (gain(iwm, 20) > gain(spy, 20))",
+"why": "Like foreign shares left behind, which came third",
+"at": "2026-12-29T09:59:02Z",
+"first": {
+"ahead": -0.0032,
+"z": -0.66,
+"spells": 11,
+"fees": 0.0011,
+"paid": -0.0043
+}
+},
+{
+"name": "Property far behind",
+"way": "catching up",
+"funds": "vnq",
+"rule": "(gain(c, 250) < gain(spy, 250) - 0.1) & (gain(c, 20) > gain(spy, 20))",
+"why": "The turn after a long bad spell is believed late",
+"at": "2026-12-29T09:59:02Z",
+"first": {
+"ahead": 0.0167,
+"z": 0.38,
+"spells": 30,
+"fees": 0.003,
+"paid": 0.0137
+}
+},
+{
+"name": "Sectors far behind",
+"way": "catching up",
+"funds": "xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb",
+"rule": "(gain(c, 250) < gain(spy, 250) - 0.12) & (gain(c, 20) > gain(spy, 20) + 0.01)",
+"why": "The same with more cases",
+"at": "2026-12-29T09:59:02Z",
+"first": {
+"ahead": 0.0,
+"z": 0.0,
+"spells": 76,
+"fees": 0.001,
+"paid": -0.001
+}
+},
+{
+"name": "Tech leads and defence lags",
+"way": "catching up",
+"funds": "spy+qqq+smh",
+"rule": "(gain(xlk, 20) > gain(spy, 20) + 0.01) & (gain(xlp, 20) < gain(spy, 20))",
+"why": "The opposite was clearly bad in the first batch",
+"at": "2026-12-29T09:59:02Z",
+"first": {
+"ahead": -0.048,
+"z": -1.69,
+"spells": 128,
+"fees": 0.0128,
+"paid": -0.0608
+}
 }
 ]
