@@ -3301,5 +3301,44 @@
 "z": 0.55,
 "fees": 0.008
 }
+},
+{
+"name": "Strength of its own",
+"way": "own strength",
+"hold": 20,
+"formula": "total(lag(r - m * cov(r, m, 100) / cov(m, m, 100), 21), 120)",
+"why": "What the whole market did is taken out properly, so only the company's own news is left",
+"at": "2026-12-29T23:30:10Z",
+"first": {
+"ahead": 0.1058,
+"z": 1.29,
+"fees": 0.0053
+}
+},
+{
+"name": "Steady strength of its own",
+"way": "own strength",
+"hold": 20,
+"formula": "mean(lag(r - m * cov(r, m, 100) / cov(m, m, 100), 21), 120) / spread(r - m, 120)",
+"why": "The same, in units of its own swings: one wild month doesn't decide",
+"at": "2026-12-29T23:30:10Z",
+"first": {
+"ahead": 0.0474,
+"z": 0.7,
+"fees": 0.0068
+}
+},
+{
+"name": "Strong on its own, and getting calmer",
+"way": "own strength",
+"hold": 20,
+"formula": "rank(mean(lag(r - m, 21), 120) / spread(r - m, 120)) + rank(-spread(r, 40) / spread(r, 250))",
+"why": "Quiet buyers are big buyers",
+"at": "2026-12-29T23:30:10Z",
+"first": {
+"ahead": 0.0368,
+"z": 0.81,
+"fees": 0.0078
+}
 }
 ]
