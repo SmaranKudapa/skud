@@ -219,8 +219,8 @@ def worth(life, price):
 
 # ------------------------------------------------------------------------------------------------ what to own
 def strategies(state, paper, only=None):
-    """The average of what Skud's live strategies decided last: {symbol: share}."""
-    live, last = [i for i, s in state["slots"].items() if s["state"] == "live" and (only is None or i in only)], {}
+    """The average of what the best of Skud's live strategies, its core, decided last: {symbol: share}."""
+    live, last = [i for i, s in state["slots"].items() if s["state"] == "live" and s.get("core", True) and (only is None or i in only)], {}
     for r in paper:
         last[r["id"]] = r
     rows = [last[i] for i in live if i in last]

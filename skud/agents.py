@@ -27,9 +27,11 @@ from .store import now
 
 ISLANDS = {"trend": ["momentum", "smooth", "residual", "breakout", "above_average", "cross", "consistent"], "rebound": ["reversal", "oversold", "bands", "pullback"],
            "steady": ["calm", "beta", "residual", "smooth"], "wild": list(GRID), "funds": list(GRID), COMPANIES: list(GRID)}
-LIVE, BENCH, PER_ISLAND, ROOM = 20, 12, 5, 3          # every island may hold ROOM paper slots, however strong the others look
+MOST, RECENT = 1000, 40    # everything that is a different bet goes on paper. MOST only keeps a run short, so raise it if it is ever reached and runs are still quick
+LIVE, PER_ISLAND, ROOM = 20, 5, 3                      # the core: the best of them, which the practice accounts follow
+REPAIRS = 20               # paper failures to repair in one run, so that a bad week on the market doesn't crowd out every new idea
 WORTH = 0.04                            # a trial must at least beat what plain savings pay, or paper has nothing to prove
-ALIKE = 0.5                             # past this overlap two strategies are one bet, and only the stronger gets a paper slot
+ALIKE = 0.5                             # past this overlap two strategies are one bet, and only the stronger goes on paper
 HAIRCUT = 0.74             # published strategies made 26% less once they left the years they were found in (McLean and Pontiff, 2016)
 MIN_DAYS, BACK_DAYS, BENCH_DAYS, PROOF_DAYS, PROOF = 20, 15, 120, 60, 0.002
 _m = None
@@ -188,7 +190,7 @@ def scout(st, m, count):
     for k in KNOWN:                                         # published ideas come first, and any added later join in
         again += put(k["spec"], "published", k["island"], name=k["name"], source=k["source"]) and bool(past)
     # Paper failures come first: these are lessons from days nobody had seen.
-    for job in st.state["repairs"]:
+    for job in st.state["repairs"][:REPAIRS]:
         p = by.get(job["id"])
         made = 0
         for how in _choose_fix(job["cause"], known["fixes"], g) if p else []:
@@ -196,7 +198,7 @@ def scout(st, m, count):
             if s and made < 3:
                 made += put(s, "fixed", p["island"], parent=p["id"], fix=how, cured=job["cause"],
                             **({"paper_only": True} if family(p["spec"]) in opened or p.get("paper_only") else {}))
-    st.state["repairs"] = []
+    st.state["repairs"] = st.state["repairs"][REPAIRS:]
     # Islands that find more get somewhat more room. None gets less than half a fair share.
     rate = {k: (1 + sum(z_of(r) > 1.64 for r in past if r["island"] == k)) / (12 + sum(r["island"] == k for r in past)) for k in isles}
     size = {k: 0.5 / len(isles) + 0.5 * rate[k] / sum(rate.values()) for k in isles}
@@ -301,18 +303,28 @@ def _rank(r, seen, slots):
     return (is_good(r["id"], seen, slots), far(r), z_of(r))
 
 
-def overlap(a, b, m):
-    """How much two strategies are the same bet: the share of their money that sat in the same names on the same days. 1 is a twin."""
-    def w(s):                                              # kept, since the same few are compared again and again
-        i = ("w", sid(s))
-        if i not in m.cache:
-            m.cache[i] = weights(s, on(s, m)).astype(np.float32)
-        return m.cache[i]
-    if on(a, m) is not on(b, m):                           # one picks from 1,000 companies, the other mostly from funds
-        return 0.0
-    x, y = w(a), w(b)
-    most = np.maximum(x, y).sum()
-    return float(np.minimum(x, y).sum() / most) if most > 0 else 0.0
+def sample(W, q):
+    """What a strategy held on every seventh day of the research years. Seven, so that it falls on every day of a five or ten day hold."""
+    return W[:int(q.prices.index.searchsorted(q.sealed_from))][::7].astype(np.float32).ravel()
+
+
+def overlaps(x, others):
+    """How much x is the same bet as each of the others: the share of their money that sat in the same names on the same days. 1 is a twin."""
+    gap, both = np.abs(others - x).sum(1), others.sum(1) + x.sum()
+    return np.where(both > 0, (both - gap) / np.maximum(both + gap, 1e-9), 0)
+
+
+def pick_core(slots, by, seen):
+    """The best LIVE of everything on paper, no more than PER_ISLAND from one island while others have some, and at least ROOM from each that has them.
+    The practice accounts in lives.py follow these. All the others are tracked just the same."""
+    order = sorted((i for i, s in slots.items() if s["state"] == "live" and by[i]["island"] != "team"), key=lambda i: (_rank(by[i], seen, slots), i), reverse=True)
+    core = []
+    for most in (ROOM, PER_ISLAND):
+        for i in order:
+            if i not in core and len(core) < LIVE and sum(by[j]["island"] == by[i]["island"] for j in core) < most:
+                core.append(i)
+    for i, s in slots.items():
+        s["core"] = i in core
 
 
 def trader(st, m):
@@ -320,59 +332,80 @@ def trader(st, m):
     crew = [r for r in teams(st, m) if r["spec"]["team"]]
     by, days = {r["id"]: r for r in past + crew}, [str(d.date()) for d in m.prices.index]
     slots, gone, today, added = st.state["slots"], st.state["gone"], days[-1], 0
+    twins, log = st.state.setdefault("twins", {}), paper_log(st)
     for i in [i for i in slots if i not in by or (by[i]["island"] == "team" and i != crew[-1]["id"])]:      # only the newest team trades
         gone[i] = {"why": "made room", "at": today}
         del slots[i]
     if crew and crew[-1]["id"] not in slots and crew[-1]["id"] not in gone:
         slots[crew[-1]["id"]] = {"start": today, "state": "live", "since": today, "returns": 0}
         added += 1
-    live = lambda: [i for i in slots if slots[i]["state"] == "live" and by[i]["island"] != "team"]
-    past_only, kept = m.research(), []
-    alike = lambda r, others: [i for i in others if overlap(r["spec"], by[i]["spec"], past_only) > ALIKE]
-    for i in sorted(live(), key=lambda i: _rank(by[i], seen, slots), reverse=True):    # every slot should be a different bet
-        why = None if is_good(i, seen, slots) else "too weak" if not fit(by[i]) else "too similar" if alike(by[i], kept) else None
-        if why:
-            gone[i] = {"why": why, "at": today}
+    for i, s in list(slots.items()):
+        if by[i]["island"] != "team" and not is_good(i, seen, slots) and not fit(by[i]):
+            gone[i] = {"why": "too weak", "at": today}
             del slots[i]
-        else:
-            kept.append(i)
+        elif s["state"] == "bench" and s.get("why") == "made room":      # from when there were only 20 places
+            s.update(state="live", since=today, why=None)
     # A sealed fail sits out, unless it was still ahead of the average random pick there.
-    ok = [r for r in past if r["id"] not in slots and r["id"] not in gone and (fit(r) or is_good(r["id"], seen, slots))
-          and (r["id"] not in seen or seen[r["id"]]["check"]["ok"] or seen[r["id"]]["check"]["z"] > 0)]
-    for r in sorted(ok, key=lambda r: _rank(r, seen, slots), reverse=True)[:120]:
-        now_, fam = live(), family(r["spec"])
-        twins = [i for i in slots if family(by[i]["spec"]) == fam]
-        crowd = sum(by[i]["island"] == r["island"] for i in now_) >= PER_ISLAND
-        count = lambda k: sum(by[i]["island"] == k for i in now_)
-        new = count(r["island"]) < ROOM
-        if not twins and (is_good(r["id"], seen, slots) or new or (len(now_) < LIVE and not crowd)):
-            twins = alike(r, now_)
-        if new and not twins and len(now_) >= LIVE:         # the weakest from a crowded island makes room
-            pool = [i for i in now_ if count(by[i]["island"]) > ROOM and not is_good(i, seen, slots)]
-            if pool:
-                slots[min(pool, key=lambda i: _rank(by[i], seen, slots))].update(state="bench", since=today, why="made room")
-                now_ = live()
-        if twins or len(now_) >= LIVE or crowd:
-            pool = [i for i in (twins or [i for i in now_ if not crowd or by[i]["island"] == r["island"]]) if not is_good(i, seen, slots)]
-            if not is_good(r["id"], seen, slots) or not pool or len(twins) > len(pool):   # only a proven one may push another out
+    new = [r for r in past if r["id"] not in slots and r["id"] not in gone and (fit(r) or is_good(r["id"], seen, slots))
+           and (r["id"] not in seen or seen[r["id"]]["check"]["ok"] or seen[r["id"]]["check"]["z"] > 0)
+           and (twins.get(r["id"]) not in slots or is_good(r["id"], seen, slots))]
+    tail, kept = {}, {}                                    # the last weeks of each, and what each held in the research years, one table per market
+
+    def look(i):
+        q = on(by[i]["spec"], m)
+        W = weights(by[i]["spec"], q)
+        tail[i] = W[-RECENT:].copy()
+        return id(q), (sample(W, q) if new and by[i]["island"] != "team" else None)
+    for i in slots:
+        k, x = look(i)
+        if x is not None:
+            kept.setdefault(k, ([], []))[0].append(i)
+            kept[k][1].append(x)
+    table = lambda size: np.zeros((len(slots) + len(new) + 1, size), np.float32)      # rows that are never filled take no memory
+    tables = {}
+    for k, (ids, xs) in kept.items():
+        tables[k] = (ids, table(len(xs[0])))
+        for j, x in enumerate(xs):
+            tables[k][1][j] = x
+    kept.clear()
+    for r in sorted(new, key=lambda r: (_rank(r, seen, slots), r["id"]), reverse=True):
+        i, good = r["id"], is_good(r["id"], seen, slots)
+        k, x = look(i)
+        if k not in tables:
+            tables[k] = ([], table(len(x)))
+        ids, T = tables[k]
+        same = [ids[j] for j in np.flatnonzero(overlaps(x, T[:len(ids)]) > ALIKE) if ids[j] in slots] if ids else []      # two that are one bet teach nothing extra
+        if same and (not good or any(is_good(j, seen, slots) for j in same)):
+            twins[i] = same[0]
+            del tail[i]
+            continue
+        if not same and len(slots) >= MOST:                 # full: whoever has had a fair go and looks weakest makes room for something better
+            old = [j for j in slots if by[j]["island"] != "team" and not is_good(j, seen, slots) and len(log.get(j, [])) >= PROOF_DAYS and _rank(by[j], seen, slots) < _rank(r, seen, slots)]
+            if not old:
+                del tail[i]
                 continue
-            out = min(pool, key=lambda i: _rank(by[i], seen, slots))
-            if twins:
-                for i in pool:
-                    gone[i] = {"why": "made room", "at": today}
-                    del slots[i]
-            else:
-                slots[out].update(state="bench", since=today, why="made room")
-        slots[r["id"]] = {"start": today, "state": "live", "since": today, "returns": 0}
+            same = [min(old, key=lambda j: _rank(by[j], seen, slots))]
+        for j in same:
+            gone[j] = {"why": "made room", "at": today}
+            del slots[j]
+        T[len(ids)] = x
+        ids.append(i)
+        slots[i] = {"start": today, "state": "live", "since": today, "returns": 0}
         added += 1
-    log, rows = paper_log(st), []
+    st.state["twins"] = {i: j for i, j in twins.items() if j in slots and i not in slots}
+    pick_core(slots, by, seen)
+    rows = []
     spy = m.yardstick() if "SPY" in m.prices else None
     for i, s in slots.items():
         q, mine = on(by[i]["spec"], m), log.get(i, [])
-        W, own_days = weights(by[i]["spec"], q), [str(d.date()) for d in q.prices.index]
+        own_days = [str(d.date()) for d in q.prices.index]
         if mine and mine[-1]["day"] not in days:            # prices are behind what is already written: wait
             continue
         start = days.index(mine[-1]["day"]) + 1 if mine else days.index(s["start"])
+        first, W = len(own_days) - RECENT, tail[i]
+        if start < len(days) and own_days.index(days[start]) < first:       # after a long pause
+            first, W = 0, weights(by[i]["spec"], q)
+        first = max(first, 0)
         for t in range(start, len(days)):
             # Two rows back is what was decided two trading days ago, bought a day later and held today.
             k = own_days.index(days[t])
@@ -381,13 +414,13 @@ def trader(st, m):
             held, before = ({c: w for c, w in x.items() if c in earned} for x in (held, before))
             d = [held.get(c, 0) - before.get(c, 0) for c in sorted({*held, *before})]
             r = sum(w * earned[c] for c, w in held.items()) - sum(map(abs, d)) * E.COST + (max(1 - sum(held.values()), 0) * q.cash[k] if mine else 0)
-            row = {"id": i, "day": days[t], "w": {names[j]: round(float(W[k, j]), 5) for j in np.flatnonzero(W[k])},
+            row = {"id": i, "day": days[t], "w": {names[j]: round(float(W[k - first, j]), 5) for j in np.flatnonzero(W[k - first])},
                    "r": round(float(r), 7), "b": sum(x > 1e-6 for x in d), "s": sum(x < -1e-6 for x in d),
                    "spy": None if spy is None else round(float(spy[t]), 7), "late": t < len(days) - 1, "state": s["state"], "at": now()}
             mine.append(row)
             rows.append(row)
     st.add("paper", rows)
-    n, b = len(live()), sum(s["state"] == "bench" for s in slots.values())
+    n, b = sum(s["state"] == "live" and by[i]["island"] != "team" for i, s in slots.items()), sum(s["state"] == "bench" for s in slots.values())
     did = f"{n} on paper" + (" and the team" if any(by[i]["island"] == "team" for i in slots) else "") + (f", {b} on the bench" if b else "") if rows else "Waiting for new prices"
     return did + (f", {added} started" if added else "")
 
@@ -428,6 +461,7 @@ def autopsy(rows, m):
 
 def coach(st, m):
     past, seen, log = history(st, m), looks(st, m), paper_log(st)
+    bar = PROOF * LIVE / max(LIVE, len(log))                # the more are on paper, the more would look proven by luck, so each one's bar rises with their number
     by, slots, gone, notes, said = {r["id"]: r for r in past + teams(st, m)}, st.state["slots"], st.state["gone"], [], []
     note = lambda i, what: notes.append({"id": i, "name": by[i]["name"], "what": what, "at": now()})
     for i in list(slots):
@@ -458,13 +492,15 @@ def coach(st, m):
                                 W[t, at[c]] = w
                 a = days.index(rows[0]["day"])
                 p = E.names_only(W[a:], q.control[a:], q.groups, 2000, seed_of(i))
-                if p <= PROOF and small_account(rows, by[i]).sum() > max(0, sum(r["spy"] or 0 for r in rows[1:])):
+                if bar < p <= PROOF:                         # close enough to be worth the many draws a strict bar needs
+                    p = E.names_only(W[a:], q.control[a:], q.groups, int(10 / bar), seed_of(i) + 1)
+                if p <= bar and small_account(rows, by[i]).sum() > max(0, sum(r["spy"] or 0 for r in rows[1:])):
                     s["proved"] = True
                     said.append(f"{by[i]['name']} proved itself on paper")
-                    note(i, f"Proved itself: {len(rows)} paper days, ahead of SPY and 99.8% of random picks.")
+                    note(i, f"Proved itself: {len(rows)} paper days, ahead of SPY and of all but 1 in {round(1 / bar):,} random picks.")
         else:
             x = small_account(since, by[i])
-            if len(x) >= BACK_DAYS and x.sum() > 0 and x.mean() >= 0.5 * by[i]["stats"]["yearly"] / E.YEAR and sum(v["state"] == "live" and by[k]["island"] != "team" for k, v in slots.items() if k in by) < LIVE:
+            if len(x) >= BACK_DAYS and x.sum() > 0 and x.mean() >= 0.5 * by[i]["stats"]["yearly"] / E.YEAR:
                 s.update(state="live", since=rows[-1]["day"], returns=s["returns"] + 1, why=None, health="new")
                 said.append(f"{by[i]['name']} is back")
                 note(i, f"Back from the bench after {len(x)} days: it recovered.")
@@ -472,10 +508,6 @@ def coach(st, m):
                 gone[i] = {"why": s["why"], "at": rows[-1]["day"]}
                 del slots[i]
                 note(i, f"Let go after {len(x)} days on the bench without recovering. Its repairs live on.")
-    bench = sorted((i for i in slots if slots[i]["state"] == "bench"), key=lambda i: _rank(by[i], seen, slots))
-    for i in bench[:max(0, len(bench) - BENCH)]:
-        gone[i] = {"why": slots[i]["why"], "at": slots[i]["since"]}
-        del slots[i]
     st.add("lessons", notes)
     st.state["learning"] = learning(past)
     if said:

@@ -205,11 +205,15 @@ def test_sealed_exam_gets_harder_each_time():
     assert [round(checks.sealed_bar(k), 4) for k in (0, 1, 4, 50)] == [0.05, 0.025, 0.01, 0.005]
 
 
+def overlap(a, b, m):
+    return A.overlaps(A.sample(A.weights(a, m), m), A.sample(A.weights(b, m), m)[None])[0]
+
+
 def test_twins_share_one_slot():
     m = market.synthetic(9002, days=1500)
     twin = {**EASY, "top": 4}
     far_off = {**EASY, "signal": {**EASY["signal"], "kind": "reversal", "n": 5}}
-    assert A.overlap(EASY, EASY, m) == 1 and A.overlap(EASY, twin, m) > A.ALIKE > A.overlap(EASY, far_off, m)
+    assert overlap(EASY, EASY, m) == pytest.approx(1) and overlap(EASY, twin, m) > A.ALIKE > overlap(EASY, far_off, m)
 
 
 def test_bad_prices_stop_the_run():
@@ -260,19 +264,53 @@ def planted(tmp_path, m, **more):
     return st
 
 
-def test_a_proven_strategy_takes_a_slot_once(tmp_path, monkeypatch):
-    monkeypatch.setattr(A, "ALIKE", 1.0)                 # these stand-ins differ by a day each; twins have their own test
+def test_a_proven_strategy_takes_its_twins_slot_once(tmp_path):
     m = market.synthetic(9001, days=2000, edge_bps=8)
-    st, isl = store(tmp_path), list(A.ISLANDS)
-    specs = [{**EASY, "signal": {**EASY["signal"], "n": n}} for n in range(30, 30 + A.LIVE)]
-    st.add("attempts", [fake(s, m, z=3, island=isl[k % 4]) for k, s in enumerate(specs)])
+    st, twin, other = store(tmp_path), {**EASY, "top": 4}, {**EASY, "signal": {**EASY["signal"], "kind": "reversal", "n": 5}}
+    st.add("attempts", [fake(s, m, z=z) for s, z in ((EASY, 3), (other, 3), (twin, 2))])
     A.trader(st, cut(m, 1990))
-    twin = {**specs[0], "top": 2}
-    st.add("attempts", [fake(twin, m, z=3)])
+    assert set(st.state["slots"]) == {sid(EASY), sid(other)} and st.state["twins"] == {sid(twin): sid(EASY)}
     st.add("sealed", [{"id": sid(twin), "check": {"ok": True, "z": 3}, "market": m.name, "version": checks.VERSION}])
     for n in range(1991, 1996):
         A.trader(st, cut(m, n))
-    assert len(st.state["slots"]) == A.LIVE and sid(twin) in st.state["slots"] and list(st.state["gone"]) == [sid(specs[0])]
+    assert set(st.state["slots"]) == {sid(twin), sid(other)} and list(st.state["gone"]) == [sid(EASY)]
+
+
+def test_everything_different_is_tracked_and_the_core_is_the_best_of_it(tmp_path, monkeypatch):
+    monkeypatch.setattr(A, "ALIKE", 1.0)
+    m = market.synthetic(9001, days=2000, edge_bps=8)
+    st, isl = store(tmp_path), ["trend", "rebound", "steady", "wild", "funds"]
+    specs = [{**EASY, "signal": {**EASY["signal"], "n": n}} for n in range(30, 80)]
+    st.add("attempts", [fake(s, m, z=2 + k / 100, island=isl[k % 5]) for k, s in enumerate(specs)])
+    A.trader(st, cut(m, 1990))
+    core = {i for i, s in st.state["slots"].items() if s["core"]}
+    assert len(st.state["slots"]) == 50 and core == {sid(s) for s in specs[-20:]}
+    A.trader(st, cut(m, 1991))
+    log = A.paper_log(st)
+    assert len(log) == 50 and all(len(r) == 2 for r in log.values())
+    W = A.weights(specs[0], cut(m, 1991))[-1]                # the short memory of recent weeks gives what the whole history gives
+    assert sorted(log[sid(specs[0])][-1]["w"].values()) == pytest.approx(sorted(W[W > 0]), abs=1e-4)
+    from skud import lives
+    names = {c for i in core for c in log[i][-1]["w"]}
+    assert set(lives.strategies(st.state, st.read("paper"))[0]) == names
+    monkeypatch.setattr(A, "MOST", 50)                      # full, and nobody has had a fair go yet: a newcomer waits
+    late = {**EASY, "signal": {**EASY["signal"], "n": 200}}
+    st.add("attempts", [fake(late, m, z=9)])
+    A.trader(st, cut(m, 1992))
+    assert sid(late) not in st.state["slots"] and len(st.state["slots"]) == 50
+
+
+def test_the_bar_for_proof_rises_with_how_many_are_on_paper(tmp_path, monkeypatch):
+    def draws(crowd):
+        m, used = market.synthetic(9001, days=2000, edge_bps=8), []
+        st = planted(tmp_path / str(crowd), m)
+        A.trader(st, cut(m, 1900))
+        st.add("paper", [{"id": f"x{k}", "day": "2000-01-01", "w": {}, "r": 0, "b": 0, "s": 0, "spy": 0} for k in range(crowd)])
+        bad_days(st, m, 1900, 60, .01)
+        monkeypatch.setattr(A.E, "names_only", lambda W, r, g, n, seed: used.append(n) or .001)
+        A.coach(st, cut(m, 1960))
+        return used, bool(st.state["slots"][sid(EASY)].get("proved"))
+    assert draws(0) == ([2000], True) and draws(399) == ([2000, 100000], False)
 
 
 def bad_days(st, m, first, n, r):
@@ -705,9 +743,9 @@ def test_saved_years_come_back_the_same(tmp_path):
     pd.testing.assert_frame_equal(got["vwap"], t * 6, check_freq=False, check_column_type=False)
 
 
-def test_every_island_gets_a_few_paper_slots(tmp_path, monkeypatch):
+def test_every_island_gets_a_few_places_in_the_core(tmp_path, monkeypatch):
     st, m = store(tmp_path), wrap(big.Big(*tables(5, 60)[:2], "2021-01-01"))
-    monkeypatch.setattr(A, "overlap", lambda a, b, m: 0.0)
+    monkeypatch.setattr(A, "ALIKE", 1.1)
     kinds, rows = list(GRID), []
     for k, isl in enumerate(["trend", "steady", "wild", "rebound", "funds"]):
         rows += [fake({**EASY, "signal": {**EASY["signal"], "kind": kinds[(k * 6 + j) % len(kinds)], "n": 60 + k}}, m, z=5, n=2, island=isl,
@@ -717,7 +755,7 @@ def test_every_island_gets_a_few_paper_slots(tmp_path, monkeypatch):
         r["id"] = sid(r["spec"])
     st.add("attempts", rows)
     A.trader(st, m)
-    count = lambda k: sum(s["state"] == "live" and i in {r["id"] for r in rows if r["island"] == k} for i, s in st.state["slots"].items())
+    count = lambda k: sum(s["core"] and i in {r["id"] for r in rows if r["island"] == k} for i, s in st.state["slots"].items())
     assert sum(map(count, A.ISLANDS)) == A.LIVE and count("funds") >= 3
     more = [fake({**BIG, "hold": h, "signal": {**BIG["signal"], "kind": k}}, m, z=2, n=1, island="companies", alone=.2) for h, k in ((5, "calm"), (10, "beta"), (21, "momentum"), (3, "bands"))]
     st.add("attempts", more)

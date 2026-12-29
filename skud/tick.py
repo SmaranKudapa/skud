@@ -30,7 +30,10 @@ def moves(data, get=fetch, when=None):
 
 
 if __name__ == "__main__":
-    got = moves(json.loads((ROOT / "site" / "data.json").read_text()))
+    data, crowd = json.loads((ROOT / "site" / "data.json").read_text()), ROOT / "site" / "crowd.json"
+    if crowd.exists():
+        data["strategies"] += json.loads(crowd.read_text())["rows"]
+    got = moves(data)
     if got:
         (ROOT / "site" / "live.json").write_text(json.dumps(got))
     print(f"{len(got['moves'])} names moved, SPY {got['moves']['SPY']:+.2%}" if got else "Market closed")
