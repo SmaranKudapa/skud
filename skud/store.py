@@ -41,7 +41,7 @@ class Store:
         return [f for f in out if f.exists()]
 
     def read(self, name):
-        return [json.loads(x) for f in self.files(name) for x in f.read_text().splitlines() if x.strip()]
+        return [json.loads(x) for f in self.files(name) for x in f.read_text(encoding="utf-8").splitlines() if x.strip()]
 
     def add(self, name, rows):
         old = self.files(name)
