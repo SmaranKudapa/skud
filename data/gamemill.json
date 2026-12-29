@@ -994,5 +994,170 @@
 "p": 0.35139,
 "paid": -1.98
 }
+},
+{
+"name": "Far dearer than last time, baseball",
+"way": "dearer than last time",
+"side": "no",
+"rule": "(mlb == 1) & (game == 1) & (due == 0) & (p > lastp + 0.1) & (p < 0.9)",
+"why": "In baseball the pitcher of the day moves the price most, and people pay for a famous name",
+"at": "2026-12-29T22:13:39Z",
+"first": {
+"ahead": -0.34,
+"z": -0.13,
+"bets": 309,
+"p": 0.54991,
+"paid": -2.96
+}
+},
+{
+"name": "Far cheaper than last time, baseball",
+"way": "dearer than last time",
+"side": "yes",
+"rule": "(mlb == 1) & (game == 1) & (due == 0) & (p < lastp - 0.1) & (p > 0.1)",
+"why": "The other side of the same reason: nobody wants the unknown pitcher",
+"at": "2026-12-29T22:13:39Z",
+"first": {
+"ahead": -3.24,
+"z": -1.28,
+"bets": 369,
+"p": 0.8992,
+"paid": -5.91
+}
+},
+{
+"name": "Far dearer than last time, not baseball",
+"way": "dearer than last time",
+"side": "no",
+"rule": "(mlb == 0) & (game == 1) & (due == 0) & (p > lastp + 0.15) & (p < 0.9)",
+"why": "The control: elsewhere the opponent explains the change and no famous name is paid for",
+"at": "2026-12-29T22:13:39Z",
+"first": {
+"ahead": 3.08,
+"z": 1.4,
+"bets": 407,
+"p": 0.08078,
+"paid": 0.7
+}
+},
+{
+"name": "About as dear as last time",
+"way": "dearer than last time",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (p > lastp - 0.03) & (p < lastp + 0.03) & (p > 0.5) & (p < 0.9)",
+"why": "A second control: people who go by last time's price stop thinking when it looks the same",
+"at": "2026-12-29T22:13:39Z",
+"first": {
+"ahead": 2.4,
+"z": 1.16,
+"bets": 538,
+"p": 0.12375,
+"paid": -0.22
+}
+},
+{
+"name": "Lost at this price, costs the same again",
+"way": "dearer than last time",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (won == 0) & (p > lastp - 0.05) & (p < lastp + 0.05) & (p > 0.35) & (p < 0.8)",
+"why": "If the market learned nothing from the defeat, the old price may still be too high",
+"at": "2026-12-29T22:13:39Z",
+"first": {
+"ahead": -0.91,
+"z": -0.5,
+"bets": 680,
+"p": 0.6909,
+"paid": -3.58
+}
+},
+{
+"name": "Won as a favourite, costs less now",
+"way": "dearer than last time",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (won == 1) & (lastp > 0.55) & (p < lastp - 0.08) & (p > 0.2)",
+"why": "Proved right last time and cheaper today, because people look only at the new opponent",
+"at": "2026-12-29T22:13:39Z",
+"first": {
+"ahead": 0.16,
+"z": 0.08,
+"bets": 569,
+"p": 0.46987,
+"paid": -2.45
+}
+},
+{
+"name": "Sum of both sides under a dollar",
+"way": "the sum",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (many == 2) & (total < 0.995) & (p > 0.2) & (p < 0.88)",
+"why": "One side was sold in a hurry, and both together cost less than one of them pays",
+"at": "2026-12-29T22:13:39Z",
+"first": {
+"ahead": -0.96,
+"z": -0.29,
+"bets": 161,
+"p": 0.614,
+"paid": -3.5
+}
+},
+{
+"name": "Sum over a dollar, chased side",
+"way": "the sum",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (many == 2) & (total > 1.01) & (eager > 0.55) & (p > 0.3) & (p < 0.85)",
+"why": "The surplus sits on the side people are buying",
+"at": "2026-12-29T22:13:39Z",
+"first": {
+"ahead": -3.15,
+"z": -1.91,
+"bets": 809,
+"p": 0.97167,
+"paid": -5.71
+}
+},
+{
+"name": "A day early, favourite",
+"way": "a day early",
+"side": "no",
+"rule": "(game == 1) & (due == 1) & (p > 0.6) & (p < 0.9)",
+"why": "Those who can't wait for the day of the game are fans, and fans buy the better team",
+"at": "2026-12-29T22:13:39Z",
+"first": {
+"ahead": 4.24,
+"z": 1.08,
+"bets": 150,
+"p": 0.13976,
+"paid": 1.88
+}
+},
+{
+"name": "A day early, outsider",
+"way": "a day early",
+"side": "yes",
+"rule": "(game == 1) & (due == 1) & (draw == 0) & (p > 0.12) & (p < 0.4)",
+"why": "The same bet from the other side. If only one of the two earns, it was an accident",
+"at": "2026-12-29T22:13:39Z",
+"first": {
+"ahead": 0.78,
+"z": 0.35,
+"bets": 382,
+"p": 0.36444,
+"paid": -1.57
+}
+},
+{
+"name": "A day early, chased",
+"way": "a day early",
+"side": "no",
+"rule": "(game == 1) & (due == 1) & (eager > 0.65) & (p > 0.3) & (p < 0.85)",
+"why": "Early buyers with a favourite of their own don't haggle",
+"at": "2026-12-29T22:13:39Z",
+"first": {
+"ahead": 3.91,
+"z": 1.14,
+"bets": 242,
+"p": 0.12707,
+"paid": 1.36
+}
 }
 ]
