@@ -1051,5 +1051,50 @@
 "fees": 0.0128,
 "paid": -0.0608
 }
+},
+{
+"name": "Real Mondays after a bad week",
+"way": "bad week",
+"funds": "spy+iwm+qqq",
+"rule": "(weekday == 0) & (gain(c, 4) < -0.02)",
+"why": "The first day after a weekend of bad news, bought at Friday's close",
+"at": "2026-12-29T10:04:16Z",
+"first": {
+"ahead": -0.0178,
+"z": -0.78,
+"spells": 105,
+"fees": 0.0075,
+"paid": -0.0252
+}
+},
+{
+"name": "Tuesdays after a bad week and a bad Friday",
+"way": "bad week",
+"funds": "spy+iwm+qqq+efa+eem",
+"rule": "(weekday == 1) & (gain(c, 5) < -0.02) & (r < 0)",
+"why": "The last sellers come on Monday, so Tuesday belongs to the buyers",
+"at": "2026-12-29T10:04:16Z",
+"first": {
+"ahead": 0.0271,
+"z": 1.39,
+"spells": 128,
+"fees": 0.0069,
+"paid": 0.0202
+}
+},
+{
+"name": "Tuesdays after a good week",
+"way": "bad week",
+"funds": "spy+iwm+qqq+efa+eem",
+"rule": "(weekday == 1) & (gain(c, 5) > 0.02)",
+"why": "The control: if this does as well, it is only the day",
+"at": "2026-12-29T10:04:16Z",
+"first": {
+"ahead": -0.0242,
+"z": -1.64,
+"spells": 223,
+"fees": 0.0128,
+"paid": -0.037
+}
 }
 ]
