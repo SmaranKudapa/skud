@@ -844,5 +844,155 @@
 "p": 0.1994,
 "paid": 1.23
 }
+},
+{
+"name": "Against the winner, Monday to Thursday",
+"way": "last win overpaid",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (weekday < 4) & (won == 1) & (p > 0.55) & (p < 0.9)",
+"why": "Two weak reasons together: a fresh win, and few professionals about",
+"at": "2026-12-29T21:02:56Z",
+"first": {
+"ahead": 1.24,
+"z": 0.59,
+"bets": 490,
+"p": 0.27677,
+"paid": -1.26
+}
+},
+{
+"name": "Against the winner, Friday to Sunday",
+"way": "last win overpaid",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (weekday > 3) & (won == 1) & (p > 0.55) & (p < 0.9)",
+"why": "Must not be the opposite of the weekdays",
+"at": "2026-12-29T21:02:56Z",
+"first": {
+"ahead": 3.63,
+"z": 1.59,
+"bets": 457,
+"p": 0.05635,
+"paid": 1.14
+}
+},
+{
+"name": "Against the winner of two or more",
+"way": "last win overpaid",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (streak > 1) & (p > 0.55) & (p < 0.9)",
+"why": "If wins are overpaid, two should be overpaid more",
+"at": "2026-12-29T21:02:56Z",
+"first": {
+"ahead": 3.34,
+"z": 1.59,
+"bets": 488,
+"p": 0.05591,
+"paid": 0.83
+}
+},
+{
+"name": "Against the favourite who won and cost less last time",
+"way": "last win overpaid",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (won == 1) & (p > 0.55) & (p < 0.9) & (p > lastp)",
+"why": "Its price rose since the win",
+"at": "2026-12-29T21:02:56Z",
+"first": {
+"ahead": 3.91,
+"z": 1.94,
+"bets": 569,
+"p": 0.026,
+"paid": 1.41
+}
+},
+{
+"name": "Against the favourite who won and cost more last time",
+"way": "last win overpaid",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (won == 1) & (p > 0.55) & (p < 0.9) & (p < lastp)",
+"why": "Control: here the win didn't lift the price",
+"at": "2026-12-29T21:02:56Z",
+"first": {
+"ahead": -1.1,
+"z": -0.45,
+"bets": 349,
+"p": 0.67418,
+"paid": -3.6
+}
+},
+{
+"name": "Outsider who lost last time",
+"way": "last win overpaid",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (draw == 0) & (won == 0) & (p > 0.1) & (p < 0.45)",
+"why": "The mirror image: a fresh loss makes the outsider look hopeless",
+"at": "2026-12-29T21:02:56Z",
+"first": {
+"ahead": 0.79,
+"z": 0.54,
+"bets": 1048,
+"p": 0.29627,
+"paid": -1.71
+}
+},
+{
+"name": "Outsider who won last time",
+"way": "last win overpaid",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (draw == 0) & (won == 1) & (p > 0.1) & (p < 0.45)",
+"why": "Control for the line above",
+"at": "2026-12-29T21:02:56Z",
+"first": {
+"ahead": 1.78,
+"z": 1.18,
+"bets": 944,
+"p": 0.11908,
+"paid": -0.73
+}
+},
+{
+"name": "Against the baseball favourite who won last time",
+"way": "last win overpaid",
+"side": "no",
+"rule": "(mlb == 1) & (game == 1) & (due == 0) & (won == 1) & (p > 0.55)",
+"why": "In baseball yesterday says least of all",
+"at": "2026-12-29T21:02:56Z",
+"first": {
+"ahead": 1.95,
+"z": 0.91,
+"bets": 525,
+"p": 0.18229,
+"paid": -0.66
+}
+},
+{
+"name": "Clear outsider, Monday to Thursday",
+"way": "against favourites",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (weekday < 4) & (draw == 0) & (p > 0.1) & (p < 0.25)",
+"why": "Which prices the lead of the weekday outsiders comes from",
+"at": "2026-12-29T21:02:56Z",
+"first": {
+"ahead": 4.77,
+"z": 1.62,
+"bets": 214,
+"p": 0.05287,
+"paid": 2.77
+}
+},
+{
+"name": "Near even outsider, Monday to Thursday",
+"way": "against favourites",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (weekday < 4) & (draw == 0) & (p > 0.25) & (p < 0.45)",
+"why": "The other half of it",
+"at": "2026-12-29T21:02:56Z",
+"first": {
+"ahead": 0.62,
+"z": 0.38,
+"bets": 859,
+"p": 0.35139,
+"paid": -1.98
+}
 }
 ]
