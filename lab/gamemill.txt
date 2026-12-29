@@ -59,3 +59,22 @@ Weekend games, favourite | crowds | no | (game == 1) & (due == 0) & (weekday > 4
 Weekday games, favourite | crowds | yes | (game == 1) & (due == 0) & (weekday < 4) & (p > 0.6) & (p < 0.9) | Without the public the favourite may be fair or cheap
 Little watched game, outsider | crowds | yes | (game == 1) & (due == 0) & (size < 1000) & (draw == 0) & (p > 0.15) & (p < 0.45) | Few professionals look at small games
 Prices add up to too much | crowds | no | (game == 1) & (total > 1.03) & (p > 0.15) & (p < 0.85) | Every answer costs too much at once, so the one traded most does too
+
+# 29 December 2026, second batch. In step 1 the favourite lost 6 cents a bet from Monday to Thursday (807 bets) and in tennis (509). Fees explain 1 to 2 of them. So the other side, and controls that should NOT pay if the reason is right
+Against the favourite, any day | against favourites | no | (game == 1) & (due == 0) & (p > 0.6) & (p < 0.9) | Fans and parlays pile onto the likely winner, and somebody has to be paid for standing against them
+Against the favourite, Monday to Thursday | against favourites | no | (game == 1) & (due == 0) & (weekday < 4) & (p > 0.6) & (p < 0.9) | Fewer professionals look at small weekday games
+Against the tennis favourite | against favourites | no | (tennis == 1) & (game == 1) & (p > 0.65) & (p < 0.92) | Early rounds are played by names few know, and the ranking is all they see
+Against the modest favourite | against favourites | no | (game == 1) & (due == 0) & (p > 0.55) & (p < 0.7) | Being favourite counts more than by how much
+Against the clear favourite | against favourites | no | (game == 1) & (due == 0) & (p > 0.7) & (p < 0.9) | A safe thing to add to a parlay
+Against the favourite many buy | against favourites | no | (game == 1) & (due == 0) & (p > 0.6) & (p < 0.9) & (eager > 0.6) | Where the crowd really is on that side
+Against the favourite few buy | against favourites | no | (game == 1) & (due == 0) & (p > 0.6) & (p < 0.9) & (eager < 0.4) | Control: without the crowd there should be nothing
+Against the favourite who won last time | against favourites | no | (game == 1) & (due == 0) & (p > 0.6) & (p < 0.9) & (won == 1) | The last win makes it look safer still
+Against the favourite who lost last time | against favourites | no | (game == 1) & (due == 0) & (p > 0.6) & (p < 0.9) & (won == 0) | Control: fewer fans, less to gain
+Outsider, Monday to Thursday | against favourites | yes | (game == 1) & (due == 0) & (weekday < 4) & (draw == 0) & (p > 0.1) & (p < 0.4) | The same bet seen from the other answer, must agree or it was an accident
+Tennis outsider | against favourites | yes | (tennis == 1) & (game == 1) & (p > 0.08) & (p < 0.35) | The same for tennis
+Against the baseball favourite, any place | against favourites | no | (mlb == 1) & (game == 1) & (due == 0) & (p > 0.58) & (p < 0.9) | Baseball is close to a coin toss
+Against the favourite on much money | against favourites | no | (game == 1) & (due == 0) & (p > 0.6) & (p < 0.9) & (size > 20000) | Domenig (2026) finds the favourite dearest in the biggest games
+Against whoever got dearer since yesterday | moves | no | (game == 1) & (due == 0) & (day1 > 0.05) & (p > 0.1) | Buying it lost 7 cents a bet, on 132 bets
+Against a loser that got cheap | own past | no | (game == 1) & (due == 0) & (form < -0.25) & (p > 0.1) | Buying it lost 3 cents: perhaps prices move too slowly after all
+Against last night's loser | own past | no | (game == 1) & (due == 0) & (won == 0) & (rest < 1.5) & (p > 0.1) | Buying it lost 3 cents, so ask from the other side
+Women's basketball favourite | against favourites | no | (women == 1) & (game == 1) & (due == 0) & (p > 0.6) & (p < 0.92) | New bettors know two or three famous names

@@ -54,3 +54,20 @@ Closes near its highs, industries | day and night | industries | 4 | 10 | mean((
 Late to the group's move, countries | followers | countries | 4 | 5 | total(m, 5) * cov(r, lag(m, 1), 120) | Some markets react a day later
 Late to the group's move, industries | followers | industries | 4 | 5 | total(m, 5) * cov(r, lag(m, 1), 120) | The same for industries
 Goes on from the day before, kinds | followers | kinds | 3 | 5 | total(r, 5) * corr(r, lag(r, 1), 250) | What trended lately goes on trending
+
+# 29 December 2026, second batch. Best in step 1 were kinds of investment near their high or long without a bad day, and countries that rise while their own market is open
+Near the half year's high, kinds | strength | kinds | 3 | 21 | c / high(c, 120) | The same idea with another window. If only one window works, it was an accident
+Near the high for its own swings, kinds | strength | kinds | 3 | 21 | (c / high(c, 250) - 1) / spread(r, 250) | Bonds are always near their high, so count in units of their own swings
+Worst day long ago, industries | calm | industries | 4 | 21 | low(r, 60) / spread(r, 250) | The same idea in another group
+Worst day long ago, countries | calm | countries | 4 | 21 | low(r, 60) / spread(r, 250) | The same idea in another group
+Worst day long ago, longer look, kinds | calm | kinds | 3 | 21 | low(r, 120) / spread(r, 250) | Another window
+Best day long ago, kinds | calm | kinds | 3 | 21 | -high(r, 60) / spread(r, 250) | Control: if it is only calm that pays, this should pay as well
+Near its high and no bad day, kinds | strength | kinds | 3 | 21 | rank(c / high(c, 250)) + rank(low(r, 60) / spread(r, 250)) | Two weak reasons together
+Night against day, countries | day and night | countries | 4 | 21 | total(o / lag(c, 1) - 1, 60) - total(c / o - 1, 60) | Up while its own market is open, sold by us while it is closed
+Night against day, a year, countries | day and night | countries | 4 | 21 | total(o / lag(c, 1) - 1, 250) - total(c / o - 1, 250) | The same over a year
+Night against day, a month, countries | day and night | countries | 4 | 10 | total(o / lag(c, 1) - 1, 20) - total(c / o - 1, 20) | The same over a month
+Night against day, kinds | day and night | kinds | 3 | 21 | total(o / lag(c, 1) - 1, 60) - total(c / o - 1, 60) | Control: no foreign market here, so nothing should come of it
+Same month last year, longer window, industries | season | industries | 4 | 21 | total(lag(r - m, 220), 40) | The same idea with another window
+Same month last year, and strong since, industries | season | industries | 4 | 10 | rank(total(lag(r - m, 230), 20)) + rank(total(r - m, 200)) | Season and strength together
+Other months last year, industries | season | industries | 4 | 10 | total(lag(r - m, 120), 20) | Control: half a year away, there should be nothing
+Same month last year, weak last month, countries | season | countries | 4 | 10 | rank(total(lag(r - m, 230), 20)) - rank(total(r - m, 21)) | Season, bought while cheap
