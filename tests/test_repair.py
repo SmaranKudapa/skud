@@ -77,6 +77,11 @@ def test_where_nothing_is_there_little_gets_through():
     assert sent <= 3
 
 
+def test_what_points_the_right_way_is_never_turned():
+    _, book = shop(lambda k, side: .0002 if side == "yes" else -.0002, 3)
+    assert not [t for t in book["tries"] if t["how"] == "Turned round" and t["cause"] in ("weak", "faded")] and any(t["cause"] == "weak" for t in book["tries"])
+
+
 def test_halves_take_turns():
     days = pd.bdate_range("2010-01-01", "2012-12-31")
     s = pd.Series(np.where(days.quarter % 2 == 1, .01, -.01) + np.random.default_rng(0).normal(0, .001, len(days)), days)

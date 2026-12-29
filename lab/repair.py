@@ -242,7 +242,7 @@ def round_(mill, kept, book, books, first, test, g, size=36):
             break
         x = pool[int(g.choice(len(pool), p=w / w.sum()))]
         why = cause(x)
-        how = choose(why, FITS[mill], known, g)
+        how = choose(why, [h for h in FITS[mill] if h != "Turned round" or why not in ("weak", "faded")], known, g)      # what points the right way isn't turned
         try:
             new = CHANGES[how](x, g, good)
         except (KeyError, ValueError):
@@ -275,7 +275,7 @@ def round_(mill, kept, book, books, first, test, g, size=36):
             alike = lambda d: float(r[1].corr(d)) if len(d) else 0.0
             book["alive"][-1]["copy"] = bool(any(alike(d) >= TWIN for d in daily))
     book["seen"] = sorted(seen - {same(x) for x in pool} | set(book["seen"]))[-6000:]
-    ready = [x for x in book["alive"] if min(x["first"]["z"], x["z"][2]) >= SURE and x["z"][1] >= HALF and not x["copy"]]
+    ready = [x for x in book["alive"] if min(x["first"]["z"], x["z"][2]) >= SURE and x["z"][1] >= HALF and not x["copy"] and x["first"].get("paid", 1) > 0]      # the exam asks for money left at double costs, so don't waste a seat
     late = lambda at: datetime.now(timezone.utc) - datetime.strptime(at, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) > timedelta(hours=REST)
     if ready and (not book["sent"] or late(book["sent"][-1]["at"])):
         x = max(ready, key=lambda x: min(x["z"][:2]))
