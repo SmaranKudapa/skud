@@ -1,0 +1,17 @@
+name: alive
+# Watches the outside timer that starts everything. It has a watchman of its own, but that can't tell anybody when the whole service is down. If this fails, GitHub sends the owner an email.
+on:
+  schedule: [{cron: "33 0 * * *"}, {cron: "47 14 * * *"}]
+  workflow_dispatch:
+permissions: {actions: read}
+jobs:
+  alive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          since=$(date -u -d '15 hours ago' +%FT%TZ)
+          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?event=workflow_dispatch&branch=main&per_page=100&created=>$since" --jq '[.workflow_runs[] | select(.name != "alive" and .name != "lab")] | length')
+          echo "$n jobs were started from outside in the last 15 hours"
+          test "$n" -gt 0 || { echo "::error::The outside timer hasn't started anything for 15 hours. Look at pg_cron in Supabase."; exit 1; }

@@ -1,4 +1,5 @@
 name: scout
+run-name: "${{ inputs.try && 'sign-in check' || format('scout {0}', inputs.part) }}"      # the watchman looks for these names
 # A round of research by Claude Code, twice a day: new stock experiments, and new prediction market ideas with a dozen forecasts. An outside timer starts it.
 # The researcher reads the open web, so it gets no key but its own and can't write to the repo. Its work goes through two more jobs before it is pushed.
 on:
