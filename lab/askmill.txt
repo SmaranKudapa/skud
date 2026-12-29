@@ -119,3 +119,19 @@ Much money, both ways, price stands still | open quarrel | no | (size > 2000) & 
 Much money, both ways, price moved up | open quarrel | no | (size > 2000) & (eager > 0.35) & (eager < 0.6) & (day1 > 0.05) & (p > 0.15) & (p < 0.85) | The price rose although as many sold as bought, so the rise has little behind it
 Much money, both ways, price moved down | open quarrel | yes | (size > 2000) & (eager > 0.4) & (eager < 0.65) & (day1 < -0.05) & (p > 0.15) & (p < 0.85) | The same for a fall, and the control for the line above
 Quarrel over a long shot | open quarrel | no | (size > 1000) & (eager > 0.35) & (eager < 0.65) & (p > 0.07) & (p < 0.3) | Somebody keeps selling what others dream of, and sellers of long shots are the more careful ones
+
+# 29 December 2026, fifth batch. Half of it splits what did best in step 1 (long shots with days to go, dearer long shots, the weather's favourite) to see where the mistake sits. One new direction, asked alone: questions with a single answer against long lists. The Stanford study of 41.6 million trades (April 2026) finds yes bought too often where most questions end in no
+Unlikely, days to go, little money | far from the end | no | (due > 0) & (p > 0.06) & (p < 0.3) & (weather == 0) & (size < 300) | Professionals don't come for a few dollars, so a dream stays too dear
+Unlikely, days to go, real money | far from the end | no | (due > 0) & (p > 0.06) & (p < 0.3) & (weather == 0) & (size > 300) | The other half: if only this one is fair, nobody can earn much from the mistake
+Unlikely, days to go, not rising | far from the end | no | (due > 0) & (p > 0.06) & (p < 0.3) & (weather == 0) & (day1 < 0.02) | Without a rise there is no news behind the price, only hope
+Dearer long shots on prices | long shots | no | (market + crypto == 1) & (p > 0.15) & (p < 0.35) & (eager > 0.6) & (size > 100) | Small traders overpay for a big move here as they do with options
+Dearer long shots, no prices or weather | long shots | no | (market + crypto + weather == 0) & (p > 0.15) & (p < 0.35) & (eager > 0.6) & (size > 100) | The other half: here no formula tells the buyer what a long shot is worth
+Weather favourite below 60, a day ahead | favourite | no | (weather == 1) & (rank == 1) & (p > 0.35) & (p < 0.6) & (due > 0) | A day ahead a forecast is often wrong by two degrees, which is a whole range
+Weather favourite that rose, not chased | favourite | no | (weather == 1) & (rank == 1) & (day1 > 0.05) & (p > 0.4) & (p < 0.85) & (eager < 0.6) | The control: if the rise and not the buyers makes it too dear, this earns as much
+One answer only, unlikely | asked alone | no | (many == 1) & (sport == 0) & (p > 0.08) & (p < 0.35) | With no rival answers beside it nobody is reminded of what else could happen
+One answer only, middling | asked alone | no | (many == 1) & (sport == 0) & (p > 0.35) & (p < 0.6) | A question asked alone sounds as if its yes were the plan, and plans fail
+One answer only, likely | asked alone | yes | (many == 1) & (sport == 0) & (p > 0.6) & (p < 0.9) | The control: if yes is too dear in questions asked alone, this loses
+One answer only, eagerly bought | asked alone | no | (many == 1) & (sport == 0) & (eager > 0.7) & (p > 0.1) & (p < 0.6) | Those who come for one question come because they want it to happen
+Weak leader of a long list | asked alone | no | (many > 6) & (rank == 1) & (p < 0.4) & (weather == 0) | The opposite case: in a long list the first name is bought because it stands on top
+Two weeks old and unlikely | when | no | (age > 14) & (p > 0.07) & (p < 0.3) | Whoever still holds a long shot after two weeks has stopped asking what it is worth
+Unlikely on a Friday | when | no | (weekday == 4) & (due > 0) & (p > 0.07) & (p < 0.3) | Over the weekend little happens in offices and courts, but tickets for it are still bought
