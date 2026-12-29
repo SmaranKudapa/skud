@@ -58,6 +58,7 @@ Last round: 2026-12-29, the fourth stock round of the day. No test by hand: noth
 - **Being faster.** Much of what the big trading firms do is being first by thousandths of a second. Not possible here.
 
 ## Learned
+- 2026-12-29: Six more formulas on market mood. Winners held only when the market is near its half-year high: 15.8% a year ahead from 2017 to 2020, 1.8 standard errors, the same picture as after a good year. Buying last year's losers in good times lost 7.9%, as the reason says. Stocks that rise at night and fall by day, after a good year, lost 11.6%.
 - 2026-12-29: The rotation mill's first 55 formulas (which sectors, countries or kinds of fund to hold, 2003 to 2012). One left step 1, and it was a control for which nothing should have come: kinds of investment that rise at night and fall by day, 10.8% a year ahead. In the exam from 2013 to 2022 it made nothing (-0.6%). A good example of what a lead without a reason is worth.
 - 2026-12-29: Among countries nearly every kind of strength, calm and coming back is within one standard error of nothing, from 2003 to 2012. Strength after a setback, the best family for single companies, was behind in sectors, industries and countries.
 - 2026-12-29: Chen and Welch, "What Useful Alphas?" (arXiv 2607.06502, 2026): published ways to pick stocks made about 0.07% a month in large companies after 2005, before costs. A few about profit and about raising money did a little better. That is why the formula mill finds so little, and why ideas from company reports deserve the next hand-made tests.
