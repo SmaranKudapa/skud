@@ -1,0 +1,599 @@
+[
+{
+"name": "Hot team",
+"way": "own past",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (streak > 3) & (p < 0.9)",
+"why": "People back whoever keeps winning",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": -1.94,
+"z": -0.71,
+"bets": 307,
+"p": 0.76114,
+"paid": -4.54
+}
+},
+{
+"name": "Cold team",
+"way": "own past",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (streak < -3) & (p > 0.1)",
+"why": "Nobody wants a loser, so it comes cheap",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": -3.82,
+"z": -1.45,
+"bets": 333,
+"p": 0.92645,
+"paid": -6.43
+}
+},
+{
+"name": "Better than its prices for five games",
+"way": "own past",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (form > 0.25) & (p < 0.9)",
+"why": "Luck is taken for a new strength",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": -1.63,
+"z": -0.92,
+"bets": 601,
+"p": 0.82057,
+"paid": -4.23
+}
+},
+{
+"name": "Worse than its prices for five games",
+"way": "own past",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (form < -0.25) & (p > 0.1)",
+"why": "Bad luck is taken for a new weakness",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": -3.36,
+"z": -2.11,
+"bets": 717,
+"p": 0.98267,
+"paid": -5.98
+}
+},
+{
+"name": "Still too cheap after five good games",
+"way": "own past",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (form > 0.3) & (streak > 1) & (p > 0.1) & (p < 0.9)",
+"why": "The other way round: ratings move too slowly",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": -2.17,
+"z": -0.86,
+"bets": 356,
+"p": 0.80389,
+"paid": -4.79
+}
+},
+{
+"name": "Beaten as a clear favourite",
+"way": "own past",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (won == 0) & (lastp > 0.65) & (p > 0.1)",
+"why": "One bad night weighs more than the season",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": -2.62,
+"z": -0.96,
+"bets": 250,
+"p": 0.83204,
+"paid": -5.04
+}
+},
+{
+"name": "Won as a clear outsider",
+"way": "own past",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (won == 1) & (lastp < 0.35) & (p < 0.9)",
+"why": "One big night weighs more than the season",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": 1.08,
+"z": 0.34,
+"bets": 212,
+"p": 0.36754,
+"paid": -1.31
+}
+},
+{
+"name": "Beaten yesterday",
+"way": "own past",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (won == 0) & (rest < 1.5) & (p > 0.1)",
+"why": "What happened last night is fresh in every mind",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": -2.73,
+"z": -2.12,
+"bets": 1443,
+"p": 0.98313,
+"paid": -5.4
+}
+},
+{
+"name": "Won yesterday",
+"way": "own past",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (won == 1) & (rest < 1.5) & (p < 0.9)",
+"why": "The same the other way round",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": -1.6,
+"z": -1.22,
+"bets": 1360,
+"p": 0.88936,
+"paid": -4.24
+}
+},
+{
+"name": "Baseball after three lost in a row",
+"way": "own past",
+"side": "yes",
+"rule": "(mlb == 1) & (game == 1) & (due == 0) & (streak < -2)",
+"why": "The starting pitcher changes daily, a streak says little",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": -2.22,
+"z": -1.06,
+"bets": 476,
+"p": 0.85434,
+"paid": -4.89
+}
+},
+{
+"name": "Baseball after three won in a row",
+"way": "own past",
+"side": "no",
+"rule": "(mlb == 1) & (game == 1) & (due == 0) & (streak > 2)",
+"why": "The same the other way round",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": -1.36,
+"z": -0.6,
+"bets": 410,
+"p": 0.72615,
+"paid": -4.02
+}
+},
+{
+"name": "Tennis player on a run",
+"way": "own past",
+"side": "yes",
+"rule": "(tennis == 1) & (game == 1) & (streak > 2) & (p > 0.1) & (p < 0.9)",
+"why": "Rankings change slowly, and a player in form is ahead of them",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": -5.85,
+"z": -1.47,
+"bets": 128,
+"p": 0.92982,
+"paid": -8.28
+}
+},
+{
+"name": "Well rested",
+"way": "rest",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (rest > 4) & (rest < 12) & (p > 0.1) & (p < 0.9)",
+"why": "Fresh legs aren't in the table everybody looks at",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": -0.86,
+"z": -0.44,
+"bets": 543,
+"p": 0.66869,
+"paid": -3.35
+}
+},
+{
+"name": "Played last night, costs more than half",
+"way": "rest",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (rest < 1.2) & (p > 0.5) & (p < 0.9) & (mlb == 0)",
+"why": "Good teams rest their best players on the second night",
+"at": "2026-12-29T20:58:49Z",
+"few": "only 80 bets"
+},
+{
+"name": "Away for three weeks",
+"way": "rest",
+"side": "no",
+"rule": "(game == 1) & (due < 2) & (rest > 21) & (p < 0.9) & (p > 0.1)",
+"why": "Rust, after a break or an injury",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": 2.61,
+"z": 0.59,
+"bets": 100,
+"p": 0.27826,
+"paid": 0.23
+}
+},
+{
+"name": "Second named, close game",
+"way": "home",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (second == 1) & (p > 0.4) & (p < 0.6)",
+"why": "Home counts for more in even games",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": -2.0,
+"z": -1.62,
+"bets": 1496,
+"p": 0.9477,
+"paid": -4.72
+}
+},
+{
+"name": "First named, close game",
+"way": "home",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (second == 0) & (draw == 0) & (p > 0.4) & (p < 0.6)",
+"why": "Everybody knows about home, so perhaps it is overpaid",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": -2.77,
+"z": -2.31,
+"bets": 1651,
+"p": 0.98956,
+"paid": -5.5
+}
+},
+{
+"name": "Home outsider",
+"way": "home",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (second == 1) & (p < 0.4) & (p > 0.15)",
+"why": "Bettors pick the better team and forget the place",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": 0.22,
+"z": 0.12,
+"bets": 634,
+"p": 0.45201,
+"paid": -2.19
+}
+},
+{
+"name": "Travelling favourite",
+"way": "home",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (second == 0) & (draw == 0) & (p > 0.6) & (p < 0.85)",
+"why": "The same seen from the other side, for games with three answers too",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": 0.06,
+"z": 0.03,
+"bets": 505,
+"p": 0.48814,
+"paid": -2.33
+}
+},
+{
+"name": "Home favourite in baseball",
+"way": "home",
+"side": "no",
+"rule": "(mlb == 1) & (game == 1) & (due == 0) & (second == 1) & (p > 0.58)",
+"why": "Baseball is close to a coin toss, and favourites are too dear",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": 1.89,
+"z": 0.82,
+"bets": 436,
+"p": 0.20604,
+"paid": -0.68
+}
+},
+{
+"name": "Outsider on the day",
+"way": "outsiders",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (draw == 0) & (p > 0.2) & (p < 0.45)",
+"why": "Domenig (2026): 20 to 50 cents made 1.5% after fees, 50 to 80 lost 6.8%",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": 0.65,
+"z": 0.6,
+"bets": 1939,
+"p": 0.27283,
+"paid": -1.91
+}
+},
+{
+"name": "Outsider with much money about",
+"way": "outsiders",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (draw == 0) & (p > 0.2) & (p < 0.45) & (size > 50000)",
+"why": "The big favourite's price is worst where the public plays",
+"at": "2026-12-29T20:58:49Z",
+"few": "only 37 bets"
+},
+{
+"name": "Hopeless on the day",
+"way": "outsiders",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (p < 0.15) & (p > 0.04)",
+"why": "A cheap ticket is bought for the dream",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": 0.91,
+"z": 0.41,
+"bets": 168,
+"p": 0.33927,
+"paid": -0.66
+}
+},
+{
+"name": "Big favourite days ahead",
+"way": "outsiders",
+"side": "yes",
+"rule": "(game == 1) & (due > 1) & (p > 0.75) & (p < 0.94)",
+"why": "Few tie up money for days to win a little",
+"at": "2026-12-29T20:58:49Z",
+"few": "only 56 bets"
+},
+{
+"name": "Outsider days ahead",
+"way": "outsiders",
+"side": "yes",
+"rule": "(game == 1) & (due > 1) & (draw == 0) & (p > 0.15) & (p < 0.4)",
+"why": "Early prices copy the public's favourite",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": 1.52,
+"z": 0.34,
+"bets": 141,
+"p": 0.36795,
+"paid": -0.89
+}
+},
+{
+"name": "College favourite",
+"way": "outsiders",
+"side": "no",
+"rule": "(college == 1) & (game == 1) & (due == 0) & (p > 0.65) & (p < 0.93)",
+"why": "Big names are backed by their alumni",
+"at": "2026-12-29T20:58:49Z",
+"few": "only 28 bets"
+},
+{
+"name": "Tennis favourite",
+"way": "outsiders",
+"side": "yes",
+"rule": "(tennis == 1) & (game == 1) & (p > 0.65) & (p < 0.92)",
+"why": "Studies of bookmakers find long shots dearest in tennis",
+"at": "2026-12-29T20:58:49Z",
+"first": {
+"ahead": -5.66,
+"z": -3.04,
+"bets": 509,
+"p": 0.99881,
+"paid": -7.89
+}
+},
+{
+"name": "Fight outsider",
+"way": "outsiders",
+"side": "yes",
+"rule": "(fight == 1) & (p > 0.2) & (p < 0.45)",
+"why": "One punch decides, and fans back the famous one",
+"at": "2026-12-29T20:58:49Z",
+"few": "only 51 bets"
+},
+{
+"name": "Draw on the day",
+"way": "draws",
+"side": "yes",
+"rule": "(soccer == 1) & (draw == 1) & (due == 0) & (p > 0.15)",
+"why": "Nobody cheers for a draw, so it comes cheap",
+"at": "2026-12-29T20:58:50Z",
+"first": {
+"ahead": -4.24,
+"z": -1.5,
+"bets": 217,
+"p": 0.93296,
+"paid": -6.53
+}
+},
+{
+"name": "Draw days ahead",
+"way": "draws",
+"side": "yes",
+"rule": "(soccer == 1) & (draw == 1) & (due > 0) & (p > 0.15)",
+"why": "The same before most people look",
+"at": "2026-12-29T20:58:50Z",
+"few": "only 38 bets"
+},
+{
+"name": "Draw between equals",
+"way": "draws",
+"side": "yes",
+"rule": "(soccer == 1) & (draw == 1) & (p > 0.27)",
+"why": "Close games end level more often than fans think",
+"at": "2026-12-29T20:58:50Z",
+"few": "only 60 bets"
+},
+{
+"name": "Against the draw",
+"way": "draws",
+"side": "no",
+"rule": "(soccer == 1) & (draw == 1) & (p < 0.4)",
+"why": "If anybody overpays for draws, it shows here",
+"at": "2026-12-29T20:58:50Z",
+"few": "only 96 bets"
+},
+{
+"name": "Up since yesterday",
+"way": "moves",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (day1 > 0.05) & (p < 0.9)",
+"why": "Lineups become known in steps, and those who follow come late",
+"at": "2026-12-29T20:58:50Z",
+"first": {
+"ahead": -7.29,
+"z": -1.85,
+"bets": 132,
+"p": 0.9676,
+"paid": -9.73
+}
+},
+{
+"name": "Down since yesterday",
+"way": "moves",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (day1 < -0.05) & (p > 0.1)",
+"why": "An injury frightens more than it should",
+"at": "2026-12-29T20:58:50Z",
+"first": {
+"ahead": 1.32,
+"z": 0.38,
+"bets": 173,
+"p": 0.353,
+"paid": -1.09
+}
+},
+{
+"name": "Up on a lot of money",
+"way": "moves",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (day1 > 0.03) & (size > 3 * size1) & (size > 5000) & (p < 0.9)",
+"why": "Somebody who knows buys big",
+"at": "2026-12-29T20:58:50Z",
+"first": {
+"ahead": -0.18,
+"z": -0.04,
+"bets": 115,
+"p": 0.51769,
+"paid": -2.6
+}
+},
+{
+"name": "Everybody buys it",
+"way": "moves",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (eager > 0.75) & (size > 2000) & (p > 0.2) & (p < 0.85)",
+"why": "One-sided crowds are fans",
+"at": "2026-12-29T20:58:50Z",
+"first": {
+"ahead": -1.14,
+"z": -0.86,
+"bets": 1259,
+"p": 0.80436,
+"paid": -3.7
+}
+},
+{
+"name": "Nobody buys it",
+"way": "moves",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (eager < 0.25) & (size > 2000) & (p > 0.15) & (p < 0.8)",
+"why": "The unloved side of the same thing",
+"at": "2026-12-29T20:58:50Z",
+"few": "only 40 bets"
+},
+{
+"name": "Champion hopes",
+"way": "titles",
+"side": "no",
+"rule": "(game == 0) & (many > 5) & (p < 0.2) & (p > 0.04) & (day1 > 0.01)",
+"why": "Fans buy their team's title after a win",
+"at": "2026-12-29T20:58:50Z",
+"few": "only 31 bets"
+},
+{
+"name": "Title favourite",
+"way": "titles",
+"side": "yes",
+"rule": "(game == 0) & (many > 5) & (rank == 1) & (p > 0.3) & (p < 0.9)",
+"why": "Dreams are spread over the others, so the best one is too cheap",
+"at": "2026-12-29T20:58:50Z",
+"few": "only 53 bets"
+},
+{
+"name": "Side questions, long shots",
+"way": "titles",
+"side": "no",
+"rule": "(game == 0) & (many < 6) & (p < 0.25) & (p > 0.04) & (due == 0)",
+"why": "People want something to happen",
+"at": "2026-12-29T20:58:50Z",
+"few": "only 2 bets"
+},
+{
+"name": "Side questions, likely ones",
+"way": "titles",
+"side": "yes",
+"rule": "(game == 0) & (p > 0.75) & (p < 0.94) & (due == 0)",
+"why": "The same seen from the other side",
+"at": "2026-12-29T20:58:50Z",
+"few": "only 1 bets"
+},
+{
+"name": "Weekend games, favourite",
+"way": "crowds",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (weekday > 4) & (p > 0.6) & (p < 0.9)",
+"why": "The public plays at the weekend, and plays favourites",
+"at": "2026-12-29T20:58:50Z",
+"first": {
+"ahead": 1.5,
+"z": 0.72,
+"bets": 454,
+"p": 0.23428,
+"paid": -0.86
+}
+},
+{
+"name": "Weekday games, favourite",
+"way": "crowds",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (weekday < 4) & (p > 0.6) & (p < 0.9)",
+"why": "Without the public the favourite may be fair or cheap",
+"at": "2026-12-29T20:58:50Z",
+"first": {
+"ahead": -6.27,
+"z": -3.95,
+"bets": 807,
+"p": 0.99996,
+"paid": -8.69
+}
+},
+{
+"name": "Little watched game, outsider",
+"way": "crowds",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (size < 1000) & (draw == 0) & (p > 0.15) & (p < 0.45)",
+"why": "Few professionals look at small games",
+"at": "2026-12-29T20:58:50Z",
+"first": {
+"ahead": -0.33,
+"z": -0.26,
+"bets": 1266,
+"p": 0.60084,
+"paid": -2.85
+}
+},
+{
+"name": "Prices add up to too much",
+"way": "crowds",
+"side": "no",
+"rule": "(game == 1) & (total > 1.03) & (p > 0.15) & (p < 0.85)",
+"why": "Every answer costs too much at once, so the one traded most does too",
+"at": "2026-12-29T20:58:50Z",
+"first": {
+"ahead": 2.38,
+"z": 0.63,
+"bets": 133,
+"p": 0.26527,
+"paid": 0.04
+}
+}
+]
