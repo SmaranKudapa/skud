@@ -132,3 +132,24 @@ Later in the week after a bad week, nervous times | bad week | spy+iwm+qqq+efa+e
 Tuesdays after a bad week, lenders worried | bad week | spy+iwm+qqq+efa+eem | (weekday == 1) & (gain(c, 5) < -0.02) & (baa > mean(baa, 250)) | Forced selling comes from borrowed money, and lenders ask for it back when they worry
 Tuesdays after a bad week, risky bonds | bad week | hyg+lqd | (weekday == 1) & (gain(spy, 5) < -0.02) | Bond funds are sold by the same people for the same cash
 Tuesdays after a bad week, safe bonds | bad week | tlt+ief | (weekday == 1) & (gain(spy, 5) < -0.02) & (vix > 25) | Those who fled into safe bonds come back out, so this should come out behind. A control
+
+# 29 December 2026, fifth batch
+# New: tax time. Banks (Deutsche Bank and Wells Fargo, February 2026) say about a third of the year's money for US shares arrives from mid-February to mid-April, with the refunds. Forecasts by people who sell shares, not studies
+Refund weeks | tax time | spy+qqq+iwm | ((month == 2) & (date > 14)) + (month == 3) + ((month == 4) & (date < 16)) | People invest a refund when it comes, whatever the price
+Refund weeks, shops | tax time | xrt+xly | ((month == 2) & (date > 14)) + (month == 3) + ((month == 4) & (date < 16)) | Refunds are spent within weeks, and S&P Global (2026) sees it in shop sales
+Last week before taxes are due | tax time | qqq+iwm | (month == 4) & (date > 7) & (date < 16) | People sell shares to pay the tax on last year's gains, so this should come out behind. A control
+After taxes are paid | tax time | qqq+iwm | (month == 4) & (date > 15) | Whoever had to sell for the tax has sold
+
+# New: how lenders themselves are doing. A Fed paper (IFDP 1302): when the New York banks that lent to share buyers grew, shares did better two quarters later. Bank shares stand in for that here
+Banks lead for half a year | lenders' health | spy+iwm+hyg | gain(xlf, 120) > gain(spy, 120) + 0.04 | Healthy banks lend more to those who buy, and that takes months to show
+Banks trail for half a year | lenders' health | spy+iwm+hyg | gain(xlf, 120) < gain(spy, 120) - 0.04 | The control: weak banks ask for their money back, so this should come out behind
+
+# New: rising near the high. Chen, Stivers and Sun (2024) for shares, asked here for whole groups
+Sectors that rose this month to near their high | near the high | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (gain(c, 20) > 0.05) & (c > 0.98 * high(c, 250)) | People hesitate to buy at a high, even when there is news
+Sectors that rose this month, far below their high | near the high | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (gain(c, 20) > 0.05) & (c < 0.85 * high(c, 250)) | The control: if this does as well, the high isn't the reason
+
+# What came closest in step 1: Tuesdays after a bad week. Quantpedia (22 December 2026) also finds Tuesday the best day for buying what closed low, before costs and at that very close
+Tuesdays after a Friday that closed low | bad week | spy+iwm+qqq+efa+eem | (weekday == 1) & ((c - l) / (h - l) < 0.2) | Whoever wants out before the weekend takes any price, and the last sellers come on Monday
+Wednesdays after a Monday that closed low | bad week | spy+iwm+qqq+efa+eem | (weekday == 2) & ((c - l) / (h - l) < 0.2) | The control: the same low close on another day
+Tuesdays after a bad week, small industries in nervous times | bad week | smh+xbi+xhb+xrt+kre+iyt | (weekday == 1) & (gain(c, 5) < -0.04) & (vix > 25) | The two that came closest, put together. Many are forced to sell, and few look at these funds
+Tuesdays after a bad week in a rising market | bad week | spy+iwm+qqq+efa+eem | (weekday == 1) & (gain(c, 5) < -0.02) & (c > mean(c, 200)) | If only scared times pay, this should show little. A control

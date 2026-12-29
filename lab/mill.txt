@@ -291,3 +291,30 @@ Ahead for long, resting now | beats the rest | 20 | total(lag(r - m, 20), 200) -
 Ahead in both halves, resting now | beats the rest | 10 | min(rank(total(lag(r - m, 20), 60)), rank(total(lag(r - m, 80), 120))) - rank(total(r - m, 20)) | People sell winners the moment they pause, and two good stretches are harder to reach by luck than one
 Ahead without news, resting now | beats the rest | 10 | total(lag((r - m) * less(v, 1.5 * adv(60)), 20), 100) - 2 * total(r - m, 20) | A lead built on ordinary days gets no headlines
 The great sell-off is over | volume | 10 | rank(high(v, 60) / mean(v, 5)) + rank(-total(r - m, 60)) | The day everybody left is past and nobody is left to sell
+
+# 29 December 2026, sixth batch
+# A new direction: busy months. Medhat and Schmeling (2022): last month's winners go on when many shares changed hands and swing back when few did, most clearly in large companies. Chen, Stivers and Sun (2024): most of all near the year's high. We have no count of all shares, so "busy" means compared with the stock's own year
+Rose in a busy month | busy months | 20 | min(rank(total(r, 20)), rank(mean(v, 20) / mean(v, 250))) | Many disagree about news, and those who trust their own opinion learn too little from the price
+Rose in a busy month, near its high | busy months | 20 | min(min(rank(total(r, 20)), rank(mean(v, 20) / mean(v, 250))), rank(c / high(c, 250))) | People hesitate to buy at a high, even when there is news
+Rose in a quiet month | busy months | 20 | min(rank(total(r, 20)), rank(-mean(v, 20) / mean(v, 250))) | The control: the study says these swing back, so this should do worse than the first
+Fell in a quiet month, far below its high | busy months | 10 | min(rank(-total(r, 20)), min(rank(-mean(v, 20) / mean(v, 250)), rank(-c / high(c, 250)))) | Few buyers are around, so whoever must sell pays them
+Rose on its busiest days this month | busy months | 20 | total((r - m) * (v / adv(60) - 1), 20) / spread(r - m, 120) | The same, day by day: what counts is on which days it rose
+Rose this month, easiest to trade | busy months | 20 | min(rank(total(r, 20)), rank(-mean(abs(r) / (v * c), 20))) | The study finds the effect strongest where the most money changes hands
+
+# Another new direction: what owners have gained. Grinblatt and Han (2005): people sell winners too early and hold losers too long, measured from what they paid. An (2016): they sell big gains and big losses soonest
+Owners under water, but turning | owners' gains | 20 | min(rank(total(w * v, 250) / total(v, 250) / c), rank(total(r - m, 20))) | Owners with losses hold on instead of selling, and once it turns those who wanted out are gone
+Big gains or big losses for owners | owners' gains | 20 | abs(log(c * total(v, 250) / total(w * v, 250))) / spread(r, 250) | Both make people sell in a hurry, so both push the price too low
+Bought cheaply by most | owners' gains | 20 | rank(c * total(v, 250) / total(w * v, 250)) - rank(c / mean(c, 250)) | Same rise, but more was bought while it was low, so more owners are tempted to sell
+Owners sit on gains and take them | owners' gains | 10 | min(rank(c * total(v, 250) / total(w * v, 250)), rank(-total(r - m, 10))) | The dip is made by people taking profits, not by news
+
+# Changes to what did best in step 1 (2017 to 2020)
+Strong, down with all, while the market is calm | market mood | 10 | (rank(total(lag(r - m, 20), 120)) - rank(total(less(m, 0 * m) * r, 20))) * (less(spread(m, 20), spread(m, 120)) - 0.5) | A dip in calm times is somebody's need for cash, one in a scare may go on
+Strong half year after a good half year for all | market mood | 20 | (rank(total(lag(r - m, 20), 120)) - 0.5) * (less(0 * r, total(m, 120)) - 0.5) | After good times people push winners further. By order only, so the wildest don't lead just for being wild
+Ahead without news, resting, after a good year for all | market mood | 10 | (rank(total(lag((r - m) * less(v, 1.5 * adv(60)), 20), 100)) - rank(total(r - m, 20))) * (less(0 * r, total(m, 250)) - 0.5) | Winners are sold the moment they pause, and in good times buyers come back
+Hit hardest for a quarter, the worst days counting most | bad days | 20 | rank(total(r * min(m, 0 * m), 60)) + rank(mean(r - m, 120)) | On the worst days most of the selling is for cash. Slower, so cheaper
+Hit harder than its share on the worst days | bad days | 10 | rank(total((r - cov(r, m, 120) / power(spread(m, 120), 2) * m) * min(m, 0 * m), 20)) + rank(mean(r - m, 120)) | Without the stocks that always swing more, what is left was sold by somebody in need
+Ahead on heavy days, resting now | beats the rest | 10 | total(lag((r - m) * max(v / adv(60) - 1, 0 * v), 20), 100) - 2 * total(r - m, 20) | The control: if a lead with headlines does as well, silence isn't the reason
+Strong, resting and calm, the weakest counts | kept apart | 20 | min(min(rank(total(lag(r - m, 20), 120)), rank(-total(r - m, 20))), rank(-spread(r, 120))) | Asking for all at once did better than either alone. Funds that can't borrow leave calm stocks behind
+Strong and hit on the worst days, the weaker counts | kept apart | 10 | min(rank(mean(r - m, 120)), rank(total(r * min(m, 0 * m), 20))) | Good companies are sold with the rest when cash is needed, and only those with both count
+One huge fall months ago, strong since | rare shocks | 20 | min(rank(-low(lag(r - m, 60), 180) / spread(r - m, 250)), rank(total(r - m, 60))) | The shock is remembered longer than it matters
+The great sell-off is over, strong before | volume | 10 | rank(high(v, 60) / mean(v, 5)) + rank(-total(r - m, 60)) + rank(total(lag(r - m, 60), 180)) | The day everybody left is past, and the company was a good one before
