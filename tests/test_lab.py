@@ -1365,3 +1365,24 @@ def test_the_drifting_mix_finds_a_push_that_is_there_and_the_hidden_years_do_not
         flip = c.copy(); flip.loc["2023-01-02":] *= g.uniform(.5, 2, (len(flip.loc["2023-01-02":]), 2))
         assert test(flip) == p[push]
     assert p[.6] < .0025 < p[0]
+
+
+def test_new_formulas_do_not_give_many_stocks_the_same_score():
+    """Ties go to whoever stands first on the list, and that is the busiest stock. Such a formula says little and holds the giants. The old ones have run and stay as they are."""
+    from lab import mill as M
+    old = {"Gap left open", "Wild days without a gain", "Wild half year without a gain", "Wild on its own without a gain", "Biggest day in a falling stock", "Days everybody traded", "Wild year without a gain", "Wild half year, still falling",
+           "Biggest of its own days in a falling stock", "Fell on its heaviest day", "Stuck under its high"}
+    g, days = np.random.default_rng(3), pd.bdate_range("2019-01-01", periods=300)
+    c = 50 * np.exp(np.cumsum(g.normal(0, .02, (300, 400)), 0))
+    f = lambda x: pd.DataFrame(x, days)
+    t = {"open": f(c * g.uniform(.995, 1.005, c.shape)), "high": f(c * g.uniform(1.006, 1.02, c.shape)), "low": f(c * g.uniform(.98, .994, c.shape)), "close": f(c), "volume": f(g.uniform(1e5, 1e6, c.shape)), "vwap": f(c * g.uniform(.996, 1.004, c.shape))}
+
+    def tied(formula):
+        with np.errstate(all="ignore"):
+            s = np.nan_to_num(M.score(formula, t)[270:], nan=-np.inf)
+        last = np.sort(s, 1)[:, [-50]]                                                             # the score of the last one that is bought
+        return float((s == last).sum(1).mean())
+    by = {x["name"]: x["formula"] for x in M.lines(M.LIST.read_text(encoding="utf-8"))}
+    assert tied(by["Wild year without a gain"]) > 150
+    bad = {n: tied(x) for n, x in by.items() if n not in old}
+    assert not {n: k for n, k in bad.items() if k > 40}

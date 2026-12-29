@@ -157,10 +157,12 @@ class Big:
             self.cache[y].cache.clear()
         return self.cache[y]
 
-    def weights(self, decide, make):
-        """decide(market) gives the weights at every close. Each list only counts for its own year."""
+    def weights(self, decide, make, since=0):
+        """decide(market) gives the weights at every close. Each list only counts for its own year. Years that end before day number since are left at zero."""
         W = np.zeros(self.returns.shape)
         for y, (a, b) in self.spans.items():
+            if b <= since:
+                continue
             p = self.part(y, make)
             w = pd.DataFrame(decide(p, p.prices.index.searchsorted(pd.Timestamp(y, 1, 1))), p.prices.index).reindex(self.prices.index[a:b]).fillna(0).to_numpy()
             W[a:b, :w.shape[1]] = w

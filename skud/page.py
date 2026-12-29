@@ -38,15 +38,23 @@ def flow(rows, seen, slots, judged=True, traded=True):
 
 
 def journal(log, names, attempts, lessons):
-    """One page per trading day: what every live strategy made, what was bought and sold, and what was learned."""
+    """One page per trading day: what every live strategy made, what was bought and sold, and what was learned.
+    usd is the day in dollars for each account size: every strategy starts with that much and carries its own balance on, fees included.
+    The dashboard's front page counts the same way."""
     days = {}
     for i, rows in log.items():
+        if i not in names:
+            continue
+        has = np.array(E.SIZES, float)
         for k, r in enumerate(rows):
-            if r.get("state") != "live" or i not in names:
+            made = has * r["r"] - np.where(has > 0, r.get("b", 0) * E.BUY_FEE + r.get("s", 0) * E.SELL_FEE, 0)      # the first few records have no counts
+            has = has + made
+            if r.get("state") != "live":
                 continue
-            d = days.setdefault(r["day"], {"n": 0, "r": 0.0, "b": 0, "s": 0, "spy": r["spy"] or 0, "each": [], "buy": {}, "sell": {}, "events": []})
+            d = days.setdefault(r["day"], {"n": 0, "r": 0.0, "usd": np.zeros(len(E.SIZES)), "b": 0, "s": 0, "spy": r["spy"] or 0, "each": [], "buy": {}, "sell": {}, "events": []})
             d["n"] += 1
             d["r"] += r["r"]
+            d["usd"] = d["usd"] + made
             d["b"] += r["b"]
             d["s"] += r["s"]
             d["each"].append((r["r"], names[i]))
@@ -60,7 +68,7 @@ def journal(log, names, attempts, lessons):
         d["each"].sort()
         d["best"], d["worst"] = d["each"][-1], d["each"][0]
         del d["each"]
-        d["r"] = round(d["r"], 6)
+        d["r"], d["usd"] = round(d["r"], 6), [round(float(x), 4) for x in d["usd"]]
         for side in ("buy", "sell"):
             d[side] = [c for c, _ in sorted(d[side].items(), key=lambda x: -x[1])][:12]
     for l in lessons:
@@ -74,10 +82,20 @@ def journal(log, names, attempts, lessons):
     return dict(sorted(days.items())[-400:])
 
 
+def _paper(slot, mine):
+    """held: bought already, earning now. next: decided at the last close, bought at the next one."""
+    return {"state": slot["state"], "since": slot["since"], "why": slot.get("why"), "health": slot.get("health", "new"), "returns": slot["returns"],
+            "held": mine[-2]["w"] if len(mine) > 1 else {}, "next": mine[-1]["w"] if mine else {},
+            "days": [[q["day"], q["r"], q.get("b", 0), q.get("s", 0), q["spy"] or 0] for q in mine][-250:]}
+
+
 def build(st, m):
     past, seen, log = A.history(st, m), A.looks(st, m), A.paper_log(st)
     slots, gone, out, failed = st.state["slots"], st.state["gone"], [], {}
     a = int(m.prices.index.searchsorted(m.sealed_from))
+    f, stamp, crowd = st.page.with_name("crowd.json"), [m.name, checks.VERSION], []
+    drawn = json.loads(f.read_text()) if f.exists() else {}
+    drawn = {o["id"]: o for o in drawn["rows"]} if drawn.get("for") == stamp else {}       # research years never change, so each is only drawn once
     crew = [r for r in A.teams(st, m) if r["spec"]["team"]]
     for r in past + [r for r in crew if r["id"] in slots]:
         i, s, slot, mine = r["id"], seen.get(r["id"]), slots.get(r["id"]), log.get(r["id"], [])
@@ -87,6 +105,11 @@ def build(st, m):
             if i in gone and gone[i]["why"] not in ("made room", "too similar", "too weak"):
                 cause = "failed on paper"
             failed.setdefault(cause, []).append({"i": i, "n": r["name"], "x": mix(r), "y": round(r["stats"]["yearly"], 3)})
+            continue
+        core = good or not slot or r["island"] == "team" or slot.get("core", True)
+        if not core and not s and i in drawn:
+            o = {k: v for k, v in drawn[i].items() if k not in ("state", "since", "why", "health", "returns", "held", "next", "d")} | {"name": r["name"], "good": good}
+            crowd.append(o | _paper(slot, mine))
             continue
         q = on(r["spec"], m)                               # the 1,000 companies have their own days and prices
         mine_a = a if q is m else int(q.prices.index.searchsorted(q.sealed_from))
@@ -102,15 +125,13 @@ def build(st, m):
             o |= {"line": r["line"], "rough": round(r["rough"], 4), "cut": 1, "top": 20, "spy_year": round(r["spy_year"], 4),
                   "walk": str(m.prices.index[r["first"]].date()), "size": r["size"], "members": [[n, mix({"spec": q})] for n, q in zip(r["names"], r["spec"]["team"])]}
         if slot:
-            # held: bought already, earning now. next: decided at the last close, bought at the next one.
-            o |= {"state": slot["state"], "since": slot["since"], "why": slot.get("why"), "health": slot.get("health", "new"), "returns": slot["returns"],
-                  "held": mine[-2]["w"] if len(mine) > 1 else {}, "next": mine[-1]["w"] if mine else {},
-                  "days": [[q["day"], q["r"], q["b"], q["s"], q["spy"] or 0] for q in mine][-250:]}
-        out.append(o)
+            o |= _paper(slot, mine)
+        (out if core else crowd).append(o)
+    specs, out, main_ = {r["id"]: r["spec"] for r in past + crew}, out + crowd, len(out)
     same = [o["name"] for o in out]
     for o in out:                                          # two strategies can share a name and differ only in when they buy or sell
         if same.count(o["name"]) > 1:
-            q = next(r["spec"] for r in past + crew if r["id"] == o["id"])
+            q = specs[o["id"]]
             o["name"] += ", " + {"none": "any market", "above_average": "rising names", "market_above_average": "rising market", "market_buffer": "clear uptrend",
                                  "calm_market": "calm market", "month_turn": "month start"}[q["filter"]["kind"]] + ("" if q["exit"]["kind"] == "none" else ", sells early")
     busy, queue = {k for k, v in st.state["agents"].items() if v.get("state") == "working"}, st.state["queue"]
@@ -126,7 +147,11 @@ def build(st, m):
     fixes = sorted(([*k.split("|"), *v] for k, v in known["fixes"].items() if v[0] >= 3), key=lambda f: (f[3] + 1) / (f[2] + 2), reverse=True)
     spy = m.returns[:, list(m.prices.columns).index("SPY")] if "SPY" in m.prices else m.day
     st.page.parent.mkdir(parents=True, exist_ok=True)
-    f = st.root / "health.json"
+    shared = sorted({(q[0], q[4]) for o in out[main_:] for q in o["days"]})                   # the dates and SPY are the same for all of them, so they are written once
+    where = {d: k for k, (d, _) in enumerate(shared)}
+    small = [{k: v for k, v in o.items() if k != "days"} | {"d": [[where[q[0]], round(q[1], 5), *q[2:4]] for q in o["days"]]} for o in out[main_:]]
+    f.write_text(json.dumps({"for": stamp, "days": shared, "rows": small}, separators=(",", ":")))         # in a file of its own, because the dashboard asks for data.json every few seconds
+    out, f = out[:main_], st.root / "health.json"
     st.page.write_text(json.dumps({
         "at": now(), "prices": str(m.prices.index[-1].date()), "from": str(m.prices.index[0].date()), "sealed": str(m.sealed_from.date()),
         "practice": m.name.startswith("practice"), "attempts": len(past), "bar": checks.bar(len(A.tried(st, m))),

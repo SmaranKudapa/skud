@@ -254,6 +254,15 @@ def weights(s, m):
     return _weights(s, m)
 
 
+def recent(s, m, n):
+    """The last n rows of weights(s, m), without working out the years before them."""
+    if "team" in s:
+        return sum(recent(t, m, n) for t in s["team"]) / len(s["team"])
+    if hasattr(m, "tables"):
+        return m.weights(lambda part, start: _weights(s, part, start), Market, max(0, len(m.returns) - n))[-n:]
+    return _weights(s, m, max(0, len(m.prices) - n) // s["hold"] * s["hold"])[-n:]
+
+
 def _weights(s, m, start=0):
     g, f, x = s["signal"], s["filter"], s["exit"]
     score, raw = _score(m, g)
