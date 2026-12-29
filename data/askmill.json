@@ -619,5 +619,285 @@
 "why": "The same from the other side, though Domenig finds buyers of favourites losing 7%",
 "at": "2026-12-29T09:57:02Z",
 "few": "only 1 bets"
+},
+{
+"name": "Risen with a lot of money",
+"way": "fade the rise",
+"side": "no",
+"rule": "(day1 > 0.08) & (size > 4 * size1) & (size > 1000) & (p < 0.85) & (p > 0.15)",
+"why": "The last buyers of a rise come because it rose, not because they know something",
+"at": "2026-12-29T10:00:10Z",
+"first": {
+"ahead": -0.02,
+"z": -0.01,
+"bets": 737,
+"p": 0.50557,
+"paid": -2.45
+}
+},
+{
+"name": "Risen with a lot of money, far",
+"way": "fade the rise",
+"side": "no",
+"rule": "(day1 > 0.15) & (size > 4 * size1) & (size > 1000) & (p < 0.9)",
+"why": "The same, after bigger moves",
+"at": "2026-12-29T10:00:10Z",
+"first": {
+"ahead": -0.46,
+"z": -0.26,
+"bets": 631,
+"p": 0.60266,
+"paid": -2.81
+}
+},
+{
+"name": "Risen with a lot of money, eagerly",
+"way": "fade the rise",
+"side": "no",
+"rule": "(day1 > 0.08) & (size > 1000) & (eager > 0.6) & (p < 0.85) & (p > 0.15)",
+"why": "Most of the money came from people taking offers of yes",
+"at": "2026-12-29T10:00:10Z",
+"first": {
+"ahead": 1.06,
+"z": 0.53,
+"bets": 535,
+"p": 0.29916,
+"paid": -1.35
+}
+},
+{
+"name": "Risen with a lot of money, not eagerly",
+"way": "fade the rise",
+"side": "no",
+"rule": "(day1 > 0.08) & (size > 1000) & (eager < 0.5) & (p < 0.85) & (p > 0.15)",
+"why": "The control: here somebody patient was buying",
+"at": "2026-12-29T10:00:10Z",
+"first": {
+"ahead": -2.87,
+"z": -0.99,
+"bets": 230,
+"p": 0.84002,
+"paid": -5.32
+}
+},
+{
+"name": "Likely and risen for a week",
+"way": "fade the rise",
+"side": "no",
+"rule": "(p > 0.65) & (p < 0.93) & (day7 > 0.05)",
+"why": "What looks nearly done rarely gets cheaper before the end, so nobody sells it",
+"at": "2026-12-29T10:00:10Z",
+"first": {
+"ahead": 3.23,
+"z": 1.1,
+"bets": 185,
+"p": 0.1351,
+"paid": 1.12
+}
+},
+{
+"name": "Risen, weather",
+"way": "fade the rise",
+"side": "no",
+"rule": "(weather == 1) & (day1 > 0.08) & (p > 0.2) & (p < 0.85)",
+"why": "A new forecast is followed too far",
+"at": "2026-12-29T10:00:10Z",
+"first": {
+"ahead": 0.37,
+"z": 0.24,
+"bets": 760,
+"p": 0.40608,
+"paid": -1.86
+}
+},
+{
+"name": "Risen, markets",
+"way": "fade the rise",
+"side": "no",
+"rule": "(market == 1) & (day1 > 0.08) & (p > 0.2) & (p < 0.85)",
+"why": "People take yesterday's move for tomorrow's",
+"at": "2026-12-29T10:00:10Z",
+"first": {
+"ahead": 1.11,
+"z": 0.4,
+"bets": 282,
+"p": 0.34491,
+"paid": -1.42
+}
+},
+{
+"name": "Risen, everything else",
+"way": "fade the rise",
+"side": "no",
+"rule": "(weather == 0) & (market == 0) & (crypto == 0) & (day1 > 0.08) & (p > 0.2) & (p < 0.85)",
+"why": "The same where no number moves the price",
+"at": "2026-12-29T10:00:10Z",
+"first": {
+"ahead": 0.25,
+"z": 0.1,
+"bets": 417,
+"p": 0.45914,
+"paid": -2.22
+}
+},
+{
+"name": "Fallen with a lot of money",
+"way": "fade the fall",
+"side": "yes",
+"rule": "(day1 < -0.08) & (size > 1000) & (p > 0.15) & (p < 0.85)",
+"why": "If rises go too far, falls may too",
+"at": "2026-12-29T10:00:10Z",
+"first": {
+"ahead": -6.16,
+"z": -2.77,
+"bets": 390,
+"p": 0.99722,
+"paid": -8.52
+}
+},
+{
+"name": "Clear weather favourite, against",
+"way": "favourite",
+"side": "no",
+"rule": "(weather == 1) & (rank == 1) & (p > 0.5) & (p < 0.85)",
+"why": "Following it lost 4 cents, so somebody pays too much for the obvious range",
+"at": "2026-12-29T10:00:10Z",
+"first": {
+"ahead": 2.23,
+"z": 1.63,
+"bets": 980,
+"p": 0.05193,
+"paid": -0.04
+}
+},
+{
+"name": "Weather favourite that just rose",
+"way": "favourite",
+"side": "no",
+"rule": "(weather == 1) & (rank == 1) & (day1 > 0.05) & (p > 0.4) & (p < 0.85)",
+"why": "Both at once",
+"at": "2026-12-29T10:00:10Z",
+"first": {
+"ahead": 3.24,
+"z": 1.94,
+"bets": 629,
+"p": 0.02599,
+"paid": 1.03
+}
+},
+{
+"name": "Long shot, eager and new",
+"way": "long shots",
+"side": "no",
+"rule": "(p < 0.25) & (p > 0.05) & (eager > 0.7) & (age < 3) & (size > 50)",
+"why": "The three best of the first batch together",
+"at": "2026-12-29T10:00:10Z",
+"first": {
+"ahead": 0.88,
+"z": 0.7,
+"bets": 959,
+"p": 0.24218,
+"paid": -1.18
+}
+},
+{
+"name": "Long shot that just rose",
+"way": "long shots",
+"side": "no",
+"rule": "(p < 0.3) & (p > 0.07) & (day1 > 0.03)",
+"why": "A dream that came a little closer",
+"at": "2026-12-29T10:00:10Z",
+"first": {
+"ahead": -1.36,
+"z": -0.77,
+"bets": 526,
+"p": 0.77807,
+"paid": -3.52
+}
+},
+{
+"name": "Long shot falling for days",
+"way": "long shots",
+"side": "no",
+"rule": "(p < 0.35) & (p > 0.08) & (day7 < -0.03) & (day1 < 0.01)",
+"why": "Hope sells slowly",
+"at": "2026-12-29T10:00:10Z",
+"first": {
+"ahead": 2.48,
+"z": 0.96,
+"bets": 249,
+"p": 0.16955,
+"paid": 0.31
+}
+},
+{
+"name": "Long shot among many",
+"way": "long shots",
+"side": "no",
+"rule": "(p < 0.2) & (p > 0.06) & (many > 4) & (eager > 0.6)",
+"why": "Every answer of a long list has its buyer",
+"at": "2026-12-29T10:00:10Z",
+"first": {
+"ahead": 0.69,
+"z": 0.48,
+"bets": 682,
+"p": 0.31703,
+"paid": -1.25
+}
+},
+{
+"name": "Dearer long shots",
+"way": "long shots",
+"side": "no",
+"rule": "(p > 0.15) & (p < 0.35) & (eager > 0.7) & (size > 100)",
+"why": "The same people, one step up, where fees weigh less",
+"at": "2026-12-29T10:00:10Z",
+"first": {
+"ahead": 2.35,
+"z": 1.76,
+"bets": 1103,
+"p": 0.03943,
+"paid": -0.03
+}
+},
+{
+"name": "Third and lower places",
+"way": "adds up",
+"side": "no",
+"rule": "(rank > 2) & (p > 0.08) & (p < 0.3) & (total > 1.02)",
+"why": "The second place wasn't too dear, so perhaps those behind it are",
+"at": "2026-12-29T10:00:10Z",
+"first": {
+"ahead": 2.3,
+"z": 2.15,
+"bets": 1461,
+"p": 0.01567,
+"paid": 0.19
+},
+"sorted": true,
+"exam": {
+"ahead": 2.41,
+"z": 1.69,
+"bets": 777,
+"p": 0.04547,
+"paid": 0.3,
+"need": 0.01,
+"ok": false
+}
+},
+{
+"name": "First day, leaning yes",
+"way": "when",
+"side": "no",
+"rule": "(age < 1) & (p > 0.5) & (p < 0.75) & (eager > 0.7)",
+"why": "A first price that people are already chasing",
+"at": "2026-12-29T10:00:10Z",
+"first": {
+"ahead": -3.41,
+"z": -1.66,
+"bets": 485,
+"p": 0.95179,
+"paid": -5.85
+}
 }
 ]
