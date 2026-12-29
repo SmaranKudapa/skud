@@ -595,5 +595,254 @@
 "p": 0.26527,
 "paid": 0.04
 }
+},
+{
+"name": "Against the favourite, any day",
+"way": "against favourites",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (p > 0.6) & (p < 0.9)",
+"why": "Fans and parlays pile onto the likely winner, and somebody has to be paid for standing against them",
+"at": "2026-12-29T21:00:41Z",
+"first": {
+"ahead": 1.54,
+"z": 1.21,
+"bets": 1252,
+"p": 0.1126,
+"paid": -0.83
+}
+},
+{
+"name": "Against the favourite, Monday to Thursday",
+"way": "against favourites",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (weekday < 4) & (p > 0.6) & (p < 0.9)",
+"why": "Fewer professionals look at small weekday games",
+"at": "2026-12-29T21:00:41Z",
+"first": {
+"ahead": 1.93,
+"z": 1.1,
+"bets": 630,
+"p": 0.13648,
+"paid": -0.44
+}
+},
+{
+"name": "Against the tennis favourite",
+"way": "against favourites",
+"side": "no",
+"rule": "(tennis == 1) & (game == 1) & (p > 0.65) & (p < 0.92)",
+"why": "Early rounds are played by names few know, and the ranking is all they see",
+"at": "2026-12-29T21:00:41Z",
+"first": {
+"ahead": 0.91,
+"z": 0.43,
+"bets": 336,
+"p": 0.33528,
+"paid": -1.17
+}
+},
+{
+"name": "Against the modest favourite",
+"way": "against favourites",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (p > 0.55) & (p < 0.7)",
+"why": "Being favourite counts more than by how much",
+"at": "2026-12-29T21:00:41Z",
+"first": {
+"ahead": 1.96,
+"z": 1.47,
+"bets": 1304,
+"p": 0.07057,
+"paid": -0.66
+}
+},
+{
+"name": "Against the clear favourite",
+"way": "against favourites",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (p > 0.7) & (p < 0.9)",
+"why": "A safe thing to add to a parlay",
+"at": "2026-12-29T21:00:41Z",
+"first": {
+"ahead": 1.73,
+"z": 0.88,
+"bets": 520,
+"p": 0.19012,
+"paid": -0.39
+}
+},
+{
+"name": "Against the favourite many buy",
+"way": "against favourites",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (p > 0.6) & (p < 0.9) & (eager > 0.6)",
+"why": "Where the crowd really is on that side",
+"at": "2026-12-29T21:00:41Z",
+"first": {
+"ahead": 1.33,
+"z": 1.01,
+"bets": 1139,
+"p": 0.15572,
+"paid": -1.04
+}
+},
+{
+"name": "Against the favourite few buy",
+"way": "against favourites",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (p > 0.6) & (p < 0.9) & (eager < 0.4)",
+"why": "Control: without the crowd there should be nothing",
+"at": "2026-12-29T21:00:41Z",
+"few": "only 39 bets"
+},
+{
+"name": "Against the favourite who won last time",
+"way": "against favourites",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (p > 0.6) & (p < 0.9) & (won == 1)",
+"why": "The last win makes it look safer still",
+"at": "2026-12-29T21:00:41Z",
+"first": {
+"ahead": 3.18,
+"z": 1.73,
+"bets": 612,
+"p": 0.04205,
+"paid": 0.78
+}
+},
+{
+"name": "Against the favourite who lost last time",
+"way": "against favourites",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (p > 0.6) & (p < 0.9) & (won == 0)",
+"why": "Control: fewer fans, less to gain",
+"at": "2026-12-29T21:00:41Z",
+"first": {
+"ahead": -0.5,
+"z": -0.25,
+"bets": 486,
+"p": 0.59807,
+"paid": -2.87
+}
+},
+{
+"name": "Outsider, Monday to Thursday",
+"way": "against favourites",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (weekday < 4) & (draw == 0) & (p > 0.1) & (p < 0.4)",
+"why": "The same bet seen from the other answer, must agree or it was an accident",
+"at": "2026-12-29T21:00:41Z",
+"first": {
+"ahead": 2.89,
+"z": 1.79,
+"bets": 745,
+"p": 0.0371,
+"paid": 0.52
+}
+},
+{
+"name": "Tennis outsider",
+"way": "against favourites",
+"side": "yes",
+"rule": "(tennis == 1) & (game == 1) & (p > 0.08) & (p < 0.35)",
+"why": "The same for tennis",
+"at": "2026-12-29T21:00:41Z",
+"first": {
+"ahead": 0.76,
+"z": 0.4,
+"bets": 451,
+"p": 0.34471,
+"paid": -1.39
+}
+},
+{
+"name": "Against the baseball favourite, any place",
+"way": "against favourites",
+"side": "no",
+"rule": "(mlb == 1) & (game == 1) & (due == 0) & (p > 0.58) & (p < 0.9)",
+"why": "Baseball is close to a coin toss",
+"at": "2026-12-29T21:00:41Z",
+"first": {
+"ahead": 1.72,
+"z": 0.91,
+"bets": 644,
+"p": 0.18013,
+"paid": -0.85
+}
+},
+{
+"name": "Against the favourite on much money",
+"way": "against favourites",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (p > 0.6) & (p < 0.9) & (size > 20000)",
+"why": "Domenig (2026) finds the favourite dearest in the biggest games",
+"at": "2026-12-29T21:00:41Z",
+"first": {
+"ahead": 5.53,
+"z": 1.44,
+"bets": 151,
+"p": 0.07438,
+"paid": 3.29
+}
+},
+{
+"name": "Against whoever got dearer since yesterday",
+"way": "moves",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (day1 > 0.05) & (p > 0.1)",
+"why": "Buying it lost 7 cents a bet, on 132 bets",
+"at": "2026-12-29T21:00:41Z",
+"first": {
+"ahead": 0.73,
+"z": 0.17,
+"bets": 126,
+"p": 0.43336,
+"paid": -1.51
+}
+},
+{
+"name": "Against a loser that got cheap",
+"way": "own past",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (form < -0.25) & (p > 0.1)",
+"why": "Buying it lost 3 cents: perhaps prices move too slowly after all",
+"at": "2026-12-29T21:00:41Z",
+"first": {
+"ahead": -0.57,
+"z": -0.31,
+"bets": 578,
+"p": 0.62071,
+"paid": -3.17
+}
+},
+{
+"name": "Against last night's loser",
+"way": "own past",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (won == 0) & (rest < 1.5) & (p > 0.1)",
+"why": "Buying it lost 3 cents, so ask from the other side",
+"at": "2026-12-29T21:00:41Z",
+"first": {
+"ahead": -2.04,
+"z": -1.48,
+"bets": 1198,
+"p": 0.93089,
+"paid": -4.69
+}
+},
+{
+"name": "Women's basketball favourite",
+"way": "against favourites",
+"side": "no",
+"rule": "(women == 1) & (game == 1) & (due == 0) & (p > 0.6) & (p < 0.92)",
+"why": "New bettors know two or three famous names",
+"at": "2026-12-29T21:00:41Z",
+"first": {
+"ahead": 3.49,
+"z": 0.84,
+"bets": 144,
+"p": 0.1994,
+"paid": 1.23
+}
 }
 ]
