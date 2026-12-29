@@ -71,3 +71,9 @@ Same month last year, longer window, industries | season | industries | 4 | 21 |
 Same month last year, and strong since, industries | season | industries | 4 | 10 | rank(total(lag(r - m, 230), 20)) + rank(total(r - m, 200)) | Season and strength together
 Other months last year, industries | season | industries | 4 | 10 | total(lag(r - m, 120), 20) | Control: half a year away, there should be nothing
 Same month last year, weak last month, countries | season | countries | 4 | 10 | rank(total(lag(r - m, 230), 20)) - rank(total(r - m, 21)) | Season, bought while cheap
+
+# 29 December 2026, third batch, from the century mill. Strength with the market's share taken out was 6.4% a year ahead from 1968 to 1999 and still 3.8% from 2000 on, among 49 industries. Do funds that exist show it as well?
+Strength of its own, industries | own strength | industries | 4 | 21 | total(lag(r - m * cov(r, m, 250) / cov(m, m, 250), 21), 230) | What the whole market did is taken out, so only the industry's own news is left, and that spreads slowly
+Strength of its own, sectors | own strength | sectors | 3 | 21 | total(lag(r - m * cov(r, m, 250) / cov(m, m, 250), 21), 230) | The same for the large sectors
+Strength of its own, countries | own strength | countries | 4 | 21 | total(lag(r - m * cov(r, m, 250) / cov(m, m, 250), 21), 230) | The same for countries
+Strong and getting calmer, industries | own strength | industries | 4 | 21 | rank(mean(r - m, 250) / spread(r - m, 250)) + rank(-spread(r, 40) / spread(r, 250)) | Quiet buyers are big buyers

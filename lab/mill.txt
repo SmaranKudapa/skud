@@ -326,3 +326,8 @@ Near its low after a good year for all | market mood | 21 | -c / low(c, 250) * (
 Winners once the market is near its high | market mood | 21 | total(lag(r, 21), 180) * (less(-0.05 + 0 * r, total(m, 60)) - 0.5) | Winners crash when the market turns up from a deep fall
 Up at night, down by day, after a good year | market mood | 21 | (total(o / lag(c, 1) - 1, 60) - total(c / o - 1, 60)) * (less(0 * r, total(m, 250)) - 0.5) | Small buyers push at the open when they feel rich
 Strong for a year, calm lately | calm | 21 | rank(total(lag(r - m, 21), 220)) + rank(-spread(r, 20) / spread(r, 250)) | Quiet strength is noticed late
+
+# 29 December 2026, night, from the century mill: strength with the market's share taken out held up best over ninety years of industries. The same for companies
+Strength of its own | own strength | 20 | total(lag(r - m * cov(r, m, 250) / cov(m, m, 250), 21), 200) | What the whole market did is taken out properly, so only the company's own news is left
+Steady strength of its own | own strength | 20 | mean(lag(r - m * cov(r, m, 250) / cov(m, m, 250), 21), 200) / spread(r - m, 200) | The same, in units of its own swings: one wild month doesn't decide
+Strong on its own, and getting calmer | own strength | 20 | rank(mean(lag(r - m, 21), 200) / spread(r - m, 200)) + rank(-spread(r, 40) / spread(r, 250)) | Quiet buyers are big buyers
