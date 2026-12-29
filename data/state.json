@@ -1,11 +1,9 @@
 {
  "agents": {
   "coach": {
-   "at": "2026-12-28T22:29:29Z",
-   "doing": "Reviewing results",
+   "at": "2026-12-29T02:12:29Z",
    "last": "When selling early doesn\u2019t help, removing the sell-early rule helped 75% of the time",
-   "since": "2026-12-29T02:11:59Z",
-   "state": "working"
+   "state": "idle"
   },
   "judge": {
    "at": "2026-12-29T02:11:16Z",
@@ -98,11 +96,11 @@
  "learning": {
   "learned": [
    981,
-   0.263
+   0.2599
   ],
   "random": [
    519,
-   0.1118
+   0.1214
   ],
   "random_share": 0.25
  },
