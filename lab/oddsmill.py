@@ -17,6 +17,7 @@ At least   300 bets on 100 days in each step.
 
 Prices: football-data.co.uk and tennis-data.co.uk, free to download for private use. Kept only in the runner's private cache, never saved in the repo.
 """
+import http.client
 import io
 import sys
 import time
@@ -202,13 +203,13 @@ def fetch(url, name, fresh):
             raw = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=60).read()
             break
         except urllib.error.HTTPError as e:
-            if e.code == 404:
+            if e.code < 500:                                       # no such file
                 break
             if wait is None:
-                raise
-        except OSError:
+                return None
+        except (OSError, http.client.HTTPException):
             if wait is None:
-                raise
+                return None                                        # not kept, so the next run asks again
         time.sleep(wait)
     time.sleep(.25)
     CACHE.mkdir(exist_ok=True)
@@ -252,14 +253,14 @@ def table():
                 out.append(tennis(pd.read_excel(io.BytesIO(raw)), women))
             except Exception as e:
                 missing.append(f"tennis {y}{'w' if women else ''} {type(e).__name__}")
-    print("CHECK not read:", missing, flush=True)
+    print("::notice::CHECK not read:", missing, flush=True)
     return pd.concat(out, ignore_index=True)
 
 
 def load():
     d = ready(table())
     o = d[d["at"] < EXAM]
-    print("CHECK", d.game.nunique(), "games, by sport and step:", {k: [int(v[v["at"] < EXAM].game.nunique()), int(v[(v["at"] >= EXAM) & (v["at"] < HIDDEN)].game.nunique()), int(v[v["at"] >= HIDDEN].game.nunique())] for k, v in d.groupby("sport")}, "| fair prices before", EXAM.year, "against results:",
+    print("::notice::CHECK", d.game.nunique(), "games, by sport and step:", {k: [int(v[v["at"] < EXAM].game.nunique()), int(v[(v["at"] >= EXAM) & (v["at"] < HIDDEN)].game.nunique()), int(v[v["at"] >= HIDDEN].game.nunique())] for k, v in d.groupby("sport")}, "| fair prices before", EXAM.year, "against results:",
           {f"{b:.1f}": [round(float(v.p.mean()), 3), round(float(v.result.mean()), 3), len(v)] for b, v in o.groupby((o.p * 5).astype(int) / 5)}, "| known:", {k: round(float(o[k].notna().mean()), 2) for k in [*OWN, "new", "ranks", "foelucky"]}, flush=True)
     return steps(d)
 
