@@ -2,7 +2,7 @@ name: run
 on:
   push: {branches: [main], paths-ignore: ["data/**", "pc/**", "tests/test_pc.py", "site/**", "lab/**", "tests/test_lab.py", "tests/test_lives.py", "skud/lives.py", ".github/workflows/*.yml", "README.md"]}
   schedule: [{cron: "17 * * * *"}, {cron: "41 * * * *"}]     # GitHub skips and delays these, so it is asked often and skud/due.py decides
-  workflow_dispatch:
+  workflow_dispatch: {inputs: {timer: {type: boolean, default: false, description: Started by an outside timer. Only runs if a run is owed}}}
 permissions: {contents: write, actions: read}
 concurrency: {group: run}
 jobs:
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v5
         with: {ref: main}
       - run: ./load.sh
-      - {id: due, run: python3 -m skud.due}
+      - {id: due, run: python3 -m skud.due, env: {TIMER: "${{ inputs.timer }}"}}
   run:
     needs: [due, tests]
     if: ${{ !cancelled() && needs.due.outputs.go == 'yes' && needs.tests.result != 'failure' }}      # new code alone doesn't start the agents, see skud/due.py

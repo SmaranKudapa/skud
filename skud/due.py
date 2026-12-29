@@ -46,7 +46,8 @@ if __name__ == "__main__":
     scout = agents.get("scout", {})
     since = scout.get("at") or scout.get("since")
     last = datetime.fromisoformat(since.replace("Z", "+00:00")) if since else None
-    yes = go(os.environ.get("GITHUB_EVENT_NAME"), last, datetime.now(timezone.utc), any(a.get("state") == "stopped" for a in agents.values()), bool(os.environ.get("SKUD_PC")))
+    event = "schedule" if os.environ.get("TIMER") == "true" else os.environ.get("GITHUB_EVENT_NAME")      # an outside timer starts it by hand, but means the clock
+    yes = go(event, last, datetime.now(timezone.utc), any(a.get("state") == "stopped" for a in agents.values()), bool(os.environ.get("SKUD_PC")))
     print("last run", since, "-> run now" if yes else "-> nothing owed, or the computer does it")
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as out:
