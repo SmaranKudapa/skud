@@ -899,5 +899,263 @@
 "p": 0.95179,
 "paid": -5.85
 }
+},
+{
+"name": "Exactly fifty-fifty",
+"way": "round numbers",
+"side": "no",
+"rule": "(p > 0.495) & (p < 0.505) & (eager > 0.5)",
+"why": "Fifty-fifty is what people say when they haven't looked, and those who haven't looked mostly buy yes",
+"at": "2026-12-29T10:07:22Z",
+"first": {
+"ahead": 0.46,
+"z": 0.14,
+"bets": 209,
+"p": 0.44387,
+"paid": -2.1
+}
+},
+{
+"name": "Stopped just short of a half",
+"way": "round numbers",
+"side": "yes",
+"rule": "(p > 0.45) & (p < 0.495) & (day1 > 0.02)",
+"why": "Offers to sell pile up at round prices, so a rise halts there before it is finished",
+"at": "2026-12-29T10:07:22Z",
+"first": {
+"ahead": -0.99,
+"z": -0.37,
+"bets": 303,
+"p": 0.64434,
+"paid": -3.53
+}
+},
+{
+"name": "Stopped just above a half",
+"way": "round numbers",
+"side": "no",
+"rule": "(p > 0.505) & (p < 0.55) & (day1 < -0.02)",
+"why": "The same for a fall, held up by offers to buy at the round price",
+"at": "2026-12-29T10:07:22Z",
+"first": {
+"ahead": -12.9,
+"z": -2.83,
+"bets": 118,
+"p": 0.99765,
+"paid": -15.62
+}
+},
+{
+"name": "A ticket for a dime",
+"way": "round numbers",
+"side": "no",
+"rule": "(p > 0.095) & (p < 0.105)",
+"why": "Ten cents is a price people remember and type in, not one they worked out",
+"at": "2026-12-29T10:07:22Z",
+"first": {
+"ahead": 1.53,
+"z": 1.16,
+"bets": 590,
+"p": 0.12206,
+"paid": -0.18
+}
+},
+{
+"name": "Rose, then nobody came",
+"way": "gone quiet",
+"side": "no",
+"rule": "(day7 > 0.08) & (size < 0.35 * size1) & (p > 0.1) & (p < 0.9)",
+"why": "The buyers have left and the price still stands where they left it",
+"at": "2026-12-29T10:07:22Z",
+"first": {
+"ahead": -8.17,
+"z": -2.06,
+"bets": 126,
+"p": 0.98043,
+"paid": -10.55
+}
+},
+{
+"name": "Fell, then nobody came",
+"way": "gone quiet",
+"side": "yes",
+"rule": "(day7 < -0.08) & (size < 0.35 * size1) & (p > 0.1) & (p < 0.9)",
+"why": "The same for sellers, and the control for the line above",
+"at": "2026-12-29T10:07:22Z",
+"first": {
+"ahead": -1.24,
+"z": -0.36,
+"bets": 152,
+"p": 0.63958,
+"paid": -3.56
+}
+},
+{
+"name": "Likely, and out of the news",
+"way": "gone quiet",
+"side": "yes",
+"rule": "(size < 0.25 * size1) & (size1 > 500) & (p > 0.6) & (p < 0.92)",
+"why": "When the crowd moves on, nobody is left to buy the last cents",
+"at": "2026-12-29T10:07:23Z",
+"first": {
+"ahead": 3.43,
+"z": 1.15,
+"bets": 196,
+"p": 0.12463,
+"paid": 1.21
+}
+},
+{
+"name": "Unlikely, and out of the news",
+"way": "gone quiet",
+"side": "no",
+"rule": "(size < 0.25 * size1) & (size1 > 500) & (p > 0.07) & (p < 0.3)",
+"why": "Holders of a long shot forget to sell it",
+"at": "2026-12-29T10:07:23Z",
+"first": {
+"ahead": 3.9,
+"z": 1.2,
+"bets": 139,
+"p": 0.11509,
+"paid": 1.87
+}
+},
+{
+"name": "A week up, a day down",
+"way": "comes back",
+"side": "no",
+"rule": "(day7 > 0.1) & (day1 < -0.03) & (p > 0.15) & (p < 0.85)",
+"why": "The first bad day after a good week, and those who came late still hope",
+"at": "2026-12-29T10:07:23Z",
+"first": {
+"ahead": 3.65,
+"z": 0.93,
+"bets": 134,
+"p": 0.17715,
+"paid": 1.19
+}
+},
+{
+"name": "A smaller week's climb",
+"way": "comes back",
+"side": "no",
+"rule": "(day7 > 0.1) & (day1 < 0.02) & (p > 0.15) & (p < 0.9)",
+"why": "A week's climb with a lower step, so that there are more cases",
+"at": "2026-12-29T10:07:23Z",
+"first": {
+"ahead": 4.03,
+"z": 1.25,
+"bets": 192,
+"p": 0.10585,
+"paid": 1.63
+}
+},
+{
+"name": "Unlikely, falling, still wanted",
+"way": "long shots",
+"side": "no",
+"rule": "(p > 0.07) & (p < 0.4) & (day7 < -0.05) & (eager > 0.5)",
+"why": "People buy what has become cheaper, as if it were a bargain",
+"at": "2026-12-29T10:07:23Z",
+"first": {
+"ahead": 2.37,
+"z": 0.79,
+"bets": 187,
+"p": 0.21452,
+"paid": 0.19
+}
+},
+{
+"name": "Unlikely and fallen today",
+"way": "long shots",
+"side": "no",
+"rule": "(p > 0.07) & (p < 0.35) & (day1 < -0.05) & (size > 300)",
+"why": "The same after one day, with real money in it",
+"at": "2026-12-29T10:07:23Z",
+"first": {
+"ahead": -0.14,
+"z": -0.1,
+"bets": 775,
+"p": 0.53947,
+"paid": -2.26
+}
+},
+{
+"name": "Eager long shots, weather left out",
+"way": "long shots",
+"side": "no",
+"rule": "(weather == 0) & (p > 0.05) & (p < 0.25) & (eager > 0.8) & (size > 100)",
+"why": "Long shots on the weather were priced fairly, so the mistake should be larger in the rest",
+"at": "2026-12-29T10:07:23Z",
+"first": {
+"ahead": 3.16,
+"z": 2.01,
+"bets": 586,
+"p": 0.02242,
+"paid": 1.14
+},
+"sorted": true,
+"exam": {
+"ahead": 0.63,
+"z": 0.36,
+"bets": 451,
+"p": 0.36067,
+"paid": -1.35,
+"need": 0.01,
+"ok": false
+}
+},
+{
+"name": "Unlikely, with days to go",
+"way": "far from the end",
+"side": "no",
+"rule": "(due > 2) & (p > 0.06) & (p < 0.3)",
+"why": "Prices are less exact the further away the end is, and hope has more time",
+"at": "2026-12-29T10:07:23Z",
+"first": {
+"ahead": 5.09,
+"z": 2.36,
+"bets": 320,
+"p": 0.00923,
+"paid": 3.04
+},
+"sorted": true,
+"exam": {
+"ahead": 0.0,
+"z": 0.0,
+"p": 1.0,
+"why": "only 76 bets",
+"ok": false
+}
+},
+{
+"name": "Likely, with days to go",
+"way": "far from the end",
+"side": "yes",
+"rule": "(due > 2) & (p > 0.7) & (p < 0.94)",
+"why": "The same seen from the other side: money is tied up, so the likely answer stays too cheap",
+"at": "2026-12-29T10:07:23Z",
+"first": {
+"ahead": -1.67,
+"z": -0.71,
+"bets": 266,
+"p": 0.76222,
+"paid": -3.7
+}
+},
+{
+"name": "First day, the other side",
+"way": "when",
+"side": "yes",
+"rule": "(age < 1) & (p > 0.3) & (p < 0.7)",
+"why": "The control: no lost 3 cents here. If yes loses as much, both only pay the costs",
+"at": "2026-12-29T10:07:23Z",
+"first": {
+"ahead": -0.78,
+"z": -0.94,
+"bets": 3314,
+"p": 0.82761,
+"paid": -3.34
+}
 }
 ]
