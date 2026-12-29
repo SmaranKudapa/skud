@@ -110,3 +110,25 @@ Behind for half a year, now turning | catching up | efa+eem+ewj+ewg+ewu+ewa | (g
 Silver behind gold in calm times | catching up | slv | (gain(gld, 20) > gain(slv, 20) + 0.03) & (vix < 20) | In a scare gold runs ahead for a reason, in calm times silver is only late
 First day after a losing month | calendar | spy+qqq+iwm+mdy+efa+eem | (day == 1) & (gain(c, 20) < 0) | Funds with fixed shares of stocks and bonds must top up what has fallen
 Small industries sold for ten days | rest | smh+xbi+xhb+xrt+kre+iyt | (gain(c, 10) < -0.08) & (c > mean(c, 200)) | Whoever wanted out is out
+
+# 29 December 2026, fourth batch. "Sectors in last year's good month" couldn't be judged: some sector always had a good month, so it was never out. Rules for many funds need times when none of them fits
+# New: funds that keep their risk steady sell when prices swing and buy back when they calm down (ECB, 2020: they may have made that fall worse, how much is hard to tell)
+Swings die down | steady-risk funds | spy+qqq+iwm+efa | (wild(spy, 20) < 0.7 * lag(wild(spy, 20), 20)) & (lag(wild(spy, 20), 20) > 0.012) | They buy back by rule, over weeks, whatever the price
+Swings jump, shares | steady-risk funds | spy+qqq+iwm+efa | wild(spy, 5) > 2 * wild(spy, 60) | They must sell for days, so this should come out behind. A control
+Swings jump, safe places | steady-risk funds | tlt+ief+gld | wild(spy, 5) > 2 * wild(spy, 60) | What is sold has to go somewhere, and it goes slowly
+
+# New: fear jumps. Nagel (2012): those who catch falling prices are paid more when fear is high
+Fear jumps by a third in a week | fear jumps | spy+qqq+iwm+efa | gain(vix, 5) > 0.33 | Insurance is bought at any price, and shares are sold the same way
+Fear jumped and turns | fear jumps | spy+qqq+iwm+efa | (high(vix, 20) > 1.4 * low(vix, 20)) & (gain(vix, 3) < -0.12) | Those who sold in the scare wait until everybody says it is over
+
+# New here: strong after a setback. The kind that does best in step 1 of the formula mill, now for whole groups
+Strong sectors in a bad week for all | strong after a setback | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (gain(c, 250) > gain(spy, 250) + 0.05) & (gain(spy, 5) < -0.025) | What is good is sold with the rest when cash is needed
+Weak sectors in a bad week for all | strong after a setback | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (gain(c, 250) < gain(spy, 250) - 0.05) & (gain(spy, 5) < -0.025) | The control: if this does as well, strength isn't the reason
+Strong countries in a bad week for all | strong after a setback | ewj+ewg+ewu+ewh+ewy+ewa+ewz | (gain(c, 250) > gain(spy, 250) + 0.08) & (gain(spy, 5) < -0.025) | American owners sell what is far away first, and what has gains
+A sector sold alone | rest | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (gain(c, 5) < -0.05) & (gain(spy, 5) > -0.01) & (c > mean(c, 200)) | One headline empties a whole sector fund, the good companies in it included
+
+# What came closest in step 1: Tuesdays after a bad week, in nervous times. Is it the Tuesday, the fear or the shares?
+Later in the week after a bad week, nervous times | bad week | spy+iwm+qqq+efa+eem | (weekday > 1) & (gain(c, 5) < -0.02) & (vix > 25) | The control: if this does as well, Tuesday isn't the reason
+Tuesdays after a bad week, lenders worried | bad week | spy+iwm+qqq+efa+eem | (weekday == 1) & (gain(c, 5) < -0.02) & (baa > mean(baa, 250)) | Forced selling comes from borrowed money, and lenders ask for it back when they worry
+Tuesdays after a bad week, risky bonds | bad week | hyg+lqd | (weekday == 1) & (gain(spy, 5) < -0.02) | Bond funds are sold by the same people for the same cash
+Tuesdays after a bad week, safe bonds | bad week | tlt+ief | (weekday == 1) & (gain(spy, 5) < -0.02) & (vix > 25) | Those who fled into safe bonds come back out, so this should come out behind. A control
