@@ -1519,5 +1519,313 @@
 "z": 0.13,
 "fees": 0.0069
 }
+},
+{
+"name": "Behind the market for two weeks",
+"way": "slow",
+"hold": 10,
+"formula": "cov(r, m, 120) / power(spread(m, 120), 2) * total(m, 10) - total(r, 10)",
+"why": "News for everybody reaches the less watched stocks last, and waiting two weeks halves the costs",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": 0.0127,
+"z": 0.22,
+"fees": 0.0223
+}
+},
+{
+"name": "Behind the market and little traded",
+"way": "slow",
+"hold": 5,
+"formula": "rank(cov(r, m, 120) / power(spread(m, 120), 2) * total(m, 5) - total(r, 5)) + rank(-mean(v * c, 60))",
+"why": "The fewer people watch a stock, the later it follows (Lo and MacKinlay, 1990)",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": 0.0462,
+"z": 0.82,
+"fees": 0.0374
+}
+},
+{
+"name": "Low long ago, busier since",
+"way": "place",
+"hold": 20,
+"formula": "rank(-when(-c, 120)) + rank(mean(v, 20) / mean(v, 120))",
+"why": "Sellers have been gone for months, and now somebody is coming back",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": 0.0215,
+"z": 0.51,
+"fees": 0.0104
+}
+},
+{
+"name": "Own winners when the market is calm",
+"way": "market mood",
+"hold": 20,
+"formula": "total(lag(r - m, 21), 180) * (less(spread(m, 20), spread(m, 120)) - 0.5)",
+"why": "Trends break when fear is high (Daniel and Moskowitz, 2016), here only for gains that weren't the market's",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": 0.0909,
+"z": 1.09,
+"fees": 0.0069
+}
+},
+{
+"name": "Winners after a good year for all",
+"way": "market mood",
+"hold": 20,
+"formula": "total(lag(r, 21), 180) * (less(0 * r, total(m, 250)) - 0.5)",
+"why": "After good years people are too sure of themselves and push winners further (Cooper, Gutierrez and Hameed, 2004)",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": 0.1727,
+"z": 2.03,
+"fees": 0.0053
+},
+"sorted": true,
+"exam": {
+"ahead": 0.131,
+"z": 1.27,
+"fees": 0.0045,
+"p": 0.10204,
+"need": 0.01,
+"ok": false
+}
+},
+{
+"name": "Far below what was paid, easy to sell",
+"way": "bounce",
+"hold": 5,
+"formula": "rank(mean(w, 5) / c) + rank(-mean(abs(r) / (v * c), 60))",
+"why": "Whoever needs cash sells what is easiest to sell, not what is worst",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": 0.0492,
+"z": 1.34,
+"fees": 0.0397
+}
+},
+{
+"name": "Drying up after a fall of its own",
+"way": "volume",
+"hold": 10,
+"formula": "max(-total(r - m, 20), 0 * r) * mean(v, 60) / mean(v, 5)",
+"why": "Sellers are running out, and the market had nothing to do with it",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": 0.0652,
+"z": 1.03,
+"fees": 0.0183
+}
+},
+{
+"name": "Drying up far below its high",
+"way": "volume",
+"hold": 10,
+"formula": "(1 - c / high(c, 120)) * mean(v * c, 60) / mean(v * c, 5)",
+"why": "The further a stock has fallen, the more a lack of sellers says",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": 0.0068,
+"z": 0.09,
+"fees": 0.0105
+}
+},
+{
+"name": "Year without its best day",
+"way": "trend",
+"hold": 20,
+"formula": "lag(total(r, 220), 21) - lag(high(r, 220), 21)",
+"why": "A year made by one day is luck or old news, the rest is slow buying",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": 0.0766,
+"z": 0.85,
+"fees": 0.0044
+}
+},
+{
+"name": "Paid more every day, by how much",
+"way": "pressure",
+"hold": 20,
+"formula": "mean(min(max(delta(w, 1) / lag(w, 1) / spread(r, 60), 0 * r - 1), 0 * r + 1), 60)",
+"why": "A patient buyer who has to finish an order. Each day counts by its size, up to a usual day, so no two stocks tie",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": 0.026,
+"z": 0.52,
+"fees": 0.0078
+}
+},
+{
+"name": "Busiest stocks that rose for a year",
+"way": "volume",
+"hold": 20,
+"formula": "mean(v * c, 60) * less(0 * r, mean(r, 250))",
+"why": "A control. If this does as well as the wild stocks without a gain, those only held the giants. Funds that copy an index must hold more of whatever has grown",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": 0.0645,
+"z": 1.3,
+"fees": 0.0024
+}
+},
+{
+"name": "Eye-catching falls, dull rises",
+"way": "stands out",
+"hold": 20,
+"formula": "-cov(r, abs(r - m) / (abs(r) + abs(m) + 0.1), 20)",
+"why": "People overpay for stocks whose rises caught the eye and shun those whose falls did (Cosemans and Frehen, 2021)",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": 0.0191,
+"z": 0.44,
+"fees": 0.0113
+}
+},
+{
+"name": "Eye-catching falls, dull rises, a quarter",
+"way": "stands out",
+"hold": 20,
+"formula": "-cov(r, abs(r - m) / (abs(r) + abs(m) + 0.1), 60)",
+"why": "The same, for those who look back further than a month",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": -0.0086,
+"z": -0.2,
+"fees": 0.0062
+}
+},
+{
+"name": "Never stands out",
+"way": "stands out",
+"hold": 20,
+"formula": "-mean(abs(r - m) / (abs(r) + abs(m) + 0.1), 60)",
+"why": "Nobody talks about a stock that moves like all the others, so nobody has overpaid for it",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": 0.0068,
+"z": 0.23,
+"fees": 0.0053
+}
+},
+{
+"name": "One day that frightened everybody",
+"way": "stands out",
+"hold": 10,
+"formula": "-low((r - m) / spread(r - m, 120), 20)",
+"why": "A single huge fall is remembered better than it deserves, and people stay away too long",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": 0.0163,
+"z": 0.42,
+"fees": 0.0152
+}
+},
+{
+"name": "Sold because it is easy to sell",
+"way": "sold for cash",
+"hold": 5,
+"formula": "rank(-mean(abs(r) / (v * c), 60)) * rank(1 - c / high(c, 250)) * rank(-total(r - m, 6))",
+"why": "Funds that need cash sell large losers over six days, and about a third of the fall comes back within days (Nathan, Suominen and Tasa, 2026)",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": 0.0287,
+"z": 0.7,
+"fees": 0.0311
+}
+},
+{
+"name": "Nobody sells it for cash",
+"way": "sold for cash",
+"hold": 20,
+"formula": "rank(c / high(c, 250)) * rank(mean(abs(r) / (v * c), 60))",
+"why": "The other side: near its high and costly to sell, so it is the last thing a fund lets go of",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": -0.0255,
+"z": -0.62,
+"fees": 0.0071
+}
+},
+{
+"name": "The selling has stopped",
+"way": "sold for cash",
+"hold": 10,
+"formula": "rank(1 - c / high(c, 250)) * rank(total(r - m, 5) - total(lag(r - m, 5), 5))",
+"why": "A big order to sell pushes a poor stock down for days, and then it is done",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": -0.0343,
+"z": -0.68,
+"fees": 0.0189
+}
+},
+{
+"name": "Heavy selling far below its high",
+"way": "sold for cash",
+"hold": 10,
+"formula": "rank(1 - c / high(c, 250)) * rank(-total((r - m) * v, 10) / total(v, 10))",
+"why": "Sold for the tax loss or for cash rather than for news",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": -0.0048,
+"z": -0.07,
+"fees": 0.0191
+}
+},
+{
+"name": "Nights and days pull apart",
+"way": "day and night",
+"hold": 20,
+"formula": "-corr(o / lag(c, 1) - 1, c / o - 1, 60)",
+"why": "Where days undo what nights did, two crowds fight, and whoever stands between them is paid",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": 0.0271,
+"z": 1.0,
+"fees": 0.0069
+}
+},
+{
+"name": "Bought by night and by day",
+"way": "trend",
+"hold": 20,
+"formula": "min(total(o / lag(c, 1) - 1, 120), total(c / o - 1, 120))",
+"why": "Small investors and funds agree, so there is no crowd left on the other side",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": 0.0696,
+"z": 0.98,
+"fees": 0.0066
+}
+},
+{
+"name": "Wide days that lead nowhere",
+"way": "calm",
+"hold": 20,
+"formula": "-mean(log(h / l), 60) / spread(r, 60)",
+"why": "Much movement within the day and little by the close is noise, and noise draws in gamblers",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": -0.0001,
+"z": -0.0,
+"fees": 0.006
+}
+},
+{
+"name": "Closes strong when the market falls",
+"way": "pressure",
+"hold": 10,
+"formula": "mean(less(m, 0 * m) * (c - w) / w, 60)",
+"why": "Funds that want in keep buying until the close on days when others leave",
+"at": "2026-12-29T07:56:01Z",
+"first": {
+"ahead": -0.0047,
+"z": -0.11,
+"fees": 0.0099
+}
 }
 ]
