@@ -654,5 +654,238 @@
 "fees": 0.0084,
 "paid": 0.0023
 }
+},
+{
+"name": "Strength of its own",
+"way": "own strength",
+"best": "8",
+"hold": "21",
+"rule": "total(lag(r - m * cov(r, m, 250) / cov(m, m, 250), 21), 230)",
+"why": "What the whole market did is taken out properly, so only the industry's own news is left (Gao, Li and others, 2026)",
+"at": "2026-12-29T23:05:30Z",
+"first": {
+"ahead": 0.0245,
+"z": 2.22,
+"p": 0.01327,
+"fees": 0.0027,
+"paid": 0.0217
+},
+"sorted": true,
+"exam": {
+"ahead": 0.0638,
+"z": 6.01,
+"p": 0.0,
+"fees": 0.0027,
+"paid": 0.0611,
+"need": 0.01,
+"ok": true
+},
+"hidden": {
+"ahead": 0.0379,
+"z": 1.77,
+"p": 0.03809,
+"fees": 0.0029,
+"paid": 0.0349,
+"spy": true,
+"yearly": 0.1399,
+"ok": false
+}
+},
+{
+"name": "Steady strength of its own",
+"way": "own strength",
+"best": "8",
+"hold": "21",
+"rule": "mean(r - m * cov(r, m, 250) / cov(m, m, 250), 250) / spread(r - m, 250)",
+"why": "The same, in units of its own swings",
+"at": "2026-12-29T23:05:38Z",
+"first": {
+"ahead": 0.0211,
+"z": 2.18,
+"p": 0.01465,
+"fees": 0.0026,
+"paid": 0.0185
+},
+"twin": "Strength of its own"
+},
+{
+"name": "Own strength, last month only",
+"way": "own strength",
+"best": "8",
+"hold": "21",
+"rule": "total(r - m * cov(r, m, 250) / cov(m, m, 250), 21) / spread(r - m, 60)",
+"why": "News about an industry reaches its companies one after another",
+"at": "2026-12-29T23:05:43Z",
+"first": {
+"ahead": -0.0013,
+"z": -0.16,
+"p": 0.5644,
+"fees": 0.0094,
+"paid": -0.0107
+}
+},
+{
+"name": "Own strength, last two weeks",
+"way": "own strength",
+"best": "8",
+"hold": "10",
+"rule": "total(r - m * cov(r, m, 120) / cov(m, m, 120), 10) / spread(r - m, 60)",
+"why": "The same, faster",
+"at": "2026-12-29T23:05:46Z",
+"first": {
+"ahead": -0.0191,
+"z": -2.31,
+"p": 0.98961,
+"fees": 0.0199,
+"paid": -0.039
+}
+},
+{
+"name": "Strong, but resting for a month",
+"way": "own strength",
+"best": "8",
+"hold": "21",
+"rule": "rank(mean(lag(r - m, 21), 230) / spread(r - m, 250)) - 0.5 * rank(total(r - m, 21) / spread(r - m, 60))",
+"why": "Strength is known, the pause makes it cheaper",
+"at": "2026-12-29T23:05:50Z",
+"first": {
+"ahead": 0.0104,
+"z": 1.09,
+"p": 0.13753,
+"fees": 0.0066,
+"paid": 0.0038
+}
+},
+{
+"name": "Strong and getting calmer",
+"way": "own strength",
+"best": "8",
+"hold": "21",
+"rule": "rank(mean(r - m, 250) / spread(r - m, 250)) + rank(-spread(r, 40) / spread(r, 250))",
+"why": "Quiet buyers are big buyers",
+"at": "2026-12-29T23:05:56Z",
+"first": {
+"ahead": 0.0255,
+"z": 2.46,
+"p": 0.00693,
+"fees": 0.005,
+"paid": 0.0205
+},
+"sorted": true,
+"exam": {
+"ahead": 0.0379,
+"z": 4.6,
+"p": 0.0,
+"fees": 0.0055,
+"paid": 0.0324,
+"need": 0.01,
+"ok": true
+},
+"hidden": {
+"ahead": 0.0167,
+"z": 1.07,
+"p": 0.14151,
+"fees": 0.0054,
+"paid": 0.0113,
+"spy": true,
+"yearly": 0.1114,
+"ok": false
+}
+},
+{
+"name": "Strong for a year, not for two",
+"way": "own strength",
+"best": "8",
+"hold": "21",
+"rule": "rank(total(r - m, 250)) - rank(lag(total(r - m, 250), 250))",
+"why": "A young trend has more followers still to come",
+"at": "2026-12-29T23:05:57Z",
+"first": {
+"ahead": 0.0171,
+"z": 1.51,
+"p": 0.06598,
+"fees": 0.0035,
+"paid": 0.0136
+}
+},
+{
+"name": "Strong for two years",
+"way": "own strength",
+"best": "8",
+"hold": "21",
+"rule": "rank(total(r - m, 250)) + rank(lag(total(r - m, 250), 250))",
+"why": "Control for the line above",
+"at": "2026-12-29T23:05:58Z",
+"first": {
+"ahead": 0.019,
+"z": 1.72,
+"p": 0.04252,
+"fees": 0.0023,
+"paid": 0.0167
+}
+},
+{
+"name": "Weak for a year, held up lately in falls",
+"way": "turning",
+"best": "8",
+"hold": "21",
+"rule": "rank(-total(lag(r - m, 40), 210)) + rank(total(less(m, 0 * m) * (r - m), 40))",
+"why": "Sellers are done when bad days no longer hurt",
+"at": "2026-12-29T23:05:59Z",
+"first": {
+"ahead": -0.0071,
+"z": -0.77,
+"p": 0.78002,
+"fees": 0.0046,
+"paid": -0.0117
+}
+},
+{
+"name": "Fear is ebbing",
+"way": "turning",
+"best": "8",
+"hold": "21",
+"rule": "(spread(lag(r, 60), 60) - spread(r, 60)) / spread(r, 250)",
+"why": "Danger is remembered longer than it lasts",
+"at": "2026-12-29T23:06:03Z",
+"first": {
+"ahead": 0.0005,
+"z": 0.05,
+"p": 0.48156,
+"fees": 0.0065,
+"paid": -0.006
+}
+},
+{
+"name": "Moves more with the others than before",
+"way": "crowds",
+"best": "8",
+"hold": "21",
+"rule": "corr(r, m, 60) - corr(r, m, 250)",
+"why": "What everybody owns is sold when everybody sells",
+"at": "2026-12-29T23:06:11Z",
+"first": {
+"ahead": 0.003,
+"z": 0.27,
+"p": 0.39246,
+"fees": 0.0052,
+"paid": -0.0022
+}
+},
+{
+"name": "Small ups, large downs lately",
+"way": "crowds",
+"best": "8",
+"hold": "21",
+"rule": "-(high(r - m, 60) + low(r - m, 60)) / spread(r - m, 250)",
+"why": "Whoever holds it has only seen ugly days, and sells too cheaply",
+"at": "2026-12-29T23:06:14Z",
+"first": {
+"ahead": -0.0229,
+"z": -2.43,
+"p": 0.99246,
+"fees": 0.0057,
+"paid": -0.0286
+}
 }
 ]
