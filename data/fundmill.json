@@ -1525,5 +1525,185 @@
 "fees": 0.0039,
 "paid": -0.0161
 }
+},
+{
+"name": "Refund weeks",
+"way": "tax time",
+"funds": "spy+qqq+iwm",
+"rule": "((month == 2) & (date > 14)) + (month == 3) + ((month == 4) & (date < 16))",
+"why": "People invest a refund when it comes, whatever the price",
+"at": "2026-12-29T20:14:52Z",
+"first": {
+"ahead": 0.0039,
+"z": 0.14,
+"spells": 10,
+"fees": 0.001,
+"paid": 0.0029
+}
+},
+{
+"name": "Refund weeks, shops",
+"way": "tax time",
+"funds": "xrt+xly",
+"rule": "((month == 2) & (date > 14)) + (month == 3) + ((month == 4) & (date < 16))",
+"why": "Refunds are spent within weeks, and S&P Global (2026) sees it in shop sales",
+"at": "2026-12-29T20:14:53Z",
+"first": {
+"ahead": 0.0271,
+"z": 0.9,
+"spells": 10,
+"fees": 0.001,
+"paid": 0.0261
+}
+},
+{
+"name": "Last week before taxes are due",
+"way": "tax time",
+"funds": "qqq+iwm",
+"rule": "(month == 4) & (date > 7) & (date < 16)",
+"why": "People sell shares to pay the tax on last year's gains, so this should come out behind. A control",
+"at": "2026-12-29T20:14:53Z",
+"first": {
+"ahead": -0.0102,
+"z": -1.11,
+"spells": 10,
+"fees": 0.001,
+"paid": -0.0112
+}
+},
+{
+"name": "After taxes are paid",
+"way": "tax time",
+"funds": "qqq+iwm",
+"rule": "(month == 4) & (date > 15)",
+"why": "Whoever had to sell for the tax has sold",
+"at": "2026-12-29T20:14:53Z",
+"first": {
+"ahead": 0.0117,
+"z": 0.9,
+"spells": 10,
+"fees": 0.001,
+"paid": 0.0107
+}
+},
+{
+"name": "Banks lead for half a year",
+"way": "lenders' health",
+"funds": "spy+iwm+hyg",
+"rule": "gain(xlf, 120) > gain(spy, 120) + 0.04",
+"why": "Healthy banks lend more to those who buy, and that takes months to show",
+"at": "2026-12-29T20:14:53Z",
+"first": {
+"ahead": 0.0141,
+"z": 0.96,
+"spells": 46,
+"fees": 0.0046,
+"paid": 0.0095
+}
+},
+{
+"name": "Banks trail for half a year",
+"way": "lenders' health",
+"funds": "spy+iwm+hyg",
+"rule": "gain(xlf, 120) < gain(spy, 120) - 0.04",
+"why": "The control: weak banks ask for their money back, so this should come out behind",
+"at": "2026-12-29T20:14:53Z",
+"first": {
+"ahead": -0.0369,
+"z": -0.77,
+"spells": 35,
+"fees": 0.0035,
+"paid": -0.0405
+}
+},
+{
+"name": "Sectors that rose this month to near their high",
+"way": "near the high",
+"funds": "xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb",
+"rule": "(gain(c, 20) > 0.05) & (c > 0.98 * high(c, 250))",
+"why": "People hesitate to buy at a high, even when there is news",
+"at": "2026-12-29T20:14:53Z",
+"first": {
+"ahead": -0.0168,
+"z": -2.76,
+"spells": 151,
+"fees": 0.0049,
+"paid": -0.0216
+}
+},
+{
+"name": "Sectors that rose this month, far below their high",
+"way": "near the high",
+"funds": "xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb",
+"rule": "(gain(c, 20) > 0.05) & (c < 0.85 * high(c, 250))",
+"why": "The control: if this does as well, the high isn't the reason",
+"at": "2026-12-29T20:14:53Z",
+"first": {
+"ahead": 0.0035,
+"z": 0.24,
+"spells": 56,
+"fees": 0.0023,
+"paid": 0.0012
+}
+},
+{
+"name": "Tuesdays after a Friday that closed low",
+"way": "bad week",
+"funds": "spy+iwm+qqq+efa+eem",
+"rule": "(weekday == 1) & ((c - l) / (h - l) < 0.2)",
+"why": "Whoever wants out before the weekend takes any price, and the last sellers come on Monday",
+"at": "2026-12-29T20:14:53Z",
+"first": {
+"ahead": -0.0015,
+"z": -0.12,
+"spells": 198,
+"fees": 0.0105,
+"paid": -0.012
+}
+},
+{
+"name": "Wednesdays after a Monday that closed low",
+"way": "bad week",
+"funds": "spy+iwm+qqq+efa+eem",
+"rule": "(weekday == 2) & ((c - l) / (h - l) < 0.2)",
+"why": "The control: the same low close on another day",
+"at": "2026-12-29T20:14:53Z",
+"first": {
+"ahead": 0.0015,
+"z": 0.1,
+"spells": 187,
+"fees": 0.0102,
+"paid": -0.0087
+}
+},
+{
+"name": "Tuesdays after a bad week, small industries in nervous times",
+"way": "bad week",
+"funds": "smh+xbi+xhb+xrt+kre+iyt",
+"rule": "(weekday == 1) & (gain(c, 5) < -0.04) & (vix > 25)",
+"why": "The two that came closest, put together. Many are forced to sell, and few look at these funds",
+"at": "2026-12-29T20:14:53Z",
+"first": {
+"ahead": 0.0338,
+"z": 1.92,
+"spells": 57,
+"fees": 0.0032,
+"paid": 0.0307
+}
+},
+{
+"name": "Tuesdays after a bad week in a rising market",
+"way": "bad week",
+"funds": "spy+iwm+qqq+efa+eem",
+"rule": "(weekday == 1) & (gain(c, 5) < -0.02) & (c > mean(c, 200))",
+"why": "If only scared times pay, this should show little. A control",
+"at": "2026-12-29T20:14:53Z",
+"first": {
+"ahead": -0.0051,
+"z": -0.62,
+"spells": 107,
+"fees": 0.0046,
+"paid": -0.0096
+}
 }
 ]
