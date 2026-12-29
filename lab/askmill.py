@@ -85,10 +85,10 @@ def ready(d):
     return d
 
 
-def picks(x, d):
-    """The bets of one rule. d holds only the months it may see."""
-    words = {k: d[k] for k in WORDS - set(SUBJECTS)} | {k: (d.kind == k).astype(int) for k in SUBJECTS}
-    got = eval(S.check(x["rule"], WORDS, {}), {"__builtins__": {}}, words)
+def picks(x, d, words=None, names=WORDS):
+    """The bets of one rule. d holds only the months it may see. words, names: gamemill.py has its own."""
+    words = words or {k: d[k] for k in WORDS - set(SUBJECTS)} | {k: (d.kind == k).astype(int) for k in SUBJECTS}
+    got = eval(S.check(x["rule"], names, {}), {"__builtins__": {}}, words)
     b = d[np.asarray(got, float) > 0]
     b = b[b["at"] == b.groupby("event")["at"].transform("min")].sort_values("size").drop_duplicates("event", keep="last")      # chosen before looking whether it could be filled
     b = b[b[f"{x['side']}_paid"].notna()]
@@ -105,21 +105,21 @@ def seen(b):
     return {"ahead": round(float(b.gain.mean() * 100), 2), "z": round(z, 2), "bets": len(b), "p": round(float(checks.tail(z)), 5), "paid": round(float((b.gain - B.fee(b.paid) - .01).mean() * 100), 2)}
 
 
-def steps(d):
+def steps(d, begin=EXAM, sealed=HIDDEN, pick=picks):
     part = lambda a, b: d[(d["at"] >= a) & (d["at"] < b)]
-    old, mid, old_events = part(pd.Timestamp("2000-01-01", tz="UTC"), EXAM), part(EXAM, HIDDEN), {}
+    old, mid = part(pd.Timestamp("2000-01-01", tz="UTC"), begin), part(begin, sealed)
 
     def first(x):
-        b = picks(x, old)
+        b = pick(x, old)
         s = seen(b)
         return s if isinstance(s, str) else (s, b.groupby(b.closed.dt.date).gain.sum())
 
     def later(x, now_, before):
         """A question a rule already bet on in an earlier step isn't bet on again."""
-        return seen(picks(x, now_[~now_.event.isin(before.event)]))
+        return seen(pick(x, now_[~now_.event.isin(before.event)]))
 
     def hidden(x):
-        s = later(x, part(HIDDEN, pd.Timestamp("2100-01-01", tz="UTC")), mid)
+        s = later(x, part(sealed, pd.Timestamp("2100-01-01", tz="UTC")), mid)
         return {"why": s, "ok": False} if isinstance(s, str) else {**s, "ok": bool(s["p"] <= .01 and s["paid"] > 0)}
     return first, lambda x: later(x, mid, old), hidden
 

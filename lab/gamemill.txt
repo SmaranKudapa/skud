@@ -1,0 +1,61 @@
+# name | direction | side | rule | why somebody should keep losing the money
+# lab/gamemill.py explains the words. One bet a question, on the first day a rule fits.
+
+# What a side did in its own last games
+Hot team | own past | no | (game == 1) & (due == 0) & (streak > 3) & (p < 0.9) | People back whoever keeps winning
+Cold team | own past | yes | (game == 1) & (due == 0) & (streak < -3) & (p > 0.1) | Nobody wants a loser, so it comes cheap
+Better than its prices for five games | own past | no | (game == 1) & (due == 0) & (form > 0.25) & (p < 0.9) | Luck is taken for a new strength
+Worse than its prices for five games | own past | yes | (game == 1) & (due == 0) & (form < -0.25) & (p > 0.1) | Bad luck is taken for a new weakness
+Still too cheap after five good games | own past | yes | (game == 1) & (due == 0) & (form > 0.3) & (streak > 1) & (p > 0.1) & (p < 0.9) | The other way round: ratings move too slowly
+Beaten as a clear favourite | own past | yes | (game == 1) & (due == 0) & (won == 0) & (lastp > 0.65) & (p > 0.1) | One bad night weighs more than the season
+Won as a clear outsider | own past | no | (game == 1) & (due == 0) & (won == 1) & (lastp < 0.35) & (p < 0.9) | One big night weighs more than the season
+Beaten yesterday | own past | yes | (game == 1) & (due == 0) & (won == 0) & (rest < 1.5) & (p > 0.1) | What happened last night is fresh in every mind
+Won yesterday | own past | no | (game == 1) & (due == 0) & (won == 1) & (rest < 1.5) & (p < 0.9) | The same the other way round
+Baseball after three lost in a row | own past | yes | (mlb == 1) & (game == 1) & (due == 0) & (streak < -2) | The starting pitcher changes daily, a streak says little
+Baseball after three won in a row | own past | no | (mlb == 1) & (game == 1) & (due == 0) & (streak > 2) | The same the other way round
+Tennis player on a run | own past | yes | (tennis == 1) & (game == 1) & (streak > 2) & (p > 0.1) & (p < 0.9) | Rankings change slowly, and a player in form is ahead of them
+
+# Rest
+Well rested | rest | yes | (game == 1) & (due == 0) & (rest > 4) & (rest < 12) & (p > 0.1) & (p < 0.9) | Fresh legs aren't in the table everybody looks at
+Played last night, costs more than half | rest | no | (game == 1) & (due == 0) & (rest < 1.2) & (p > 0.5) & (p < 0.9) & (mlb == 0) | Good teams rest their best players on the second night
+Away for three weeks | rest | no | (game == 1) & (due < 2) & (rest > 21) & (p < 0.9) & (p > 0.1) | Rust, after a break or an injury
+
+# Where the game is played, and who is favoured
+Second named, close game | home | yes | (game == 1) & (due == 0) & (second == 1) & (p > 0.4) & (p < 0.6) | Home counts for more in even games
+First named, close game | home | yes | (game == 1) & (due == 0) & (second == 0) & (draw == 0) & (p > 0.4) & (p < 0.6) | Everybody knows about home, so perhaps it is overpaid
+Home outsider | home | yes | (game == 1) & (due == 0) & (second == 1) & (p < 0.4) & (p > 0.15) | Bettors pick the better team and forget the place
+Travelling favourite | home | no | (game == 1) & (due == 0) & (second == 0) & (draw == 0) & (p > 0.6) & (p < 0.85) | The same seen from the other side, for games with three answers too
+Home favourite in baseball | home | no | (mlb == 1) & (game == 1) & (due == 0) & (second == 1) & (p > 0.58) | Baseball is close to a coin toss, and favourites are too dear
+
+# Outsiders and favourites
+Outsider on the day | outsiders | yes | (game == 1) & (due == 0) & (draw == 0) & (p > 0.2) & (p < 0.45) | Domenig (2026): 20 to 50 cents made 1.5% after fees, 50 to 80 lost 6.8%
+Outsider with much money about | outsiders | yes | (game == 1) & (due == 0) & (draw == 0) & (p > 0.2) & (p < 0.45) & (size > 50000) | The big favourite's price is worst where the public plays
+Hopeless on the day | outsiders | no | (game == 1) & (due == 0) & (p < 0.15) & (p > 0.04) | A cheap ticket is bought for the dream
+Big favourite days ahead | outsiders | yes | (game == 1) & (due > 1) & (p > 0.75) & (p < 0.94) | Few tie up money for days to win a little
+Outsider days ahead | outsiders | yes | (game == 1) & (due > 1) & (draw == 0) & (p > 0.15) & (p < 0.4) | Early prices copy the public's favourite
+College favourite | outsiders | no | (college == 1) & (game == 1) & (due == 0) & (p > 0.65) & (p < 0.93) | Big names are backed by their alumni
+Tennis favourite | outsiders | yes | (tennis == 1) & (game == 1) & (p > 0.65) & (p < 0.92) | Studies of bookmakers find long shots dearest in tennis
+Fight outsider | outsiders | yes | (fight == 1) & (p > 0.2) & (p < 0.45) | One punch decides, and fans back the famous one
+
+# Draws
+Draw on the day | draws | yes | (soccer == 1) & (draw == 1) & (due == 0) & (p > 0.15) | Nobody cheers for a draw, so it comes cheap
+Draw days ahead | draws | yes | (soccer == 1) & (draw == 1) & (due > 0) & (p > 0.15) | The same before most people look
+Draw between equals | draws | yes | (soccer == 1) & (draw == 1) & (p > 0.27) | Close games end level more often than fans think
+Against the draw | draws | no | (soccer == 1) & (draw == 1) & (p < 0.4) | If anybody overpays for draws, it shows here
+
+# Moves before the game
+Up since yesterday | moves | yes | (game == 1) & (due == 0) & (day1 > 0.05) & (p < 0.9) | Lineups become known in steps, and those who follow come late
+Down since yesterday | moves | yes | (game == 1) & (due == 0) & (day1 < -0.05) & (p > 0.1) | An injury frightens more than it should
+Up on a lot of money | moves | yes | (game == 1) & (due == 0) & (day1 > 0.03) & (size > 3 * size1) & (size > 5000) & (p < 0.9) | Somebody who knows buys big
+Everybody buys it | moves | no | (game == 1) & (due == 0) & (eager > 0.75) & (size > 2000) & (p > 0.2) & (p < 0.85) | One-sided crowds are fans
+Nobody buys it | moves | yes | (game == 1) & (due == 0) & (eager < 0.25) & (size > 2000) & (p > 0.15) & (p < 0.8) | The unloved side of the same thing
+
+# Everything but the winner
+Champion hopes | titles | no | (game == 0) & (many > 5) & (p < 0.2) & (p > 0.04) & (day1 > 0.01) | Fans buy their team's title after a win
+Title favourite | titles | yes | (game == 0) & (many > 5) & (rank == 1) & (p > 0.3) & (p < 0.9) | Dreams are spread over the others, so the best one is too cheap
+Side questions, long shots | titles | no | (game == 0) & (many < 6) & (p < 0.25) & (p > 0.04) & (due == 0) | People want something to happen
+Side questions, likely ones | titles | yes | (game == 0) & (p > 0.75) & (p < 0.94) & (due == 0) | The same seen from the other side
+Weekend games, favourite | crowds | no | (game == 1) & (due == 0) & (weekday > 4) & (p > 0.6) & (p < 0.9) | The public plays at the weekend, and plays favourites
+Weekday games, favourite | crowds | yes | (game == 1) & (due == 0) & (weekday < 4) & (p > 0.6) & (p < 0.9) | Without the public the favourite may be fair or cheap
+Little watched game, outsider | crowds | yes | (game == 1) & (due == 0) & (size < 1000) & (draw == 0) & (p > 0.15) & (p < 0.45) | Few professionals look at small games
+Prices add up to too much | crowds | no | (game == 1) & (total > 1.03) & (p > 0.15) & (p < 0.85) | Every answer costs too much at once, so the one traded most does too

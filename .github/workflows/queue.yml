@@ -1,7 +1,7 @@
 name: queue
 on:
   # New ideas are tested as soon as they are added to a list, up to eight at a time. The daily run catches anything left over.
-  push: {branches: [main], paths: [lab/queue.txt, lab/queue-stocks.txt, lab/ideas.md, lab/ideas-stocks.md, lab/families.json, lab/mill.txt, lab/mill.py, lab/sieve.py, lab/fundmill.txt, lab/fundmill.py, lab/askmill.txt, lab/askmill.py]}
+  push: {branches: [main], paths: [lab/queue.txt, lab/queue-stocks.txt, lab/ideas.md, lab/ideas-stocks.md, lab/families.json, lab/mill.txt, lab/mill.py, lab/sieve.py, lab/fundmill.txt, lab/fundmill.py, lab/askmill.txt, lab/askmill.py, lab/gamemill.txt, lab/gamemill.py, lab/pickmill.txt, lab/pickmill.py]}
   schedule: [{cron: "26 10 * * *"}]
   workflow_dispatch:
 permissions: {contents: write}
@@ -85,7 +85,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 340
     env:
-      TIINGO_KEY: ${{ matrix.mill == 'fundmill' && secrets.TIINGO_KEY || '' }}
+      TIINGO_KEY: ${{ contains(fromJSON('["fundmill", "pickmill"]'), matrix.mill) && secrets.TIINGO_KEY || '' }}
       OMP_NUM_THREADS: 1
       OPENBLAS_NUM_THREADS: 1
     steps:
@@ -96,16 +96,16 @@ jobs:
         with: {python-version: "3.13", cache: pip}
       - run: pip install -q -r requirements.txt pyarrow duckdb cryptography && python -m pytest -q tests/test_sieve.py
       - uses: actions/cache/restore@v4
-        if: matrix.mill == 'askmill'
+        if: contains(fromJSON('["askmill", "gamemill"]'), matrix.mill)
         with: {path: cache-lab, key: "lab-bets-${{ github.run_id }}", restore-keys: lab-bets-}
       - uses: actions/cache/restore@v4
-        if: matrix.mill == 'fundmill'
-        with: {path: cache-funds, key: "funds-${{ github.run_id }}", restore-keys: funds-}
+        if: contains(fromJSON('["fundmill", "pickmill"]'), matrix.mill)
+        with: {path: cache-funds, key: "funds-${{ matrix.mill }}-${{ github.run_id }}", restore-keys: funds-}
       - run: python -u -m lab.${{ matrix.mill }} && pc/put.sh "Mill ${{ matrix.mill }}" data/${{ matrix.mill }}.json site/${{ matrix.mill }}.json
       - uses: actions/cache/save@v4
-        if: always() && matrix.mill == 'askmill'
+        if: always() && contains(fromJSON('["askmill", "gamemill"]'), matrix.mill)
         continue-on-error: true
         with: {path: cache-lab, key: "lab-bets-${{ hashFiles('cache-lab/bets-*.parquet') }}"}
       - uses: actions/cache/save@v4
-        if: always() && matrix.mill == 'fundmill'
-        with: {path: cache-funds, key: "funds-${{ github.run_id }}"}
+        if: always() && contains(fromJSON('["fundmill", "pickmill"]'), matrix.mill)
+        with: {path: cache-funds, key: "funds-${{ matrix.mill }}-${{ github.run_id }}"}

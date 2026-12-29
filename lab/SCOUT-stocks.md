@@ -15,6 +15,7 @@ One or more rounds a day, up to four hand-made ideas a day in all of them togeth
 - Names are never reused, and a line that has run is never edited. `python -m lab.mill check`, then `pytest -q tests/test_mill.py`.
 - A formula that passes the exam and the hidden years becomes a hand-made experiment of its own.
 - `lab/fundmill.py` does the same for WHEN to hold a fund: 10 to 20 new lines in `lab/fundmill.txt` a round, on the same terms, results in `site/fundmill.json`. `python -m lab.fundmill check`, then `pytest -q tests/test_sieve.py`. Rules about one or a few funds belong there, not in a test of their own: five such tests passed the known years and missed the hidden ones.
+- `lab/pickmill.py` does the same for WHICH funds to hold (sectors, industries, countries, kinds): 10 to 20 new lines in `lab/pickmill.txt` a round, on the same terms, results in `site/pickmill.json`. `python -m lab.pickmill check`. It has ten years to sort and ten for the exam, so it sees leads half the size of what the formula mill can see: put an idea here first if it can be told of groups as well as of single companies.
 
 ## 2. Research
 Look in one or two places from each part of `lab/places.md` that weren't looked at lately, and write the date and what was found behind them. Odd corners are worth more than famous papers.

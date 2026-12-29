@@ -132,10 +132,12 @@ time{color:var(--soft);font-size:14px;white-space:nowrap}.feed{max-height:400px;
 <div class="card wide" id="watch" hidden><h2>Watch list <span>Near misses, followed on new prices</span></h2><ul class="wl" id="watching"></ul></div>
 <div class="card wide" id="millcard" hidden><h2>Formula mill <span id="msay"></span></h2><ul class="wl" id="mill"></ul></div>
 <div class="card wide" id="fundcard" hidden><h2>Fund mill <span id="fsay"></span></h2><ul class="wl" id="fund"></ul></div>
+<div class="card wide" id="pickcard" hidden><h2>Rotation mill <span id="psay"></span></h2><ul class="wl" id="pickl"></ul></div>
 <div class="card wide"><h2>Experiments <span id="tried"></span></h2><div id="lab"><p class="none">Strategies from things other than prices will show up here</p></div></div>
 </div><div data-lab="bets" hidden>
 <div class="card wide" id="betcard" hidden><h2>Betting on paper now <span id="btried"></span></h2><ul class="wl" id="live"></ul></div>
 <div class="card wide" id="askcard" hidden><h2>Question mill <span id="asay"></span></h2><ul class="wl" id="askl"></ul></div>
+<div class="card wide" id="gamecard" hidden><h2>Game mill <span id="gsay"></span></h2><ul class="wl" id="gamel"></ul></div>
 <div class="card wide"><h2>Tested on past questions <span id="bn"></span></h2><div id="blab"></div></div>
 </div>
 </section>
@@ -266,7 +268,7 @@ function drawClimb(){if(!CL)return;const T=CL.tries,on=T.filter(x=>!x.ended),pas
  put('trust',CL.subjects.concat(CL.prices).filter(k=>k.n>=5).map(k=>{const b=el('i',{className:'g'});b.style.width=k.trust*100+'%';return el('li',{},el('span',{},el('b',{textContent:k.name}),el('small',{textContent:`Expected ${Math.round(k.said*100)}%, won ${Math.round(k.won*100)}% of ${k.n}`})),el('span',{className:'bar',role:'img',ariaLabel:'Trust'},b),el('b',{textContent:Math.round(k.trust*100)+'%'}))}));if(!$('trust').children.length)put('trust',[none('Starts at half, moves with every settled bet')])
  const w=CL.ways.filter(k=>T.some(x=>x.name==k.name&&x.done));put('cways',w.length?w.map(k=>el('li',{},el('span',{},k.name,' ',el('small',{className:'soft',textContent:k.tries==1?'1 try':k.tries+' tries'})),el('b',{textContent:c$(k.average)}))):[none('Fills in as bets settle')])}
 const millRaw={}
-const MILLS=[['mill','mill.json','millcard','msay','mill'],['fund','fundmill.json','fundcard','fsay','fund'],['ask','askmill.json','askcard','asay','askl']],cents=v=>(v<0?'−':'+')+Math.abs(v).toFixed(1)+'¢'
+const MILLS=[['mill','mill.json','millcard','msay','mill'],['fund','fundmill.json','fundcard','fsay','fund'],['ask','askmill.json','askcard','asay','askl'],['game','gamemill.json','gamecard','gsay','gamel'],['pick','pickmill.json','pickcard','psay','pickl']],cents=v=>(v<0?'−':'+')+Math.abs(v).toFixed(1)+'¢'
 async function mill(){for(const[n,f,card,say,list]of MILLS){const t=await get(f).catch(()=>'');if(!t||t==millRaw[n])continue;millRaw[n]=t;const M=JSON.parse(t),u=M.unit||'a year',v=M.unit=='a bet'?cents:pc;$(card).hidden=!M.tried;$(say).textContent=`${M.tried} tried, ${M.sorted} went on, ${M.passed} passed the exam`
  put(list,M.best.map(k=>el('li',{},el('span',{},el('b',{textContent:k.name}),el('small',{className:'soft',style:'display:block',textContent:k.why})),el('span',{style:'text-align:right'},el('b',{className:k.exam==null?'soft':tone(k.exam),textContent:v(k.exam??k.first)}),el('small',{className:'soft',style:'display:block',textContent:k.ok?`${u}, passed everything`:k.exam==null?`${u}, could be luck`:`${u} in the exam, ${v(k.first)} before`})))))}}
 const busy=n=>{const a=D.agents[n];return a?.state=='working'&&Date.now()-new Date(a.since)<36e5}
