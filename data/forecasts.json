@@ -76,5 +76,59 @@
 "chance": 0.57,
 "why": "It won this award last time and is expected to lead the nominations again. Drama casts often win twice running (Downton Abbey, The Crown, This Is Us), but nominations aren't out yet.",
 "written": "2026-12-26T09:33:09+00:00"
+},
+{
+"ticker": "KXCPI-26DEC-T-0.2",
+"chance": 0.87,
+"why": "Needs -0.1% or more. Seven months to November: 0.5, -0.4, 0.1, 0.4, 0.6, 0.4, -0.1, so one of seven failed. Everything but energy adds about 0.2. Only another big fall in pump prices would do it, and December's pump prices were not checked.",
+"written": "2026-12-29T06:43:15+00:00"
+},
+{
+"ticker": "KXCPINDEX-27JAN13-T334.800",
+"chance": 0.77,
+"why": "November stood at 336.040, so it takes a fall of more than 0.37% before seasonal adjustment. Decembers usually lie between -0.3 and +0.1. A further slide in gasoline, down 11% in November, is the risk, and December's pump prices were not checked.",
+"written": "2026-12-29T06:43:15+00:00"
+},
+{
+"ticker": "KXISMPMI-26DEC-56",
+"chance": 0.25,
+"why": "55.4 in November. It would have to rise by 0.6, and it usually moves by about one point a month in either direction.",
+"written": "2026-12-29T06:43:15+00:00"
+},
+{
+"ticker": "KXAHEMOM-27JAN08-T0.1",
+"chance": 0.85,
+"why": "Pay grew 3.0% in a year, about 0.25% a month. It takes 0.2% or more, which fails only in a clearly weak month.",
+"written": "2026-12-29T06:43:15+00:00"
+},
+{
+"ticker": "KXMUSKNW-26DEC31-T1000",
+"chance": 0.17,
+"why": "$962.5 billion on the evening of December 28. It needs almost 4% more in three trading days, in a quiet holiday week.",
+"written": "2026-12-29T06:43:15+00:00"
+},
+{
+"ticker": "KXNGFOODCPIYOY-27JAN15-T19.0",
+"chance": 0.33,
+"why": "17.94% in November. It must rise by more than a point in one month. Food rose only 0.12% in November and fell 0.75% in October, but December is a festive month set against a weak December last year.",
+"written": "2026-12-29T06:43:15+00:00"
+},
+{
+"ticker": "KXRT-PEN-30",
+"chance": 0.6,
+"why": "No critic counted yet four days before release, a horror film in the first week of January, and one early review calls it very slow. Such films land anywhere from 20 to 80. The producer and cast are better than usual.",
+"written": "2026-12-29T06:43:15+00:00"
+},
+{
+"ticker": "KXMOSTWINSCCA-27-ODY",
+"chance": 0.66,
+"why": "A record 19 nominations, many probably for craft, where a big film can sweep. But the most nominated title does not always win most, series count too, and ties at three or four wins are common.",
+"written": "2026-12-29T06:43:15+00:00"
+},
+{
+"ticker": "KXGGCOUNT-10JAN27POS-2",
+"chance": 0.16,
+"why": "Four nominations, among them best picture and best actress. It needs two of four. Films not in English often win one Globe, rarely two.",
+"written": "2026-12-29T06:43:15+00:00"
 }
 ]
