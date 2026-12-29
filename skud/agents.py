@@ -19,15 +19,15 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from . import checks, engine as E
-from .strategy import COMPANIES, CURES, FIXES, GRID, KNOWN, check, cross, family, fix, name, on, random_spec, sid, tops, weights
+from .strategy import COMPANIES, CURES, FIXES, GRID, KNOWN, check, cross, family, fix, name, on, random_spec, recent, sid, tops, weights
 from .words import DO, WHEN
 from . import team as T
 from .market import BASKETS, FULL
-from .store import now
+from .store import ROOT, now
 
 ISLANDS = {"trend": ["momentum", "smooth", "residual", "breakout", "above_average", "cross", "consistent"], "rebound": ["reversal", "oversold", "bands", "pullback"],
            "steady": ["calm", "beta", "residual", "smooth"], "wild": list(GRID), "funds": list(GRID), COMPANIES: list(GRID)}
-MOST, RECENT = 1000, 40    # everything that is a different bet goes on paper. MOST only keeps a run short, so raise it if it is ever reached and runs are still quick
+MOST = 1000    # everything that is a different bet goes on paper. MOST only keeps a run short, so raise it if it is ever reached and runs are still quick
 LIVE, PER_ISLAND, ROOM = 20, 5, 3                      # the core: the best of them, which the practice accounts follow
 REPAIRS = 20               # paper failures to repair in one run, so that a bad week on the market doesn't crowd out every new idea
 WORTH = 0.04                            # a trial must at least beat what plain savings pay, or paper has nothing to prove
@@ -303,6 +303,30 @@ def _rank(r, seen, slots):
     return (is_good(r["id"], seen, slots), far(r), z_of(r))
 
 
+def _kept(st):
+    return (ROOT if st.root == ROOT / "data" else st.root) / "cache-paper" / "samples.npz"
+
+
+def load_samples(st, m):
+    """Research years never change, so what a strategy held in them is worked out once and kept: {id: (length, places, shares)}. Lost? Then it is worked out again."""
+    try:
+        with np.load(_kept(st)) as z:
+            if str(z["for"]) != f"{m.name} {checks.VERSION}":
+                return {}
+            at, size = np.cumsum([0, *z["counts"]]), z["sizes"]
+            places, shares = z["places"], z["shares"]
+            return {str(i): (int(size[k]), places[at[k]:at[k + 1]], shares[at[k]:at[k + 1]]) for k, i in enumerate(z["ids"])}
+    except (OSError, KeyError, ValueError):
+        return {}
+
+
+def save_samples(st, m, got):
+    if got:
+        _kept(st).parent.mkdir(exist_ok=True)
+        np.savez_compressed(_kept(st), **{"for": f"{m.name} {checks.VERSION}", "ids": np.array(list(got)), "sizes": np.array([v[0] for v in got.values()]),
+                                     "counts": np.array([len(v[1]) for v in got.values()]), "places": np.concatenate([v[1] for v in got.values()]), "shares": np.concatenate([v[2] for v in got.values()])})
+
+
 def sample(W, q):
     """What a strategy held on every seventh day of the research years. Seven, so that it falls on every day of a five or ten day hold."""
     return W[:int(q.prices.index.searchsorted(q.sealed_from))][::7].astype(np.float32).ravel()
@@ -349,16 +373,21 @@ def trader(st, m):
     new = [r for r in past if r["id"] not in slots and r["id"] not in gone and (fit(r) or is_good(r["id"], seen, slots))
            and (r["id"] not in seen or seen[r["id"]]["check"]["ok"] or seen[r["id"]]["check"]["z"] > 0)
            and (twins.get(r["id"]) not in slots or is_good(r["id"], seen, slots))]
-    tail, kept = {}, {}                                    # the last weeks of each, and what each held in the research years, one table per market
+    known, kept, fresh = load_samples(st, m) if new else {}, {}, 0      # what each held in the research years, one table per market
 
     def look(i):
+        nonlocal fresh
         q = on(by[i]["spec"], m)
-        W = weights(by[i]["spec"], q)
-        tail[i] = W[-RECENT:].copy()
-        return id(q), (sample(W, q) if new and by[i]["island"] != "team" else None)
-    for i in slots:
-        k, x = look(i)
-        if x is not None:
+        if i not in known:
+            x = sample(weights(by[i]["spec"], q), q)
+            at = np.flatnonzero(x)
+            known[i], fresh = (len(x), at.astype(np.uint32), x[at]), fresh + 1
+        x = np.zeros(known[i][0], np.float32)
+        x[known[i][1]] = known[i][2]
+        return id(q), x
+    for i in slots if new else []:
+        if by[i]["island"] != "team":
+            k, x = look(i)
             kept.setdefault(k, ([], []))[0].append(i)
             kept[k][1].append(x)
     table = lambda size: np.zeros((len(slots) + len(new) + 1, size), np.float32)      # rows that are never filled take no memory
@@ -377,12 +406,10 @@ def trader(st, m):
         same = [ids[j] for j in np.flatnonzero(overlaps(x, T[:len(ids)]) > ALIKE) if ids[j] in slots] if ids else []      # two that are one bet teach nothing extra
         if same and (not good or any(is_good(j, seen, slots) for j in same)):
             twins[i] = same[0]
-            del tail[i]
             continue
         if not same and len(slots) >= MOST:                 # full: whoever has had a fair go and looks weakest makes room for something better
             old = [j for j in slots if by[j]["island"] != "team" and not is_good(j, seen, slots) and len(log.get(j, [])) >= PROOF_DAYS and _rank(by[j], seen, slots) < _rank(r, seen, slots)]
             if not old:
-                del tail[i]
                 continue
             same = [min(old, key=lambda j: _rank(by[j], seen, slots))]
         for j in same:
@@ -393,6 +420,8 @@ def trader(st, m):
         slots[i] = {"start": today, "state": "live", "since": today, "returns": 0}
         added += 1
     st.state["twins"] = {i: j for i, j in twins.items() if j in slots and i not in slots}
+    if fresh:
+        save_samples(st, m, {i: v for i, v in known.items() if i in slots})
     pick_core(slots, by, seen)
     rows = []
     spy = m.yardstick() if "SPY" in m.prices else None
@@ -402,10 +431,10 @@ def trader(st, m):
         if mine and mine[-1]["day"] not in days:            # prices are behind what is already written: wait
             continue
         start = days.index(mine[-1]["day"]) + 1 if mine else days.index(s["start"])
-        first, W = len(own_days) - RECENT, tail[i]
-        if start < len(days) and own_days.index(days[start]) < first:       # after a long pause
-            first, W = 0, weights(by[i]["spec"], q)
-        first = max(first, 0)
+        if start >= len(days):
+            continue
+        W = recent(by[i]["spec"], q, len(own_days) - own_days.index(days[start]))
+        first = len(own_days) - len(W)
         for t in range(start, len(days)):
             # Two rows back is what was decided two trading days ago, bought a day later and held today.
             k = own_days.index(days[t])

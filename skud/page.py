@@ -108,7 +108,7 @@ def build(st, m):
             continue
         core = good or not slot or r["island"] == "team" or slot.get("core", True)
         if not core and not s and i in drawn:
-            o = {k: v for k, v in drawn[i].items() if k not in ("state", "since", "why", "health", "returns", "held", "next", "days")} | {"name": r["name"], "good": good}
+            o = {k: v for k, v in drawn[i].items() if k not in ("state", "since", "why", "health", "returns", "held", "next", "d")} | {"name": r["name"], "good": good}
             crowd.append(o | _paper(slot, mine))
             continue
         q = on(r["spec"], m)                               # the 1,000 companies have their own days and prices
@@ -147,7 +147,10 @@ def build(st, m):
     fixes = sorted(([*k.split("|"), *v] for k, v in known["fixes"].items() if v[0] >= 3), key=lambda f: (f[3] + 1) / (f[2] + 2), reverse=True)
     spy = m.returns[:, list(m.prices.columns).index("SPY")] if "SPY" in m.prices else m.day
     st.page.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(json.dumps({"for": stamp, "rows": out[main_:]}, separators=(",", ":")))         # in a file of its own, because the dashboard asks for data.json every few seconds
+    shared = sorted({(q[0], q[4]) for o in out[main_:] for q in o["days"]})                   # the dates and SPY are the same for all of them, so they are written once
+    where = {d: k for k, (d, _) in enumerate(shared)}
+    small = [{k: v for k, v in o.items() if k != "days"} | {"d": [[where[q[0]], round(q[1], 5), *q[2:4]] for q in o["days"]]} for o in out[main_:]]
+    f.write_text(json.dumps({"for": stamp, "days": shared, "rows": small}, separators=(",", ":")))         # in a file of its own, because the dashboard asks for data.json every few seconds
     out, f = out[:main_], st.root / "health.json"
     st.page.write_text(json.dumps({
         "at": now(), "prices": str(m.prices.index[-1].date()), "from": str(m.prices.index[0].date()), "sealed": str(m.sealed_from.date()),

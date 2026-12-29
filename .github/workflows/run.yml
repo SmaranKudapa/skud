@@ -57,7 +57,11 @@ jobs:
         with: {path: cache-big, key: "list-${{ hashFiles('cache-big/*.npz') }}"}      # finished years never change, so this only saves when one is added
       - {name: Tester, if: steps.older.outputs.ready == 'yes', run: python -m skud.run tester && ./save.sh Tester}
       - {name: Judge, if: steps.older.outputs.ready == 'yes', run: python -m skud.run judge && ./save.sh Judge}
+      - uses: actions/cache/restore@v4
+        with: {path: cache-paper, key: "paper-${{ github.run_id }}", restore-keys: paper-}
       - {name: Trader, if: steps.older.outputs.ready == 'yes', run: python -m skud.run trader && ./save.sh Trader}
+      - uses: actions/cache/save@v4
+        with: {path: cache-paper, key: "paper-${{ github.run_id }}"}
       - {name: Coach, if: steps.older.outputs.ready == 'yes', run: python -m skud.health || true; python -m skud.run coach && ./save.sh Coach}
       - name: Mark as stopped
         if: failure()

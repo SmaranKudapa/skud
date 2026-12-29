@@ -281,7 +281,7 @@ def test_everything_different_is_tracked_and_the_core_is_the_best_of_it(tmp_path
     m = market.synthetic(9001, days=2000, edge_bps=8)
     st, isl = store(tmp_path), ["trend", "rebound", "steady", "wild", "funds"]
     specs = [{**EASY, "signal": {**EASY["signal"], "n": n}} for n in range(30, 80)]
-    st.add("attempts", [fake(s, m, z=2 + k / 100, island=isl[k % 5]) for k, s in enumerate(specs)])
+    st.add("attempts", [fake(s, m, z=2 + k / 100, island=isl[k % 5], buys_year=9, sells_year=9, parent=None) for k, s in enumerate(specs)])
     A.trader(st, cut(m, 1990))
     core = {i for i, s in st.state["slots"].items() if s["core"]}
     assert len(st.state["slots"]) == 50 and core == {sid(s) for s in specs[-20:]}
@@ -290,6 +290,13 @@ def test_everything_different_is_tracked_and_the_core_is_the_best_of_it(tmp_path
     assert len(log) == 50 and all(len(r) == 2 for r in log.values())
     W = A.weights(specs[0], cut(m, 1991))[-1]                # the short memory of recent weeks gives what the whole history gives
     assert sorted(log[sid(specs[0])][-1]["w"].values()) == pytest.approx(sorted(W[W > 0]), abs=1e-4)
+    st.page.unlink(missing_ok=True)
+    page.build(st, cut(m, 1991))
+    first = json.loads(st.page.with_name("crowd.json").read_text())
+    page.build(st, cut(m, 1991))                             # the second time the charts are taken from the file
+    data, crowd = json.loads(st.page.read_text()), json.loads(st.page.with_name("crowd.json").read_text())
+    assert crowd == first and {o["id"] for o in data["strategies"]} == core and len(crowd["rows"]) == 30
+    assert all([crowd["days"][q[0]][0] for q in o["d"]] == [r["day"] for r in log[o["id"]]] for o in crowd["rows"])
     from skud import lives
     names = {c for i in core for c in log[i][-1]["w"]}
     assert set(lives.strategies(st.state, st.read("paper"))[0]) == names
@@ -298,6 +305,24 @@ def test_everything_different_is_tracked_and_the_core_is_the_best_of_it(tmp_path
     st.add("attempts", [fake(late, m, z=9)])
     A.trader(st, cut(m, 1992))
     assert sid(late) not in st.state["slots"] and len(st.state["slots"]) == 50
+
+
+def test_recent_weeks_are_the_end_of_the_whole_history_and_samples_are_kept(tmp_path):
+    m, b = market.synthetic(9001, days=2000, edge_bps=8), big.Big(*tables(5, 60)[:2], "2021-01-01")
+    g = np.random.default_rng(4)
+    for k in range(60):
+        s = random_spec(g, list(GRID), ["all"])
+        for n in (1, 3, 40):
+            assert np.allclose(A.recent(s, m, n), A.weights(s, m)[-n:])
+    for h in (1, 3, 10):
+        s = {**BIG, "hold": h}
+        assert np.allclose(A.recent(s, b, 30), A.weights(s, b)[-30:])
+    st = planted(tmp_path, m)
+    A.trader(st, cut(m, 1990))
+    n, at, w = A.load_samples(st, m)[sid(EASY)]
+    x = np.zeros(n, np.float32)
+    x[at] = w
+    assert np.allclose(x, A.sample(A.weights(EASY, m), m))
 
 
 def test_the_bar_for_proof_rises_with_how_many_are_on_paper(tmp_path, monkeypatch):
