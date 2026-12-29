@@ -1,0 +1,95 @@
+{
+ "id": "thirds_again",
+ "name": "Third place and below, with new months",
+ "labels": [
+  "Old months, 2021 to June 2025",
+  "New months, February to December 2026"
+ ],
+ "note": "Average gain on a question that pays $1, after fees",
+ "at": "2026-12-29T16:37:38Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.002081865301108591,
+   "buys": 3668
+  },
+  {
+   "check": "luck",
+   "ok": true,
+   "got": 0.0002709224125756664,
+   "z": 3.494443969300983,
+   "need": 0.0033333333333333335
+  },
+  {
+   "check": "cash",
+   "ok": true,
+   "got": 3.061131200134659,
+   "need": 0.03983346631205673
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 4
+  }
+ ],
+ "bets": 3668,
+ "won": 0.8099781897491821,
+ "paid": 0.7764803707742639,
+ "ahead": 0.02256854989094874,
+ "per_dollar": 0.028661764789940876,
+ "line": [],
+ "kind": "bets",
+ "unit": "bets",
+ "from": "2021-12-02",
+ "levels": {
+  "0": {
+   "n": 2260,
+   "ahead": 0.02159908805309734
+  },
+  "1": {
+   "n": 1408,
+   "ahead": 0.024124646306818178
+  }
+ },
+ "alone": {
+  "bets": 1408,
+  "luck": 0.0111994400279986,
+  "won": 0.8245738636363636,
+  "paid": 0.7897443181818182
+ },
+ "sealed": {
+  "checks": [
+   {
+    "check": "costs",
+    "ok": false,
+    "got": -0.03742957282255812,
+    "buys": 3212
+   },
+   {
+    "check": "luck",
+    "ok": false,
+    "got": 0.8637061192118495,
+    "z": -1.0971226925381237,
+    "need": 0.0033333333333333335
+   },
+   {
+    "check": "cash",
+    "ok": false,
+    "got": -1.9152293874775812,
+    "need": 0.0406792380952381
+   },
+   {
+    "check": "eras",
+    "ok": false,
+    "got": 1
+   }
+  ],
+  "bets": 3212,
+  "won": 0.7621419676214197,
+  "paid": 0.7579140722291408,
+  "ahead": -0.007285727272727281,
+  "per_dollar": -0.009469021353240483,
+  "ok": false
+ }
+}
