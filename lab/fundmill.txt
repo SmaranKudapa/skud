@@ -1,0 +1,72 @@
+# name | direction | funds | rule | why somebody should keep losing the money
+# lab/fundmill.py explains the words. Calendar words are about the day on which the money is earned.
+
+# Panic at the close. Pagonidis (2013), repeated by Quantpedia (December 2026) on 15 funds from 2013 to 2026: buying funds that close at the low of the day still paid, before costs and at that very close. We buy a day later
+Foreign funds that closed at their low | panic | ewj+ewg+ewu+ewh+ewy+ewa+fxi | (c - l) / (h - l) < 0.1 | American hours are the wrong hours for foreign shares, so scared sellers there meet few buyers
+Big funds that closed at their low | panic | spy+qqq+iwm+dia+mdy | (c - l) / (h - l) < 0.1 | Whoever must be out before the night takes any price
+Sectors that closed at their low | panic | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (c - l) / (h - l) < 0.1 | The same, one trade at a time
+Low close in a rising market | panic | spy+qqq+iwm+dia+mdy | ((c - l) / (h - l) < 0.2) & (c > mean(c, 200)) | Fear without a reason passes sooner when things go well
+Two low closes in a row | panic | spy+qqq+iwm+efa+eem | ((c - l) / (h - l) < 0.25) & (lag((c - l) / (h - l), 1) < 0.25) | Two days of late selling is somebody being forced
+Bonds that closed at their low | panic | tlt+ief+lqd+hyg | (c - l) / (h - l) < 0.1 | Bond funds are sold for cash at the end of the day
+Wide day, low close | panic | spy+qqq+iwm+xlf+xle+smh | ((h - l) / c > 1.5 * mean((h - l) / c, 20)) & ((c - l) / (h - l) < 0.3) | A wild day scares out those who borrowed
+
+# Oil and fear together. BlackRock authors (Aylsworth and others, June 2026) find that the pair says more than either
+Oil up while fear rises | oil and fear | spy+efa+eem | (gain(oil, 20) > 0.1) & (gain(vix, 20) > 0.2) | A supply shock looks worse at first than it is
+Oil down while fear rises | oil and fear | tlt+ief | (gain(oil, 20) < -0.1) & (gain(vix, 20) > 0.2) | Slowing demand is good for safe bonds, and shares notice first
+Oil up while fear falls | oil and fear | eem+ewz+xlb+xle | (gain(oil, 20) > 0.05) & (gain(vix, 20) < -0.1) | Growth abroad is priced slowly
+Oil and calm | oil and fear | xly+xrt+iyt | (gain(oil, 60) < -0.1) & (vix < 20) | Cheap fuel reaches shops and airlines a season later
+Fear falling from a height | oil and fear | spy+iwm+xlf | (vix < 0.8 * high(vix, 20)) & (high(vix, 20) > 25) | People stay scared longer than the danger lasts
+
+# What lenders say
+Lenders relax | lenders | spy+iwm+hyg | baa < mean(baa, 60) - 0.05 | Lenders watch the books, share buyers watch the news
+Lenders relax after a scare | lenders | iwm+kre+xlf | (gain(baa, 20) < -0.05) & (baa > mean(baa, 250)) | Banks gain most when credit thaws, and few dare to buy them then
+Short rates above long ones | lenders | gld+tlt | slope < 0 | Such times end in rate cuts, and most wait until the cut is there
+The slope turns up again | lenders | tlt+ief+gld | (slope > lag(slope, 60) + 0.3) & (lag(slope, 60) < 0.2) | The turn, not the low, is when trouble starts
+Junk bonds lead shares | lenders | spy+iwm | (gain(hyg, 10) > 0.01) & (gain(spy, 10) < 0) | The two should agree, and lenders are usually right
+Junk bonds hold while shares fall | lenders | spy+qqq | (gain(hyg, 5) > -0.002) & (gain(spy, 5) < -0.02) | A fall that lenders ignore is only nerves
+
+# One market follows another
+Copper miners' country leads | followers | ewz+ewa+eem | gain(xlb, 20) > gain(spy, 20) + 0.02 | Mining countries follow the demand that American suppliers see first
+Semiconductors lead Asia | followers | ewy+ewj | gain(smh, 10) > 0.05 | Korea and Japan make the parts, and trade while Americans sleep
+Home builders lead shops | followers | xrt+xly | gain(xhb, 60) > gain(spy, 60) + 0.03 | New homes are filled with things later
+Transport leads industry | followers | xli+xlb | gain(iyt, 20) > gain(spy, 20) + 0.02 | Goods move before the factory reports it
+Gold miners lead gold | followers | gld+slv | gain(gdx, 10) > gain(gld, 10) * 2 + 0.02 | Miners are a bet on where gold will be
+Small banks lag big ones | followers | kre | gain(xlf, 10) > gain(kre, 10) + 0.03 | Small ones are read about last
+Dollar falls, others rise | followers | eem+ewz+gld | gain(uup, 60) < -0.02 | Debts in dollars get lighter abroad, which shows only over months
+Silver behind gold | followers | slv | gain(gld, 20) > gain(slv, 20) + 0.04 | The poor man's gold catches up
+Bonds jump, shares follow | followers | spy+vnq+xlu | gain(tlt, 5) > 0.02 | Cheaper loans are worth something to those who borrow most
+Technology weak, defence strong | followers | xlp+xlv+xlu | (gain(xlk, 20) < gain(spy, 20) - 0.02) & (gain(xlp, 20) > gain(spy, 20)) | Funds move slowly from one to the other
+
+# The calendar, odd corners
+First month of the quarter | calendar | spy+qqq+iwm | quarter == 1 | Results come in then, and people are paid for sitting through them (Quantpedia, December 2026)
+Middle of the month | calendar | spy+iwm | (day > 8) & (left > 6) | Pay goes into pension plans twice a month
+First day of the month | calendar | spy+qqq+iwm+mdy | day == 1 | Automatic saving plans buy on the first
+Winning sectors before month-end | calendar | xlk+xly+xli+xlf | (left > 4) & (left < 10) & (gain(c, 250) > gain(spy, 250)) | Funds that need cash sell losers, not winners, then (Quantpedia's sector cycle, June 2026)
+Losing sectors after month-end | calendar | xle+xlf+xlb+xlu+xlp+xlv | (day > 1) & (day < 4) & (gain(c, 250) < gain(spy, 250)) | What was sold for cash comes back in days two and three (the same study)
+Before a holiday | calendar | spy+iwm+qqq | eve == 1 | Those who bet against shares close their bets before days off
+After a holiday | calendar | spy+iwm+qqq | after == 1 | Buyers who waited come back at once
+Friday the 13th | calendar | spy+iwm+qqq | odd == 1 | A joke with a purpose: if this passes, the mill is broken
+Mondays after a bad week | calendar | spy+iwm+qqq | (weekday == 1) & (gain(c, 5) < -0.02) | Bad news is read all weekend, and the last sellers come on Monday
+The days after options expire | calendar | spy+qqq+iwm | (expiry < 0) & (expiry > -4) | Hedges are taken off, and with them a weight on prices
+Before options expire | calendar | spy+qqq+iwm | (expiry > 0) & (expiry < 5) | Sellers of options buy shares back as time runs out
+Winter in stocks | season | spy+iwm+efa | (month > 10) + (month < 5) | Bouman and Jacobsen (2002): sell in May. Known to everybody, kept as a yardstick
+Days getting longer | season | spy+iwm+ewg+ewu | (dark == 0) & (light < 13) | Less gloom, more risk (Kamstra and others, 2003)
+Days getting shorter | season | tlt+ief | (dark == 1) & (light < 13) | The same gloom sends people into safe bonds
+The year before an election | season | spy+iwm | vote == 3 | Governments spend before they are voted on
+Gold before the wedding season | season | gld | (month > 7) & (month < 11) | Indian weddings and Diwali take a fifth of the world's jewellery
+Gold in January | season | gld+gdx | (month == 1) | Chinese New Year presents
+Fuel before the driving season | season | uso+xle | (month > 2) & (month < 6) | Refineries stock up, and that is known every year
+Gas after the storm season | season | ung | month == 10 | Storage is full and everybody is afraid of a warm winter
+Corn and wheat before the harvest | season | dba | (month > 4) & (month < 7) | Farmers pay to be rid of the weather risk
+Shops before Christmas | season | xrt+xly | (month == 10) + (month == 11) | Every year people are surprised that others buy presents
+House builders in winter | season | xhb | (month == 11) + (month == 12) + (month == 1) | Bought before the spring selling season, when nobody looks
+Biotech in January | season | xbi+xlv | month == 1 | The industry's big conference is in the second week of January
+Small companies in January | season | iwm+mdy | (month == 1) & (day < 11) | Sold for the taxes in December, bought back after
+
+# Rest after a run
+Sold for ten days | rest | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (gain(c, 10) < -0.06) & (c > mean(c, 200)) | Whoever wanted out is out
+Calm before a move | rest | spy+qqq+iwm+efa | (wild(c, 10) < 0.6 * wild(c, 120)) & (c > mean(c, 50)) | Funds that hold steady risk buy more when it is calm
+Bonds sold too far | rest | tlt+ief+lqd | gain(c, 20) < -2 * wild(c, 120) * 4.5 | Those who must sell bonds do it in the same weeks
+Foreign shares left behind | rest | efa+ewj+ewg+ewu | (gain(c, 250) < gain(spy, 250) - 0.1) & (gain(c, 20) > gain(spy, 20)) | The turn after a long bad spell is believed late
+Worst country of the quarter | rest | ewj+ewg+ewu+ewh+ewy+ewa+ewz+fxi | gain(c, 60) < -0.15 | Money flees a whole country for one headline
+New high after a long wait | rest | spy+qqq+iwm+efa+eem | (c >= high(c, 250)) & (lag(high(c, 60), 1) < lag(high(c, 250), 1)) | Old owners who waited to get out even are gone

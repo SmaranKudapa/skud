@@ -1,0 +1,67 @@
+# name | direction | side | rule | why somebody should keep losing the money
+# lab/askmill.py explains the words. One bet a question, on the first day a rule fits.
+
+# Moves that come back. Prices on Kalshi move 23% more than they should, most of all in old questions (Adrian and the Camerers, November 2026)
+Jumped up in an old question | comes back | no | (day1 > 0.12) & (age > 30) & (p < 0.9) | People get excited by news that decides little
+Fell in an old question | comes back | yes | (day1 < -0.12) & (age > 30) & (p > 0.1) | Holders lose patience and sell at any price
+Jumped on little money | comes back | no | (day1 > 0.1) & (size < 200) & (p < 0.9) | One buyer in a hurry moved it, not a fact
+Fell on little money | comes back | yes | (day1 < -0.1) & (size < 200) & (p > 0.1) | One seller in a hurry
+A week's climb | comes back | no | (day7 > 0.2) & (day1 < 0.02) & (p < 0.9) | The story is told and nobody new comes
+A week's fall | comes back | yes | (day7 < -0.2) & (day1 > -0.02) & (p > 0.1) | The same the other way round
+Political excitement | comes back | no | (politics == 1) & (day1 > 0.08) & (p < 0.8) | Headlines move politics more than votes do
+Political gloom | comes back | yes | (politics == 1) & (day1 < -0.08) & (p > 0.2) | The same the other way round
+The new favourite of today | comes back | no | (rank == 1) & (day1 > 0.15) & (many > 2) & (p < 0.8) | Everybody piles into the answer that just took the lead
+
+# Moves that go on. Lee and others (2026) find that sports bettors are slow to take in what they see
+Up with a lot of money | goes on | yes | (day1 > 0.08) & (size > 4 * size1) & (size > 1000) & (p < 0.85) | Somebody who knows something buys more than usual
+Down with a lot of money | goes on | no | (day1 < -0.08) & (size > 4 * size1) & (size > 1000) & (p > 0.15) | The same for no
+Economy creeps up | goes on | yes | (economy == 1) & (day7 > 0.08) & (p < 0.85) | Estimates move in small steps, and each step points to the next
+Economy creeps down | goes on | no | (economy == 1) & (day7 < -0.08) & (p > 0.15) | The same the other way round
+Likely and rising | goes on | yes | (p > 0.7) & (p < 0.93) & (day7 > 0.05) | Few bother to buy the last cents early
+Unlikely and falling | goes on | no | (p < 0.3) & (p > 0.07) & (day7 < -0.05) | Hope sells slowly
+
+# Long shots, by how far away they are. Domenig (December 2026): a week to a month ahead they are too dear
+Long shots weeks ahead | long shots | no | (p < 0.2) & (p > 0.05) & (due > 6) & (due < 32) | A cheap ticket is bought for the dream
+Long shots in new questions | long shots | no | (p < 0.2) & (p > 0.05) & (age < 2) | Nobody has done the sum yet
+Long shots in politics | long shots | no | (politics == 1) & (p < 0.2) & (p > 0.06) & (due > 14) | Fans bet on their own side
+Long shots in culture | long shots | no | (culture == 1) & (p < 0.2) & (p > 0.06) | Fans again
+Long shots that people are eager for | long shots | no | (p < 0.25) & (p > 0.05) & (eager > 0.8) & (size > 100) | Whoever takes an offer on a long shot loses most (Becker, 2026)
+Long shots nobody wants | long shots | yes | (p < 0.25) & (p > 0.05) & (eager < 0.2) & (size > 100) | If the crowd overpays when eager, it may underpay when not
+Weather long shots | long shots | no | (weather == 1) & (p < 0.15) & (p > 0.05) | Ranges far from the forecast still find buyers
+
+# The crowd's favourite, where it may be too shy. From our own live bets of December 2026: our forecast said no to the crowd's favourite range 50 times, always with the same 70%, and lost. The crowd knows which days are easy
+Clear weather favourite | favourite | yes | (weather == 1) & (rank == 1) & (p > 0.5) & (p < 0.85) | People who bet against the favourite use a forecast that doesn't know which days are easy
+Weather favourite with a long lead | favourite | yes | (weather == 1) & (rank == 1) & (p > 0.4) & (p * 2 > total) | The same, seen from its rivals
+Weather, both sides unsure | favourite | no | (weather == 1) & (rank == 1) & (p < 0.35) | A low favourite means nobody knows, and then the favourite is only a habit
+Favourite of many | favourite | yes | (rank == 1) & (many > 4) & (p > 0.5) & (p < 0.85) | Money is spread over the many others for fun
+Favourite far ahead in time | favourite | yes | (p > 0.65) & (p < 0.92) & (due > 13) | Nobody wants money tied up for weeks
+Favourite in economic numbers | favourite | yes | (economy == 1) & (p > 0.6) & (p < 0.9) & (due < 4) | The estimates are in, only the patient collect
+Favourite in culture | favourite | yes | (culture == 1) & (rank == 1) & (p > 0.55) & (p < 0.88) | Fans of the others keep betting
+
+# Answers that don't add up
+More than a dollar for all | adds up | no | (total > 1.12) & (many > 3) & (rank > 1) & (p > 0.08) | Every answer has its fans, and together they pay too much
+Second place in a dear question | adds up | no | (total > 1.08) & (rank == 2) & (many > 2) | The runner-up gets the hope of all who dislike the first
+Less than a dollar for all | adds up | yes | (total < 0.9) & (many > 3) & (rank == 1) | Somebody sold in a hurry and nobody looked
+Two answers neck and neck | adds up | yes | (rank == 2) & (many > 2) & (p > 0.35) | People pay for the name in front
+
+# Who is buying
+Everybody buys yes | eager | no | (eager > 0.9) & (size > 500) & (p > 0.15) & (p < 0.85) | Buying yes is fun, buying no is work
+Everybody buys no | eager | yes | (eager < 0.1) & (size > 500) & (p > 0.15) & (p < 0.85) | When even fun-seekers say no, it may have gone too far
+Eager and rising | eager | no | (eager > 0.8) & (day1 > 0.05) & (size > 500) & (p < 0.85) | A crowd in a mood pays too much
+Quiet question, sudden money | eager | yes | (size > 2000) & (size1 < 50) & (age > 7) & (p < 0.85) & (day1 > 0) | Somebody woke up knowing something
+Words people hope to hear | eager | no | (words == 1) & (eager > 0.6) & (p > 0.15) & (p < 0.9) | It is more fun to bet that somebody will say it
+
+# When
+First day of a question | when | no | (age < 1) & (p > 0.3) & (p < 0.7) | The first prices are somebody's guess, and guesses lean to yes
+Weekend prices in politics | when | no | (politics == 1) & (weekday > 4) & (day1 > 0.03) & (p < 0.85) | Fewer people look on Sundays, so a push stays
+Monday after a quiet weekend | when | yes | (weekday == 0) & (day7 < -0.05) & (sport == 0) & (p > 0.15) & (p < 0.85) | What was dumped on the weekend comes back
+Date is near, price is undecided | when | no | (due > 0) & (due < 4) & (p > 0.4) & (p < 0.6) & (many == 1) & (sport == 0) | Things that need something to happen mostly don't
+Something must still happen | when | no | (due > 20) & (many == 1) & (p > 0.25) & (p < 0.6) & (politics == 1) | Deadlines pass, and most plans are late
+Old and forgotten | when | yes | (age > 90) & (size < 100) & (p > 0.7) & (p < 0.93) | Money tied up for long is paid for
+
+# Subjects on their own
+Crypto, middle prices | subject | no | (crypto == 1) & (p > 0.45) & (p < 0.6) & (due == 0) | Buyers of crypto questions are buyers of crypto
+Markets, likely answer | subject | yes | (market == 1) & (p > 0.75) & (p < 0.93) & (due < 2) | Prices swing less in a few hours than people fear
+Markets, far from now | subject | no | (market == 1) & (p < 0.25) & (p > 0.05) & (due > 2) | Big moves are overpriced, as in options
+Sports outsiders | subject | no | (sport == 1) & (p > 0.2) & (p < 0.4) | Outsiders pay better stories
+Sports favourites | subject | yes | (sport == 1) & (p > 0.6) & (p < 0.8) | The same from the other side, though Domenig finds buyers of favourites losing 7%

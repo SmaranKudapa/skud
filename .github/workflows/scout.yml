@@ -55,7 +55,7 @@ jobs:
         uses: actions/setup-python@v6
         with: {python-version: "3.13", cache: pip}
       - if: steps.apply.outputs.changed == 'yes'
-        run: pip install -q -r requirements.txt pyarrow duckdb cryptography && python -m lab.mill check && python -m pytest -q tests/test_lab.py tests/test_mill.py
+        run: pip install -q -r requirements.txt pyarrow duckdb cryptography && python -m lab.mill check && python -m lab.fundmill check && python -m lab.askmill check && python -m pytest -q tests/test_lab.py tests/test_mill.py tests/test_sieve.py
   forecasts:
     needs: research
     if: needs.research.outputs.done == 'yes' && inputs.part == 'bets'

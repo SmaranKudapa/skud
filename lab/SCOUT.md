@@ -1,6 +1,6 @@
 # How new prediction market ideas are found
 
-One round a day, up to four ideas in it. Write them together, test them together, push once. A round with no idea good enough to test is a fine round.
+One or more rounds a day, up to four hand-made ideas a day in all of them together (`git log --since=yesterday -- lab/queue.txt` shows how many there were). Write them together, test them together, push once. A round with no idea good enough to test is a fine round.
 
 ## 0. Forecasts first, every day
 `site/ask.json` on the `data` branch holds up to twelve questions, drawn by lot, without prices. Answer them before anything else (`lab/ask.py` says why).
@@ -18,7 +18,14 @@ One round a day, up to four ideas in it. Write them together, test them together
 - `lab/ideas.md`: ideas waiting, and ideas turned down with the reason. Never bring back a turned-down idea without new evidence.
 - An idea whose test broke (queued, but no result) is fixed first. Fix crashes only. The rules stay.
 
+## 1b. Feed the question mill, every round
+`lab/askmill.py` tries short rules about wrong prices by the dozen: old months, an exam, hidden months. They cost no luck in step 1, so write 10 to 20 new lines in `lab/askmill.txt` a round. It holds every idea that can be told from prices, times, amounts and subjects alone. Only ideas that need outside data get a test of their own.
+- Read `site/askmill.json` first: which directions did best in step 1, and how far the survivors fell in the exam. Half new ideas, half changes to what did best in step 1, never to what did best in the exam. Always one new direction, at most 40% of the file in one.
+- Every line needs its reason. Names are never reused, and a line that has run is never edited. `python -m lab.askmill check`, then `pytest -q tests/test_sieve.py`.
+
 ## 2. Research
+Look in one or two places from each part of `lab/places.md` that weren't looked at lately, not only in a web search, and write the date and what was found behind them. Odd corners are worth more than famous papers.
+
 Two kinds of evidence count, and an idea needs **both**:
 1. **The world is predictable here.** A study, an official method note, or a measurement of our own on data from outside, showing that something public says a lot about the answer before betting ends.
 2. **A reason the crowd may miss it.** A known bias, a slow or awkward data source, a calculation most people skip, or thin interest. "Nobody has thought of it" is not a reason. If the pattern can be read off the page the question settles on, it is already in the price (`pump.py`).

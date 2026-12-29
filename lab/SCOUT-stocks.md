@@ -1,6 +1,6 @@
 # How new stock experiments are found
 
-One round a day, up to four ideas in it, pushed together. A round with no idea good enough to test is a fine round. The rules in `lab/SCOUT.md` under "Read the result like a sceptic" and "Never" hold here too.
+One or more rounds a day, up to four hand-made ideas a day in all of them together (`git log --since=yesterday -- lab/queue-stocks.txt` shows how many there were), pushed together. A round with no idea good enough to test is a fine round. The rules in `lab/SCOUT.md` under "Read the result like a sceptic" and "Never" hold here too.
 
 ## 1. Listen to the coach
 - `site/labs.json` on the `data` branch, part `stocks`: which kinds of idea came closest, and where to look next. Start with its first two kinds. Leave them only for clearly better evidence.
@@ -14,8 +14,11 @@ One round a day, up to four ideas in it, pushed together. A round with no idea g
 - Every line needs its reason. Half of them new ideas, half changes to those that did best in step 1, never to those that did best in the exam: that would use the exam twice.
 - Names are never reused, and a line that has run is never edited. `python -m lab.mill check`, then `pytest -q tests/test_mill.py`.
 - A formula that passes the exam and the hidden years becomes a hand-made experiment of its own.
+- `lab/fundmill.py` does the same for WHEN to hold a fund: 10 to 20 new lines in `lab/fundmill.txt` a round, on the same terms, results in `site/fundmill.json`. `python -m lab.fundmill check`, then `pytest -q tests/test_sieve.py`. Rules about one or a few funds belong there, not in a test of their own: five such tests passed the known years and missed the hidden ones.
 
 ## 2. Research
+Look in one or two places from each part of `lab/places.md` that weren't looked at lately, and write the date and what was found behind them. Odd corners are worth more than famous papers.
+
 An idea needs **a study or a firm's own paper** with names and years, and **a reason somebody keeps losing the money**: they are forced to trade, not allowed to, slow, or paid for a risk nobody wants. "It worked in the past" is not a reason. Start from `lab/fame.py`: 177 published ideas, ranked by how they did after everybody knew them (its result is in `lab/ideas-stocks.md`). Prefer studies from the last two years that use data after 2016, and look for the paper that disagrees.
 
 **Competitions** are a source of their own (`lab/competitions.md`). At least once a week take one from its list or a new one: Kaggle contests by trading firms, Numerai, IMC Prosperity, Quant League, university contests. Read what several good entries share and the results on days after the entries closed, not only the first place. Judge it by the five questions there, add a line to the table, and turn what holds up into formulas or a test.

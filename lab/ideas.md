@@ -1,6 +1,6 @@
 # Ideas for prediction markets
 
-Last round: 2026-12-29. No test: rain on the day itself has new evidence but too few bets so far. Earlier the same day, words in earnings calls, post counts and temperatures by the hour were looked at, and none was good enough
+Last round: 2026-12-29, by hand. A question mill (`askmill.py`) with its first 49 rules, from studies of November and December 2026 and from what our own live bets got wrong. A list of places to look (`places.md`)
 
 ## Waiting, best first
 - **Official numbers, all together, with a real forecasting model.** Counted on 26 December 2026: not yet. The weekly and monthly numbers not used so far have about 300 questions since their series began, so at most 150 bets, and at 5 cents a bet that passes about 1 time in 14. Look again in summer. Airports, mortgages and pump prices were each tested alone with a simple rule and had too few bets to pass (`power.py`: 114 bets need 9 cents to be found 1 time in 5). Put every weekly or monthly number that Kalshi asks about and that has a free, first-published history
@@ -19,6 +19,9 @@ Last round: 2026-12-29. No test: rain on the day itself has new evidence but too
 - **Which polls drop out of an average next.** `polls.py` only used the last value and broke even. The list of polls in the average would say more, if it can be read freely.
 
 ## Turned down
+- **Selling combos (parlays).** Buyers lost more than a billion dollars on them in a year (InGame, November 2026), and they cost more than their legs multiplied (arXiv 2607.14430). But the gain goes to firms that answer requests for a price within a second. Whoever buys "no" pays their markup as well.
+- **Which side the other steps of a ladder say is right.** Open Family Office (24 December 2026), 165 economic questions: the middle prices break the order on 13 to 28% of boards, the prices one can really trade at almost never, and none was 2 cents better after fees. The same as our `neighbours.py`.
+- **15-minute Bitcoin questions.** 6,640 of them (Web3Research, 25 December 2026): a rule that won 80% of the time still lost 1 cent a question to fees.
 - **Words in earnings calls, from the same word's history at the same company.** A paper (arXiv 2611.41813, 2026) was 5.4 cents a bet ahead after fees on 1,154 bets, and most of what it added to the price a week ahead came from which words had been said on earlier calls. But it needs transcripts that aren't free. The free version, last quarter's answer to the same question, was tested by somebody else
   (github.com/wetoyo/prediction-market-experiments, pull request 9): 1.1 cents ahead on 319 bets, and words drawn by lot did just as well. Another test on the same months with a private model got 2.4 cents, not clearly more than nothing, and buying every "no" lost 5 cents a bet (aryanvvemuri/kalshi-earnings-research). A third was 4 cents ahead in the past and 3.6 behind on 102 new bets (palashpawar/kalshi-earnings-edge).
 - **How many posts by Trump this week or today.** 46 weeks and 86 days asked since February 2026, too few for the bar. A 2026 study by Domenig calls it "a fading edge" in its title. Only the title was seen, the page couldn't be read.
@@ -48,6 +51,7 @@ Last round: 2026-12-29. No test: rain on the day itself has new evidence but too
 - **Posting offers and waiting.** `patient.py` lost 9 cents a bet on 9,409 offers, `house.py` 4 cents. Our offers are only taken when the price is about to go through them.
 
 ## Learned
+- 2026-12-29: Why the live temperature bets lose: 37 settled, 54% expected, 27% won. Nearly all were "no" to the crowd's favourite range, and our chance was almost always the same, 65 to 73%. `heat.chance` gives every day the errors of a whole year, as if all days were equally hard to forecast. The crowd knows which are easy, so exactly when it is sure we call it too dear. A forecast without its own doubt about THIS day can't be compared with a price. The question mill now tests the other side: following a clear weather favourite. The live rules stay as they are.
 - 2026-12-29: Count the bets that could be filled, not the questions. Of 160 rain questions drawn by lot, 98 already stood under 5 or over 95 cents at 14:00 UTC on the day, and only 45 could be bet on dry in between. A gap in points averaged over all questions says little about what a bet earns.
 - 2026-12-29: The likelier answer in politics (`favourites.py`): 0.7 cents a bet ahead on 1,327 bets, 26% likely to be luck, and behind at double fees. If the slope of 1.45 were real here, every bet should have been worth 2 cents or more. A bend measured before costs may leave nothing after them.
 - 2026-12-29: `python -m lab.power` needs `site/questions.json`, which is only on the branch `data`. Without it the luck bar is 1% instead of 0.34%, and ideas look better than they are. First: `git show origin/data:site/questions.json > site/questions.json` (git ignores the file).
