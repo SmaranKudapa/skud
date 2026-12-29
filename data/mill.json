@@ -1233,5 +1233,291 @@
 "z": -0.82,
 "fees": 0.0206
 }
+},
+{
+"name": "Wild year without a gain",
+"way": "calm",
+"hold": 20,
+"formula": "-spread(r, 250) * less(mean(r, 250), 0 * r)",
+"why": "Hopeful losers hold on for as long as a year before they give up",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": 0.0718,
+"z": 1.8,
+"fees": 0.0021
+}
+},
+{
+"name": "Wild half year, still falling",
+"way": "calm",
+"hold": 20,
+"formula": "-spread(r, 120) * less(total(r, 120), 0 * r) * less(total(r, 20), 0 * r)",
+"why": "The same, and nothing has turned yet",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": 0.0547,
+"z": 1.46,
+"fees": 0.0031
+}
+},
+{
+"name": "Wild days next to a poor trend",
+"way": "calm",
+"hold": 20,
+"formula": "-rank(spread(r, 120)) * rank(-total(r, 120))",
+"why": "The same idea without a border between gain and loss",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": -0.0009,
+"z": -0.02,
+"fees": 0.005
+}
+},
+{
+"name": "Biggest of its own days in a falling stock",
+"way": "calm",
+"hold": 20,
+"formula": "-high(r - m, 60) * less(mean(r - m, 60), 0 * r)",
+"why": "One huge day of its own keeps the hope alive in a stock that falls behind",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": 0.0609,
+"z": 1.49,
+"fees": 0.0047
+}
+},
+{
+"name": "Behind the market for two days",
+"way": "slow",
+"hold": 2,
+"formula": "cov(r, m, 120) / power(spread(m, 120), 2) * total(m, 2) - total(r, 2)",
+"why": "News for everybody reaches the less watched stocks last, mostly within days",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": 0.0043,
+"z": 0.06,
+"fees": 0.1102
+}
+},
+{
+"name": "Behind the market this week, for its size of moves",
+"way": "slow",
+"hold": 5,
+"formula": "(cov(r, m, 120) / power(spread(m, 120), 2) * total(m, 5) - total(r, 5)) / spread(r - m, 120)",
+"why": "A gap only means something if it is big for this stock",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": 0.0536,
+"z": 1.12,
+"fees": 0.0472
+}
+},
+{
+"name": "Behind the market this week, quiet",
+"way": "slow",
+"hold": 5,
+"formula": "(cov(r, m, 120) / power(spread(m, 120), 2) * total(m, 5) - total(r, 5)) * less(v, adv(60))",
+"why": "Without heavy trading there was no news of its own, so it is only late",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": 0.0316,
+"z": 0.73,
+"fees": 0.0451
+}
+},
+{
+"name": "Winners when the market is calm",
+"way": "market mood",
+"hold": 20,
+"formula": "total(lag(r, 21), 180) * (less(spread(m, 20), spread(m, 120)) - 0.5)",
+"why": "Trends break when fear is high, because those who bet against the losers must buy them back (Daniel and Moskowitz, 2016)",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": 0.0909,
+"z": 1.09,
+"fees": 0.0069
+}
+},
+{
+"name": "Losers when the market is nervous",
+"way": "market mood",
+"hold": 5,
+"formula": "-total(r - m, 5) * spread(m, 20) / spread(m, 120)",
+"why": "Those who usually catch falling stocks have less money when everybody is afraid, so they are paid more (Nagel, 2012)",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": 0.0465,
+"z": 0.78,
+"fees": 0.0449
+}
+},
+{
+"name": "Calm after the market fell",
+"way": "market mood",
+"hold": 20,
+"formula": "-spread(r, 120) * (less(total(m, 60), 0 * r) - 0.5)",
+"why": "People who are afraid want calm, and gamblers come back after a rise",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": -0.0098,
+"z": -0.23,
+"fees": 0.0051
+}
+},
+{
+"name": "Holds up when the market falls hard",
+"way": "market mood",
+"hold": 20,
+"formula": "total((r - m) * less(m, 0 - spread(m, 60)), 120)",
+"why": "On bad days funds sell what they trust least first",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": 0.0049,
+"z": 0.1,
+"fees": 0.0041
+}
+},
+{
+"name": "Suffers most when the market falls hard",
+"way": "market mood",
+"hold": 20,
+"formula": "-total(r * less(m, 0 - spread(m, 60)), 120)",
+"why": "Whoever holds what sinks with everything else wants to be paid for it (Ang, Chen and Xing, 2006)",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": 0.0437,
+"z": 0.52,
+"fees": 0.0038
+}
+},
+{
+"name": "Falling out of fashion slowly",
+"way": "trend",
+"hold": 20,
+"formula": "-mean(less(r, 0 * r), 120) + less(0 * r, total(r, 120))",
+"why": "A rise with few red days is good news in small drips that nobody notices",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": 0.0158,
+"z": 0.33,
+"fees": 0.006
+}
+},
+{
+"name": "Trend of the first half",
+"way": "trend",
+"hold": 20,
+"formula": "lag(c, 120) / lag(c, 250) - 1",
+"why": "What happened seven to twelve months ago says more than what happened lately (Novy-Marx, 2012)",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": 0.0001,
+"z": 0.0,
+"fees": 0.0052
+}
+},
+{
+"name": "Nights calm, days lively",
+"way": "day and night",
+"hold": 20,
+"formula": "mean(abs(c / o - 1), 60) / mean(abs(o / lag(c, 1) - 1), 60)",
+"why": "News comes at night, trading by day. Stocks with little news and much trading are easy to push, and swing back",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": -0.0149,
+"z": -0.3,
+"fees": 0.0062
+}
+},
+{
+"name": "Sold every morning, whole after a week",
+"way": "bounce",
+"hold": 5,
+"formula": "-mean(o / lag(c, 1) - 1, 5) / spread(o / lag(c, 1) - 1, 60)",
+"why": "Small investors who are frightened overnight sell at the open to those who wait",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": -0.0126,
+"z": -0.38,
+"fees": 0.0473
+}
+},
+{
+"name": "Fell on its heaviest day",
+"way": "bounce",
+"hold": 10,
+"formula": "-total(r * less(0.99 * high(v, 60), v), 5)",
+"why": "On the busiest day of a quarter somebody big had to get out whatever the price",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": -0.016,
+"z": -0.56,
+"fees": 0.0196
+}
+},
+{
+"name": "Trading dries up over half a year",
+"way": "volume",
+"hold": 20,
+"formula": "-mean(v * c, 60) / mean(lag(v * c, 120), 60)",
+"why": "Little growth in trading was the steadiest published idea in fame.py",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": -0.0169,
+"z": -0.3,
+"fees": 0.0053
+}
+},
+{
+"name": "Hard to push, and calm",
+"way": "volume",
+"hold": 20,
+"formula": "-rank(mean(abs(r) / (v * c), 20) / mean(abs(r) / (v * c), 120))",
+"why": "When a stock gets easier to trade, funds that couldn't hold it before move in",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": 0.0216,
+"z": 0.42,
+"fees": 0.0091
+}
+},
+{
+"name": "Paid more late in the day",
+"way": "pressure",
+"hold": 10,
+"formula": "mean((c - w) / w, 10) / spread((c - w) / w, 60)",
+"why": "Funds that split a large order over days are not done yet",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": -0.0631,
+"z": -2.07,
+"fees": 0.0232
+}
+},
+{
+"name": "Stuck under its high",
+"way": "place",
+"hold": 20,
+"formula": "less(0.95 * high(c, 250), c) * less(c, 0.99 * high(c, 250)) * total(r, 120)",
+"why": "People sell at the old high out of habit, which holds the price back for a while (George and Hwang, 2004)",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": 0.0197,
+"z": 0.39,
+"fees": 0.0097
+}
+},
+{
+"name": "Same quarter last year against the market",
+"way": "calendar",
+"hold": 20,
+"formula": "total(lag(r - m, 190), 60)",
+"why": "The seasons of a business come back every year, and few people plan for them",
+"at": "2026-12-29T06:51:30Z",
+"first": {
+"ahead": 0.0079,
+"z": 0.13,
+"fees": 0.0069
+}
 }
 ]
