@@ -309,3 +309,17 @@ def test_us_games():
     assert np.isclose(t.record.iloc[k], w[k - 40:k].mean() - q / (1 + q))
     both = O.ready(pd.concat([O.league(raw, "nba"), O.soccer(soccer_file(3, 100), "England", 1, "1011")], ignore_index=True))
     assert both.groupby("sport").game.nunique().to_dict() == {"nba": 600, "soccer": 300} and both[both.sport == "nba"].result.sum() == 600
+
+
+def test_bookmakers_find_their_games():
+    from lab import books
+    for league, names in {"mlb": ["St.Louis Cardinals", "Athletics", "Chicago White Sox", "Boston Red Sox"], "nba": ["Portland Trail Blazers", "Philadelphia 76ers"], "nfl": ["Los Angeles Rams", "Washington Commanders"], "nhl": ["Utah Mammoth", "Vegas Golden Knights", "Columbus Blue Jackets"]}.items():
+        assert all(books.codes(league, n) for n in names)
+    assert books.codes("mlb", "Chicago White Sox") == ["CWS", "CHW"] and [len(t.split("|")) for t in books.TEAMS.values()] == [30, 30, 32, 34]
+    b = pd.DataFrame({"league": "mlb", "date_et": ["2025-06-03", "2025-06-03", "2025-06-04", "2025-06-04"], "start_time_utc": ["2025-06-03T23:00:00Z", "2025-06-03T16:00:00Z", "2025-06-04T23:00:00Z", "2025-06-04T18:00:00Z"],
+                      "home_team": ["Chicago Cubs", "San Diego Padres", "Chicago Cubs", "Chicago Cubs"], "away_team": ["Athletics", "New York Mets", "Athletics", "Athletics"], "open_home_win_prob": [.6, .55, .6, .6]})
+    look, unknown = books.lookup(b)
+    d = pd.DataFrame([("KXMLBGAME-25JUN03ATHCHC", "ATH", "2025-06-03"), ("KXMLBGAME-25JUN03ATHCHC", "CHC", "2025-06-03"), ("KXMLBGAME-25JUN031200NYMSD", "SD", "2025-06-03"), ("KXMLBGAME-25JUN04ATHCHC", "CHC", "2025-06-04"), ("KXMLBGAME-25JUN03ATHCHC", "CHC", "2025-06-02")], columns=["event", "code", "day"])
+    d = d.assign(ticker=d.event + "-" + d.code, what="mlb", game=1, at=pd.to_datetime(d.day, utc=True) + pd.Timedelta(hours=17))
+    book, hours = books.join(d, look)
+    assert not unknown and np.allclose(book[[0, 1, 4]], [.4, .6, .6]) and np.isnan(book[[2, 3]]).all() and hours[0] == 6 and hours[4] == 30      # a game that has begun and two on one day are left out

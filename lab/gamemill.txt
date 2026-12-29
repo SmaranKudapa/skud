@@ -103,3 +103,17 @@ Sum over a dollar, chased side | the sum | no | (game == 1) & (due == 0) & (many
 A day early, favourite | a day early | no | (game == 1) & (due == 1) & (p > 0.6) & (p < 0.9) | Those who can't wait for the day of the game are fans, and fans buy the better team
 A day early, outsider | a day early | yes | (game == 1) & (due == 1) & (draw == 0) & (p > 0.12) & (p < 0.4) | The same bet from the other side. If only one of the two earns, it was an accident
 A day early, chased | a day early | no | (game == 1) & (due == 1) & (eager > 0.65) & (p > 0.3) & (p < 0.85) | Early buyers with a favourite of their own don't haggle
+
+# 29 December 2026, fifth batch, before any result was looked at. Bookmakers' prices were right to within a cent over 301,000 games, and popular beliefs don't beat them. So where does Kalshi disagree with bookmakers' first price, and who is right?
+Cheaper than at the bookmakers | bookmakers disagree | yes | (game == 1) & (due == 0) & (gap > 0.03) | Twenty bookmakers together know more than one crowd
+Much cheaper than at the bookmakers | bookmakers disagree | yes | (game == 1) & (due == 0) & (gap > 0.06) | The same with more room for costs. If it is news and not a mistake, this one loses more
+Dearer than at the bookmakers | bookmakers disagree | no | (game == 1) & (due == 0) & (gap < -0.03) | The other side of the same bet, at another moment
+Moved further from the bookmakers since yesterday | bookmakers disagree | yes | (game == 1) & (due == 0) & (gap > 0.04) & (day1 < -0.02) | A wave of selling at Kalshi alone
+Always been cheaper, and hasn't moved | bookmakers disagree | yes | (game == 1) & (due == 0) & (gap > 0.03) & (day1 > -0.01) & (day1 < 0.01) | No news, so nothing but Kalshi's crowd explains the distance
+Follow the news instead | bookmakers disagree | no | (game == 1) & (due == 0) & (gap > 0.05) | Control and opposite: Kalshi moved because something became known, and it goes on
+Agrees with the bookmakers, favourite | bookmakers disagree | no | (game == 1) & (due == 0) & (gap > -0.01) & (gap < 0.01) & (p > 0.55) | Control: where both agree there should be nothing but costs
+Dearer favourite than at the bookmakers | bookmakers disagree | no | (game == 1) & (due == 0) & (gap < -0.02) & (p > 0.55) | Fans on Kalshi buy the famous team
+Dearer favourite that won last time | bookmakers disagree | no | (game == 1) & (due == 0) & (gap < -0.01) & (p > 0.55) & (won == 1) | Skud's best lead, only where bookmakers don't share the opinion
+Cheaper outsider than at the bookmakers | bookmakers disagree | yes | (game == 1) & (due == 0) & (gap > 0.02) & (p < 0.45) | The same game seen from the other team
+Cheaper with hours to go | bookmakers disagree | yes | (game == 1) & (gap > 0.03) & (hours > 5) | Early in the day few professionals are watching Kalshi
+Cheaper a day ahead | bookmakers disagree | yes | (game == 1) & (gap > 0.03) & (hours > 20) & (hours < 60) | Even fewer a day before, and less news has come in between
