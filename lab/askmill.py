@@ -93,7 +93,7 @@ def picks(x, d):
     b = b[b["at"] == b.groupby("event")["at"].transform("min")].sort_values("size").drop_duplicates("event", keep="last")      # chosen before looking whether it could be filled
     b = b[b[f"{x['side']}_paid"].notna()]
     paid = b[f"{x['side']}_paid"].astype(float)
-    return pd.DataFrame({"at": b["at"], "closed": b.closed, "paid": paid, "gain": (b.result == x["side"]).astype(float) - paid - B.fee(paid)}).sort_values("at")
+    return pd.DataFrame({"at": b["at"], "closed": b.closed, "bought": b[f"{x['side']}_bought"], "kind": b.kind, "won": (b.result == x["side"]).astype(float), "paid": paid, "gain": (b.result == x["side"]).astype(float) - paid - B.fee(paid)}).sort_values("at")
 
 
 def seen(b):
@@ -124,11 +124,15 @@ def steps(d):
     return first, lambda x: later(x, mid, old), hidden
 
 
-def load():
+def table():
     c = B.prepare()
     if not TABLE.exists():
         ready(build(c)).to_parquet(TABLE)
-    d = pd.read_parquet(TABLE)
+    return pd.read_parquet(TABLE)
+
+
+def load():
+    d = table()
     print(len(d), "prices of", d.event.nunique(), "questions. Subjects:", d[d["at"] < HIDDEN].drop_duplicates("event").kind.value_counts().to_dict(), flush=True)
     return steps(d)
 

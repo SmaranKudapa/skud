@@ -44,6 +44,9 @@ Last round: 2026-12-29, by hand. A fund mill (`fundmill.py`) with its first 58 r
 - **Being faster.** Much of what the big trading firms do is being first by thousandths of a second. Not possible here.
 
 ## Learned
+- 2026-12-29: "Strong, down with all" was the second formula ever to leave step 1: 12.9% a year ahead from 2017 to 2020. In the exam years 2021 and 2022 it made nothing (-0.1%). A clean example of what searching does, and the reason the years are split.
+- 2026-12-29: Funds that close at the high of the day do badly two days later, bonds most clearly (2.9% a year behind, more than three standard errors), and those that close at the low do badly too. So neither end of the day is worth buying a day late.
+- 2026-12-29: Tuesdays after a week that lost 2% came out 2 to 3% a year ahead in all four versions, from 2003 to 2012, each a bit more than one standard error. They were labelled as Mondays by mistake. The nearest thing to a lead in the fund mill, and still well within luck.
 - 2026-12-29: Buying funds that close at the low of the day ("panic at the close") pays in studies that buy at that very close. Bought at the next close it lost from 2003 to 2012 in six of seven versions, bonds most clearly of all. The bounce comes at once. Any idea that needs the same day's close is not for us.
 - 2026-12-29: The first 51 fund rules that could be judged: 20 ahead of simply holding from 2003 to 2012, none by enough to go on, the best less than one standard error. Friday the 13th made nothing, as it should. Well-known seasons (winter, holidays, turn of the month) were at most half a standard error ahead.
 - 2026-12-29: Among 26 new formulas the two best were the same idea: a strong company after a setback, best if all the others fell too. 9 and 10% a year before 2021, still within luck.

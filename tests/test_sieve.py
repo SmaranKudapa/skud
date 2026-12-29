@@ -135,6 +135,16 @@ def test_every_question_rule_runs(tmp_path, monkeypatch):
         assert b.gain.notna().all() and (b["at"] < b.closed).all(), x["name"]
 
 
+def test_the_third_place_test_uses_the_mills_own_rule(tmp_path, monkeypatch):
+    from lab import thirds
+    asks(tmp_path, monkeypatch, 300)
+    got = []
+    monkeypatch.setattr(B, "prepare", B.db); monkeypatch.setattr(K, "TABLE", tmp_path / "t.parquet"); monkeypatch.setattr(B, "run", lambda id, name, d, groups: got.append((id, d, groups)))
+    thirds.main()
+    id, d, groups = got[0]
+    assert id == "thirds" and {"at", "closed", "bought", "paid", "won"} <= set(d) and d.won.isin([0, 1]).all() and (d.bought >= d["at"]).all() and sum(len(d[f(d)]) for f in groups.values()) == len(d)
+
+
 def test_subjects():
     s = pd.Series(["KXNFLGAME", "KXBTCD", "KXHIGHNY", "KXCPIYOY", "KXINXD", "KXTRUMPMENTION", "KXSENATETX", "KXSPOTIFYD", "KXRT", "KXWHATEVERZZ", "KXNBAMVP", "HIGHCHI"])
     assert list(K.subject(s)) == ["sport", "crypto", "weather", "economy", "market", "words", "politics", "culture", "culture", "other", "sport", "weather"]

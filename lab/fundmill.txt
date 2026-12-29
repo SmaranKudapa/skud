@@ -87,3 +87,8 @@ Small companies far behind | catching up | iwm+mdy | (gain(iwm, 250) < gain(spy,
 Property far behind | catching up | vnq | (gain(c, 250) < gain(spy, 250) - 0.1) & (gain(c, 20) > gain(spy, 20)) | The turn after a long bad spell is believed late
 Sectors far behind | catching up | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (gain(c, 250) < gain(spy, 250) - 0.12) & (gain(c, 20) > gain(spy, 20) + 0.01) | The same with more cases
 Tech leads and defence lags | catching up | spy+qqq+smh | (gain(xlk, 20) > gain(spy, 20) + 0.01) & (gain(xlp, 20) < gain(spy, 20)) | The opposite was clearly bad in the first batch
+
+# 29 December 2026: weekday 0 is Monday. The rules called "Mondays after a bad week" above ask for weekday 1, so what they tried was TUESDAY, bought at Monday's close. They stay as they ran. Here is the real Monday
+Real Mondays after a bad week | bad week | spy+iwm+qqq | (weekday == 0) & (gain(c, 4) < -0.02) | The first day after a weekend of bad news, bought at Friday's close
+Tuesdays after a bad week and a bad Friday | bad week | spy+iwm+qqq+efa+eem | (weekday == 1) & (gain(c, 5) < -0.02) & (r < 0) | The last sellers come on Monday, so Tuesday belongs to the buyers
+Tuesdays after a good week | bad week | spy+iwm+qqq+efa+eem | (weekday == 1) & (gain(c, 5) > 0.02) | The control: if this does as well, it is only the day
