@@ -2304,5 +2304,330 @@
 "z": -1.65,
 "fees": 0.0443
 }
+},
+{
+"name": "Below four averages at once",
+"way": "from China",
+"hold": 20,
+"formula": "(mean(c, 3) + mean(c, 6) + mean(c, 12) + mean(c, 24)) / c",
+"why": "People who trade by averages sell when all of them are broken (number 46, the strongest of the 17)",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": 0.0388,
+"z": 0.75,
+"fees": 0.011
+}
+},
+{
+"name": "Shares bought less shares sold",
+"way": "from China",
+"hold": 20,
+"formula": "total(sign(delta(c, 1)) * v, 20) / total(v, 20)",
+"why": "Large orders take weeks, and show in which days are busy (after number 84)",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": -0.0265,
+"z": -0.68,
+"fees": 0.0119
+}
+},
+{
+"name": "Mostly pushed down",
+"way": "from China",
+"hold": 10,
+"formula": "total(less(h + l, lag(h, 1) + lag(l, 1)) * max(abs(delta(h, 1)), abs(delta(l, 1))) / c, 12) / total(max(abs(delta(h, 1)), abs(delta(l, 1))) / c, 12)",
+"why": "After two weeks of lower highs and lows the hurried sellers are out (number 49)",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": -0.0033,
+"z": -0.07,
+"fees": 0.0226
+}
+},
+{
+"name": "Same days, no surprises",
+"way": "from China",
+"hold": 10,
+"formula": "-rank(spread(abs(c - o) / c, 10)) - rank((c - o) / c) - rank(corr(c, o, 10))",
+"why": "Lively days draw in gamblers, who overpay (after number 54)",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": -0.0062,
+"z": -0.38,
+"fees": 0.0227
+}
+},
+{
+"name": "More danger below than above",
+"way": "from China",
+"hold": 20,
+"formula": "log((mean(min(r, 0 * r) * min(r, 0 * r), 20) + 0.0000001) / (mean(max(r, 0 * r) * max(r, 0 * r), 20) + 0.0000001))",
+"why": "People shun what has just fallen in jumps and leave it too cheap (after number 190)",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": 0.0204,
+"z": 0.57,
+"fees": 0.0119
+}
+},
+{
+"name": "Trading grows on falls",
+"way": "from China",
+"hold": 5,
+"formula": "-corr(rank(delta(log(v), 1)), rank(c / o - 1), 6)",
+"why": "Somebody buys what others throw away (number 1)",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": -0.0072,
+"z": -0.39,
+"fees": 0.0462
+}
+},
+{
+"name": "Trading picks up, two speeds",
+"way": "from China",
+"hold": 10,
+"formula": "(mean(v, 12) - mean(v, 27)) / mean(v, 60)",
+"why": "More people are looking than last month (after number 155)",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": -0.0268,
+"z": -0.72,
+"fees": 0.0223
+}
+},
+{
+"name": "Rare huge moves of its own",
+"way": "rare shocks",
+"hold": 20,
+"formula": "mean((r - m) * (r - m) * (r - m) * (r - m), 120) / (power(spread(r - m, 120), 4) + 0.0000000001)",
+"why": "Whoever holds what may jump any day wants to be paid for it",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": 0.015,
+"z": 0.34,
+"fees": 0.0042
+}
+},
+{
+"name": "Rare huge falls of its own",
+"way": "rare shocks",
+"hold": 20,
+"formula": "mean(min(r - m, 0 * r) * min(r - m, 0 * r) * min(r - m, 0 * r) * min(r - m, 0 * r), 250) / (power(spread(r - m, 250), 4) + 0.0000000001)",
+"why": "The same, for the side people fear",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": 0.0542,
+"z": 1.61,
+"fees": 0.0026
+}
+},
+{
+"name": "Every day about the same",
+"way": "rare shocks",
+"hold": 20,
+"formula": "mean(abs(r - m), 120) / (spread(r - m, 120) + 0.00001)",
+"why": "The control: the other end. Both can't win",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": -0.0382,
+"z": -0.97,
+"fees": 0.006
+}
+},
+{
+"name": "Straight from open to close",
+"way": "too fast",
+"hold": 5,
+"formula": "-total((c - o) / (h - l + 0.001) * abs(c / o - 1), 3) / spread(r, 60)",
+"why": "Somebody in a hurry pushed all day long and paid for it",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": 0.0097,
+"z": 0.25,
+"fees": 0.0471
+}
+},
+{
+"name": "Much fuss, no progress",
+"way": "too fast",
+"hold": 5,
+"formula": "mean((h - l) / c, 5) / mean((h - l) / c, 60) - 5 * abs(total(r, 5))",
+"why": "Wild days that end where they began mean a large seller has met a large buyer",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": -0.0138,
+"z": -0.52,
+"fees": 0.0456
+}
+},
+{
+"name": "Own year for its own risk",
+"way": "trend",
+"hold": 20,
+"formula": "lag(total(r - m, 220), 21) / lag(spread(r - m, 220), 21)",
+"why": "News about one company is taken in more slowly than news for all",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": 0.0867,
+"z": 1.09,
+"fees": 0.005
+}
+},
+{
+"name": "Old and new strength agree",
+"way": "trend",
+"hold": 20,
+"formula": "min(rank(total(lag(r - m, 20), 60)), rank(total(lag(r - m, 80), 120)))",
+"why": "Two separate stretches are harder to reach by luck than one long one",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": 0.1138,
+"z": 1.42,
+"fees": 0.0066
+}
+},
+{
+"name": "Strong for longer, down with all for longer",
+"way": "strong after a setback",
+"hold": 20,
+"formula": "rank(total(lag(r - m, 40), 200)) - rank(total(less(m, 0 * m) * r, 40))",
+"why": "Good companies are sold with the rest when cash is needed, sometimes for two months",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": 0.085,
+"z": 1.57,
+"fees": 0.0068
+}
+},
+{
+"name": "Strong, dip in a falling week only",
+"way": "strong after a setback",
+"hold": 10,
+"formula": "rank(total(lag(r - m, 20), 120)) - rank(total(r, 5)) * less(total(m, 5), 0 * r)",
+"why": "A dip only counts while everything falls, otherwise it may be news",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": 0.0997,
+"z": 1.46,
+"fees": 0.0137
+}
+},
+{
+"name": "Strong, fell more than its share",
+"way": "strong after a setback",
+"hold": 10,
+"formula": "rank(total(lag(r - m, 20), 120)) + rank(cov(r, m, 120) / power(spread(m, 120), 2) * total(m, 10) - total(r, 10))",
+"why": "What fell further than it usually does with the market was sold by somebody in need",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": 0.0676,
+"z": 1.15,
+"fees": 0.0195
+}
+},
+{
+"name": "Strong, dipped, easy to sell",
+"way": "strong after a setback",
+"hold": 20,
+"formula": "rank(total(lag(r - m, 20), 120)) - rank(total(r - m, 20)) - rank(mean(abs(r) / (v * c), 60))",
+"why": "Who needs cash sells what goes quickly and has gains",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": 0.0666,
+"z": 1.69,
+"fees": 0.0102
+}
+},
+{
+"name": "Hit hardest for a quarter",
+"way": "bad days",
+"hold": 20,
+"formula": "-total(less(m, 0 * m) * r, 60) * rank(mean(r - m, 120))",
+"why": "The same as the best of its direction, slower and cheaper",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": 0.0522,
+"z": 0.95,
+"fees": 0.0067
+}
+},
+{
+"name": "Hit once, on a bad day for all",
+"way": "bad days",
+"hold": 10,
+"formula": "-low(less(m, 0 * m) * r, 20) * rank(mean(r - m, 120))",
+"why": "One frightening day is remembered better than it deserves",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": 0.0988,
+"z": 1.52,
+"fees": 0.0124
+}
+},
+{
+"name": "Winners for their risk after a good year for all",
+"way": "market mood",
+"hold": 20,
+"formula": "lag(total(r, 220), 21) / lag(spread(r, 220), 21) * (less(0 * r, total(m, 250)) - 0.5)",
+"why": "After good years people are too sure of themselves. Divided by risk, so it isn't only the wildest that are held. (Taking the market's gain off instead would change nothing: it is the same for all stocks)",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": 0.0961,
+"z": 1.34,
+"fees": 0.0058
+}
+},
+{
+"name": "Near its high after a good half year for all",
+"way": "market mood",
+"hold": 20,
+"formula": "(rank(c / high(c, 250)) - 0.5) * (less(0 * r, total(m, 120)) - 0.5)",
+"why": "The same people hesitate to buy at a high, but only while things go well",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": 0.0949,
+"z": 1.98,
+"fees": 0.0101
+}
+},
+{
+"name": "Behind the market this week, but strong",
+"way": "slow",
+"hold": 5,
+"formula": "rank(cov(r, m, 120) / power(spread(m, 120), 2) * total(m, 5) - total(r, 5)) + rank(mean(r - m, 120))",
+"why": "A strong company that is late has a reason to catch up",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": 0.0612,
+"z": 1.05,
+"fees": 0.0389
+}
+},
+{
+"name": "Behind the market this week, held for longer",
+"way": "slow",
+"hold": 20,
+"formula": "cov(r, m, 120) / power(spread(m, 120), 2) * total(m, 5) - total(r, 5)",
+"why": "The same signal at a quarter of the costs",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": 0.0364,
+"z": 0.97,
+"fees": 0.0111
+}
+},
+{
+"name": "Far below what was paid, but strong",
+"way": "bounce",
+"hold": 10,
+"formula": "rank(mean(w, 5) / c) + rank(mean(r - m, 120)) - rank(mean(abs(r) / (v * c), 60))",
+"why": "Whoever needs cash sells what is easiest to sell, not what is worst",
+"at": "2026-12-29T12:16:12Z",
+"first": {
+"ahead": 0.07,
+"z": 1.42,
+"fees": 0.0175
+}
 }
 ]
