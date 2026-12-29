@@ -1,113 +1,113 @@
 {
-"at": "2026-12-28T00:08:48+00:00",
+"at": "2026-12-29T00:16:36+00:00",
 "questions": [
 {
-"ticker": "KXSDCORNYIELD-27JAN31-T155",
-"question": "South Dakota corn yield in 2026",
-"answer": "Above 155 bu/acre",
-"rules": "If USDA NASS reports that South Dakota's corn for grain yield per harvested acre for 2026 is above 155 bu/acre, then the market resolves to Yes.",
-"more": "Resolution will be based on South Dakota’s 2026 corn for grain yield per harvested acre, as reported by USDA NASS in the first Crop Production Annual Summary containing the final 2026 estimate. Yield is measured in bushels per harvested acre. Corn silage yield will not be considered. Subsequent revisions will not affect resolution.",
-"ends": "2027-01-19T15:00:00Z",
+"ticker": "KXCPI-26DEC-T-0.2",
+"question": "CPI in December",
+"answer": "Above -0.2%",
+"rules": "If the Consumer Price Index (CPI) increases by more than -0.2% in December 2026, as reported to one decimal place, then the market resolves to Yes.",
+"more": "Please note: the Expiration Value is the single-decimal value published at the Source Agency. In the case of a delay in data caused by a federal government shutdown impacting the reliability of the Source Agency, the market’s latest Expiration Date will be extended to the sooner of the release of the Underlying or six months after the end of the government shutdown.",
+"ends": "2027-01-13T18:30:00Z",
 "subject": "Economics"
 },
 {
-"ticker": "KXJOLTSOPEN-27JAN05-T7.70",
-"question": "US job openings in November",
-"answer": "Above 7.70M",
-"rules": "If the seasonally adjusted number of total nonfarm job openings in the United States for November 2026 is above 7.70M, then the market resolves to Yes.",
-"more": "Job openings are measured on the last business day of the reference month and are reported by BLS in thousands. For purposes of this market, values expressed in millions will be converted directly from the BLS-reported value in thousands. For example, a reported value of 7,350 thousand is equivalent to 7.350 million.\n\nFor clarity, this market uses the November 2026 job openings estimate from the JOLTS release scheduled for Jan 5, 2027, including if BLS identifies that estimate as preliminary. Subsequent revisions will be ignored.",
-"ends": "2027-01-12T15:00:00Z",
+"ticker": "KXMXTOURISTS-27JAN14-T4.3",
+"question": "Mexico international tourist arrivals in November",
+"answer": "Above 4.3 million",
+"rules": "If Mexico’s international tourist arrivals for November 2026 is above 4.3 million, then the market resolves to Yes.",
+"more": "Use the total number of inbound international tourists (turistas internacionales) for November 2026, as initially published in INEGI’s Encuesta de Viajeros Internacionales (EVI), including preliminary figures. Include both border and non-border tourists who stay at least one night in Mexico. Exclude same-day visitors (excursionistas). Divide the reported total by 1 million without rounding. Subsequent revisions will not affect resolution.",
+"ends": "2027-01-21T12:00:00Z",
 "subject": "Economics"
 },
 {
-"ticker": "KXTESLASEMI-27JAN-0",
-"question": "How many Semi Trucks will Tesla Produce in a quarter in 2026?",
-"answer": "Above 0",
-"rules": "If Tesla Inc reports above 0 Semi Trucks Produced in Any Quarter before 2027, then the market resolves to Yes.",
-"more": " ",
-"ends": "2027-01-01T15:00:00Z",
-"subject": "Companies"
-},
-{
-"ticker": "KXCYCLOCOUNT-27JAN01-A34000",
-"question": "Cyclosporiasis cases reported in the US in 2026?",
-"answer": "Above 34k",
-"rules": "If the total number of Cyclosporiasis cases reported in the United States during 2026 is above 34000, then the market resolves to Yes.",
-"more": "Cases are determined at 10:00 AM ET on the Expiration Date (January 8). Cases that actually occur between the end of the specified time period and Expiration do not count, but newly reported cases during this window do count if they are backdated to 2026. See the full rules for how Source Agencies are prioritized.",
-"ends": "2027-01-08T15:00:00Z",
+"ticker": "KXANTHSHARE-27JAN04-5.9",
+"question": "Anthropic market share this week (OpenRouter)",
+"answer": "Above 5.9%",
+"rules": "If the share of text requests on OpenRouter attributed to Anthropic is above 5.9% during the week of Dec 28, 2026, then the market resolves to Yes.",
+"more": "This event will resolve based on the updated share of text requests attributed to Anthropic in OpenRouter’s Market Share chart (week of Dec 28, 2026). Use the percentage displayed to one decimal place on the Text tab in Percentage view with default settings. The reading is taken at the first 10 AM ET after the week ends when OpenRouter reports usage through Sunday.\n\nIf the model author is not separately identified, including in “Others,” its share is at most the lowest named share. If every share at or below that level gives the same outcome, that outcome applies. Otherwise, Kalshi settles the market at the last fair price.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with OpenRouter. All trademarks, logos, and brand names are the property of their respective owners.",
+"ends": "2027-01-04T15:00:00Z",
 "subject": "Science and Technology"
 },
 {
-"ticker": "KXTRUNEMP-26DEC30-T8.1",
-"question": "Turkey unemployment rate in November",
-"answer": "Above 8.1%",
-"rules": "If Turkey’s seasonally adjusted unemployment rate for November 2026 is above \n\n8.1%, then the market resolves to Yes.",
-"more": "Use the first published seasonally adjusted unemployment rate for persons aged 15 and over for November 2026, as reported in the Turkish Statistical Institute’s monthly Labour Force Statistics release.\n\nThe headline national unemployment rate is used at its published precision. Subsequent revisions are ignored.",
-"ends": "2027-01-06T07:00:00Z",
-"subject": "Economics"
-},
-{
-"ticker": "KXECONSTATU3-27JAN08-E3.9",
-"question": "Unemployment rate in Dec 2026 (exact value)",
-"answer": "Exactly 3.9%",
-"rules": "If the seasonally adjusted U.S. unemployment rate (U-3) for December 2026 is exactly 3.9%, then the market resolves to Yes.",
-"more": "Use the “Unemployment rate” row in Summary Table A (“Household data, seasonally adjusted”) for the reference month. Use the percentage as published to one decimal place in the first official, non-preliminary release.",
-"ends": "2027-01-15T15:00:00Z",
-"subject": "Economics"
-},
-{
-"ticker": "KXCLAUDE-MYTH-28JAN01",
-"question": "When will Anthropic release Mythos?",
-"answer": "Before 2028",
-"rules": "If Anthropic releases a model called Mythos before Jan 1, 2028, then the market resolves to Yes.",
-"more": "Release must be to the public, outside of a closed beta, though limiting it to a high-cost subscription tier is acceptable.",
-"ends": "2027-01-01T15:00:00Z",
-"subject": "Science and Technology"
-},
-{
-"ticker": "KXECONSTATCPI-27JAN13-E0.0",
-"question": "CPI in December (exact value)",
-"answer": "Exactly 0.0%",
-"rules": "If the CPI month-over-month for Dec 2026 is exactly 0.0%, then the market resolves to Yes.",
+"ticker": "KXISMPMI-26DEC-56",
+"question": "ISM Manufacturing PMI in December",
+"answer": "At least 56",
+"rules": "If the headline PMI value in the ISM Manufacturing PMI Report On Business for Dec 2026, as published by ISM (one decimal place), is at least 56, then the market resolves to Yes.",
 "more": "",
-"ends": "2027-01-20T15:00:00Z",
+"ends": "2027-01-05T15:00:00Z",
 "subject": "Economics"
 },
 {
-"ticker": "KXBAFTANOM-DIR27-OLI",
-"question": "BAFTA Film nominations for Director",
-"answer": "Olivia Wilde",
-"rules": "If Olivia Wilde is on the list of nominees for Director at The 80th EE BAFTA Film Awards, then the market resolves to Yes.",
-"more": "Nominees for the 80th EE BAFTA Film Awards are expected to be announced on Tuesday, January 19, 2027.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the EE BAFTA Film Awards. All trademarks, logos, and brand names are the property of their respective owners.",
-"ends": "2027-01-20T15:00:00Z",
+"ticker": "KXCPINDEX-27JAN13-T334.800",
+"question": "CPI-U index in December",
+"answer": "Above 334.800",
+"rules": "If the Consumer Price Index for All Urban Consumers: U.S. city average, All items, not seasonally adjusted, 1982–84=100 for December 2026 is above 334.800, then the market resolves to Yes.",
+"more": "The Underlying is the Bureau of Labor Statistics’ Consumer Price Index News Release Table 1 for December 2026. Specifically, the value used will be the “All items” value under the “Unadjusted indexes” column for December 2026. This market will resolve according to the first value published by the Bureau of Labor Statistics in the scheduled Consumer Price Index release for December 2026. Subsequent revisions will not affect the market.",
+"ends": "2027-01-13T14:00:00Z",
+"subject": "Economics"
+},
+{
+"ticker": "KXAHEMOM-27JAN08-T0.1",
+"question": "US hourly earnings growth in December",
+"answer": "Above 0.1%",
+"rules": "If the U.S. average hourly earnings growth for December 2026, measured as the seasonally adjusted month-over-month percentage change for all employees on private nonfarm payrolls, is above 0.1%, then the market resolves to Yes.",
+"more": "Resolution will use the monthly percentage change in average hourly earnings for all employees on private nonfarm payrolls stated in the initial Employment Situation release for the reference month. The measure is seasonally adjusted and is not adjusted for inflation.\n\nThe percentage change will be used at BLS’s published precision, rather than recalculated from the hourly earnings dollar amounts. Subsequent revisions will not affect the outcome.",
+"ends": "2027-01-15T13:30:00Z",
+"subject": "Economics"
+},
+{
+"ticker": "KXMUSKNW-26DEC31-T1000",
+"question": "Elon Musk net worth on December 31, 2026",
+"answer": "Above $1.0 trillion",
+"rules": "If Forbes reports that Elon Musk's net worth on December 31, 2026 at 5:00 PM ET is above $1.0 trillion, then the market resolves to Yes.",
+"more": "This market will be determined by the net worth value displayed for Elon Musk on the Forbes Real-Time Billionaires page at 5:00 PM ET on December 31, 2026.\n\nThe relevant value is the dollar-denominated net worth shown by Forbes at that time, regardless of any later updates, corrections, or revisions.",
+"ends": "2027-01-07T23:30:00Z",
+"subject": "Economics"
+},
+{
+"ticker": "KXNGFOODCPIYOY-27JAN15-T19.0",
+"question": "Nigeria food inflation YoY for December",
+"answer": "Above 19.0%",
+"rules": "If Nigeria’s year-over-year food inflation rate for December 2026 is above \n\n19.0%, then the market resolves to Yes.",
+"more": "The food inflation rate measures the percentage change in Nigeria’s national Food Index for December 2026 compared with the same month one year earlier. The 12-month average food inflation rate is excluded.\n\nThe first published figure is used at its published precision. Subsequent revisions are ignored.",
+"ends": "2027-01-22T12:00:00Z",
+"subject": "Economics"
+},
+{
+"ticker": "KXRT-PEN-30",
+"question": "Pendulum · Rotten Tomatoes score",
+"answer": "Above 30",
+"rules": "If Pendulum has a Tomatometer score of above 30 on Jan 4, 2027 at 10:00 AM ET, then the market resolves to Yes.",
+"more": "The \"Fresh!\" and \"Certified Fresh!\" subtitles are meant for illustrative purposes only. The Tomatometer score must be above the strike value to resolve as YES (for example, a score of 75 would resolve \"Above 75\" as No.) The market will be determined the Monday after wide release at 10:00 AM ET.\n\nThis market and these products have not been endorsed by Rotten Tomatoes. Any references to Rotten Tomatoes or any associated marks are descriptive only and do not indicate an endorsement of this product or any affiliation between Rotten Tomatoes and Kalshi.",
+"ends": "2027-01-04T15:00:00Z",
 "subject": "Entertainment"
 },
 {
-"ticker": "KXAPRPOTUS-27JAN01-38.4",
-"question": "Trump's approval rating on Jan 1, 2027?",
-"answer": "Above 38.3",
-"rules": "If the President's approval rating is above 38.3% at 11:00 AM ET on January 01, 2027 according to RealClearPolitics, then the market resolves to Yes.",
-"more": "The market will determine at 11:00 AM ET on Jan 1, 2027.",
-"ends": "2027-01-01T16:00:00Z",
-"subject": "Politics"
-},
-{
-"ticker": "KXCCCOUNT-03JAN27WHN-2",
-"question": "How many awards will Wild Horse Nine win at the 32nd Critics Choice Awards?",
-"answer": "At least 2",
-"rules": "If Wild Horse Nine has had at least 2 wins in nominated categories at the 32nd Critics Choice Awards, then the market resolves to Yes.",
-"more": "When the nominee is a project, an individual award for work on that project counts as a win for the project.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with Critics Choice Awards. All trademarks, logos, and brand names are the property of their respective owners.",
+"ticker": "KXMOSTWINSCCA-27-ODY",
+"question": "Who will win the most awards at the 32nd Critics Choice Awards?",
+"answer": "The Odyssey",
+"rules": "If The Odyssey wins the most awards at the 32nd Critics Choice Awards, the market resolves to Yes.",
+"more": "The official final tally includes the televised ceremony and official pre-telecast or premiere ceremonies. Honorary, lifetime achievement and special merit awards are excluded. Awards for work on a film or TV program count toward that title, including acting awards. If two or more nominees tie for the most wins, each tied nominee’s Yes shares pay $1 divided by the number tied for first, rounded down to the nearest cent. Each No share pays $1 minus the Yes payout.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Critics Choice Association. All trademarks, logos, and brand names are the property of their respective owners.",
 "ends": "2027-01-03T15:00:00Z",
 "subject": "Entertainment"
 },
 {
-"ticker": "KXNDAA-26JUL-27FEB01",
-"question": "When will the FY2027 NDAA become law?",
-"answer": "Before Feb 1, 2027",
-"rules": "If legislation designated as, or substantively serving as, the National Defense Authorization Act for Fiscal Year 2027 by authorizing national defense programs or defense policy for that fiscal year has become law after Issuance and before Feb 1, 2027 (ET), then the market resolves to Yes.",
-"more": "",
-"ends": "2027-01-01T15:00:00Z",
-"subject": "Politics"
+"ticker": "KXSAGAWARD-ACTODRAMA27-NOA",
+"question": "Actor Award for Outstanding Performance by a Male Actor in a Drama Series",
+"answer": "Noah Wyle",
+"rules": "If Noah Wyle has won Outstanding Performance by a Male Actor in a Drama Series at the 33rd Actor Awards, then the market resolves to Yes.",
+"more": "The 33rd Actor Awards (formerly known as the SAG Awards) will take place on Sunday, February 28, 2027.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with SAG-AFTRA. All trademarks, logos, and brand names are the property of their respective owners.",
+"ends": "2027-01-02T00:00:00Z",
+"subject": "Entertainment"
+},
+{
+"ticker": "KXGGCOUNT-10JAN27POS-2",
+"question": "How many awards will Possible Love win at the 84th Golden Globe Awards?",
+"answer": "At least 2",
+"rules": "If Possible Love has had at least 2 wins in nominated categories at the 84th Golden Globe Awards, then the market resolves to Yes.",
+"more": "When the nominee is a project, an individual award for work on that project counts as a win for the project. Kalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Golden Globes. All trademarks, logos, and brand names are the property of their respective owners.",
+"ends": "2027-01-10T15:00:00Z",
+"subject": "Entertainment"
 }
 ]
 }
