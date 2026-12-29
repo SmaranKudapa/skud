@@ -27,7 +27,7 @@ from .store import ROOT, now
 
 ISLANDS = {"trend": ["momentum", "smooth", "residual", "breakout", "above_average", "cross", "consistent"], "rebound": ["reversal", "oversold", "bands", "pullback"],
            "steady": ["calm", "beta", "residual", "smooth"], "wild": list(GRID), "funds": list(GRID), COMPANIES: list(GRID)}
-MOST = 1000    # everything that is a different bet goes on paper. MOST only keeps a run short, so raise it if it is ever reached and runs are still quick
+MOST = 3000    # everything that is a different bet goes on paper. MOST only keeps a run short, so raise it if it is ever reached and runs are still quick
 LIVE, PER_ISLAND, ROOM = 20, 5, 3                      # the core: the best of them, which the practice accounts follow
 REPAIRS = 20               # paper failures to repair in one run, so that a bad week on the market doesn't crowd out every new idea
 WORTH = 0.04                            # a trial must at least beat what plain savings pay, or paper has nothing to prove
