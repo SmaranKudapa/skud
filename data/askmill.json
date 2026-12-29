@@ -1368,5 +1368,237 @@
 "p": 0.81474,
 "paid": -3.17
 }
+},
+{
+"name": "Unlikely, days to go, little money",
+"way": "far from the end",
+"side": "no",
+"rule": "(due > 0) & (p > 0.06) & (p < 0.3) & (weather == 0) & (size < 300)",
+"why": "Professionals don't come for a few dollars, so a dream stays too dear",
+"at": "2026-12-29T18:22:34Z",
+"first": {
+"ahead": 3.43,
+"z": 1.72,
+"bets": 365,
+"p": 0.04266,
+"paid": 1.41
+}
+},
+{
+"name": "Unlikely, days to go, real money",
+"way": "far from the end",
+"side": "no",
+"rule": "(due > 0) & (p > 0.06) & (p < 0.3) & (weather == 0) & (size > 300)",
+"why": "The other half: if only this one is fair, nobody can earn much from the mistake",
+"at": "2026-12-29T18:22:34Z",
+"first": {
+"ahead": 5.96,
+"z": 2.32,
+"bets": 238,
+"p": 0.0102,
+"paid": 3.86
+},
+"sorted": true,
+"exam": {
+"ahead": -4.31,
+"z": -1.15,
+"bets": 107,
+"p": 0.87437,
+"paid": -6.37,
+"need": 0.01,
+"ok": false
+}
+},
+{
+"name": "Unlikely, days to go, not rising",
+"way": "far from the end",
+"side": "no",
+"rule": "(due > 0) & (p > 0.06) & (p < 0.3) & (weather == 0) & (day1 < 0.02)",
+"why": "Without a rise there is no news behind the price, only hope",
+"at": "2026-12-29T18:22:34Z",
+"first": {
+"ahead": 5.33,
+"z": 2.65,
+"bets": 353,
+"p": 0.004,
+"paid": 3.33
+},
+"twin": "Unlikely, with days to go"
+},
+{
+"name": "Dearer long shots on prices",
+"way": "long shots",
+"side": "no",
+"rule": "(market + crypto == 1) & (p > 0.15) & (p < 0.35) & (eager > 0.6) & (size > 100)",
+"why": "Small traders overpay for a big move here as they do with options",
+"at": "2026-12-29T18:22:34Z",
+"first": {
+"ahead": 3.95,
+"z": 2.45,
+"bets": 785,
+"p": 0.00722,
+"paid": 1.54
+},
+"sorted": true,
+"exam": {
+"ahead": -4.75,
+"z": -1.51,
+"bets": 214,
+"p": 0.93445,
+"paid": -7.23,
+"need": 0.01,
+"ok": false
+}
+},
+{
+"name": "Dearer long shots, no prices or weather",
+"way": "long shots",
+"side": "no",
+"rule": "(market + crypto + weather == 0) & (p > 0.15) & (p < 0.35) & (eager > 0.6) & (size > 100)",
+"why": "The other half: here no formula tells the buyer what a long shot is worth",
+"at": "2026-12-29T18:22:34Z",
+"first": {
+"ahead": 1.63,
+"z": 0.66,
+"bets": 323,
+"p": 0.25614,
+"paid": -0.7
+}
+},
+{
+"name": "Weather favourite below 60, a day ahead",
+"way": "favourite",
+"side": "no",
+"rule": "(weather == 1) & (rank == 1) & (p > 0.35) & (p < 0.6) & (due > 0)",
+"why": "A day ahead a forecast is often wrong by two degrees, which is a whole range",
+"at": "2026-12-29T18:22:34Z",
+"first": {
+"ahead": -0.54,
+"z": -0.27,
+"bets": 577,
+"p": 0.60521,
+"paid": -3.23
+}
+},
+{
+"name": "Weather favourite that rose, not chased",
+"way": "favourite",
+"side": "no",
+"rule": "(weather == 1) & (rank == 1) & (day1 > 0.05) & (p > 0.4) & (p < 0.85) & (eager < 0.6)",
+"why": "The control: if the rise and not the buyers makes it too dear, this earns as much",
+"at": "2026-12-29T18:22:34Z",
+"first": {
+"ahead": 1.96,
+"z": 0.63,
+"bets": 175,
+"p": 0.26597,
+"paid": -0.24
+}
+},
+{
+"name": "One answer only, unlikely",
+"way": "asked alone",
+"side": "no",
+"rule": "(many == 1) & (sport == 0) & (p > 0.08) & (p < 0.35)",
+"why": "With no rival answers beside it nobody is reminded of what else could happen",
+"at": "2026-12-29T18:22:34Z",
+"first": {
+"ahead": 1.84,
+"z": 1.35,
+"bets": 913,
+"p": 0.08826,
+"paid": -0.35
+}
+},
+{
+"name": "One answer only, middling",
+"way": "asked alone",
+"side": "no",
+"rule": "(many == 1) & (sport == 0) & (p > 0.35) & (p < 0.6)",
+"why": "A question asked alone sounds as if its yes were the plan, and plans fail",
+"at": "2026-12-29T18:22:34Z",
+"first": {
+"ahead": -3.48,
+"z": -1.83,
+"bets": 645,
+"p": 0.96655,
+"paid": -6.1
+}
+},
+{
+"name": "One answer only, likely",
+"way": "asked alone",
+"side": "yes",
+"rule": "(many == 1) & (sport == 0) & (p > 0.6) & (p < 0.9)",
+"why": "The control: if yes is too dear in questions asked alone, this loses",
+"at": "2026-12-29T18:22:34Z",
+"first": {
+"ahead": -0.22,
+"z": -0.14,
+"bets": 781,
+"p": 0.55579,
+"paid": -2.56
+}
+},
+{
+"name": "One answer only, eagerly bought",
+"way": "asked alone",
+"side": "no",
+"rule": "(many == 1) & (sport == 0) & (eager > 0.7) & (p > 0.1) & (p < 0.6)",
+"why": "Those who come for one question come because they want it to happen",
+"at": "2026-12-29T18:22:34Z",
+"first": {
+"ahead": -1.88,
+"z": -0.97,
+"bets": 534,
+"p": 0.83435,
+"paid": -4.29
+}
+},
+{
+"name": "Weak leader of a long list",
+"way": "asked alone",
+"side": "no",
+"rule": "(many > 6) & (rank == 1) & (p < 0.4) & (weather == 0)",
+"why": "The opposite case: in a long list the first name is bought because it stands on top",
+"at": "2026-12-29T18:22:34Z",
+"first": {
+"ahead": -7.33,
+"z": -2.7,
+"bets": 260,
+"p": 0.99654,
+"paid": -9.68
+}
+},
+{
+"name": "Two weeks old and unlikely",
+"way": "when",
+"side": "no",
+"rule": "(age > 14) & (p > 0.07) & (p < 0.3)",
+"why": "Whoever still holds a long shot after two weeks has stopped asking what it is worth",
+"at": "2026-12-29T18:22:34Z",
+"first": {
+"ahead": 3.39,
+"z": 1.17,
+"bets": 212,
+"p": 0.12025,
+"paid": 1.31
+}
+},
+{
+"name": "Unlikely on a Friday",
+"way": "when",
+"side": "no",
+"rule": "(weekday == 4) & (due > 0) & (p > 0.07) & (p < 0.3)",
+"why": "Over the weekend little happens in offices and courts, but tickets for it are still bought",
+"at": "2026-12-29T18:22:34Z",
+"first": {
+"ahead": 4.39,
+"z": 2.14,
+"bets": 373,
+"p": 0.0161,
+"paid": 2.29
+},
+"twin": "Unlikely, with days to go"
 }
 ]
