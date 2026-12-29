@@ -1,0 +1,658 @@
+[
+{
+"name": "Last year's winners",
+"way": "strength",
+"best": "8",
+"hold": "21",
+"rule": "total(lag(r, 21), 230)",
+"why": "Known since 1999: news about an industry spreads slowly",
+"at": "2026-12-29T22:39:21Z",
+"first": {
+"ahead": 0.0342,
+"z": 2.66,
+"p": 0.00388,
+"fees": 0.0027,
+"paid": 0.0315
+},
+"twin": "Steady climbers"
+},
+{
+"name": "Last month's winners",
+"way": "strength",
+"best": "8",
+"hold": "21",
+"rule": "total(r, 21)",
+"why": "Known: other than single companies, industries go on after one month",
+"at": "2026-12-29T22:39:21Z",
+"first": {
+"ahead": 0.0067,
+"z": 0.66,
+"p": 0.25578,
+"fees": 0.0094,
+"paid": -0.0026
+}
+},
+{
+"name": "Near the high",
+"way": "strength",
+"best": "8",
+"hold": "21",
+"rule": "c / high(c, 250)",
+"why": "People hesitate to buy at a record",
+"at": "2026-12-29T22:39:22Z",
+"first": {
+"ahead": 0.0335,
+"z": 4.09,
+"p": 2e-05,
+"fees": 0.0057,
+"paid": 0.0278
+},
+"sorted": true,
+"exam": {
+"ahead": 0.0443,
+"z": 5.85,
+"p": 0.0,
+"fees": 0.0064,
+"paid": 0.0379,
+"need": 0.01,
+"ok": true
+},
+"hidden": {
+"ahead": 0.0143,
+"z": 1.0,
+"p": 0.15863,
+"fees": 0.0068,
+"paid": 0.0074,
+"spy": true,
+"yearly": 0.0979,
+"ok": false
+}
+},
+{
+"name": "Strong half year, weak month",
+"way": "strong after a setback",
+"best": "8",
+"hold": "21",
+"rule": "rank(total(lag(r - m, 20), 120)) - rank(total(r - m, 20))",
+"why": "The best family among single companies since 2017",
+"at": "2026-12-29T22:39:22Z",
+"first": {
+"ahead": 0.0014,
+"z": 0.15,
+"p": 0.44119,
+"fees": 0.0087,
+"paid": -0.0073
+}
+},
+{
+"name": "Strong half year, weak week",
+"way": "strong after a setback",
+"best": "8",
+"hold": "5",
+"rule": "rank(total(lag(r - m, 5), 120)) - rank(total(r - m, 5))",
+"why": "Sellers in a hurry",
+"at": "2026-12-29T22:39:22Z",
+"first": {
+"ahead": 0.0125,
+"z": 1.16,
+"p": 0.12298,
+"fees": 0.0333,
+"paid": -0.0208
+}
+},
+{
+"name": "Winners only after a good year for all",
+"way": "market mood",
+"best": "8",
+"hold": "21",
+"rule": "total(lag(r, 21), 180) * (less(0 * r, total(m, 250)) - 0.5)",
+"why": "Winners go on in good times and crash in the turn",
+"at": "2026-12-29T22:39:23Z",
+"first": {
+"ahead": 0.0195,
+"z": 1.69,
+"p": 0.04591,
+"fees": 0.0036,
+"paid": 0.0159
+}
+},
+{
+"name": "Winners only while the market is calm",
+"way": "market mood",
+"best": "8",
+"hold": "21",
+"rule": "total(lag(r, 21), 180) * (less(spread(m, 20), spread(m, 250)) - 0.5)",
+"why": "In rough weeks the leaders are sold first",
+"at": "2026-12-29T22:39:24Z",
+"first": {
+"ahead": -0.0094,
+"z": -0.86,
+"p": 0.80456,
+"fees": 0.0061,
+"paid": -0.0155
+}
+},
+{
+"name": "Winners only near the market's high",
+"way": "market mood",
+"best": "8",
+"hold": "21",
+"rule": "total(lag(r, 21), 180) * (less(-0.05 + 0 * r, total(m, 60)) - 0.5)",
+"why": "Winners crash when everything turns up from a deep fall",
+"at": "2026-12-29T22:39:24Z",
+"first": {
+"ahead": 0.0185,
+"z": 1.57,
+"p": 0.05833,
+"fees": 0.0042,
+"paid": 0.0143
+}
+},
+{
+"name": "Worst day long ago",
+"way": "calm",
+"best": "8",
+"hold": "21",
+"rule": "low(r, 60) / spread(r, 250)",
+"why": "Whoever was burnt stays away too long",
+"at": "2026-12-29T22:39:25Z",
+"first": {
+"ahead": 0.0005,
+"z": 0.05,
+"p": 0.47889,
+"fees": 0.0058,
+"paid": -0.0052
+}
+},
+{
+"name": "Steady climbers",
+"way": "how it rose",
+"best": "8",
+"hold": "21",
+"rule": "mean(r - m, 250) / spread(r - m, 250)",
+"why": "Slow good news is noticed late",
+"at": "2026-12-29T22:39:27Z",
+"first": {
+"ahead": 0.0314,
+"z": 2.79,
+"p": 0.00265,
+"fees": 0.0026,
+"paid": 0.0287
+},
+"sorted": true,
+"exam": {
+"ahead": 0.0626,
+"z": 6.19,
+"p": 0.0,
+"fees": 0.0026,
+"paid": 0.06,
+"need": 0.01,
+"ok": true
+},
+"hidden": {
+"ahead": 0.0295,
+"z": 1.44,
+"p": 0.07492,
+"fees": 0.0031,
+"paid": 0.0264,
+"spy": true,
+"yearly": 0.1275,
+"ok": false
+}
+},
+{
+"name": "Many small steps",
+"way": "how it rose",
+"best": "8",
+"hold": "21",
+"rule": "total(sign(r - m), 250)",
+"why": "Small gains draw less attention than one large one",
+"at": "2026-12-29T22:39:27Z",
+"first": {
+"ahead": 0.0387,
+"z": 3.87,
+"p": 5e-05,
+"fees": 0.0026,
+"paid": 0.0361
+},
+"sorted": true,
+"exam": {
+"ahead": 0.0587,
+"z": 6.23,
+"p": 0.0,
+"fees": 0.0025,
+"paid": 0.0561,
+"need": 0.01,
+"ok": true
+},
+"hidden": {
+"ahead": 0.0149,
+"z": 0.8,
+"p": 0.21142,
+"fees": 0.0026,
+"paid": 0.0124,
+"spy": true,
+"yearly": 0.114,
+"ok": false
+}
+},
+{
+"name": "Rose, but not on one day",
+"way": "how it rose",
+"best": "8",
+"hold": "21",
+"rule": "total(r - m, 120) - high(r - m, 120) * 3",
+"why": "One great day is in every paper, thirty good ones aren't",
+"at": "2026-12-29T22:39:27Z",
+"first": {
+"ahead": 0.0142,
+"z": 1.42,
+"p": 0.07747,
+"fees": 0.0039,
+"paid": 0.0103
+}
+},
+{
+"name": "Rose in the older half of the year",
+"way": "how it rose",
+"best": "8",
+"hold": "21",
+"rule": "total(lag(r - m, 120), 120)",
+"why": "Some studies find the older half matters more",
+"at": "2026-12-29T22:39:27Z",
+"first": {
+"ahead": 0.0389,
+"z": 3.09,
+"p": 0.00101,
+"fees": 0.0039,
+"paid": 0.035
+},
+"sorted": true,
+"exam": {
+"ahead": 0.056,
+"z": 5.65,
+"p": 0.0,
+"fees": 0.004,
+"paid": 0.0521,
+"need": 0.01,
+"ok": true
+},
+"hidden": {
+"ahead": 0.0133,
+"z": 0.67,
+"p": 0.25042,
+"fees": 0.004,
+"paid": 0.0093,
+"spy": true,
+"yearly": 0.1191,
+"ok": false
+}
+},
+{
+"name": "Rose in the newer half of the year",
+"way": "how it rose",
+"best": "8",
+"hold": "21",
+"rule": "total(lag(r - m, 10), 110)",
+"why": "Control for the line above",
+"at": "2026-12-29T22:39:27Z",
+"first": {
+"ahead": 0.0247,
+"z": 1.88,
+"p": 0.0303,
+"fees": 0.004,
+"paid": 0.0207
+}
+},
+{
+"name": "Speeding up",
+"way": "how it rose",
+"best": "8",
+"hold": "21",
+"rule": "total(r - m, 60) - total(lag(r - m, 60), 60)",
+"why": "People expect a rise to go on as it did, and are late when it quickens",
+"at": "2026-12-29T22:39:28Z",
+"first": {
+"ahead": 0.0069,
+"z": 0.61,
+"p": 0.27258,
+"fees": 0.0069,
+"paid": 0.0
+}
+},
+{
+"name": "Two years down",
+"way": "comes back",
+"best": "8",
+"hold": "60",
+"rule": "-lag(total(r - m, 250), 250) - total(r - m, 250)",
+"why": "An industry nobody wants for years is cheap",
+"at": "2026-12-29T22:39:28Z",
+"first": {
+"ahead": -0.0248,
+"z": -2.15,
+"p": 0.98425,
+"fees": 0.0011,
+"paid": -0.0259
+}
+},
+{
+"name": "Two years down, turning",
+"way": "comes back",
+"best": "8",
+"hold": "60",
+"rule": "rank(-lag(total(r - m, 250), 60) - lag(total(r - m, 250), 250)) + rank(total(r - m, 60))",
+"why": "Cheap, and somebody has started to notice",
+"at": "2026-12-29T22:39:29Z",
+"first": {
+"ahead": -0.0093,
+"z": -0.99,
+"p": 0.83963,
+"fees": 0.0029,
+"paid": -0.0123
+}
+},
+{
+"name": "Fell for a week",
+"way": "comes back",
+"best": "8",
+"hold": "5",
+"rule": "-total(r - m, 5)",
+"why": "Control: known to work with companies, not with industries",
+"at": "2026-12-29T22:39:29Z",
+"first": {
+"ahead": 0.0025,
+"z": 0.22,
+"p": 0.41171,
+"fees": 0.0402,
+"paid": -0.0377
+}
+},
+{
+"name": "Calmest",
+"way": "calm",
+"best": "8",
+"hold": "21",
+"rule": "-spread(r, 250)",
+"why": "People who may not borrow buy wild things instead",
+"at": "2026-12-29T22:39:30Z",
+"first": {
+"ahead": 0.0019,
+"z": 0.28,
+"p": 0.39082,
+"fees": 0.0007,
+"paid": 0.0011
+}
+},
+{
+"name": "Calmest beside the market",
+"way": "calm",
+"best": "8",
+"hold": "21",
+"rule": "-spread(r - m, 250)",
+"why": "The same without the market's share",
+"at": "2026-12-29T22:39:31Z",
+"first": {
+"ahead": -0.0045,
+"z": -0.67,
+"p": 0.74856,
+"fees": 0.0006,
+"paid": -0.0051
+}
+},
+{
+"name": "Moves least with the others",
+"way": "calm",
+"best": "8",
+"hold": "21",
+"rule": "-cov(r, m, 250)",
+"why": "What falls less in a crash is dull until then",
+"at": "2026-12-29T22:39:32Z",
+"first": {
+"ahead": 0.0234,
+"z": 2.49,
+"p": 0.00642,
+"fees": 0.0009,
+"paid": 0.0224
+},
+"sorted": true,
+"exam": {
+"ahead": 0.0105,
+"z": 1.04,
+"p": 0.14815,
+"fees": 0.0009,
+"paid": 0.0096,
+"need": 0.01,
+"ok": false
+}
+},
+{
+"name": "No lottery days",
+"way": "calm",
+"best": "8",
+"hold": "21",
+"rule": "-high(r, 21)",
+"why": "Big days attract gamblers who overpay",
+"at": "2026-12-29T22:39:32Z",
+"first": {
+"ahead": -0.0004,
+"z": -0.07,
+"p": 0.52591,
+"fees": 0.0064,
+"paid": -0.0069
+}
+},
+{
+"name": "Falls harder than it rises",
+"way": "calm",
+"best": "8",
+"hold": "21",
+"rule": "-(high(r, 120) + low(r, 120))",
+"why": "Whoever has seen ugly days wants to be paid for them",
+"at": "2026-12-29T22:39:32Z",
+"first": {
+"ahead": -0.0078,
+"z": -0.75,
+"p": 0.77334,
+"fees": 0.0038,
+"paid": -0.0116
+}
+},
+{
+"name": "Calm and strong",
+"way": "calm",
+"best": "8",
+"hold": "21",
+"rule": "rank(-spread(r, 250)) + rank(total(lag(r, 21), 230))",
+"why": "Two known things that rarely fail together",
+"at": "2026-12-29T22:39:34Z",
+"first": {
+"ahead": 0.0257,
+"z": 3.29,
+"p": 0.00049,
+"fees": 0.0024,
+"paid": 0.0233
+},
+"sorted": true,
+"exam": {
+"ahead": 0.0299,
+"z": 4.45,
+"p": 0.0,
+"fees": 0.0025,
+"paid": 0.0274,
+"need": 0.01,
+"ok": true
+},
+"hidden": {
+"ahead": 0.0132,
+"z": 1.0,
+"p": 0.15759,
+"fees": 0.0028,
+"paid": 0.0103,
+"spy": true,
+"yearly": 0.0962,
+"ok": false
+}
+},
+{
+"name": "Same month last year",
+"way": "season",
+"best": "8",
+"hold": "21",
+"rule": "total(lag(r - m, 230), 21)",
+"why": "Money comes and goes on the same dates every year",
+"at": "2026-12-29T22:39:34Z",
+"first": {
+"ahead": 0.0068,
+"z": 0.71,
+"p": 0.23806,
+"fees": 0.0094,
+"paid": -0.0026
+}
+},
+{
+"name": "Same month last year, not the others",
+"way": "season",
+"best": "8",
+"hold": "21",
+"rule": "total(lag(r - m, 230), 21) * 11 - total(lag(r - m, 1), 229)",
+"why": "The month alone, whatever the rest of the year was",
+"at": "2026-12-29T22:39:34Z",
+"first": {
+"ahead": -0.012,
+"z": -1.32,
+"p": 0.90581,
+"fees": 0.0095,
+"paid": -0.0215
+}
+},
+{
+"name": "Half a year ago's month",
+"way": "season",
+"best": "8",
+"hold": "21",
+"rule": "total(lag(r - m, 105), 21)",
+"why": "Control",
+"at": "2026-12-29T22:39:34Z",
+"first": {
+"ahead": 0.008,
+"z": 0.79,
+"p": 0.21375,
+"fees": 0.0094,
+"paid": -0.0014
+}
+},
+{
+"name": "Late to the common move",
+"way": "followers",
+"best": "8",
+"hold": "5",
+"rule": "total(m, 5) * cov(r, lag(m, 1), 250)",
+"why": "Some industries always react days later",
+"at": "2026-12-29T22:39:35Z",
+"first": {
+"ahead": 0.0006,
+"z": 0.05,
+"p": 0.47838,
+"fees": 0.024,
+"paid": -0.0233
+}
+},
+{
+"name": "Late to the common move, slower",
+"way": "followers",
+"best": "8",
+"hold": "10",
+"rule": "total(m, 20) * cov(r, lag(m, 5), 250)",
+"why": "The same over weeks",
+"at": "2026-12-29T22:39:36Z",
+"first": {
+"ahead": 0.0016,
+"z": 0.14,
+"p": 0.44371,
+"fees": 0.0097,
+"paid": -0.0081
+}
+},
+{
+"name": "Goes its own way lately",
+"way": "followers",
+"best": "8",
+"hold": "21",
+"rule": "-corr(r, m, 60) + corr(r, m, 250)",
+"why": "Something is happening there that people haven't put a name to",
+"at": "2026-12-29T22:39:40Z",
+"first": {
+"ahead": 0.0023,
+"z": 0.22,
+"p": 0.41314,
+"fees": 0.0054,
+"paid": -0.0031
+}
+},
+{
+"name": "Its own trends go on",
+"way": "followers",
+"best": "8",
+"hold": "10",
+"rule": "total(r - m, 10) * corr(r - m, lag(r - m, 1), 250)",
+"why": "Where yesterday's news still moves today's price, follow it. Elsewhere bet against it",
+"at": "2026-12-29T22:39:43Z",
+"first": {
+"ahead": -0.0001,
+"z": -0.01,
+"p": 0.50292,
+"fees": 0.0182,
+"paid": -0.0183
+}
+},
+{
+"name": "Fell most with the market, market now up",
+"way": "after the storm",
+"best": "8",
+"hold": "21",
+"rule": "-total(less(m, 0 * m) * (r - m), 120) * (less(0 * r, total(m, 20)) - 0.5)",
+"why": "What was sold hardest in the fall comes back first",
+"at": "2026-12-29T22:39:43Z",
+"first": {
+"ahead": -0.0082,
+"z": -0.64,
+"p": 0.7374,
+"fees": 0.0065,
+"paid": -0.0147
+}
+},
+{
+"name": "Held up on the market's worst days",
+"way": "after the storm",
+"best": "8",
+"hold": "21",
+"rule": "total(less(m, -0.01 + 0 * m) * (r - m), 250)",
+"why": "Strength shows on bad days, and few look there",
+"at": "2026-12-29T22:39:43Z",
+"first": {
+"ahead": 0.0245,
+"z": 2.46,
+"p": 0.00698,
+"fees": 0.0012,
+"paid": 0.0233
+},
+"twin": "Moves least with the others"
+},
+{
+"name": "Wilder than usual",
+"way": "after the storm",
+"best": "8",
+"hold": "21",
+"rule": "-spread(r, 20) / spread(r, 250)",
+"why": "Fear leaves later than the danger",
+"at": "2026-12-29T22:39:45Z",
+"first": {
+"ahead": 0.0106,
+"z": 1.15,
+"p": 0.12576,
+"fees": 0.0084,
+"paid": 0.0023
+}
+}
+]
