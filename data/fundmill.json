@@ -1330,5 +1330,200 @@
 "fees": 0.001,
 "paid": 0.0034
 }
+},
+{
+"name": "Swings die down",
+"way": "steady-risk funds",
+"funds": "spy+qqq+iwm+efa",
+"rule": "(wild(spy, 20) < 0.7 * lag(wild(spy, 20), 20)) & (lag(wild(spy, 20), 20) > 0.012)",
+"why": "They buy back by rule, over weeks, whatever the price",
+"at": "2026-12-29T16:38:53Z",
+"first": {
+"ahead": 0.0123,
+"z": 0.65,
+"spells": 31,
+"fees": 0.0031,
+"paid": 0.0092
+}
+},
+{
+"name": "Swings jump, shares",
+"way": "steady-risk funds",
+"funds": "spy+qqq+iwm+efa",
+"rule": "wild(spy, 5) > 2 * wild(spy, 60)",
+"why": "They must sell for days, so this should come out behind. A control",
+"at": "2026-12-29T16:38:53Z",
+"first": {
+"ahead": -0.0289,
+"z": -1.48,
+"spells": 12,
+"fees": 0.0012,
+"paid": -0.0301
+}
+},
+{
+"name": "Swings jump, safe places",
+"way": "steady-risk funds",
+"funds": "tlt+ief+gld",
+"rule": "wild(spy, 5) > 2 * wild(spy, 60)",
+"why": "What is sold has to go somewhere, and it goes slowly",
+"at": "2026-12-29T16:38:53Z",
+"first": {
+"ahead": 0.0015,
+"z": 0.24,
+"spells": 12,
+"fees": 0.0012,
+"paid": 0.0003
+}
+},
+{
+"name": "Fear jumps by a third in a week",
+"way": "fear jumps",
+"funds": "spy+qqq+iwm+efa",
+"rule": "gain(vix, 5) > 0.33",
+"why": "Insurance is bought at any price, and shares are sold the same way",
+"at": "2026-12-29T16:38:53Z",
+"first": {
+"ahead": -0.0144,
+"z": -0.65,
+"spells": 33,
+"fees": 0.0033,
+"paid": -0.0177
+}
+},
+{
+"name": "Fear jumped and turns",
+"way": "fear jumps",
+"funds": "spy+qqq+iwm+efa",
+"rule": "(high(vix, 20) > 1.4 * low(vix, 20)) & (gain(vix, 3) < -0.12)",
+"why": "Those who sold in the scare wait until everybody says it is over",
+"at": "2026-12-29T16:38:53Z",
+"first": {
+"ahead": -0.0249,
+"z": -1.22,
+"spells": 67,
+"fees": 0.0067,
+"paid": -0.0316
+}
+},
+{
+"name": "Strong sectors in a bad week for all",
+"way": "strong after a setback",
+"funds": "xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb",
+"rule": "(gain(c, 250) > gain(spy, 250) + 0.05) & (gain(spy, 5) < -0.025)",
+"why": "What is good is sold with the rest when cash is needed",
+"at": "2026-12-29T16:38:53Z",
+"first": {
+"ahead": -0.0143,
+"z": -1.07,
+"spells": 110,
+"fees": 0.0045,
+"paid": -0.0189
+}
+},
+{
+"name": "Weak sectors in a bad week for all",
+"way": "strong after a setback",
+"funds": "xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb",
+"rule": "(gain(c, 250) < gain(spy, 250) - 0.05) & (gain(spy, 5) < -0.025)",
+"why": "The control: if this does as well, strength isn't the reason",
+"at": "2026-12-29T16:38:53Z",
+"first": {
+"ahead": 0.0029,
+"z": 0.27,
+"spells": 110,
+"fees": 0.0029,
+"paid": -0.0
+}
+},
+{
+"name": "Strong countries in a bad week for all",
+"way": "strong after a setback",
+"funds": "ewj+ewg+ewu+ewh+ewy+ewa+ewz",
+"rule": "(gain(c, 250) > gain(spy, 250) + 0.08) & (gain(spy, 5) < -0.025)",
+"why": "American owners sell what is far away first, and what has gains",
+"at": "2026-12-29T16:38:53Z",
+"first": {
+"ahead": -0.0113,
+"z": -0.7,
+"spells": 76,
+"fees": 0.0042,
+"paid": -0.0155
+}
+},
+{
+"name": "A sector sold alone",
+"way": "rest",
+"funds": "xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb",
+"rule": "(gain(c, 5) < -0.05) & (gain(spy, 5) > -0.01) & (c > mean(c, 200))",
+"why": "One headline empties a whole sector fund, the good companies in it included",
+"at": "2026-12-29T16:38:53Z",
+"first": {
+"ahead": -0.0003,
+"z": -0.44,
+"spells": 11,
+"fees": 0.0001,
+"paid": -0.0004
+}
+},
+{
+"name": "Later in the week after a bad week, nervous times",
+"way": "bad week",
+"funds": "spy+iwm+qqq+efa+eem",
+"rule": "(weekday > 1) & (gain(c, 5) < -0.02) & (vix > 25)",
+"why": "The control: if this does as well, Tuesday isn't the reason",
+"at": "2026-12-29T16:38:53Z",
+"first": {
+"ahead": -0.0049,
+"z": -0.17,
+"spells": 93,
+"fees": 0.0072,
+"paid": -0.0121
+}
+},
+{
+"name": "Tuesdays after a bad week, lenders worried",
+"way": "bad week",
+"funds": "spy+iwm+qqq+efa+eem",
+"rule": "(weekday == 1) & (gain(c, 5) < -0.02) & (baa > mean(baa, 250))",
+"why": "Forced selling comes from borrowed money, and lenders ask for it back when they worry",
+"at": "2026-12-29T16:38:53Z",
+"first": {
+"ahead": 0.0167,
+"z": 0.79,
+"spells": 75,
+"fees": 0.0051,
+"paid": 0.0116
+}
+},
+{
+"name": "Tuesdays after a bad week, risky bonds",
+"way": "bad week",
+"funds": "hyg+lqd",
+"rule": "(weekday == 1) & (gain(spy, 5) < -0.02)",
+"why": "Bond funds are sold by the same people for the same cash",
+"at": "2026-12-29T16:38:53Z",
+"first": {
+"ahead": -0.0003,
+"z": -0.04,
+"spells": 75,
+"fees": 0.0075,
+"paid": -0.0078
+}
+},
+{
+"name": "Tuesdays after a bad week, safe bonds",
+"way": "bad week",
+"funds": "tlt+ief",
+"rule": "(weekday == 1) & (gain(spy, 5) < -0.02) & (vix > 25)",
+"why": "Those who fled into safe bonds come back out, so this should come out behind. A control",
+"at": "2026-12-29T16:38:53Z",
+"first": {
+"ahead": -0.0122,
+"z": -2.24,
+"spells": 39,
+"fees": 0.0039,
+"paid": -0.0161
+}
 }
 ]
