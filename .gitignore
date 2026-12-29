@@ -12,6 +12,7 @@ site/*.json
 
 # licensed prices never go in the repo
 cache/
+cache-odds/
 cache-lab/
 cache-big/
 cache-wallets/

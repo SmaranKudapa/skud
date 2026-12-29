@@ -15,7 +15,7 @@ def due(m, root=ROOT):
 def grist(root=ROOT):
     """Which of the newer mills (sieve.py) have rules that haven't run."""
     out = []
-    for m in ("fundmill", "askmill", "gamemill", "pickmill"):
+    for m in ("fundmill", "askmill", "gamemill", "pickmill", "oddsmill", "centurymill"):
         f, k = root / "lab" / f"{m}.txt", root / "data" / f"{m}.json"
         have = {x["name"] for x in json.loads(k.read_text(encoding="utf-8")) if "broke" not in x} if k.exists() else set()
         if f.exists() and {x.split("|")[0].strip() for x in f.read_text(encoding="utf-8").splitlines() if x.strip() and not x.startswith("#")} - have:

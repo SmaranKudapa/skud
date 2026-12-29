@@ -48,7 +48,7 @@ def lines(text):
 
 def held(x, own):
     """Share of the money in each fund on the days whose return it earns."""
-    names = GROUPS[x["funds"]]
+    names = x["funds"] if isinstance(x["funds"], list) else GROUPS[x["funds"]]
     t = {k: np.column_stack([own[f][k].to_numpy(float) for f in names]) for k in "ohlc"}
     r = np.full_like(t["c"], np.nan)
     r[1:] = t["c"][1:] / t["c"][:-1] - 1

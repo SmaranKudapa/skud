@@ -1,0 +1,52 @@
+# name | direction | how many (of 49) | days held | formula | why somebody should keep losing the money
+# lab/centurymill.py explains the words. Highest score first.
+
+# Known, to compare with
+Last year's winners | strength | 8 | 21 | total(lag(r, 21), 230) | Known since 1999: news about an industry spreads slowly
+Last month's winners | strength | 8 | 21 | total(r, 21) | Known: other than single companies, industries go on after one month
+Near the high | strength | 8 | 21 | c / high(c, 250) | People hesitate to buy at a record
+
+# Skud's own leads, on ninety years they have never seen
+Strong half year, weak month | strong after a setback | 8 | 21 | rank(total(lag(r - m, 20), 120)) - rank(total(r - m, 20)) | The best family among single companies since 2017
+Strong half year, weak week | strong after a setback | 8 | 5 | rank(total(lag(r - m, 5), 120)) - rank(total(r - m, 5)) | Sellers in a hurry
+Winners only after a good year for all | market mood | 8 | 21 | total(lag(r, 21), 180) * (less(0 * r, total(m, 250)) - 0.5) | Winners go on in good times and crash in the turn
+Winners only while the market is calm | market mood | 8 | 21 | total(lag(r, 21), 180) * (less(spread(m, 20), spread(m, 250)) - 0.5) | In rough weeks the leaders are sold first
+Winners only near the market's high | market mood | 8 | 21 | total(lag(r, 21), 180) * (less(-0.05 + 0 * r, total(m, 60)) - 0.5) | Winners crash when everything turns up from a deep fall
+Worst day long ago | calm | 8 | 21 | low(r, 60) / spread(r, 250) | Whoever was burnt stays away too long
+
+# Quality of the strength
+Steady climbers | how it rose | 8 | 21 | mean(r - m, 250) / spread(r - m, 250) | Slow good news is noticed late
+Many small steps | how it rose | 8 | 21 | total(sign(r - m), 250) | Small gains draw less attention than one large one
+Rose, but not on one day | how it rose | 8 | 21 | total(r - m, 120) - high(r - m, 120) * 3 | One great day is in every paper, thirty good ones aren't
+Rose in the older half of the year | how it rose | 8 | 21 | total(lag(r - m, 120), 120) | Some studies find the older half matters more
+Rose in the newer half of the year | how it rose | 8 | 21 | total(lag(r - m, 10), 110) | Control for the line above
+Speeding up | how it rose | 8 | 21 | total(r - m, 60) - total(lag(r - m, 60), 60) | People expect a rise to go on as it did, and are late when it quickens
+
+# Coming back
+Two years down | comes back | 8 | 60 | -lag(total(r - m, 250), 250) - total(r - m, 250) | An industry nobody wants for years is cheap
+Two years down, turning | comes back | 8 | 60 | rank(-lag(total(r - m, 250), 60) - lag(total(r - m, 250), 250)) + rank(total(r - m, 60)) | Cheap, and somebody has started to notice
+Fell for a week | comes back | 8 | 5 | -total(r - m, 5) | Control: known to work with companies, not with industries
+
+# Calm
+Calmest | calm | 8 | 21 | -spread(r, 250) | People who may not borrow buy wild things instead
+Calmest beside the market | calm | 8 | 21 | -spread(r - m, 250) | The same without the market's share
+Moves least with the others | calm | 8 | 21 | -cov(r, m, 250) | What falls less in a crash is dull until then
+No lottery days | calm | 8 | 21 | -high(r, 21) | Big days attract gamblers who overpay
+Falls harder than it rises | calm | 8 | 21 | -(high(r, 120) + low(r, 120)) | Whoever has seen ugly days wants to be paid for them
+Calm and strong | calm | 8 | 21 | rank(-spread(r, 250)) + rank(total(lag(r, 21), 230)) | Two known things that rarely fail together
+
+# The same month
+Same month last year | season | 8 | 21 | total(lag(r - m, 230), 21) | Money comes and goes on the same dates every year
+Same month last year, not the others | season | 8 | 21 | total(lag(r - m, 230), 21) * 11 - total(lag(r - m, 1), 229) | The month alone, whatever the rest of the year was
+Half a year ago's month | season | 8 | 21 | total(lag(r - m, 105), 21) | Control
+
+# Who follows whom
+Late to the common move | followers | 8 | 5 | total(m, 5) * cov(r, lag(m, 1), 250) | Some industries always react days later
+Late to the common move, slower | followers | 8 | 10 | total(m, 20) * cov(r, lag(m, 5), 250) | The same over weeks
+Goes its own way lately | followers | 8 | 21 | -corr(r, m, 60) + corr(r, m, 250) | Something is happening there that people haven't put a name to
+Its own trends go on | followers | 8 | 10 | total(r - m, 10) * corr(r - m, lag(r - m, 1), 250) | Where yesterday's news still moves today's price, follow it. Elsewhere bet against it
+
+# After the storm
+Fell most with the market, market now up | after the storm | 8 | 21 | -total(less(m, 0 * m) * (r - m), 120) * (less(0 * r, total(m, 20)) - 0.5) | What was sold hardest in the fall comes back first
+Held up on the market's worst days | after the storm | 8 | 21 | total(less(m, -0.01 + 0 * m) * (r - m), 250) | Strength shows on bad days, and few look there
+Wilder than usual | after the storm | 8 | 21 | -spread(r, 20) / spread(r, 250) | Fear leaves later than the danger

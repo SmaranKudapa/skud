@@ -24,7 +24,7 @@ import pandas as pd
 
 from skud.store import ROOT, now
 
-MILLS = {"fundmill": "Q", "pickmill": "Q", "askmill": "M", "gamemill": "W", "mill": "Q"}      # how long one stretch is: quarter, month, week
+MILLS = {"fundmill": "Q", "pickmill": "Q", "askmill": "M", "gamemill": "W", "mill": "Q", "oddsmill": "Q", "centurymill": "Q"}      # how long one stretch is: quarter, month, week
 ROUND, WAIT, REST, DEEP, ALIVE = {"mill": 24}, 5, 48, 5, 40
 SURE, HALF, TWIN = 2.0, 1.0, .7
 
@@ -173,12 +173,12 @@ GOOD = "less(0 * r, total(m, 250))"
 CHANGES = {
     "Stricter limit": lambda x, g, o: limit(x, g, True), "Looser limit": lambda x, g, o: limit(x, g, False), "One condition less": lambda x, g, o: fewer(x, g), "One condition more": more,
     "Longer window": lambda x, g, o: window(x, g, 1.5), "Shorter window": lambda x, g, o: window(x, g, .65), "Turned round": lambda x, g, o: turned(x, g), "Other funds": funds,
-    "Held longer": lambda x, g, o: times(x, "hold", 1.7, 1, 60), "Held shorter": lambda x, g, o: times(x, "hold", .6, 1, 60), "More at once": lambda x, g, o: times(x, "best", 1.4, 1, 5), "Fewer at once": lambda x, g, o: times(x, "best", .7, 1, 5),
+    "Held longer": lambda x, g, o: times(x, "hold", 1.7, 1, 60), "Held shorter": lambda x, g, o: times(x, "hold", .6, 1, 60), "More at once": lambda x, g, o: times(x, "best", 1.4, 1, 5 if "funds" in x else 13), "Fewer at once": lambda x, g, o: times(x, "best", .7, 1 if "funds" in x else 2, 13),
     "Two windows averaged": lambda x, g, o: averaged(x, g), "Mixed with another": mixed, "Only in good times": lambda x, g, o: {"rule": f"rank({x['rule']}) * {GOOD} + rank(-spread(r, 120)) * (1 - {GOOD})"},
 }
 RULES = ["Stricter limit", "Looser limit", "One condition less", "One condition more", "Turned round"]
 FORMULAS = ["Longer window", "Shorter window", "Turned round", "Held longer", "Held shorter", "Two windows averaged", "Mixed with another", "Only in good times"]
-FITS = {"askmill": RULES, "gamemill": RULES, "fundmill": RULES + ["Longer window", "Shorter window", "Other funds"], "pickmill": FORMULAS + ["Other funds", "More at once", "Fewer at once"], "mill": FORMULAS}
+FITS = {"oddsmill": RULES, "centurymill": FORMULAS + ["More at once", "Fewer at once"], "askmill": RULES, "gamemill": RULES, "fundmill": RULES + ["Longer window", "Shorter window", "Other funds"], "pickmill": FORMULAS + ["Other funds", "More at once", "Fewer at once"], "mill": FORMULAS}
 
 
 def same(x):

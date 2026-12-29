@@ -134,12 +134,14 @@ time{color:var(--soft);font-size:14px;white-space:nowrap}.feed{max-height:400px;
 <div class="card wide" id="millcard" hidden><h2>Formula mill <span id="msay"></span></h2><ul class="wl" id="mill"></ul></div>
 <div class="card wide" id="fundcard" hidden><h2>Fund mill <span id="fsay"></span></h2><ul class="wl" id="fund"></ul></div>
 <div class="card wide" id="pickcard" hidden><h2>Rotation mill <span id="psay"></span></h2><ul class="wl" id="pickl"></ul></div>
+<div class="card wide" id="centcard" hidden><h2>Century mill <span id="csay"></span></h2><ul class="wl" id="centl"></ul></div>
 <div class="card wide"><h2>Experiments <span id="tried"></span></h2><div id="lab"><p class="none">Strategies from things other than prices will show up here</p></div></div>
 </div><div data-lab="bets" hidden>
 <div class="card wide" id="betcard" hidden><h2>Betting on paper now <span id="btried"></span></h2><ul class="wl" id="live"></ul></div>
 <div class="card wide" id="shopbets" hidden><h2>Repair shop <span></span></h2><ul class="wl"></ul></div>
 <div class="card wide" id="askcard" hidden><h2>Question mill <span id="asay"></span></h2><ul class="wl" id="askl"></ul></div>
 <div class="card wide" id="gamecard" hidden><h2>Game mill <span id="gsay"></span></h2><ul class="wl" id="gamel"></ul></div>
+<div class="card wide" id="oddscard" hidden><h2>Odds mill <span id="osay"></span></h2><ul class="wl" id="oddsl"></ul></div>
 <div class="card wide"><h2>Tested on past questions <span id="bn"></span></h2><div id="blab"></div></div>
 </div>
 </section>
@@ -270,13 +272,13 @@ function drawClimb(){if(!CL)return;const T=CL.tries,on=T.filter(x=>!x.ended),pas
  put('trust',CL.subjects.concat(CL.prices).filter(k=>k.n>=5).map(k=>{const b=el('i',{className:'g'});b.style.width=k.trust*100+'%';return el('li',{},el('span',{},el('b',{textContent:k.name}),el('small',{textContent:`Expected ${Math.round(k.said*100)}%, won ${Math.round(k.won*100)}% of ${k.n}`})),el('span',{className:'bar',role:'img',ariaLabel:'Trust'},b),el('b',{textContent:Math.round(k.trust*100)+'%'}))}));if(!$('trust').children.length)put('trust',[none('Starts at half, moves with every settled bet')])
  const w=CL.ways.filter(k=>T.some(x=>x.name==k.name&&x.done));put('cways',w.length?w.map(k=>el('li',{},el('span',{},k.name,' ',el('small',{className:'soft',textContent:k.tries==1?'1 try':k.tries+' tries'})),el('b',{textContent:c$(k.average)}))):[none('Fills in as bets settle')])}
 const millRaw={}
-const MILLS=[['mill','mill.json','millcard','msay','mill'],['fund','fundmill.json','fundcard','fsay','fund'],['ask','askmill.json','askcard','asay','askl'],['game','gamemill.json','gamecard','gsay','gamel'],['pick','pickmill.json','pickcard','psay','pickl']],cents=v=>(v<0?'−':'+')+Math.abs(v).toFixed(1)+'¢'
-const SHOPS={shopstocks:['mill','fundmill','pickmill'],shopbets:['askmill','gamemill']}
+const MILLS=[['mill','mill.json','millcard','msay','mill'],['fund','fundmill.json','fundcard','fsay','fund'],['ask','askmill.json','askcard','asay','askl'],['game','gamemill.json','gamecard','gsay','gamel'],['pick','pickmill.json','pickcard','psay','pickl'],['cent','centurymill.json','centcard','csay','centl'],['odds','oddsmill.json','oddscard','osay','oddsl']],cents=v=>(v<0?'−':'+')+Math.abs(v).toFixed(1)+'¢'
+const SHOPS={shopstocks:['mill','fundmill','pickmill','centurymill'],shopbets:['askmill','gamemill','oddsmill']}
 async function shop(){for(const[card,ms]of Object.entries(SHOPS)){const S=(await Promise.all(ms.map(m=>get(`repair-${m}.json`).then(JSON.parse).catch(()=>null)))).filter(Boolean);$(card).hidden=!S.length;if(!S.length)continue
  const sum=k=>S.reduce((a,s)=>a+s[k],0),how=a=>a.map((x,i)=>i?x.toLowerCase():x).join(', then '),H={};for(const s of S)for(const[h,n,b,g]of s.helps){const o=H[h]??=[0,0];o[0]+=n;o[1]+=n*g}
  const top=Object.entries(H).filter(([,o])=>o[0]>=8).map(([h,o])=>[h,o[0],o[1]/o[0]]).sort((a,b)=>b[2]-a[2]),row=(t,s,v,w)=>el('li',{},el('span',{},el('b',{textContent:t}),el('small',{className:'soft',style:'display:block',textContent:s})),el('span',{style:'text-align:right'},el('b',{className:w=='passed the exam'?'up':'soft',textContent:v}),el('small',{className:'soft',style:'display:block',textContent:w})))
  $(card).querySelector('span').textContent=`${sum('tried')} changes tried, ${sum('better')} looked better, ${sum('sent')} sat the exam, ${sum('passed')} passed`
- const val=(s,v)=>s.mill=='askmill'||s.mill=='gamemill'?cents(v):pc(v),ex=S.flatMap(s=>s.exams.filter(e=>e.exam!=null).map(e=>row(e.name,how(e.how),val(s,e.exam),e.ok?'passed the exam':'failed the exam'))),be=S.flatMap(s=>s.best.map(b=>({b,s}))).sort((a,b)=>b.b.z-a.b.z).slice(0,4).map(({b,s})=>row(b.name,how(b.how),val(s,b.now),'could be luck'))
+ const val=(s,v)=>SHOPS.shopbets.includes(s.mill)?cents(v):pc(v),ex=S.flatMap(s=>s.exams.filter(e=>e.exam!=null).map(e=>row(e.name,how(e.how),val(s,e.exam),e.ok?'passed the exam':'failed the exam'))),be=S.flatMap(s=>s.best.map(b=>({b,s}))).sort((a,b)=>b.b.z-a.b.z).slice(0,4).map(({b,s})=>row(b.name,how(b.how),val(s,b.now),'could be luck'))
  $(card).querySelector('ul').replaceChildren(...(top.length&&top[0][2]>0?[row(top[0][0],`Helps failed ideas most so far, tried ${top[0][1]} times`,'','')]:[]),...ex,...be)}}
 async function mill(){for(const[n,f,card,say,list]of MILLS){const t=await get(f).catch(()=>'');if(!t||t==millRaw[n])continue;millRaw[n]=t;const M=JSON.parse(t),u=M.unit||'a year',v=M.unit=='a bet'?cents:pc;$(card).hidden=!M.tried;$(say).textContent=`${M.tried} tried, ${M.sorted} went on, ${M.passed} passed the exam`
  put(list,M.best.map(k=>el('li',{},el('span',{},el('b',{textContent:k.name}),el('small',{className:'soft',style:'display:block',textContent:k.why})),el('span',{style:'text-align:right'},el('b',{className:k.exam==null?'soft':tone(k.exam),textContent:v(k.exam??k.first)}),el('small',{className:'soft',style:'display:block',textContent:k.ok?`${u}, passed everything`:k.exam==null?`${u}, could be luck`:`${u} in the exam, ${v(k.first)} before`})))))}}

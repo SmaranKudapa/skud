@@ -1,0 +1,61 @@
+# name | direction | side | rule | why somebody should keep losing the money
+# lab/oddsmill.py explains the words. Bookmakers' closing prices since 2001, with what Kalshi would charge.
+
+# Luck taken for strength
+Lucky team | luck | no | (soccer == 1) & (draw == 0) & (lucky > 0.5) | Goals beyond what the shots were worth don't come back, but everybody remembers the results (Flepp, 2024)
+Unlucky team | luck | yes | (soccer == 1) & (draw == 0) & (lucky < -0.5) | The same from the other side
+Very lucky team | luck | no | (soccer == 1) & (draw == 0) & (lucky > 0.9) | More luck, more mistake, if the reason is right
+Unlucky against lucky | luck | yes | (soccer == 1) & (draw == 0) & (lucky < -0.3) & (foelucky > 0.3) | Both mistakes at once
+Lucky favourite | luck | no | (soccer == 1) & (draw == 0) & (lucky > 0.5) & (p > 0.5) | Where the public's money goes
+Lucky in small leagues | luck | no | (soccer == 1) & (draw == 0) & (tier > 1) & (lucky > 0.5) | Nobody counts shots there
+
+# After an upset
+Against the winner of an upset, tennis | after an upset | no | (tennis == 1) & (won == 1) & (lastp < 0.35) & (rest < 8) | One great day is taken for a new level (Tennis Edge, 2026: the next opponent earned 5.3%)
+Against the winner of a big upset, tennis | after an upset | no | (tennis == 1) & (won == 1) & (lastp < 0.22) & (rest < 8) | More surprise, more mistake
+Against the winner of an upset, soccer | after an upset | no | (soccer == 1) & (draw == 0) & (won == 1) & (lastp < 0.25) & (rest < 15) | The same in soccer
+Favourite that was just beaten, soccer | after an upset | yes | (soccer == 1) & (draw == 0) & (won == 0) & (margin < 0) & (lastp > 0.6) & (rest < 15) | One bad day weighs more than a season
+Favourite that was just beaten, tennis | after an upset | yes | (tennis == 1) & (won == 0) & (lastp > 0.7) & (rest < 40) | The same in tennis
+
+# The last win is overpaid: Skud's best lead on Kalshi
+Favourite who won and is dearer now | last win overpaid | no | (draw == 0) & (won == 1) & (p > 0.55) & (p < 0.9) & (p > lastp) | On Kalshi this was 3.9 cents ahead on 569 games. Is it true of twenty years?
+Favourite who won and is cheaper now | last win overpaid | no | (draw == 0) & (won == 1) & (p > 0.55) & (p < 0.9) & (p < lastp) | Control: here the win didn't lift the price
+Favourite who won last time | last win overpaid | no | (draw == 0) & (won == 1) & (p > 0.6) & (p < 0.9) | Without looking at the last price
+Favourite who didn't win last time | last win overpaid | no | (draw == 0) & (won == 0) & (p > 0.6) & (p < 0.9) | Control
+
+# Runs and form
+Four wins in a row | runs | no | (draw == 0) & (streak > 3) & (p < 0.9) | Runs are mostly chance, but people see a hand that is hot
+Six without a win | runs | yes | (draw == 0) & (streak < -5) & (p > 0.1) | Nobody wants a loser
+Better than its prices, soccer | runs | no | (soccer == 1) & (draw == 0) & (form > 0.25) | Wheatcroft (2020): prices follow the last games too closely
+Worse than its prices, soccer | runs | yes | (soccer == 1) & (draw == 0) & (form < -0.25) | The same from the other side
+Worse than its prices at home | runs | yes | (soccer == 1) & (home == 1) & (form < -0.2) | Fans are angriest there, and home still counts
+Better than its prices, tennis | runs | yes | (tennis == 1) & (form > 0.25) & (p < 0.9) | In tennis form may be real: injuries heal, rankings are slow
+Worse than its prices, tennis | runs | no | (tennis == 1) & (form < -0.25) & (p > 0.1) | The same from the other side
+Thrashed last time | runs | yes | (soccer == 1) & (draw == 0) & (margin < -2) | A heavy defeat is one game like any other
+Won by three or more last time | runs | no | (soccer == 1) & (draw == 0) & (margin > 2) | So is a big win
+
+# New in the league
+Promoted, first ten games | new in the league | yes | (soccer == 1) & (draw == 0) & (new == 1) & (played < 10) | People think of last year's league, not of the momentum
+Promoted, first ten games away | new in the league | yes | (soccer == 1) & (draw == 0) & (home == 0) & (new == 1) & (played < 10) | A study of the Bundesliga found it strongest away
+Relegated, first ten games | new in the league | no | (soccer == 1) & (draw == 0) & (new == -1) & (played < 10) | The big name is remembered, the sold players aren't
+Season opener, outsider | new in the league | yes | (soccer == 1) & (draw == 0) & (played < 3) & (p < 0.35) & (p > 0.12) | Early on nobody knows anything, so prices should be closer together
+
+# Tired legs
+Short rest against long rest, soccer | tired | no | (soccer == 1) & (draw == 0) & (rest < 4) & (foerest > 5) | Everybody looks at the table, few at the calendar
+Played five sets, tennis | tired | no | (tennis == 1) & (sets > 4) & (rest < 4) & (foesets < 5) | The scoreboard says won, the legs say otherwise
+Played three sets, women | tired | no | (women == 1) & (sets > 2) & (rest < 3) & (foesets < 3) | The same in best of three
+Long break, tennis | tired | no | (tennis == 1) & (rest > 60) & (rest < 400) & (p > 0.4) | The name comes back before the form does
+
+# Surface
+First match on another surface | surface | no | (tennis == 1) & (moved == 1) & (foerest < 8) & (p > 0.5) | Rankings add up all surfaces
+Favourite on grass | surface | no | (tennis == 1) & (grass == 1) & (p > 0.65) & (p < 0.95) | Few matches a year, so names decide the price
+Outsider on clay, best of five | surface | yes | (tennis == 1) & (clay == 1) & (five == 1) & (p < 0.35) & (p > 0.08) | Control: long matches should help the better player, so this should lose
+
+# Rankings
+Better ranked but costs less than half | ranking | yes | (tennis == 1) & (ranks > 0.7) & (p < 0.5) | The market sees an injury and may see too much of it
+Much better ranked, first round | ranking | no | (tennis == 1) & (stage == 1) & (ranks > 2) & (p > 0.6) & (p < 0.92) | The ranking is all most people know about first rounds
+Won the last meeting | ranking | no | (draw == 0) & (met == 1) & (p < 0.8) & (p > 0.2) | One old result, quoted in every preview
+
+# Draws
+Draw between equals, small leagues | draws | yes | (soccer == 1) & (draw == 1) & (p > 0.29) & (tier > 1) | Nobody bets on a draw for fun
+Draw in the last weeks | draws | yes | (soccer == 1) & (draw == 1) & (month == 5) & (p > 0.25) | Sometimes a point is all both sides need
+Against the unlikely draw | draws | no | (soccer == 1) & (draw == 1) & (p < 0.2) | With a big favourite on the field, a draw is a long shot like any other
