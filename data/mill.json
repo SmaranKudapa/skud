@@ -3223,5 +3223,83 @@
 "z": 0.95,
 "fees": 0.012
 }
+},
+{
+"name": "Winners while hardly anything moves alone",
+"way": "market mood",
+"hold": 21,
+"formula": "total(lag(r, 21), 180) * (less(mean(corr(r, m, 60), 5), 0.5 + 0 * r) - 0.5)",
+"why": "When everything moves together, winners are sold with the rest",
+"at": "2026-12-29T21:03:14Z",
+"first": {
+"ahead": 0.0829,
+"z": 1.12,
+"fees": 0.0057
+}
+},
+{
+"name": "Calm ones after a bad year for all",
+"way": "market mood",
+"hold": 21,
+"formula": "spread(r, 120) * (less(0 * r, total(m, 250)) - 0.5)",
+"why": "Fear pays for calm at first and for wild things once it ends",
+"at": "2026-12-29T21:03:14Z",
+"first": {
+"ahead": 0.0056,
+"z": 0.11,
+"fees": 0.0036
+}
+},
+{
+"name": "Near its low after a good year for all",
+"way": "market mood",
+"hold": 21,
+"formula": "-c / low(c, 250) * (less(0 * r, total(m, 250)) - 0.5)",
+"why": "Control: the losers of a good year should do badly in it",
+"at": "2026-12-29T21:03:14Z",
+"first": {
+"ahead": -0.0792,
+"z": -1.54,
+"fees": 0.0081
+}
+},
+{
+"name": "Winners once the market is near its high",
+"way": "market mood",
+"hold": 21,
+"formula": "total(lag(r, 21), 180) * (less(-0.05 + 0 * r, total(m, 60)) - 0.5)",
+"why": "Winners crash when the market turns up from a deep fall",
+"at": "2026-12-29T21:03:14Z",
+"first": {
+"ahead": 0.1575,
+"z": 1.82,
+"fees": 0.0049
+}
+},
+{
+"name": "Up at night, down by day, after a good year",
+"way": "market mood",
+"hold": 21,
+"formula": "(total(o / lag(c, 1) - 1, 60) - total(c / o - 1, 60)) * (less(0 * r, total(m, 250)) - 0.5)",
+"why": "Small buyers push at the open when they feel rich",
+"at": "2026-12-29T21:03:14Z",
+"first": {
+"ahead": -0.1156,
+"z": -2.21,
+"fees": 0.0071
+}
+},
+{
+"name": "Strong for a year, calm lately",
+"way": "calm",
+"hold": 21,
+"formula": "rank(total(lag(r - m, 21), 220)) + rank(-spread(r, 20) / spread(r, 250))",
+"why": "Quiet strength is noticed late",
+"at": "2026-12-29T21:03:14Z",
+"first": {
+"ahead": 0.0303,
+"z": 0.55,
+"fees": 0.008
+}
 }
 ]
