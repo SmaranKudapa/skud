@@ -1159,5 +1159,165 @@
 "p": 0.12707,
 "paid": 1.36
 }
+},
+{
+"name": "Cheaper than at the bookmakers",
+"way": "bookmakers disagree",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (gap > 0.03)",
+"why": "Twenty bookmakers together know more than one crowd",
+"at": "2026-12-29T23:09:14Z",
+"first": {
+"ahead": 5.01,
+"z": 1.6,
+"bets": 242,
+"p": 0.05477,
+"paid": 2.35
+}
+},
+{
+"name": "Much cheaper than at the bookmakers",
+"way": "bookmakers disagree",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (gap > 0.06)",
+"why": "The same with more room for costs. If it is news and not a mistake, this one loses more",
+"at": "2026-12-29T23:09:14Z",
+"few": "only 22 bets"
+},
+{
+"name": "Dearer than at the bookmakers",
+"way": "bookmakers disagree",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (gap < -0.03)",
+"why": "The other side of the same bet, at another moment",
+"at": "2026-12-29T23:09:14Z",
+"first": {
+"ahead": 1.03,
+"z": 0.47,
+"bets": 481,
+"p": 0.32018,
+"paid": -1.61
+}
+},
+{
+"name": "Moved further from the bookmakers since yesterday",
+"way": "bookmakers disagree",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (gap > 0.04) & (day1 < -0.02)",
+"why": "A wave of selling at Kalshi alone",
+"at": "2026-12-29T23:09:14Z",
+"few": "only 4 bets"
+},
+{
+"name": "Always been cheaper, and hasn't moved",
+"way": "bookmakers disagree",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (gap > 0.03) & (day1 > -0.01) & (day1 < 0.01)",
+"why": "No news, so nothing but Kalshi's crowd explains the distance",
+"at": "2026-12-29T23:09:14Z",
+"few": "only 3 bets"
+},
+{
+"name": "Follow the news instead",
+"way": "bookmakers disagree",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (gap > 0.05)",
+"why": "Control and opposite: Kalshi moved because something became known, and it goes on",
+"at": "2026-12-29T23:09:14Z",
+"few": "only 38 bets"
+},
+{
+"name": "Agrees with the bookmakers, favourite",
+"way": "bookmakers disagree",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (gap > -0.01) & (gap < 0.01) & (p > 0.55)",
+"why": "Control: where both agree there should be nothing but costs",
+"at": "2026-12-29T23:09:14Z",
+"first": {
+"ahead": 7.2,
+"z": 2.43,
+"bets": 266,
+"p": 0.00759,
+"paid": 4.56
+},
+"sorted": true,
+"exam": {
+"ahead": -0.99,
+"z": -0.27,
+"bets": 165,
+"p": 0.60757,
+"paid": -3.63,
+"need": 0.01,
+"ok": false
+}
+},
+{
+"name": "Dearer favourite than at the bookmakers",
+"way": "bookmakers disagree",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (gap < -0.02) & (p > 0.55)",
+"why": "Fans on Kalshi buy the famous team",
+"at": "2026-12-29T23:09:14Z",
+"first": {
+"ahead": -0.15,
+"z": -0.07,
+"bets": 409,
+"p": 0.52696,
+"paid": -2.72
+}
+},
+{
+"name": "Dearer favourite that won last time",
+"way": "bookmakers disagree",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (gap < -0.01) & (p > 0.55) & (won == 1)",
+"why": "Skud's best lead, only where bookmakers don't share the opinion",
+"at": "2026-12-29T23:09:14Z",
+"first": {
+"ahead": 3.17,
+"z": 1.22,
+"bets": 335,
+"p": 0.1109,
+"paid": 0.59
+}
+},
+{
+"name": "Cheaper outsider than at the bookmakers",
+"way": "bookmakers disagree",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (gap > 0.02) & (p < 0.45)",
+"why": "The same game seen from the other team",
+"at": "2026-12-29T23:09:14Z",
+"first": {
+"ahead": -0.65,
+"z": -0.23,
+"bets": 222,
+"p": 0.58928,
+"paid": -3.25
+}
+},
+{
+"name": "Cheaper with hours to go",
+"way": "bookmakers disagree",
+"side": "yes",
+"rule": "(game == 1) & (gap > 0.03) & (hours > 5)",
+"why": "Early in the day few professionals are watching Kalshi",
+"at": "2026-12-29T23:09:14Z",
+"first": {
+"ahead": 3.11,
+"z": 0.75,
+"bets": 138,
+"p": 0.22576,
+"paid": 0.46
+}
+},
+{
+"name": "Cheaper a day ahead",
+"way": "bookmakers disagree",
+"side": "yes",
+"rule": "(game == 1) & (gap > 0.03) & (hours > 20) & (hours < 60)",
+"why": "Even fewer a day before, and less news has come in between",
+"at": "2026-12-29T23:09:14Z",
+"few": "only 11 bets"
 }
 ]
