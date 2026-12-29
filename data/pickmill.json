@@ -1,0 +1,682 @@
+[
+{
+"name": "Steady climbers, sectors",
+"way": "strength",
+"funds": "sectors",
+"best": "3",
+"hold": "21",
+"rule": "mean(r, 250) / spread(r, 250)",
+"why": "Slow good news is noticed late",
+"at": "2026-12-29T20:58:33Z",
+"first": {
+"ahead": -0.007,
+"z": -0.32,
+"p": 0.62455,
+"fees": 0.0028,
+"paid": -0.0098
+}
+},
+{
+"name": "Steady climbers, countries",
+"way": "strength",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "mean(r, 250) / spread(r, 250)",
+"why": "Few people compare countries at all",
+"at": "2026-12-29T20:58:33Z",
+"first": {
+"ahead": -0.0099,
+"z": -0.4,
+"p": 0.6571,
+"fees": 0.0032,
+"paid": -0.0131
+}
+},
+{
+"name": "Steady climbers, kinds",
+"way": "strength",
+"funds": "kinds",
+"best": "3",
+"hold": "21",
+"rule": "mean(r, 250) / spread(r, 250)",
+"why": "Big funds shift between kinds of investment over many months",
+"at": "2026-12-29T20:58:33Z",
+"first": {
+"ahead": 0.0111,
+"z": 0.21,
+"p": 0.41611,
+"fees": 0.0027,
+"paid": 0.0083
+}
+},
+{
+"name": "Year's gain without the last month, industries",
+"way": "strength",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "total(lag(r, 21), 220)",
+"why": "The last month often swings back, the rest goes on",
+"at": "2026-12-29T20:58:33Z",
+"first": {
+"ahead": -0.02,
+"z": -0.48,
+"p": 0.68599,
+"fees": 0.0033,
+"paid": -0.0232
+}
+},
+{
+"name": "Year's gain without the last month, countries",
+"way": "strength",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "total(lag(r, 21), 220)",
+"why": "The same for countries",
+"at": "2026-12-29T20:58:33Z",
+"first": {
+"ahead": 0.0089,
+"z": 0.31,
+"p": 0.37834,
+"fees": 0.003,
+"paid": 0.0059
+}
+},
+{
+"name": "Many small steps, industries",
+"way": "strength",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "total(sign(r - m), 120)",
+"why": "Many small gains draw less attention than one large one",
+"at": "2026-12-29T20:58:33Z",
+"first": {
+"ahead": 0.0097,
+"z": 0.29,
+"p": 0.38418,
+"fees": 0.0033,
+"paid": 0.0064
+}
+},
+{
+"name": "Many small steps, countries",
+"way": "strength",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "total(sign(r - m), 120)",
+"why": "The same for countries",
+"at": "2026-12-29T20:58:33Z",
+"first": {
+"ahead": 0.0008,
+"z": 0.03,
+"p": 0.48724,
+"fees": 0.0033,
+"paid": -0.0025
+}
+},
+{
+"name": "Near the year's high, industries",
+"way": "strength",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "c / high(c, 250)",
+"why": "People hesitate to buy at a record",
+"at": "2026-12-29T20:58:33Z",
+"first": {
+"ahead": -0.0101,
+"z": -0.34,
+"p": 0.63486,
+"fees": 0.0049,
+"paid": -0.015
+}
+},
+{
+"name": "Near the year's high, kinds",
+"way": "strength",
+"funds": "kinds",
+"best": "3",
+"hold": "21",
+"rule": "c / high(c, 250)",
+"why": "The same for kinds of investment",
+"at": "2026-12-29T20:58:33Z",
+"first": {
+"ahead": 0.0588,
+"z": 1.55,
+"p": 0.06044,
+"fees": 0.0049,
+"paid": 0.0539
+}
+},
+{
+"name": "Strong half year, weak month, industries",
+"way": "strong after a setback",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "rank(total(lag(r - m, 20), 120)) - rank(total(r - m, 20))",
+"why": "Money taken out for a month comes back to what is strong",
+"at": "2026-12-29T20:58:33Z",
+"first": {
+"ahead": -0.0227,
+"z": -0.79,
+"p": 0.78456,
+"fees": 0.008,
+"paid": -0.0307
+}
+},
+{
+"name": "Strong half year, weak month, countries",
+"way": "strong after a setback",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "rank(total(lag(r - m, 20), 120)) - rank(total(r - m, 20))",
+"why": "The same for countries",
+"at": "2026-12-29T20:58:33Z",
+"first": {
+"ahead": -0.0002,
+"z": -0.01,
+"p": 0.50437,
+"fees": 0.008,
+"paid": -0.0082
+}
+},
+{
+"name": "Strong half year, weak week, sectors",
+"way": "strong after a setback",
+"funds": "sectors",
+"best": "3",
+"hold": "5",
+"rule": "rank(total(lag(r - m, 5), 120)) - rank(total(r - m, 5))",
+"why": "Sellers in a hurry",
+"at": "2026-12-29T20:58:33Z",
+"first": {
+"ahead": -0.0271,
+"z": -1.39,
+"p": 0.91736,
+"fees": 0.0266,
+"paid": -0.0537
+}
+},
+{
+"name": "Strong half year, fell with all, industries",
+"way": "strong after a setback",
+"funds": "industries",
+"best": "4",
+"hold": "10",
+"rule": "rank(total(lag(r - m, 20), 120)) - rank(total(less(m, 0 * m) * r, 20))",
+"why": "Sold because everything was sold",
+"at": "2026-12-29T20:58:33Z",
+"first": {
+"ahead": -0.0307,
+"z": -1.05,
+"p": 0.85399,
+"fees": 0.0093,
+"paid": -0.04
+}
+},
+{
+"name": "Strong only when all had a good year, industries",
+"way": "market mood",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "total(lag(r, 21), 180) * (less(0 * r, total(m, 250)) - 0.5)",
+"why": "Winners go on in good times and crash in the turn",
+"at": "2026-12-29T20:58:33Z",
+"first": {
+"ahead": 0.0322,
+"z": 0.96,
+"p": 0.16843,
+"fees": 0.0039,
+"paid": 0.0283
+}
+},
+{
+"name": "Strong only when all had a good year, countries",
+"way": "market mood",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "total(lag(r, 21), 180) * (less(0 * r, total(m, 250)) - 0.5)",
+"why": "The same for countries",
+"at": "2026-12-29T20:58:33Z",
+"first": {
+"ahead": 0.0181,
+"z": 0.69,
+"p": 0.24419,
+"fees": 0.0037,
+"paid": 0.0143
+}
+},
+{
+"name": "Strong only while the market is calm, industries",
+"way": "market mood",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "total(r - m, 120) * (less(spread(m, 20), spread(m, 120)) - 0.5)",
+"why": "In rough weeks the leaders are sold first",
+"at": "2026-12-29T20:58:33Z",
+"first": {
+"ahead": -0.0197,
+"z": -0.59,
+"p": 0.72154,
+"fees": 0.0065,
+"paid": -0.0262
+}
+},
+{
+"name": "Weak week, countries",
+"way": "comes back",
+"funds": "countries",
+"best": "4",
+"hold": "5",
+"rule": "-total(r - m, 5)",
+"why": "Foreign funds are sold in fear by people here, while their markets are closed",
+"at": "2026-12-29T20:58:33Z",
+"first": {
+"ahead": 0.0116,
+"z": 0.54,
+"p": 0.29336,
+"fees": 0.0375,
+"paid": -0.0259
+}
+},
+{
+"name": "Weak week, industries",
+"way": "comes back",
+"funds": "industries",
+"best": "4",
+"hold": "5",
+"rule": "-total(r - m, 5)",
+"why": "Sellers in a hurry pay for speed",
+"at": "2026-12-29T20:58:33Z",
+"first": {
+"ahead": 0.0205,
+"z": 0.65,
+"p": 0.25834,
+"fees": 0.0373,
+"paid": -0.0167
+}
+},
+{
+"name": "Weak month, countries",
+"way": "comes back",
+"funds": "countries",
+"best": "4",
+"hold": "10",
+"rule": "-total(r - m, 21)",
+"why": "The same, slower",
+"at": "2026-12-29T20:58:33Z",
+"first": {
+"ahead": 0.0122,
+"z": 0.53,
+"p": 0.29791,
+"fees": 0.0132,
+"paid": -0.001
+}
+},
+{
+"name": "Weak month, kinds",
+"way": "comes back",
+"funds": "kinds",
+"best": "3",
+"hold": "10",
+"rule": "-total(r - m, 21)",
+"why": "Big funds bring their mix back to plan by buying what fell",
+"at": "2026-12-29T20:58:33Z",
+"first": {
+"ahead": -0.0091,
+"z": -0.19,
+"p": 0.57587,
+"fees": 0.013,
+"paid": -0.0221
+}
+},
+{
+"name": "Weak two years, countries",
+"way": "comes back",
+"funds": "countries",
+"best": "4",
+"hold": "60",
+"rule": "-lag(total(r, 250), 250) - total(r, 250)",
+"why": "Countries nobody wants for years are cheap",
+"at": "2026-12-29T20:58:34Z",
+"first": {
+"ahead": -0.0288,
+"z": -1.14,
+"p": 0.87228,
+"fees": 0.0011,
+"paid": -0.0299
+}
+},
+{
+"name": "Weak two years, sectors",
+"way": "comes back",
+"funds": "sectors",
+"best": "3",
+"hold": "60",
+"rule": "-lag(total(r, 250), 250) - total(r, 250)",
+"why": "The same for sectors",
+"at": "2026-12-29T20:58:34Z",
+"first": {
+"ahead": -0.0094,
+"z": -0.34,
+"p": 0.63351,
+"fees": 0.001,
+"paid": -0.0104
+}
+},
+{
+"name": "Fell today, closed at the low, countries",
+"way": "comes back",
+"funds": "countries",
+"best": "4",
+"hold": "2",
+"rule": "-r - (c - l) / (h - l + 0.0001) * 0.01",
+"why": "Panic near the close",
+"at": "2026-12-29T20:58:34Z",
+"first": {
+"ahead": -0.0379,
+"z": -1.91,
+"p": 0.97179,
+"fees": 0.0921,
+"paid": -0.13
+}
+},
+{
+"name": "Calmest, sectors",
+"way": "calm",
+"funds": "sectors",
+"best": "3",
+"hold": "21",
+"rule": "-spread(r, 120)",
+"why": "People who may not borrow buy wild things instead, so calm ones stay cheap",
+"at": "2026-12-29T20:58:34Z",
+"first": {
+"ahead": -0.001,
+"z": -0.05,
+"p": 0.5203,
+"fees": 0.0008,
+"paid": -0.0017
+}
+},
+{
+"name": "Calmest, countries",
+"way": "calm",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "-spread(r, 120)",
+"why": "The same for countries",
+"at": "2026-12-29T20:58:34Z",
+"first": {
+"ahead": -0.0133,
+"z": -0.64,
+"p": 0.74035,
+"fees": 0.0018,
+"paid": -0.0151
+}
+},
+{
+"name": "Least tied to the group, industries",
+"way": "calm",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "-corr(r, m, 120)",
+"why": "What goes its own way is forgotten",
+"at": "2026-12-29T20:58:34Z",
+"first": {
+"ahead": 0.0065,
+"z": 0.15,
+"p": 0.44204,
+"fees": 0.0019,
+"paid": 0.0046
+}
+},
+{
+"name": "Calmer than it was, countries",
+"way": "calm",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "-spread(r, 20) / spread(r, 250)",
+"why": "Fear leaves later than the danger",
+"at": "2026-12-29T20:58:34Z",
+"first": {
+"ahead": -0.0117,
+"z": -0.6,
+"p": 0.72711,
+"fees": 0.0074,
+"paid": -0.0191
+}
+},
+{
+"name": "No lottery days, industries",
+"way": "calm",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "-high(r, 21)",
+"why": "Big days attract gamblers who overpay",
+"at": "2026-12-29T20:58:34Z",
+"first": {
+"ahead": 0.0036,
+"z": 0.15,
+"p": 0.44042,
+"fees": 0.0049,
+"paid": -0.0013
+}
+},
+{
+"name": "No lottery days, countries",
+"way": "calm",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "-high(r, 21)",
+"why": "The same for countries",
+"at": "2026-12-29T20:58:34Z",
+"first": {
+"ahead": -0.0214,
+"z": -1.19,
+"p": 0.88236,
+"fees": 0.0064,
+"paid": -0.0278
+}
+},
+{
+"name": "Worst day long ago, kinds",
+"way": "calm",
+"funds": "kinds",
+"best": "3",
+"hold": "21",
+"rule": "low(r, 60) / spread(r, 250)",
+"why": "Whoever was burnt stays away too long",
+"at": "2026-12-29T20:58:34Z",
+"first": {
+"ahead": 0.0668,
+"z": 1.6,
+"p": 0.05451,
+"fees": 0.0053,
+"paid": 0.0614
+}
+},
+{
+"name": "Good in this month last year, sectors",
+"way": "season",
+"funds": "sectors",
+"best": "3",
+"hold": "10",
+"rule": "total(lag(r - m, 230), 20)",
+"why": "Money comes and goes on the same dates each year",
+"at": "2026-12-29T20:58:34Z",
+"first": {
+"ahead": -0.0011,
+"z": -0.06,
+"p": 0.52311,
+"fees": 0.0116,
+"paid": -0.0127
+}
+},
+{
+"name": "Good in this month last year, industries",
+"way": "season",
+"funds": "industries",
+"best": "4",
+"hold": "10",
+"rule": "total(lag(r - m, 230), 20)",
+"why": "The same for industries",
+"at": "2026-12-29T20:58:34Z",
+"first": {
+"ahead": 0.0362,
+"z": 1.06,
+"p": 0.14471,
+"fees": 0.0128,
+"paid": 0.0233
+}
+},
+{
+"name": "Good in this month last year, countries",
+"way": "season",
+"funds": "countries",
+"best": "4",
+"hold": "10",
+"rule": "total(lag(r - m, 230), 20)",
+"why": "The same for countries",
+"at": "2026-12-29T20:58:34Z",
+"first": {
+"ahead": 0.0214,
+"z": 0.97,
+"p": 0.16649,
+"fees": 0.0128,
+"paid": 0.0085
+}
+},
+{
+"name": "Bid up at night, countries",
+"way": "day and night",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "total(o / lag(c, 1) - 1, 60)",
+"why": "Nights belong to the country's own investors, days to ours, and the locals know more",
+"at": "2026-12-29T20:58:34Z",
+"first": {
+"ahead": 0.0114,
+"z": 0.47,
+"p": 0.31787,
+"fees": 0.0043,
+"paid": 0.0071
+}
+},
+{
+"name": "Sold by day, countries",
+"way": "day and night",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "-total(c / o - 1, 60)",
+"why": "The same seen from the day",
+"at": "2026-12-29T20:58:34Z",
+"first": {
+"ahead": 0.0311,
+"z": 1.41,
+"p": 0.07917,
+"fees": 0.0045,
+"paid": 0.0265
+}
+},
+{
+"name": "Bid up at night, sectors",
+"way": "day and night",
+"funds": "sectors",
+"best": "3",
+"hold": "21",
+"rule": "total(o / lag(c, 1) - 1, 60) - total(c / o - 1, 60)",
+"why": "Small buyers trade at the open, big ones during the day",
+"at": "2026-12-29T20:58:34Z",
+"first": {
+"ahead": -0.0299,
+"z": -1.48,
+"p": 0.93086,
+"fees": 0.0039,
+"paid": -0.0338
+}
+},
+{
+"name": "Closes near its highs, industries",
+"way": "day and night",
+"funds": "industries",
+"best": "4",
+"hold": "10",
+"rule": "mean((c - l) / (h - l + 0.0001), 20)",
+"why": "Large buyers finish near the close",
+"at": "2026-12-29T20:58:34Z",
+"first": {
+"ahead": -0.014,
+"z": -0.49,
+"p": 0.68705,
+"fees": 0.0118,
+"paid": -0.0258
+}
+},
+{
+"name": "Late to the group's move, countries",
+"way": "followers",
+"funds": "countries",
+"best": "4",
+"hold": "5",
+"rule": "total(m, 5) * cov(r, lag(m, 1), 120)",
+"why": "Some markets react a day later",
+"at": "2026-12-29T20:58:34Z",
+"first": {
+"ahead": 0.0108,
+"z": 0.44,
+"p": 0.33033,
+"fees": 0.0277,
+"paid": -0.0169
+}
+},
+{
+"name": "Late to the group's move, industries",
+"way": "followers",
+"funds": "industries",
+"best": "4",
+"hold": "5",
+"rule": "total(m, 5) * cov(r, lag(m, 1), 120)",
+"why": "The same for industries",
+"at": "2026-12-29T20:58:34Z",
+"first": {
+"ahead": -0.0146,
+"z": -0.53,
+"p": 0.70162,
+"fees": 0.0302,
+"paid": -0.0448
+}
+},
+{
+"name": "Goes on from the day before, kinds",
+"way": "followers",
+"funds": "kinds",
+"best": "3",
+"hold": "5",
+"rule": "total(r, 5) * corr(r, lag(r, 1), 250)",
+"why": "What trended lately goes on trending",
+"at": "2026-12-29T20:58:34Z",
+"first": {
+"ahead": -0.0107,
+"z": -0.23,
+"p": 0.59173,
+"fees": 0.0365,
+"paid": -0.0472
+}
+}
+]
