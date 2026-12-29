@@ -5,19 +5,58 @@
 "how": "skud",
 "n": 1,
 "start": "2026-12-29",
-"cash": 10000.0,
-"shares": {},
+"cash": 4652.066750052882,
+"shares": {
+"ABR": 56.033355134,
+"AI": 13.829875518,
+"BLDR": 0.92273569,
+"BSX": 0.926526552,
+"CLB": 5.029342723,
+"COST": 0.196548436,
+"DJCO": 0.15107493,
+"DJT": 37.449438202,
+"ENPH": 1.963074949,
+"FIVE": 0.401087859,
+"GLD": 0.144369823,
+"HD": 0.430460965,
+"INOD": 1.445291419,
+"INTC": 0.3133918,
+"JNJ": 0.258079184,
+"KO": 2.446202531,
+"KRMN": 1.156233135,
+"LAC": 37.587719298,
+"NAMS": 1.916368515,
+"NG": 8.0,
+"OWL": 4.510526315,
+"QQQ": 0.113608038,
+"RH": 1.24078624,
+"SANA": 17.489795918,
+"SGI": 0.739098937,
+"SLNH": 137.3795316,
+"SNDX": 5.579427083,
+"SOC": 64.47457117,
+"SOFI": 3.355520751,
+"SPY": 0.292108596,
+"STEP": 1.03954391,
+"SVC": 8.054511278,
+"TLT": 27.845059786,
+"VRRM": 25.969696969,
+"VYLR": 0.637895614,
+"XLE": 2.941567695,
+"XLF": 5.994818652,
+"XLV": 2.078746219
+},
 "news": [],
 "curve": [
 [
 "2026-12-29",
-10000.0,
-9976.55
+9995.54,
+9974.45
 ]
 ],
 "ended": null,
 "why": null,
-"orders": 0,
+"orders": 38,
 "spy": 13.556564766488172
 },
 {
@@ -25,19 +64,28 @@
 "how": "top",
 "n": 1,
 "start": "2026-12-29",
-"cash": 10000.0,
-"shares": {},
+"cash": 3331.390017860668,
+"shares": {
+"AI": 138.311203319,
+"DJCO": 1.510885281,
+"DJT": 374.528089887,
+"FIVE": 4.010708699,
+"RH": 12.405284704,
+"SPY": 1.345985528,
+"XLF": 21.491155976,
+"XLV": 6.269397855
+},
 "news": [],
 "curve": [
 [
 "2026-12-29",
-10000.0,
-9976.55
+9989.35,
+9974.45
 ]
 ],
 "ended": null,
 "why": null,
-"orders": 0,
+"orders": 8,
 "spy": 13.556564766488172
 },
 {
@@ -45,19 +93,42 @@
 "how": "near",
 "n": 1,
 "start": "2026-12-29",
-"cash": 10000.0,
-"shares": {},
+"cash": 51.07952017586365,
+"shares": {
+"ABR": 185.922825376,
+"BLDR": 3.0598493,
+"BSX": 3.073081081,
+"CLB": 16.642857142,
+"ENPH": 6.507783882,
+"INOD": 4.785521885,
+"KRMN": 3.834097653,
+"LAC": 124.675438596,
+"NAMS": 6.352100089,
+"NG": 28.0,
+"OWL": 14.961052631,
+"SANA": 58.012244897,
+"SGI": 2.451362538,
+"SLNH": 455.994546037,
+"SNDX": 18.506510416,
+"SOC": 213.880830574,
+"SOFI": 11.129992169,
+"STEP": 3.44724715,
+"SVC": 26.716165413,
+"TLT": 87.665072372,
+"VRRM": 86.139393939,
+"VYLR": 2.115659422
+},
 "news": [],
 "curve": [
 [
 "2026-12-29",
-10000.0,
-9976.55
+9990.33,
+9974.45
 ]
 ],
 "ended": null,
 "why": null,
-"orders": 0,
+"orders": 22,
 "spy": 13.556564766488172
 },
 {
@@ -65,19 +136,36 @@
 "how": "steady",
 "n": 1,
 "start": "2026-12-29",
-"cash": 10000.0,
-"shares": {},
+"cash": 3332.45033504431,
+"shares": {
+"AI": 9.87759336,
+"COST": 0.140407343,
+"DJCO": 0.107900951,
+"DJT": 26.747191011,
+"FIVE": 0.286465541,
+"GLD": 0.103093419,
+"HD": 0.307472118,
+"JNJ": 0.18435879,
+"KO": 1.747294246,
+"QQQ": 0.081139543,
+"RH": 0.886163123,
+"SPY": 7.003954879,
+"TLT": 1.00946531,
+"XLE": 2.101187648,
+"XLF": 4.281936751,
+"XLV": 1.48481149
+},
 "news": [],
 "curve": [
 [
 "2026-12-29",
-10000.0,
-9976.55
+9996.98,
+9974.45
 ]
 ],
 "ended": null,
 "why": null,
-"orders": 0,
+"orders": 16,
 "spy": 13.556564766488172
 },
 {
@@ -85,8 +173,46 @@
 "how": "mix",
 "n": 1,
 "start": "2026-12-29",
-"cash": 7999.4600616654225,
-"shares": {},
+"cash": 5339.248740583318,
+"shares": {
+"ABR": 27.96206671,
+"AI": 6.902489626,
+"BLDR": 0.460398811,
+"BSX": 0.462290261,
+"CLB": 2.50351288,
+"COST": 0.098105061,
+"DJCO": 0.075401142,
+"DJT": 18.691011235,
+"ENPH": 0.979027383,
+"FIVE": 0.200182914,
+"GLD": 0.072048241,
+"HD": 0.21486661,
+"INOD": 0.720350404,
+"JNJ": 0.128785134,
+"KO": 1.220911833,
+"KRMN": 0.57690232,
+"LAC": 18.754385964,
+"NAMS": 0.955829756,
+"NG": 4.0,
+"OWL": 2.250526315,
+"QQQ": 0.056687525,
+"RH": 0.619253247,
+"SANA": 8.726530612,
+"SGI": 0.368773285,
+"SLNH": 68.604106512,
+"SNDX": 2.783854166,
+"SOC": 32.173638278,
+"SOFI": 1.673188292,
+"SPY": 0.145775407,
+"STEP": 0.518680252,
+"SVC": 4.018796992,
+"TLT": 13.898678414,
+"VRRM": 12.957575757,
+"VYLR": 0.318277905,
+"XLE": 1.468296699,
+"XLF": 2.992138645,
+"XLV": 1.037512784
+},
 "news": [
 {
 "symbol": "ASML",
@@ -148,13 +274,13 @@
 "curve": [
 [
 "2026-12-29",
-9983.13,
-9976.55
+9980.55,
+9974.45
 ]
 ],
 "ended": null,
 "why": null,
-"orders": 8,
+"orders": 45,
 "spy": 13.556564766488172
 },
 {
@@ -225,8 +351,8 @@
 "curve": [
 [
 "2026-12-29",
-9965.63,
-9976.55
+9965.15,
+9974.45
 ]
 ],
 "ended": null,
@@ -246,7 +372,7 @@
 [
 "2026-12-29",
 10004.72,
-9976.55
+9974.45
 ]
 ],
 "ended": null,
@@ -343,8 +469,8 @@
 "curve": [
 [
 "2026-12-29",
-9955.04,
-9976.55
+9952.91,
+9974.45
 ]
 ],
 "ended": null,
@@ -420,8 +546,8 @@
 "curve": [
 [
 "2026-12-29",
-9945.53,
-9976.55
+9945.19,
+9974.45
 ]
 ],
 "ended": null,
@@ -481,7 +607,128 @@
 "753f2833-9da1-4e0e-9005-8337deab93b2",
 "f637459c-cc83-494e-be91-8460252e4d5f",
 "771b56d3-0313-44d0-8fdd-973ca14dbee4",
-"2ec6f98f-815e-45d2-9546-df8476f51232"
+"2ec6f98f-815e-45d2-9546-df8476f51232",
+"40d5e92b-a8b9-45fe-9c64-934f64e5c0dc",
+"d0aa7daf-b181-4a32-acc3-6fec0d857122",
+"5cd8ea9f-d95c-451c-baf6-17fe66e69970",
+"3de4165c-784a-4f3e-8bcb-4e1b04c9e4d7",
+"f98bb67b-ceb2-427f-b72b-ff9ef4f07b34",
+"52c781ff-f4bf-443d-8bde-ea045fcc1799",
+"97ff743f-903b-4923-bf66-18f8bea835b7",
+"3073f7f5-9388-416a-82b7-edfc3c1d049f",
+"a9774cbc-5def-4e46-af6e-bb78a219dd42",
+"5bb987c2-f1d2-4db4-8854-994503e850df",
+"bd48948e-f7d4-49bb-9749-6f7fac89880e",
+"1801f6bb-1e6b-4aa9-a73b-a657925ac0ce",
+"39366275-54c0-4b4e-992d-fc0056b13130",
+"c81e51b0-ba57-4167-ba7e-30441db1e83a",
+"f009f93e-2f2e-4ed9-897d-46bcda1033c2",
+"a25a1256-b4fa-4002-a0c9-2203e2d03efa",
+"20a5ed95-a436-4e13-b38c-2e9e1649b197",
+"57e54419-178e-41ab-9851-95a8ae95d2ff",
+"9184a6eb-3646-4f5e-8759-1077a1a00997",
+"e45f29ae-38c8-4688-89c9-f1741c8d24bf",
+"81f86faa-9a2f-4d9e-8d2f-118b2ad45c33",
+"b5c3e92d-b3cf-4ff3-96aa-cc68f07e501b",
+"bf3099f5-05f8-4040-943d-cab7a27b96bd",
+"cc2bf8bc-54e7-4af4-aad5-91f4b2c8d40d",
+"86328e55-c056-4125-a6f5-ab36db84ce67",
+"16d181ca-065b-4086-b1cd-5faaebd96584",
+"507c154c-8858-4e84-af8b-b7574fd57fda",
+"57858a48-c94e-4af0-90e1-8007037d9508",
+"dbaa8897-898e-4672-9034-5a7ee0f8e894",
+"fa1d6182-acfb-4e65-a3d3-938d9338f122",
+"4524e561-d0c0-492c-bea1-f9ee55d32139",
+"f6f703df-153d-4bf4-9130-bc00140e544c",
+"9eb97fa5-b364-4cfa-80c5-a1caf236194f",
+"bc440233-1e80-4ce7-80e2-a51c2bbf2373",
+"ccb9a2bd-1bdb-454d-a0a1-88d43453f5b5",
+"560a1dfe-cce7-468f-821c-b1f0194e7b51",
+"40f4d543-1caf-4bc7-bbb6-b7f1a0b47b68",
+"c75b296f-61ec-49ee-8815-0dce148b8b2c",
+"bd9c66bf-03ec-4a1c-ab3c-fd1134134425",
+"100261c9-f105-4514-802b-516cfdce549c",
+"c44c9b3a-070b-4f3f-9757-1cf35339d351",
+"dbf1f759-ac12-4799-b10a-4aca2e1503de",
+"ab7b2fcf-e5a6-430f-af1f-71c0f756e505",
+"3f09e5e8-f77e-4b10-9df2-4ef032d0d1c7",
+"ba7637e6-dd42-483f-b502-ceebfa9196a4",
+"7f7d130a-1bec-40c7-9dab-30550a4e2bc2",
+"2d36380d-5138-4128-ad55-e373217f27f2",
+"ada6b242-6171-482a-a27c-33a4e33891e4",
+"7fdb7da9-859d-4791-b011-87e6bed62f81",
+"2118f345-8d39-43d0-a317-196c9ab1a833",
+"a028123c-dce3-4c02-a452-a78c172dec95",
+"31b2e164-3b6b-4a38-a280-634631675e96",
+"d42962d8-52d3-4b56-a867-e5d71f549d6c",
+"2d87d027-822a-41f8-b23d-4068e803163e",
+"c1f719f9-56be-4bca-987b-2d1a632728c3",
+"874d4be4-15c0-4c12-99ab-118681bdfb91",
+"eda767cc-aba2-483e-86dd-367b733b9f7b",
+"136a72fd-a0d6-4489-9792-1411732a0ecb",
+"f50e37fd-99ab-4560-af6a-e209b0d6844a",
+"d339607f-2647-4122-81da-99fb33b079af",
+"bad3cd3c-7b33-4e0a-b557-41ba0de0985e",
+"d8bfcc35-607d-4a85-8d04-3f525cd149ac",
+"7c011f96-cd3d-4074-b3d0-c88d1ff712a2",
+"c1397906-f595-4f79-9103-d6362f9c9154",
+"fb745174-98cb-4b9a-bdb7-674093d2f96a",
+"6bf823a4-4780-4e89-871d-dd8984b2a5ce",
+"3cc8acf4-d6d5-4984-b199-4658d5e53baa",
+"b6d4e7ca-4a58-43d9-86b4-12840ceae590",
+"499b62dc-c30a-4230-a1b8-bda2b18dbfb6",
+"f01a884f-0f44-475e-aaba-bf3850d9e1a1",
+"fc7d8ef7-dfef-4b64-a4bc-ef7c84d0aa57",
+"1dfd5dc5-e2ee-46c5-b2b9-df0fedc64ed4",
+"b3f4a8d6-efe4-44c3-8710-d75ae703ec3c",
+"f9f87afb-d935-46e7-8a40-be860aab1876",
+"9cdb1eca-2f5d-468c-a7de-5632ec7eca54",
+"14206c96-8b44-4054-82ec-6dbb65bb8361",
+"c8976c39-d466-4ad8-984c-b053a1650e41",
+"d6de0785-5c29-470a-836a-18c734cd37ce",
+"15e5374b-237f-4e82-b762-75a037506014",
+"18759561-59ca-46ed-a525-d617f34048cf",
+"16223ba6-b93d-4cc0-a0d4-92944a82cde1",
+"9959c766-692e-44b9-b57e-5f9058323c1e",
+"8e81d181-8790-4eac-9dd8-0abea9dce7d1",
+"36fbe420-e5d9-4095-b8a1-e56b41aff3b9",
+"a1f82322-598f-4112-8516-d49b8d7626be",
+"2fec3523-bce3-4a68-8c85-992ec5a5ca58",
+"54440a52-a7dc-4523-8010-a07e526d6c51",
+"6fc8f905-76e6-4042-a426-04bf4af13b72",
+"75d4860a-5d93-411b-9a5b-14c46f57adf8",
+"8a52398e-14b2-457d-a093-f05b2d3fa0e7",
+"3cb000d1-b97c-4acf-9117-0db312a1ff24",
+"890d2fc0-3880-4932-8e81-709e16125dc5",
+"b2e3fa19-29ce-4275-bb2d-981bf175f72f",
+"20a460f8-b086-4c8c-b3a1-5779721c0190",
+"7f1e5cae-24b9-47eb-8568-742f502a0944",
+"72331290-3832-4283-a4d2-2727f0ba6c44",
+"708250a0-b63d-4d26-9343-255f7570e2c7",
+"fdeb60bf-5973-4ad0-9488-feaf1ae2f2f2",
+"4b117284-36ae-4582-ba0d-e5aa19b74be2",
+"5cf48be4-4c7d-47f5-9dd6-8c2867972e44",
+"34429fd3-bfc6-4c5b-aa93-004c8d32b758",
+"d5065285-9fe7-44c8-9c07-41365f811196",
+"140f30a1-c747-4adb-8b1c-acb18c04c564",
+"2831af6e-91f8-461b-a950-196a1e2ea0a2",
+"78ebe971-2da7-40bc-aea7-a7fa976b6e37",
+"223ee146-858c-4807-8ebf-48f1159d0c4e",
+"d5e66236-f310-47dd-8175-6b875d19f0dd",
+"5580f54e-6cee-4449-8bba-6eab5ff17224",
+"d5ede55e-bb20-4f97-8b6c-e49299c17ed4",
+"bd303841-6e77-4003-a223-e778c8ba337b",
+"56fc17b5-b729-4f7a-8b76-d12143ca82aa",
+"563e0e65-c8dd-4f7b-8869-ceebffe158bf",
+"d2fc8c86-3ccd-4d42-84cf-513f3f8b3f25",
+"bfc14619-7132-421f-a029-17fca1e0984d",
+"658a3496-6f5f-48d9-8af0-dc2cf97c46d5",
+"baeb8230-760f-47ee-81f4-de852157dcdf",
+"9dadf16f-b01e-4401-a036-51dbfa715b3f",
+"56730cd7-d798-4b77-ba55-b03ad7f7a14b",
+"d61e1fad-457f-4767-bc2d-817394af61d7",
+"104e73fe-eeb4-4e4c-a15c-4d505463d495",
+"61101742-9a49-47dd-a1de-93b468281624"
 ],
 "trades": [
 {
@@ -891,10 +1138,980 @@
 "side": "buy",
 "dollars": 497.76,
 "why": "news"
+},
+{
+"at": "2026-12-29T20:03:21.335863Z",
+"life": "skud-1",
+"symbol": "ABR",
+"side": "buy",
+"dollars": 42.84,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:20.18143Z",
+"life": "skud-1",
+"symbol": "AI",
+"side": "buy",
+"dollars": 66.66,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:18.991018Z",
+"life": "skud-1",
+"symbol": "BLDR",
+"side": "buy",
+"dollars": 42.85,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:19.192087Z",
+"life": "skud-1",
+"symbol": "BSX",
+"side": "buy",
+"dollars": 42.85,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:19.950619Z",
+"life": "skud-1",
+"symbol": "CLB",
+"side": "buy",
+"dollars": 42.85,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:19.595281Z",
+"life": "skud-1",
+"symbol": "COST",
+"side": "buy",
+"dollars": 207.78,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:19.797857Z",
+"life": "skud-1",
+"symbol": "DJCO",
+"side": "buy",
+"dollars": 66.66,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:23.514692Z",
+"life": "skud-1",
+"symbol": "DJT",
+"side": "buy",
+"dollars": 66.66,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:20.195467Z",
+"life": "skud-1",
+"symbol": "ENPH",
+"side": "buy",
+"dollars": 42.85,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:20.403741Z",
+"life": "skud-1",
+"symbol": "FIVE",
+"side": "buy",
+"dollars": 66.66,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:20.60673Z",
+"life": "skud-1",
+"symbol": "GLD",
+"side": "buy",
+"dollars": 46.82,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:20.810549Z",
+"life": "skud-1",
+"symbol": "HD",
+"side": "buy",
+"dollars": 141.96,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:21.009663Z",
+"life": "skud-1",
+"symbol": "INOD",
+"side": "buy",
+"dollars": 42.85,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:21.213241Z",
+"life": "skud-1",
+"symbol": "INTC",
+"side": "buy",
+"dollars": 18.01,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:21.415277Z",
+"life": "skud-1",
+"symbol": "JNJ",
+"side": "buy",
+"dollars": 66.97,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:22.192531Z",
+"life": "skud-1",
+"symbol": "KO",
+"side": "buy",
+"dollars": 231.9,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:21.817824Z",
+"life": "skud-1",
+"symbol": "KRMN",
+"side": "buy",
+"dollars": 42.85,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:22.494336Z",
+"life": "skud-1",
+"symbol": "LAC",
+"side": "buy",
+"dollars": 42.85,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:22.217506Z",
+"life": "skud-1",
+"symbol": "NAMS",
+"side": "buy",
+"dollars": 42.85,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:23.423147Z",
+"life": "skud-1",
+"symbol": "NG",
+"side": "buy",
+"dollars": 39.52,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:23.98942Z",
+"life": "skud-1",
+"symbol": "OWL",
+"side": "buy",
+"dollars": 42.85,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:23.017239Z",
+"life": "skud-1",
+"symbol": "QQQ",
+"side": "buy",
+"dollars": 76.57,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:23.215921Z",
+"life": "skud-1",
+"symbol": "RH",
+"side": "buy",
+"dollars": 66.66,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:23.929992Z",
+"life": "skud-1",
+"symbol": "SANA",
+"side": "buy",
+"dollars": 42.85,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:23.622268Z",
+"life": "skud-1",
+"symbol": "SGI",
+"side": "buy",
+"dollars": 42.85,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:27.598254Z",
+"life": "skud-1",
+"symbol": "SLNH",
+"side": "buy",
+"dollars": 42.83,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:25.15493Z",
+"life": "skud-1",
+"symbol": "SNDX",
+"side": "buy",
+"dollars": 42.85,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:26.225837Z",
+"life": "skud-1",
+"symbol": "SOC",
+"side": "buy",
+"dollars": 42.85,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:25.293598Z",
+"life": "skud-1",
+"symbol": "SOFI",
+"side": "buy",
+"dollars": 42.85,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:24.628194Z",
+"life": "skud-1",
+"symbol": "SPY",
+"side": "buy",
+"dollars": 214.93,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:24.832722Z",
+"life": "skud-1",
+"symbol": "STEP",
+"side": "buy",
+"dollars": 42.85,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:27.722912Z",
+"life": "skud-1",
+"symbol": "SVC",
+"side": "buy",
+"dollars": 42.85,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:26.308078Z",
+"life": "skud-1",
+"symbol": "TLT",
+"side": "buy",
+"dollars": 2212.29,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:26.450853Z",
+"life": "skud-1",
+"symbol": "VRRM",
+"side": "buy",
+"dollars": 42.85,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:25.631652Z",
+"life": "skud-1",
+"symbol": "VYLR",
+"side": "buy",
+"dollars": 42.85,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:26.138726Z",
+"life": "skud-1",
+"symbol": "XLE",
+"side": "buy",
+"dollars": 185.76,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:26.649244Z",
+"life": "skud-1",
+"symbol": "XLF",
+"side": "buy",
+"dollars": 335.53,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:27.06684Z",
+"life": "skud-1",
+"symbol": "XLV",
+"side": "buy",
+"dollars": 378.02,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:28.818122Z",
+"life": "top-1",
+"symbol": "AI",
+"side": "buy",
+"dollars": 666.66,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:26.641386Z",
+"life": "top-1",
+"symbol": "DJCO",
+"side": "buy",
+"dollars": 666.66,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:27.454741Z",
+"life": "top-1",
+"symbol": "DJT",
+"side": "buy",
+"dollars": 666.66,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:29.000714Z",
+"life": "top-1",
+"symbol": "FIVE",
+"side": "buy",
+"dollars": 666.66,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:29.923485Z",
+"life": "top-1",
+"symbol": "RH",
+"side": "buy",
+"dollars": 666.66,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:27.451Z",
+"life": "top-1",
+"symbol": "SPY",
+"side": "buy",
+"dollars": 990.36,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:28.735219Z",
+"life": "top-1",
+"symbol": "XLF",
+"side": "buy",
+"dollars": 1202.86,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:28.945969Z",
+"life": "top-1",
+"symbol": "XLV",
+"side": "buy",
+"dollars": 1140.09,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:29.708272Z",
+"life": "near-1",
+"symbol": "ABR",
+"side": "buy",
+"dollars": 142.14,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:29.451463Z",
+"life": "near-1",
+"symbol": "BLDR",
+"side": "buy",
+"dollars": 142.13,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:29.55396Z",
+"life": "near-1",
+"symbol": "BSX",
+"side": "buy",
+"dollars": 142.13,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:31.018769Z",
+"life": "near-1",
+"symbol": "CLB",
+"side": "buy",
+"dollars": 142.13,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:30.299472Z",
+"life": "near-1",
+"symbol": "ENPH",
+"side": "buy",
+"dollars": 142.13,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:30.358146Z",
+"life": "near-1",
+"symbol": "INOD",
+"side": "buy",
+"dollars": 142.13,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:30.595944Z",
+"life": "near-1",
+"symbol": "KRMN",
+"side": "buy",
+"dollars": 142.13,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:31.426411Z",
+"life": "near-1",
+"symbol": "LAC",
+"side": "buy",
+"dollars": 142.13,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:30.892698Z",
+"life": "near-1",
+"symbol": "NAMS",
+"side": "buy",
+"dollars": 142.13,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:30.845067Z",
+"life": "near-1",
+"symbol": "NG",
+"side": "buy",
+"dollars": 138.32,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:30.577553Z",
+"life": "near-1",
+"symbol": "OWL",
+"side": "buy",
+"dollars": 142.13,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:30.771437Z",
+"life": "near-1",
+"symbol": "SANA",
+"side": "buy",
+"dollars": 142.13,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:31.691312Z",
+"life": "near-1",
+"symbol": "SGI",
+"side": "buy",
+"dollars": 142.13,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:31.312436Z",
+"life": "near-1",
+"symbol": "SLNH",
+"side": "buy",
+"dollars": 142.13,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:33.160522Z",
+"life": "near-1",
+"symbol": "SNDX",
+"side": "buy",
+"dollars": 142.13,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:35.08313Z",
+"life": "near-1",
+"symbol": "SOC",
+"side": "buy",
+"dollars": 142.15,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:32.176147Z",
+"life": "near-1",
+"symbol": "SOFI",
+"side": "buy",
+"dollars": 142.13,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:32.710376Z",
+"life": "near-1",
+"symbol": "STEP",
+"side": "buy",
+"dollars": 142.13,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:33.102505Z",
+"life": "near-1",
+"symbol": "SVC",
+"side": "buy",
+"dollars": 142.13,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:35.851799Z",
+"life": "near-1",
+"symbol": "TLT",
+"side": "buy",
+"dollars": 6964.99,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:35.481532Z",
+"life": "near-1",
+"symbol": "VRRM",
+"side": "buy",
+"dollars": 142.13,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:33.008536Z",
+"life": "near-1",
+"symbol": "VYLR",
+"side": "buy",
+"dollars": 142.13,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:35.164695Z",
+"life": "steady-1",
+"symbol": "AI",
+"side": "buy",
+"dollars": 47.61,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:32.857442Z",
+"life": "steady-1",
+"symbol": "COST",
+"side": "buy",
+"dollars": 148.41,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:33.053621Z",
+"life": "steady-1",
+"symbol": "DJCO",
+"side": "buy",
+"dollars": 47.61,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:35.963401Z",
+"life": "steady-1",
+"symbol": "DJT",
+"side": "buy",
+"dollars": 47.61,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:33.455872Z",
+"life": "steady-1",
+"symbol": "FIVE",
+"side": "buy",
+"dollars": 47.61,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:33.656082Z",
+"life": "steady-1",
+"symbol": "GLD",
+"side": "buy",
+"dollars": 33.44,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:33.853368Z",
+"life": "steady-1",
+"symbol": "HD",
+"side": "buy",
+"dollars": 101.4,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:34.054911Z",
+"life": "steady-1",
+"symbol": "JNJ",
+"side": "buy",
+"dollars": 47.84,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:34.257099Z",
+"life": "steady-1",
+"symbol": "KO",
+"side": "buy",
+"dollars": 165.64,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:34.458159Z",
+"life": "steady-1",
+"symbol": "QQQ",
+"side": "buy",
+"dollars": 54.69,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:34.654445Z",
+"life": "steady-1",
+"symbol": "RH",
+"side": "buy",
+"dollars": 47.61,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:36.375232Z",
+"life": "steady-1",
+"symbol": "SPY",
+"side": "buy",
+"dollars": 5153.52,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:35.049808Z",
+"life": "steady-1",
+"symbol": "TLT",
+"side": "buy",
+"dollars": 80.2,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:35.512574Z",
+"life": "steady-1",
+"symbol": "XLE",
+"side": "buy",
+"dollars": 132.69,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:36.917051Z",
+"life": "steady-1",
+"symbol": "XLF",
+"side": "buy",
+"dollars": 239.66,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:35.644008Z",
+"life": "steady-1",
+"symbol": "XLV",
+"side": "buy",
+"dollars": 270.01,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:36.147201Z",
+"life": "mix-1",
+"symbol": "ABR",
+"side": "buy",
+"dollars": 21.38,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:37.104379Z",
+"life": "mix-1",
+"symbol": "AI",
+"side": "buy",
+"dollars": 33.27,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:36.243289Z",
+"life": "mix-1",
+"symbol": "BLDR",
+"side": "buy",
+"dollars": 21.38,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:36.451644Z",
+"life": "mix-1",
+"symbol": "BSX",
+"side": "buy",
+"dollars": 21.38,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:36.930905Z",
+"life": "mix-1",
+"symbol": "CLB",
+"side": "buy",
+"dollars": 21.38,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:36.854863Z",
+"life": "mix-1",
+"symbol": "COST",
+"side": "buy",
+"dollars": 103.71,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:37.05564Z",
+"life": "mix-1",
+"symbol": "DJCO",
+"side": "buy",
+"dollars": 33.27,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:38.293168Z",
+"life": "mix-1",
+"symbol": "DJT",
+"side": "buy",
+"dollars": 33.27,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:37.448519Z",
+"life": "mix-1",
+"symbol": "ENPH",
+"side": "buy",
+"dollars": 21.38,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:37.651376Z",
+"life": "mix-1",
+"symbol": "FIVE",
+"side": "buy",
+"dollars": 33.27,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:37.848449Z",
+"life": "mix-1",
+"symbol": "GLD",
+"side": "buy",
+"dollars": 23.37,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:38.04684Z",
+"life": "mix-1",
+"symbol": "HD",
+"side": "buy",
+"dollars": 70.86,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:38.251148Z",
+"life": "mix-1",
+"symbol": "INOD",
+"side": "buy",
+"dollars": 21.38,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:38.453318Z",
+"life": "mix-1",
+"symbol": "JNJ",
+"side": "buy",
+"dollars": 33.42,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:38.657124Z",
+"life": "mix-1",
+"symbol": "KO",
+"side": "buy",
+"dollars": 115.74,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:38.855084Z",
+"life": "mix-1",
+"symbol": "KRMN",
+"side": "buy",
+"dollars": 21.38,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:41.541523Z",
+"life": "mix-1",
+"symbol": "LAC",
+"side": "buy",
+"dollars": 21.38,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:39.252959Z",
+"life": "mix-1",
+"symbol": "NAMS",
+"side": "buy",
+"dollars": 21.38,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:40.304063Z",
+"life": "mix-1",
+"symbol": "NG",
+"side": "buy",
+"dollars": 19.76,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:40.350031Z",
+"life": "mix-1",
+"symbol": "OWL",
+"side": "buy",
+"dollars": 21.38,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:40.047877Z",
+"life": "mix-1",
+"symbol": "QQQ",
+"side": "buy",
+"dollars": 38.21,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:40.252617Z",
+"life": "mix-1",
+"symbol": "RH",
+"side": "buy",
+"dollars": 33.27,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:43.653445Z",
+"life": "mix-1",
+"symbol": "SANA",
+"side": "buy",
+"dollars": 21.38,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:40.660518Z",
+"life": "mix-1",
+"symbol": "SGI",
+"side": "buy",
+"dollars": 21.38,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:41.972581Z",
+"life": "mix-1",
+"symbol": "SLNH",
+"side": "buy",
+"dollars": 21.38,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:41.774674Z",
+"life": "mix-1",
+"symbol": "SNDX",
+"side": "buy",
+"dollars": 21.38,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:41.631871Z",
+"life": "mix-1",
+"symbol": "SOC",
+"side": "buy",
+"dollars": 21.38,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:41.460548Z",
+"life": "mix-1",
+"symbol": "SOFI",
+"side": "buy",
+"dollars": 21.38,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:41.65984Z",
+"life": "mix-1",
+"symbol": "SPY",
+"side": "buy",
+"dollars": 107.27,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:41.858268Z",
+"life": "mix-1",
+"symbol": "STEP",
+"side": "buy",
+"dollars": 21.38,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:42.182372Z",
+"life": "mix-1",
+"symbol": "SVC",
+"side": "buy",
+"dollars": 21.38,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:42.858677Z",
+"life": "mix-1",
+"symbol": "TLT",
+"side": "buy",
+"dollars": 1104.25,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:43.710394Z",
+"life": "mix-1",
+"symbol": "VRRM",
+"side": "buy",
+"dollars": 21.38,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:42.672026Z",
+"life": "mix-1",
+"symbol": "VYLR",
+"side": "buy",
+"dollars": 21.38,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:42.876404505Z",
+"life": "mix-1",
+"symbol": "XLE",
+"side": "buy",
+"dollars": 92.72,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:43.822225132Z",
+"life": "mix-1",
+"symbol": "XLF",
+"side": "buy",
+"dollars": 167.47,
+"why": "plan"
+},
+{
+"at": "2026-12-29T20:03:43.274205389Z",
+"life": "mix-1",
+"symbol": "XLV",
+"side": "buy",
+"dollars": 188.68,
+"why": "plan"
 }
 ],
 "since": "2026-12-29T00:00:00Z",
-"did": {},
+"did": {
+"late": "2026-12-29"
+},
 "paused": false,
 "trouble": null,
 "picks": [
@@ -936,63 +2153,188 @@
 }
 ],
 "costs": {
-"n": 51,
-"dollars": 23496.719038469146,
-"paid": 63.83045516420235
+"n": 172,
+"dollars": 54780.55858455372,
+"paid": 84.5990747497884
 },
 "account": {
-"worth": 99861.11
+"worth": 99857.91
 },
 "opens": "2026-12-30T09:30:00-05:00",
-"at": "2026-12-29T19:53:15Z",
+"at": "2026-12-29T20:03:47Z",
 "now": {
-"skud-1": {},
-"top-1": {},
-"near-1": {},
-"steady-1": {},
+"skud-1": {
+"ABR": 42.72,
+"AI": 66.59,
+"BLDR": 42.84,
+"BSX": 42.85,
+"CLB": 42.75,
+"COST": 207.67,
+"DJCO": 66.28,
+"DJT": 66.29,
+"ENPH": 42.82,
+"FIVE": 66.64,
+"GLD": 46.82,
+"HD": 141.94,
+"INOD": 42.73,
+"INTC": 18.01,
+"JNJ": 66.97,
+"KO": 231.89,
+"KRMN": 42.79,
+"LAC": 42.66,
+"NAMS": 42.83,
+"NG": 39.44,
+"OWL": 42.85,
+"QQQ": 76.57,
+"RH": 66.7,
+"SANA": 42.68,
+"SGI": 42.83,
+"SLNH": 42.79,
+"SNDX": 42.82,
+"SOC": 42.82,
+"SOFI": 42.87,
+"SPY": 214.92,
+"STEP": 42.83,
+"SVC": 42.89,
+"TLT": 2211.45,
+"VRRM": 42.85,
+"VYLR": 42.84,
+"XLE": 185.75,
+"XLF": 335.47,
+"XLV": 378.0
+},
+"top-1": {
+"AI": 665.97,
+"DJCO": 662.89,
+"DJT": 662.91,
+"FIVE": 666.34,
+"RH": 666.85,
+"SPY": 990.33,
+"XLF": 1202.65,
+"XLV": 1140.03
+},
+"near-1": {
+"ABR": 141.75,
+"BLDR": 142.07,
+"BSX": 142.13,
+"CLB": 141.46,
+"ENPH": 141.97,
+"INOD": 141.48,
+"KRMN": 141.9,
+"LAC": 141.51,
+"NAMS": 141.97,
+"NG": 138.04,
+"OWL": 142.13,
+"SANA": 141.55,
+"SGI": 142.07,
+"SLNH": 142.04,
+"SNDX": 142.04,
+"SOC": 142.06,
+"SOFI": 142.19,
+"STEP": 142.04,
+"SVC": 142.26,
+"TLT": 6962.36,
+"VRRM": 142.13,
+"VYLR": 142.1
+},
+"steady-1": {
+"AI": 47.56,
+"COST": 148.35,
+"DJCO": 47.34,
+"DJT": 47.34,
+"FIVE": 47.59,
+"GLD": 33.43,
+"HD": 101.38,
+"JNJ": 47.84,
+"KO": 165.63,
+"QQQ": 54.68,
+"RH": 47.64,
+"SPY": 5153.26,
+"TLT": 80.17,
+"XLE": 132.68,
+"XLF": 239.62,
+"XLV": 270.0
+},
 "mix-1": {
-"ASML": 247.07,
-"PANW": 252.26,
-"AMAT": 246.64,
+"ABR": 21.32,
+"AI": 33.24,
+"BLDR": 21.38,
+"BSX": 21.38,
+"CLB": 21.28,
+"COST": 103.66,
+"DJCO": 33.08,
+"DJT": 33.08,
+"ENPH": 21.36,
+"FIVE": 33.26,
+"GLD": 23.37,
+"HD": 70.85,
+"INOD": 21.3,
+"JNJ": 33.42,
+"KO": 115.74,
+"KRMN": 21.35,
+"LAC": 21.29,
+"NAMS": 21.36,
+"NG": 19.72,
+"OWL": 21.38,
+"QQQ": 38.2,
+"RH": 33.29,
+"SANA": 21.29,
+"SGI": 21.37,
+"SLNH": 21.37,
+"SNDX": 21.37,
+"SOC": 21.37,
+"SOFI": 21.37,
+"SPY": 107.26,
+"STEP": 21.37,
+"SVC": 21.4,
+"TLT": 1103.83,
+"VRRM": 21.38,
+"VYLR": 21.38,
+"XLE": 92.72,
+"XLF": 167.44,
+"XLV": 188.66,
+"ASML": 246.89,
+"PANW": 252.38,
+"AMAT": 246.27,
 "LMT": 252.45,
-"GOOG": 247.87,
-"LHX": 250.96,
+"GOOG": 247.72,
+"LHX": 251.06,
 "EQNR": 251.81,
-"ONDS": 234.61
+"ONDS": 234.85
 },
 "full-1": {
-"ASML": 494.02,
-"PANW": 504.52,
-"AMAT": 493.26,
-"LMT": 504.92,
-"GOOG": 495.66,
-"LHX": 501.94,
+"ASML": 493.65,
+"PANW": 504.77,
+"AMAT": 492.53,
+"LMT": 504.91,
+"GOOG": 495.36,
+"LHX": 502.13,
 "EQNR": 503.7,
-"ONDS": 468.81
+"ONDS": 469.29
 },
 "quick-1": {},
 "bad-1": {
-"NET": 500.02,
-"GLW": 494.83,
-"POET": 482.94,
-"SNX": 496.87,
-"USPH": 482.08,
-"JPM": 499.6,
-"FE": 501.11,
-"E": 498.76,
-"EMBJ": 497.08,
-"AAL": 495.91,
-"WMT": 498.46
+"NET": 499.48,
+"GLW": 494.08,
+"POET": 484.9,
+"SNX": 496.21,
+"USPH": 480.22,
+"JPM": 499.65,
+"FE": 501.33,
+"E": 498.1,
+"EMBJ": 496.22,
+"AAL": 496.53,
+"WMT": 498.82
 },
 "monkey-1": {
-"BTZ": 498.39,
-"AYI": 490.95,
-"LSTR": 492.26,
-"CBSH": 497.04,
-"RDW": 486.29,
+"BTZ": 498.33,
+"AYI": 490.61,
+"LSTR": 491.64,
+"CBSH": 497.26,
+"RDW": 487.88,
 "CTOS": 495.02,
-"DFIN": 492.75,
-"MKSI": 492.73
+"DFIN": 492.41,
+"MKSI": 491.93
 }
 },
 "blind": null
