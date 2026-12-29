@@ -1157,5 +1157,216 @@
 "p": 0.82761,
 "paid": -3.34
 }
+},
+{
+"name": "Unlikely, a day or more to go",
+"way": "far from the end",
+"side": "no",
+"rule": "(due > 0) & (p > 0.06) & (p < 0.3) & (weather == 0)",
+"why": "Hope needs time, and even one more night leaves room for it",
+"at": "2026-12-29T14:29:56Z",
+"first": {
+"ahead": 4.12,
+"z": 2.16,
+"bets": 407,
+"p": 0.01538,
+"paid": 2.09
+},
+"twin": "Unlikely, with days to go"
+},
+{
+"name": "Unlikely, with days to go, eagerly bought",
+"way": "far from the end",
+"side": "no",
+"rule": "(due > 1) & (p > 0.06) & (p < 0.35) & (eager > 0.5)",
+"why": "Those who buy a dream early don't ask what it costs",
+"at": "2026-12-29T14:29:56Z",
+"first": {
+"ahead": 4.41,
+"z": 1.77,
+"bets": 253,
+"p": 0.0384,
+"paid": 2.31
+}
+},
+{
+"name": "Unlikely number or price, days before",
+"way": "far from the end",
+"side": "no",
+"rule": "(economy + market == 1) & (due > 0) & (p > 0.06) & (p < 0.35)",
+"why": "Before a number comes out every surprise can be imagined, but most numbers land close to the estimate",
+"at": "2026-12-29T14:29:56Z",
+"first": {
+"ahead": 2.82,
+"z": 0.93,
+"bets": 161,
+"p": 0.17727,
+"paid": 0.78
+}
+},
+{
+"name": "Middling, with days to go",
+"way": "far from the end",
+"side": "no",
+"rule": "(due > 2) & (p > 0.3) & (p < 0.6)",
+"why": "The control: if only long shots are too dear far from the end, this earns nothing",
+"at": "2026-12-29T14:29:56Z",
+"first": {
+"ahead": 1.57,
+"z": 0.51,
+"bets": 245,
+"p": 0.30465,
+"paid": -1.05
+}
+},
+{
+"name": "Dearer long shots, weather left out",
+"way": "long shots",
+"side": "no",
+"rule": "(weather == 0) & (p > 0.15) & (p < 0.35) & (eager > 0.7) & (size > 100)",
+"why": "The same people one step up, where no official forecast corrects them",
+"at": "2026-12-29T14:29:56Z",
+"first": {
+"ahead": 3.09,
+"z": 1.96,
+"bets": 812,
+"p": 0.02505,
+"paid": 0.7
+}
+},
+{
+"name": "Dearer long shots with real money",
+"way": "long shots",
+"side": "no",
+"rule": "(p > 0.15) & (p < 0.35) & (eager > 0.7) & (size > 1000)",
+"why": "If the mistake is only found where little is traded, nobody could earn from it",
+"at": "2026-12-29T14:29:56Z",
+"first": {
+"ahead": 3.98,
+"z": 1.75,
+"bets": 379,
+"p": 0.04027,
+"paid": 1.64
+}
+},
+{
+"name": "Middling and chased",
+"way": "long shots",
+"side": "no",
+"rule": "(p > 0.35) & (p < 0.5) & (eager > 0.7) & (size > 100)",
+"why": "One more step up, to see where the mistake ends",
+"at": "2026-12-29T14:29:56Z",
+"first": {
+"ahead": -3.19,
+"z": -1.89,
+"bets": 806,
+"p": 0.97057,
+"paid": -5.83
+}
+},
+{
+"name": "Weather favourite chased by buyers",
+"way": "favourite",
+"side": "no",
+"rule": "(weather == 1) & (rank == 1) & (eager > 0.6) & (p > 0.4) & (p < 0.85)",
+"why": "The obvious range is bought by people who have seen one forecast and not how often it is wrong",
+"at": "2026-12-29T14:29:56Z",
+"first": {
+"ahead": 0.82,
+"z": 0.55,
+"bets": 913,
+"p": 0.29209,
+"paid": -1.58
+}
+},
+{
+"name": "Weather favourite with a strong rival",
+"way": "favourite",
+"side": "no",
+"rule": "(weather == 1) & (rank == 1) & (p > 0.4) & (p < 0.6) & (total > 1.03)",
+"why": "Two ranges can't both be likely, and the first one carries more of what is paid too much",
+"at": "2026-12-29T14:29:56Z",
+"first": {
+"ahead": 5.41,
+"z": 1.8,
+"bets": 240,
+"p": 0.03572,
+"paid": 2.9
+}
+},
+{
+"name": "Likely, quiet and old",
+"way": "gone quiet",
+"side": "yes",
+"rule": "(size < 0.5 * size1) & (size1 > 200) & (p > 0.6) & (p < 0.92) & (age > 3)",
+"why": "A softer form of likely and out of the news, so that there are more cases",
+"at": "2026-12-29T14:29:56Z",
+"first": {
+"ahead": 1.34,
+"z": 0.51,
+"bets": 284,
+"p": 0.30414,
+"paid": -0.87
+}
+},
+{
+"name": "Much money, both ways, price stands still",
+"way": "open quarrel",
+"side": "no",
+"rule": "(size > 2000) & (eager > 0.4) & (eager < 0.6) & (day1 > -0.02) & (day1 < 0.02) & (p > 0.2) & (p < 0.8)",
+"why": "Two camps that both feel sure. The one that buys yes usually has the better story, not the better case",
+"at": "2026-12-29T14:29:56Z",
+"first": {
+"ahead": -0.69,
+"z": -0.16,
+"bets": 104,
+"p": 0.56381,
+"paid": -3.18
+}
+},
+{
+"name": "Much money, both ways, price moved up",
+"way": "open quarrel",
+"side": "no",
+"rule": "(size > 2000) & (eager > 0.35) & (eager < 0.6) & (day1 > 0.05) & (p > 0.15) & (p < 0.85)",
+"why": "The price rose although as many sold as bought, so the rise has little behind it",
+"at": "2026-12-29T14:29:56Z",
+"first": {
+"ahead": 0.65,
+"z": 0.26,
+"bets": 336,
+"p": 0.39692,
+"paid": -1.82
+}
+},
+{
+"name": "Much money, both ways, price moved down",
+"way": "open quarrel",
+"side": "yes",
+"rule": "(size > 2000) & (eager > 0.4) & (eager < 0.65) & (day1 < -0.05) & (p > 0.15) & (p < 0.85)",
+"why": "The same for a fall, and the control for the line above",
+"at": "2026-12-29T14:29:56Z",
+"first": {
+"ahead": -5.45,
+"z": -1.87,
+"bets": 222,
+"p": 0.96914,
+"paid": -7.83
+}
+},
+{
+"name": "Quarrel over a long shot",
+"way": "open quarrel",
+"side": "no",
+"rule": "(size > 1000) & (eager > 0.35) & (eager < 0.65) & (p > 0.07) & (p < 0.3)",
+"why": "Somebody keeps selling what others dream of, and sellers of long shots are the more careful ones",
+"at": "2026-12-29T14:29:56Z",
+"first": {
+"ahead": -1.07,
+"z": -0.9,
+"bets": 1100,
+"p": 0.81474,
+"paid": -3.17
+}
 }
 ]
