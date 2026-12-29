@@ -85,3 +85,21 @@ Long shot among many | long shots | no | (p < 0.2) & (p > 0.06) & (many > 4) & (
 Dearer long shots | long shots | no | (p > 0.15) & (p < 0.35) & (eager > 0.7) & (size > 100) | The same people, one step up, where fees weigh less
 Third and lower places | adds up | no | (rank > 2) & (p > 0.08) & (p < 0.3) & (total > 1.02) | The second place wasn't too dear, so perhaps those behind it are
 First day, leaning yes | when | no | (age < 1) & (p > 0.5) & (p < 0.75) & (eager > 0.7) | A first price that people are already chasing
+
+# 29 December 2026, third batch. The second hasn't run yet, so this one builds on the first: unlikely and falling, a week's climb and eager long shots did best in step 1. Two new directions, round numbers and gone quiet. And Agrawal (arXiv 2612.37000, 2026), who finds Kalshi's prices less exact the further away the end is
+Exactly fifty-fifty | round numbers | no | (p > 0.495) & (p < 0.505) & (eager > 0.5) | Fifty-fifty is what people say when they haven't looked, and those who haven't looked mostly buy yes
+Stopped just short of a half | round numbers | yes | (p > 0.45) & (p < 0.495) & (day1 > 0.02) | Offers to sell pile up at round prices, so a rise halts there before it is finished
+Stopped just above a half | round numbers | no | (p > 0.505) & (p < 0.55) & (day1 < -0.02) | The same for a fall, held up by offers to buy at the round price
+A ticket for a dime | round numbers | no | (p > 0.095) & (p < 0.105) | Ten cents is a price people remember and type in, not one they worked out
+Rose, then nobody came | gone quiet | no | (day7 > 0.08) & (size < 0.35 * size1) & (p > 0.1) & (p < 0.9) | The buyers have left and the price still stands where they left it
+Fell, then nobody came | gone quiet | yes | (day7 < -0.08) & (size < 0.35 * size1) & (p > 0.1) & (p < 0.9) | The same for sellers, and the control for the line above
+Likely, and out of the news | gone quiet | yes | (size < 0.25 * size1) & (size1 > 500) & (p > 0.6) & (p < 0.92) | When the crowd moves on, nobody is left to buy the last cents
+Unlikely, and out of the news | gone quiet | no | (size < 0.25 * size1) & (size1 > 500) & (p > 0.07) & (p < 0.3) | Holders of a long shot forget to sell it
+A week up, a day down | comes back | no | (day7 > 0.1) & (day1 < -0.03) & (p > 0.15) & (p < 0.85) | The first bad day after a good week, and those who came late still hope
+A smaller week's climb | comes back | no | (day7 > 0.1) & (day1 < 0.02) & (p > 0.15) & (p < 0.9) | A week's climb with a lower step, so that there are more cases
+Unlikely, falling, still wanted | long shots | no | (p > 0.07) & (p < 0.4) & (day7 < -0.05) & (eager > 0.5) | People buy what has become cheaper, as if it were a bargain
+Unlikely and fallen today | long shots | no | (p > 0.07) & (p < 0.35) & (day1 < -0.05) & (size > 300) | The same after one day, with real money in it
+Eager long shots, weather left out | long shots | no | (weather == 0) & (p > 0.05) & (p < 0.25) & (eager > 0.8) & (size > 100) | Long shots on the weather were priced fairly, so the mistake should be larger in the rest
+Unlikely, with days to go | far from the end | no | (due > 2) & (p > 0.06) & (p < 0.3) | Prices are less exact the further away the end is, and hope has more time
+Likely, with days to go | far from the end | yes | (due > 2) & (p > 0.7) & (p < 0.94) | The same seen from the other side: money is tied up, so the likely answer stays too cheap
+First day, the other side | when | yes | (age < 1) & (p > 0.3) & (p < 0.7) | The control: no lost 3 cents here. If yes loses as much, both only pay the costs
