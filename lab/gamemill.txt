@@ -90,3 +90,16 @@ Outsider who won last time | last win overpaid | yes | (game == 1) & (due == 0) 
 Against the baseball favourite who won last time | last win overpaid | no | (mlb == 1) & (game == 1) & (due == 0) & (won == 1) & (p > 0.55) | In baseball yesterday says least of all
 Clear outsider, Monday to Thursday | against favourites | yes | (game == 1) & (due == 0) & (weekday < 4) & (draw == 0) & (p > 0.1) & (p < 0.25) | Which prices the lead of the weekday outsiders comes from
 Near even outsider, Monday to Thursday | against favourites | yes | (game == 1) & (due == 0) & (weekday < 4) & (draw == 0) & (p > 0.25) & (p < 0.45) | The other half of it
+
+# 29 December 2026, fourth batch. Three new directions: what a side costs against last time (in baseball the starting pitcher changes, so the same team costs something else every day), the sum of both sides, and bets a day before the game. We found opinions about dear pitchers, no study
+Far dearer than last time, baseball | dearer than last time | no | (mlb == 1) & (game == 1) & (due == 0) & (p > lastp + 0.1) & (p < 0.9) | In baseball the pitcher of the day moves the price most, and people pay for a famous name
+Far cheaper than last time, baseball | dearer than last time | yes | (mlb == 1) & (game == 1) & (due == 0) & (p < lastp - 0.1) & (p > 0.1) | The other side of the same reason: nobody wants the unknown pitcher
+Far dearer than last time, not baseball | dearer than last time | no | (mlb == 0) & (game == 1) & (due == 0) & (p > lastp + 0.15) & (p < 0.9) | The control: elsewhere the opponent explains the change and no famous name is paid for
+About as dear as last time | dearer than last time | no | (game == 1) & (due == 0) & (p > lastp - 0.03) & (p < lastp + 0.03) & (p > 0.5) & (p < 0.9) | A second control: people who go by last time's price stop thinking when it looks the same
+Lost at this price, costs the same again | dearer than last time | no | (game == 1) & (due == 0) & (won == 0) & (p > lastp - 0.05) & (p < lastp + 0.05) & (p > 0.35) & (p < 0.8) | If the market learned nothing from the defeat, the old price may still be too high
+Won as a favourite, costs less now | dearer than last time | yes | (game == 1) & (due == 0) & (won == 1) & (lastp > 0.55) & (p < lastp - 0.08) & (p > 0.2) | Proved right last time and cheaper today, because people look only at the new opponent
+Sum of both sides under a dollar | the sum | yes | (game == 1) & (due == 0) & (many == 2) & (total < 0.995) & (p > 0.2) & (p < 0.88) | One side was sold in a hurry, and both together cost less than one of them pays
+Sum over a dollar, chased side | the sum | no | (game == 1) & (due == 0) & (many == 2) & (total > 1.01) & (eager > 0.55) & (p > 0.3) & (p < 0.85) | The surplus sits on the side people are buying
+A day early, favourite | a day early | no | (game == 1) & (due == 1) & (p > 0.6) & (p < 0.9) | Those who can't wait for the day of the game are fans, and fans buy the better team
+A day early, outsider | a day early | yes | (game == 1) & (due == 1) & (draw == 0) & (p > 0.12) & (p < 0.4) | The same bet from the other side. If only one of the two earns, it was an accident
+A day early, chased | a day early | no | (game == 1) & (due == 1) & (eager > 0.65) & (p > 0.3) & (p < 0.85) | Early buyers with a favourite of their own don't haggle
