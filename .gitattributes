@@ -1,1 +1,6 @@
 * text=auto eol=lf
+# Two rounds of research may add lines to the same list at the same time. Both are kept.
+lab/*.txt merge=union
+lab/places.md merge=union
+lab/ideas.md merge=union
+lab/ideas-stocks.md merge=union

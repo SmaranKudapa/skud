@@ -65,3 +65,23 @@ Markets, likely answer | subject | yes | (market == 1) & (p > 0.75) & (p < 0.93)
 Markets, far from now | subject | no | (market == 1) & (p < 0.25) & (p > 0.05) & (due > 2) | Big moves are overpriced, as in options
 Sports outsiders | subject | no | (sport == 1) & (p > 0.2) & (p < 0.4) | Outsiders pay better stories
 Sports favourites | subject | yes | (sport == 1) & (p > 0.6) & (p < 0.8) | The same from the other side, though Domenig finds buyers of favourites losing 7%
+
+# 29 December 2026, second batch: what step 1 of the first says. Buying yes on what is rising lost most of all, so here is the other side, with controls. And long shots, more closely
+Risen with a lot of money | fade the rise | no | (day1 > 0.08) & (size > 4 * size1) & (size > 1000) & (p < 0.85) & (p > 0.15) | The last buyers of a rise come because it rose, not because they know something
+Risen with a lot of money, far | fade the rise | no | (day1 > 0.15) & (size > 4 * size1) & (size > 1000) & (p < 0.9) | The same, after bigger moves
+Risen with a lot of money, eagerly | fade the rise | no | (day1 > 0.08) & (size > 1000) & (eager > 0.6) & (p < 0.85) & (p > 0.15) | Most of the money came from people taking offers of yes
+Risen with a lot of money, not eagerly | fade the rise | no | (day1 > 0.08) & (size > 1000) & (eager < 0.5) & (p < 0.85) & (p > 0.15) | The control: here somebody patient was buying
+Likely and risen for a week | fade the rise | no | (p > 0.65) & (p < 0.93) & (day7 > 0.05) | What looks nearly done rarely gets cheaper before the end, so nobody sells it
+Risen, weather | fade the rise | no | (weather == 1) & (day1 > 0.08) & (p > 0.2) & (p < 0.85) | A new forecast is followed too far
+Risen, markets | fade the rise | no | (market == 1) & (day1 > 0.08) & (p > 0.2) & (p < 0.85) | People take yesterday's move for tomorrow's
+Risen, everything else | fade the rise | no | (weather == 0) & (market == 0) & (crypto == 0) & (day1 > 0.08) & (p > 0.2) & (p < 0.85) | The same where no number moves the price
+Fallen with a lot of money | fade the fall | yes | (day1 < -0.08) & (size > 1000) & (p > 0.15) & (p < 0.85) | If rises go too far, falls may too
+Clear weather favourite, against | favourite | no | (weather == 1) & (rank == 1) & (p > 0.5) & (p < 0.85) | Following it lost 4 cents, so somebody pays too much for the obvious range
+Weather favourite that just rose | favourite | no | (weather == 1) & (rank == 1) & (day1 > 0.05) & (p > 0.4) & (p < 0.85) | Both at once
+Long shot, eager and new | long shots | no | (p < 0.25) & (p > 0.05) & (eager > 0.7) & (age < 3) & (size > 50) | The three best of the first batch together
+Long shot that just rose | long shots | no | (p < 0.3) & (p > 0.07) & (day1 > 0.03) | A dream that came a little closer
+Long shot falling for days | long shots | no | (p < 0.35) & (p > 0.08) & (day7 < -0.03) & (day1 < 0.01) | Hope sells slowly
+Long shot among many | long shots | no | (p < 0.2) & (p > 0.06) & (many > 4) & (eager > 0.6) | Every answer of a long list has its buyer
+Dearer long shots | long shots | no | (p > 0.15) & (p < 0.35) & (eager > 0.7) & (size > 100) | The same people, one step up, where fees weigh less
+Third and lower places | adds up | no | (rank > 2) & (p > 0.08) & (p < 0.3) & (total > 1.02) | The second place wasn't too dear, so perhaps those behind it are
+First day, leaning yes | when | no | (age < 1) & (p > 0.5) & (p < 0.75) & (eager > 0.7) | A first price that people are already chasing
