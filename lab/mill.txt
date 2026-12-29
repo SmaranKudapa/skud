@@ -171,3 +171,88 @@ Nights and days pull apart | day and night | 20 | -corr(o / lag(c, 1) - 1, c / o
 Bought by night and by day | trend | 20 | min(total(o / lag(c, 1) - 1, 120), total(c / o - 1, 120)) | Small investors and funds agree, so there is no crowd left on the other side
 Wide days that lead nowhere | calm | 20 | -mean(log(h / l), 60) / spread(r, 60) | Much movement within the day and little by the close is noise, and noise draws in gamblers
 Closes strong when the market falls | pressure | 10 | mean(less(m, 0 * m) * (c - w) / w, 60) | Funds that want in keep buying until the close on days when others leave
+
+# 29 December 2026, second batch. From studies of 2026 not used before, and from what Skud's own thousands of tests say: beating the rest and standing far above the average price do best, falling far below it does worst
+# Lottery tickets, looked at more closely (Bali, Ince and Ozsoylev, "MAX on Steroids", January 2026; Choufani, June 2026)
+Big days again and again | lottery | 20 | -(high(r, 20) + high(lag(r, 20), 20) + high(lag(r, 40), 20)) / 3 | Stocks that jump month after month are the ones people overpay for, not those that jumped once
+One jump, never before | lottery | 20 | high(r, 20) / (high(lag(r, 20), 60) + 0.01) | A first jump is news, a tenth is a habit
+Loses more than it wins | lottery | 20 | -total(min(r, 0), 250) / (total(max(r, 0), 250) + 0.01) | Losers are kept by hopeful owners and come back when they give up
+Wins big, loses small | lottery | 20 | mean(max(r, 0) * max(r, 0), 250) / (mean(r * r, 250) + 0.0001) | Good surprises are taken in bit by bit
+Calm with one good day | lottery | 20 | high(r, 60) / (spread(r, 60) + 0.001) - spread(r, 250) * 50 | A calm company with one real piece of news
+Best days fade | lottery | 5 | -(high(r, 5) - mean(r, 60)) / spread(r, 60) | Buyers of yesterday's hero sell within the week
+
+# Beating the rest, from Skud's own tests
+Ahead of the rest, steadily | beats the rest | 20 | mean(r - m, 120) / (spread(r - m, 120) + 0.001) - abs(cov(r, m, 120)) * 1000 | Own strength without the market's help goes unnoticed
+Ahead in rising and falling weeks | beats the rest | 20 | mean((r - m) * less(m, 0 * m), 120) * 100 + mean(r - m, 120) * 100 | Few look at who held up on bad days
+Ahead again after a rest | beats the rest | 10 | total(lag(r - m, 20), 100) - total(r - m, 20) * 2 | People sell winners the moment they pause
+Pulls away from its average | beats the rest | 20 | c / mean(c, 200) - mean(c, 50) / mean(c, 250) | Slow money follows the long average
+Far above, but calm | beats the rest | 20 | (c / mean(c, 200) - 1) / (spread(r, 60) + 0.002) | Climbing without drama gets no headlines
+Above every average | beats the rest | 20 | min(c / mean(c, 20), min(c / mean(c, 60), c / mean(c, 200))) | Agreement between short and long buyers
+
+# Bad days for all (Goulding, Harvey and Kurtovic, 2026, on how sure buyers are)
+Holds up when all fall | bad days | 20 | total(less(m, 0 * m) * (r - m), 60) | Who owns it isn't forced to sell
+Hit hardest, back slowest | bad days | 10 | -total(less(m, 0 * m) * r, 20) * rank(mean(r - m, 120)) | Good companies are sold with the rest when cash is needed
+Bought on red days | bad days | 10 | corr(v, -m, 60) * rank(mean(r - m, 60)) | Somebody patient uses other people's fear
+Quiet on wild days | bad days | 20 | -mean(abs(r) * abs(m), 60) / (mean(abs(m), 60) * spread(r, 60) + 0.00001) | Little noticed insurance
+
+# Closing price against what was paid all day
+Closes above what was paid | who pays | 10 | mean(c / w - 1, 20) / (spread(c / w, 60) + 0.0001) | Funds that must finish buy into the close
+Paid more in the morning | who pays | 10 | -mean(o / w - 1, 20) / (spread(o / w, 60) + 0.0001) | Those who buy at the open overpay day after day
+Money comes in on up days | who pays | 20 | total(v * w * r, 60) / (total(v * w, 60) * spread(r, 60) + 0.0001) | Big buyers can't hide how much they pay
+Money comes in, price doesn't | who pays | 20 | rank(total(v * w, 20) / total(v * w, 120)) - rank(total(r, 20)) | Somebody buys slowly from somebody who sells slowly
+Price moves less for the same money | who pays | 20 | mean(abs(r) / (v * c), 120) / (mean(abs(r) / (v * c), 20) + 0.0000000000001) | It got easier to trade, so larger funds can come in
+
+# How it moves, not where
+Falls take the stairs | shape | 20 | mean(r * r * r, 120) / (power(spread(r, 120), 3) + 0.0000001) | Slow falls and quick rises scare nobody away
+Doesn't follow itself | shape | 5 | -corr(r, lag(r, 1), 60) * r / (spread(r, 60) + 0.001) | Where moves come back they come back again
+Follows itself | shape | 5 | corr(r, lag(r, 1), 120) * total(r, 5) / (spread(r, 120) + 0.001) | Where moves go on they go on again
+Range shrinks at the top | shape | 20 | (c / high(h, 120)) * mean((h - l) / c, 120) / (mean((h - l) / c, 10) + 0.0001) | Owners stop selling before the next step up
+Weeks agree | shape | 20 | min(total(r - m, 5), min(total(lag(r - m, 5), 5), total(lag(r - m, 10), 5))) | Three good weeks in a row are a trend nobody has named yet
+
+# 29 December 2026, third batch: what did best in step 1 of the second, taken further. A strong company after a setback that wasn't its own fault came out on top twice
+Strong, down with all | strong after a setback | 10 | rank(total(lag(r - m, 20), 120)) - rank(total(less(m, 0 * m) * r, 20)) | Good companies are sold with the rest when cash is needed
+Strong, down on its own | strong after a setback | 10 | rank(total(lag(r - m, 10), 120)) - rank(total(r - m, 10)) | The control: if this does as well, the market's fall isn't the reason
+Strong year, weak month | strong after a setback | 20 | rank(lag(c, 21) / lag(c, 250)) - rank(c / lag(c, 21)) | Owners take profits after a good year whatever comes next
+Strong and calm, down a week | strong after a setback | 5 | rank(mean(r - m, 120) / (spread(r - m, 120) + 0.001)) - 2 * rank(total(r - m, 5)) | A pause in a quiet climb scares only newcomers
+Setback on little trading | strong after a setback | 10 | rank(total(lag(r - m, 20), 100)) - rank(total(r - m, 20)) - rank(mean(v, 20) / mean(v, 120)) | Nobody important is leaving
+Setback on heavy trading | strong after a setback | 10 | rank(total(lag(r - m, 20), 100)) - rank(total(r - m, 20)) + rank(mean(v, 20) / mean(v, 120)) | Somebody was forced out, and is done
+Back above its average after a dip | strong after a setback | 20 | (c / mean(c, 200) - 1) * (c / low(l, 20) - 1) / (spread(r, 60) + 0.002) | The dip is over and few believe it
+Fell least when all fell, strong year | strong after a setback | 20 | rank(total(less(m, 0 * m) * (r - m), 60)) + rank(lag(c, 21) / lag(c, 250)) | Who owns it isn't forced to sell, and others notice late
+Money comes in after a setback | strong after a setback | 10 | rank(total(v * w, 20) / total(v * w, 120)) - rank(total(r, 20)) + rank(total(lag(r - m, 20), 100)) | Somebody buys what others drop
+Moves that go on for a day | shape | 5 | corr(r, lag(r, 1), 60) * r / (spread(r, 60) + 0.001) | The opposite did worst of all in the second batch
+
+# 29 December 2026, fourth batch
+# A new direction: rules written for China's small investors that still said something about S&P 500 companies from 2002 to 2022 (Du, Walter and Ulrich, "Cross-Market Alpha", January 2026: 17 of 191). They counted no costs and tried no later years. Prices are divided out, so a dear share doesn't count more
+Below four averages at once | from China | 20 | (mean(c, 3) + mean(c, 6) + mean(c, 12) + mean(c, 24)) / c | People who trade by averages sell when all of them are broken (number 46, the strongest of the 17)
+Shares bought less shares sold | from China | 20 | total(sign(delta(c, 1)) * v, 20) / total(v, 20) | Large orders take weeks, and show in which days are busy (after number 84)
+Mostly pushed down | from China | 10 | total(less(h + l, lag(h, 1) + lag(l, 1)) * max(abs(delta(h, 1)), abs(delta(l, 1))) / c, 12) / total(max(abs(delta(h, 1)), abs(delta(l, 1))) / c, 12) | After two weeks of lower highs and lows the hurried sellers are out (number 49)
+Same days, no surprises | from China | 10 | -rank(spread(abs(c - o) / c, 10)) - rank((c - o) / c) - rank(corr(c, o, 10)) | Lively days draw in gamblers, who overpay (after number 54)
+More danger below than above | from China | 20 | log((mean(min(r, 0 * r) * min(r, 0 * r), 20) + 0.0000001) / (mean(max(r, 0 * r) * max(r, 0 * r), 20) + 0.0000001)) | People shun what has just fallen in jumps and leave it too cheap (after number 190)
+Trading grows on falls | from China | 5 | -corr(rank(delta(log(v), 1)), rank(c / o - 1), 6) | Somebody buys what others throw away (number 1)
+Trading picks up, two speeds | from China | 10 | (mean(v, 12) - mean(v, 27)) / mean(v, 60) | More people are looking than last month (after number 155)
+
+# Another new direction: rare shocks. Acheampong and others (December 2026) find that company bonds with rare, huge moves paid 0.31% a month more. Nobody has shown it here for shares
+Rare huge moves of its own | rare shocks | 20 | mean((r - m) * (r - m) * (r - m) * (r - m), 120) / (power(spread(r - m, 120), 4) + 0.0000000001) | Whoever holds what may jump any day wants to be paid for it
+Rare huge falls of its own | rare shocks | 20 | mean(min(r - m, 0 * r) * min(r - m, 0 * r) * min(r - m, 0 * r) * min(r - m, 0 * r), 250) / (power(spread(r - m, 250), 4) + 0.0000000001) | The same, for the side people fear
+Every day about the same | rare shocks | 20 | mean(abs(r - m), 120) / (spread(r - m, 120) + 0.00001) | The control: the other end. Both can't win
+
+# And one more: too fast. In "Drift Bursts" (Jedmo, December 2026) sudden moves gave back a sixth within five minutes, too little for our costs. Does anything of it last for days?
+Straight from open to close | too fast | 5 | -total((c - o) / (h - l + 0.001) * abs(c / o - 1), 3) / spread(r, 60) | Somebody in a hurry pushed all day long and paid for it
+Much fuss, no progress | too fast | 5 | mean((h - l) / c, 5) / mean((h - l) / c, 60) - 5 * abs(total(r, 5)) | Wild days that end where they began mean a large seller has met a large buyer
+
+# Momentum came out as the steadiest of 131 known ideas (Lof and Porkka, December 2026)
+Own year for its own risk | trend | 20 | lag(total(r - m, 220), 21) / lag(spread(r - m, 220), 21) | News about one company is taken in more slowly than news for all
+Old and new strength agree | trend | 20 | min(rank(total(lag(r - m, 20), 60)), rank(total(lag(r - m, 80), 120))) | Two separate stretches are harder to reach by luck than one long one
+
+# Changes to what did best in step 1 (2017 to 2020)
+Strong for longer, down with all for longer | strong after a setback | 20 | rank(total(lag(r - m, 40), 200)) - rank(total(less(m, 0 * m) * r, 40)) | Good companies are sold with the rest when cash is needed, sometimes for two months
+Strong, dip in a falling week only | strong after a setback | 10 | rank(total(lag(r - m, 20), 120)) - rank(total(r, 5)) * less(total(m, 5), 0 * r) | A dip only counts while everything falls, otherwise it may be news
+Strong, fell more than its share | strong after a setback | 10 | rank(total(lag(r - m, 20), 120)) + rank(cov(r, m, 120) / power(spread(m, 120), 2) * total(m, 10) - total(r, 10)) | What fell further than it usually does with the market was sold by somebody in need
+Strong, dipped, easy to sell | strong after a setback | 20 | rank(total(lag(r - m, 20), 120)) - rank(total(r - m, 20)) - rank(mean(abs(r) / (v * c), 60)) | Who needs cash sells what goes quickly and has gains
+Hit hardest for a quarter | bad days | 20 | -total(less(m, 0 * m) * r, 60) * rank(mean(r - m, 120)) | The same as the best of its direction, slower and cheaper
+Hit once, on a bad day for all | bad days | 10 | -low(less(m, 0 * m) * r, 20) * rank(mean(r - m, 120)) | One frightening day is remembered better than it deserves
+Winners for their risk after a good year for all | market mood | 20 | lag(total(r, 220), 21) / lag(spread(r, 220), 21) * (less(0 * r, total(m, 250)) - 0.5) | After good years people are too sure of themselves. Divided by risk, so it isn't only the wildest that are held. (Taking the market's gain off instead would change nothing: it is the same for all stocks)
+Near its high after a good half year for all | market mood | 20 | (rank(c / high(c, 250)) - 0.5) * (less(0 * r, total(m, 120)) - 0.5) | The same people hesitate to buy at a high, but only while things go well
+Behind the market this week, but strong | slow | 5 | rank(cov(r, m, 120) / power(spread(m, 120), 2) * total(m, 5) - total(r, 5)) + rank(mean(r - m, 120)) | A strong company that is late has a reason to catch up
+Behind the market this week, held for longer | slow | 20 | cov(r, m, 120) / power(spread(m, 120), 2) * total(m, 5) - total(r, 5) | The same signal at a quarter of the costs
+Far below what was paid, but strong | bounce | 10 | rank(mean(w, 5) / c) + rank(mean(r - m, 120)) - rank(mean(abs(r) / (v * c), 60)) | Whoever needs cash sells what is easiest to sell, not what is worst

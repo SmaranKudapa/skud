@@ -23,7 +23,7 @@ except Exception:
 PY
 )
 if [ "$code" != 0 ] || [ "${said%% *}" = bad ]; then
-  if grep -qiE 'hit your .*limit|usage limit|rate limit' <<< "$said"; then echo "::warning::The Claude plan's limit is used up. No round today."; echo "No round today: the Claude plan's limit is used up." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+  if grep -qiE 'hit your .*limit|usage limit|rate limit' <<< "$said"; then echo "::error::The Claude plan's limit is used up. It is tried again in three hours."; exit 1; fi
   echo "::error::The round broke off (exit $code): $(tr -d '\r' <<< "${said#* }" | sed -E 's/sk-ant-[A-Za-z0-9_-]+/***/g')"; exit 1
 fi
 if [ "${TRY:-}" = true ]; then echo "Sign-in works: ${said#* }" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi

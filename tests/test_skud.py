@@ -298,6 +298,12 @@ def test_everything_different_is_tracked_and_the_core_is_the_best_of_it(tmp_path
     assert crowd == first and {o["id"] for o in data["strategies"]} == core and len(crowd["rows"]) == 30
     assert all([crowd["days"][q[0]][0] for q in o["d"]] == [r["day"] for r in log[o["id"]]] for o in crowd["rows"])
     from skud import lives
+    monkeypatch.setattr("skud.store.FULL", 100)              # the log goes on in a second file, and the practice accounts read that too
+    st.add("paper", [{**log[sid(specs[0])][-1], "day": "2099-01-01"}])
+    assert (st.root / "paper.2.jsonl").exists()
+    monkeypatch.setattr(lives, "Store", lambda: st)
+    assert lives.research()[1][-1]["day"] == "2099-01-01"
+    (st.root / "paper.2.jsonl").unlink()
     names = {c for i in core for c in log[i][-1]["w"]}
     assert set(lives.strategies(st.state, st.read("paper"))[0]) == names
     monkeypatch.setattr(A, "MOST", 50)                      # full, and nobody has had a fair go yet: a newcomer waits
@@ -325,6 +331,45 @@ def test_recent_weeks_are_the_end_of_the_whole_history_and_samples_are_kept(tmp_
     assert np.allclose(x, A.sample(A.weights(EASY, m), m))
 
 
+def test_kept_samples_are_thrown_away_when_the_list_of_names_changes(tmp_path):
+    m = market.synthetic(9001, days=2000, edge_bps=8)
+    st = planted(tmp_path, m)
+    A.trader(st, cut(m, 1990))
+    assert A.load_samples(st, m) and A.load_samples(st, cut(m, 1995))                      # more days are fine
+    moved = market.Market(m.prices[m.prices.columns[::-1]], m.name, m.sealed_from, m.groups)
+    assert A.load_samples(st, moved) == {}
+
+
+def test_recent_weeks_hold_over_new_year():
+    t, spy, *_ = tables(5, 60)
+    days = spy.index
+    for y in sorted(t)[1:]:
+        for extra in (1, 2, 3, 30):
+            end = days[days.searchsorted(pd.Timestamp(y, 1, 1)) + extra - 1]
+            b = big.Big({k: v[v.index <= end] for k, v in t.items() if k <= y}, spy[spy.index <= end], "2021-01-01")
+            for h in (1, 5, 21):
+                assert np.allclose(A.recent({**BIG, "hold": h}, b, 4), A.weights({**BIG, "hold": h}, b)[-4:]), (y, extra, h)
+
+
+def test_a_strict_exam_stops_early_but_agrees():
+    g = np.random.default_rng(0)
+    W, R = np.zeros((60, 30)), g.normal(0, .01, (60, 30))
+    W[:, :5] = .2
+    for lift in (0, .002, .02):
+        R2 = R.copy()
+        R2[:, :5] += lift
+        full, quick = E.names_only(W, R2, np.zeros(30, int), 3000, 1), E.names_only(W, R2, np.zeros(30, int), 3000, 1, .002)
+        assert (full <= .002) == (quick <= .002)
+
+
+def test_memory_stays_bounded_and_answers_do_not_change():
+    m, s = market.synthetic(3, days=900), [random_spec(np.random.default_rng(k)) for k in range(400)]
+    got = [A.weights(x, m) for x in s]
+    assert len(m.cache) <= 260
+    fresh = market.synthetic(3, days=900)
+    assert all(np.array_equal(A.weights(s[k], fresh), got[k]) for k in (0, 200, 399))
+
+
 def test_the_bar_for_proof_rises_with_how_many_are_on_paper(tmp_path, monkeypatch):
     def draws(crowd):
         m, used = market.synthetic(9001, days=2000, edge_bps=8), []
@@ -332,7 +377,7 @@ def test_the_bar_for_proof_rises_with_how_many_are_on_paper(tmp_path, monkeypatc
         A.trader(st, cut(m, 1900))
         st.add("paper", [{"id": f"x{k}", "day": "2000-01-01", "w": {}, "r": 0, "b": 0, "s": 0, "spy": 0} for k in range(crowd)])
         bad_days(st, m, 1900, 60, .01)
-        monkeypatch.setattr(A.E, "names_only", lambda W, r, g, n, seed: used.append(n) or .001)
+        monkeypatch.setattr(A.E, "names_only", lambda W, r, g, n, seed, bar=None: used.append(n) or .001)
         A.coach(st, cut(m, 1960))
         return used, bool(st.state["slots"][sid(EASY)].get("proved"))
     assert draws(0) == ([2000], True) and draws(399) == ([2000, 100000], False)
@@ -397,6 +442,20 @@ def test_live_prices_compare_with_the_last_close(monkeypatch):
         return {"bars": {k: [{"t": "2026-12-22T05:00:00Z", "c": 100}, {"t": "2026-12-23T05:00:00Z", "c": 999}] for k in ("SPY", "KO")}}
     got = tick.moves({"strategies": [{"state": "live", "held": {"KO": 1}}]}, get, datetime(2026, 12, 23, 15, 40, tzinfo=timezone.utc))
     assert got["moves"] == {"SPY": 0.02} and got["day"] == "2026-12-23"
+
+
+def test_live_prices_find_a_company_that_changed_its_ticker(monkeypatch):
+    monkeypatch.setenv("ALPACA_KEY_ID", "k")
+    monkeypatch.setenv("ALPACA_SECRET_KEY", "s")
+
+    def get(url, headers, form=None):
+        if "start=2020-01-02" in url:
+            return {}
+        names = ["OLD"] if "asof=2025-12-31" in url else ["SPY"]
+        assert ("OLD" in url) and ("SPY" in url) != ("asof" in url)
+        return {"bars": {n: [{"t": "2026-12-23T15:00:00Z", "c": 103}] if "15Min" in url else [{"t": "2026-12-22T05:00:00Z", "c": 100}] for n in names}}
+    got = tick.moves({"strategies": [{"state": "live", "held": {"OLD": 1}}]}, get, datetime(2026, 12, 23, 15, 40, tzinfo=timezone.utc))
+    assert got["moves"] == {"OLD": 0.03, "SPY": 0.03}
 
 
 def test_health_counts_minutes_and_names_the_failed_step():
@@ -522,7 +581,7 @@ def test_team_forms_once_per_size_sits_one_exam_and_trades(tmp_path, monkeypatch
     exams = [r for r in st.read("sealed") if r["id"] in {t["id"] for t in rows}]
     assert len(exams) <= 1
     newest = [t for t in rows if t["spec"]["team"]][-1]
-    assert newest["id"] in st.state["slots"] and sum(k in {t["id"] for t in rows} for k in st.state["slots"]) == 1
+    assert newest["id"] in st.state["slots"] and st.state["slots"][newest["id"]]["core"] and sum(k in {t["id"] for t in rows} for k in st.state["slots"]) == 1
     page.build(st, m)
     s = next(s for s in json.loads(st.page.read_text())["strategies"] if s.get("members"))
     assert len(s["members"]) == len(newest["spec"]["team"]) >= 3 and len(s["line"]) == 90 and len(s["checks"]) == 7

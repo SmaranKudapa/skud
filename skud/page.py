@@ -52,7 +52,7 @@ def journal(log, names, attempts, lessons):
             if r.get("state") != "live":
                 continue
             d = days.setdefault(r["day"], {"n": 0, "r": 0.0, "usd": np.zeros(len(E.SIZES)), "b": 0, "s": 0, "spy": r["spy"] or 0, "each": [], "buy": {}, "sell": {}, "events": []})
-            d["n"] += 1
+            d["n"] += k > 0                                  # on its first day a strategy only decides, and has nothing at work yet
             d["r"] += r["r"]
             d["usd"] = d["usd"] + made
             d["b"] += r["b"]

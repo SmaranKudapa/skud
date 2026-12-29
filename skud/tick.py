@@ -21,6 +21,11 @@ def moves(data, get=fetch, when=None):
     today = here.strftime("%Y-%m-%d")
     fresh, _ = bars(get, host, headers, timeframe="15Min", start=stamp(opened), end=end, **q)
     daily, _ = bars(get, host, headers, timeframe="1Day", start=(when - timedelta(days=8)).strftime("%Y-%m-%d"), end=end, **q)
+    lost = [n for n in names if n not in daily]                            # renamed since the year's list of companies was made: asked for by who had the ticker then, as big.py does
+    if lost:
+        q = {**q, "symbols": ",".join(lost), "asof": f"{here.year - 1}-12-31"}
+        fresh |= bars(get, host, headers, timeframe="15Min", start=stamp(opened), end=end, **q)[0]
+        daily |= bars(get, host, headers, timeframe="1Day", start=(when - timedelta(days=8)).strftime("%Y-%m-%d"), end=end, **q)[0]
     out = {}
     for n in names:
         before = [b["c"] for b in daily.get(n, []) if b["t"][:10] < today]

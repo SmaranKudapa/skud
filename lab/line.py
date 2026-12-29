@@ -1,7 +1,18 @@
-"""What is waiting to be tested? For the workflow queue.yml: every idea without a result, and whether the mill has new formulas. Standard library only."""
+"""What is waiting to be tested? For the workflow queue.yml: every idea without a result, and which mills have new lines. Standard library only."""
 import json
 
 from skud.store import ROOT
+
+
+def grist(root=ROOT):
+    """Which of the two newer mills (sieve.py) have rules that haven't run."""
+    out = []
+    for m in ("fundmill", "askmill"):
+        f, k = root / "lab" / f"{m}.txt", root / "data" / f"{m}.json"
+        have = {x["name"] for x in json.loads(k.read_text(encoding="utf-8")) if "broke" not in x} if k.exists() else set()
+        if f.exists() and {x.split("|")[0].strip() for x in f.read_text(encoding="utf-8").splitlines() if x.strip() and not x.startswith("#")} - have:
+            out.append(m)
+    return out
 
 
 def waiting(root=ROOT):
@@ -20,3 +31,4 @@ if __name__ == "__main__":
     ideas, mill = waiting()
     print("ideas=" + json.dumps(ideas))
     print("mill=" + ("yes" if mill else ""))
+    print("mills=" + json.dumps(grist()))

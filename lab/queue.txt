@@ -13,3 +13,4 @@ mentions
 wallets
 aishares
 favourites
+thirds

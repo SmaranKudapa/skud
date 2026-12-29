@@ -18,6 +18,7 @@ Why look here: rules, scores and often the code are public, and in the better on
 | Optiver, Trading at the Close | yes | Needs live auction data every ten seconds, which isn't free. |
 | IMC Prosperity 4, 2026, 18,803 teams | yes, but simulated | Good teams estimate a fair price, offer around it, hold little, and prefer rules that worked on every day over the best single day. |
 | Metaculus AI tournaments, 2026 | yes | The ten best programs were 0.26 points a question behind ten professionals in summer, not a clear difference. First place let a second model argue against the first answer, up to five rounds, and joined two runs. Several makers lost most through bugs. |
+| JPX Tokyo on Kaggle, 2022 | yes, later months | One search only, no entry read closely. Fourth place is said to have used a simple rule on returns, seventh published its code (decision trees). Nothing to take over yet. |
 | Quantpedia Awards 2026 | no, studies | First: momentum works better when big days count more than small ones (Beckmeyer and Wiedemann, 2025). |
 
 Not a contest, but real money: a small program offered prices on daily highs on Polymarket US for 44 days in autumn 2026, with Kalshi's price as fair value. It made $69 on about $34. Trading itself made $5 of that, the rest were rebates and rewards that have since ended or shrunk. Those who knew more took the good side.
@@ -27,4 +28,4 @@ Not a contest, but real money: a small program offered prices on daily highs on 
 - Every forecast is now argued against before it is written down (`lab/SCOUT.md`, part 0).
 
 ## Still to look at
-JPX Tokyo and Ubiquant on Kaggle (scored on later months), Mitsui's commodity contest, Numerai Signals (what its best entries share), QuantConnect's Quant League (open code with results since), ForecastBench, Kalshi and Polymarket hackathons, M6's best forecasters of ranks (they did have some skill at forecasting, unlike investing).
+JPX Tokyo (the seventh's code, github.com/J-Quants) and Ubiquant on Kaggle (scored on later months), Mitsui's commodity contest, Numerai Signals (what its best entries share), QuantConnect's Quant League (open code with results since), ForecastBench, Kalshi and Polymarket hackathons, M6's best forecasters of ranks (they did have some skill at forecasting, unlike investing).

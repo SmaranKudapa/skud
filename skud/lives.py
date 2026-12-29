@@ -40,7 +40,7 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from .alpaca import fetch
-from .store import ROOT, now
+from .store import ROOT, Store, now
 
 PAPER, PRICES = "https://paper-api.alpaca.markets/v2/", "https://data.alpaca.markets/v2/"
 BOOK, SHOWN = ROOT / "data" / "lives.json", ROOT / "site" / "lives.json"
@@ -509,7 +509,7 @@ def read(p, other):
 
 
 def research():
-    rows = [json.loads(x) for x in (ROOT / "data" / "paper.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+    rows = Store().read("paper")                                               # all of its files: a full one is followed by a new one
     score = lambda s: (sum(c is True for c in s.get("checks") or []), (s.get("year") or 0) / max(.05, abs(s.get("drop") or 1)))
     top = [s["id"] for s in sorted((s for s in read(ROOT / "site" / "data.json", {}).get("strategies", []) if s.get("state") == "live"), key=score, reverse=True)[:3]]
     return read(ROOT / "data" / "state.json", {"slots": {}}), rows, read(ROOT / "data" / "watch.json", {}).get("picks", []), read(ROOT / "site" / "watch.json", {}), top
