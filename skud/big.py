@@ -153,7 +153,7 @@ class Big:
         """That year's names as a small market of their own, for working out the rankings."""
         if y not in self.cache:
             self.cache[y] = make(self.tables[y].dropna(axis=0, how="all"), self.name, self.sealed_from)
-        if len(self.cache[y].cache) > 60:                                 # a thousand names a table fills the memory quickly
+        if len(self.cache[y].cache) > 20:                                 # a thousand names a table fills the memory quickly
             self.cache[y].cache.clear()
         return self.cache[y]
 

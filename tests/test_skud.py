@@ -438,6 +438,20 @@ def test_live_prices_compare_with_the_last_close(monkeypatch):
     assert got["moves"] == {"SPY": 0.02} and got["day"] == "2026-12-23"
 
 
+def test_live_prices_find_a_company_that_changed_its_ticker(monkeypatch):
+    monkeypatch.setenv("ALPACA_KEY_ID", "k")
+    monkeypatch.setenv("ALPACA_SECRET_KEY", "s")
+
+    def get(url, headers, form=None):
+        if "start=2020-01-02" in url:
+            return {}
+        names = ["OLD"] if "asof=2025-12-31" in url else ["SPY"]
+        assert ("OLD" in url) and ("SPY" in url) != ("asof" in url)
+        return {"bars": {n: [{"t": "2026-12-23T15:00:00Z", "c": 103}] if "15Min" in url else [{"t": "2026-12-22T05:00:00Z", "c": 100}] for n in names}}
+    got = tick.moves({"strategies": [{"state": "live", "held": {"OLD": 1}}]}, get, datetime(2026, 12, 23, 15, 40, tzinfo=timezone.utc))
+    assert got["moves"] == {"OLD": 0.03, "SPY": 0.03}
+
+
 def test_health_counts_minutes_and_names_the_failed_step():
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:")
     runs = [{"id": k, "status": "completed", "conclusion": c, "name": "run", "run_started_at": now + "00:00Z", "updated_at": now + f"0{k}:10Z", "html_url": "u"} for k, c in ((1, "success"), (2, "failure"))]
