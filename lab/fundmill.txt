@@ -70,3 +70,20 @@ Bonds sold too far | rest | tlt+ief+lqd | gain(c, 20) < -2 * wild(c, 120) * 4.5 
 Foreign shares left behind | rest | efa+ewj+ewg+ewu | (gain(c, 250) < gain(spy, 250) - 0.1) & (gain(c, 20) > gain(spy, 20)) | The turn after a long bad spell is believed late
 Worst country of the quarter | rest | ewj+ewg+ewu+ewh+ewy+ewa+ewz+fxi | gain(c, 60) < -0.15 | Money flees a whole country for one headline
 New high after a long wait | rest | spy+qqq+iwm+efa+eem | (c >= high(c, 250)) & (lag(high(c, 60), 1) < lag(high(c, 250), 1)) | Old owners who waited to get out even are gone
+
+# 29 December 2026, second batch: what step 1 of the first says. A low close was followed by more losses two days later, so the bounce is over before we can buy. Now the other side, and what came closest
+Bonds that closed at their high | late buyers | tlt+ief+lqd+hyg | (c - l) / (h - l) > 0.9 | Funds that must buy bonds aren't done in one day
+Bonds, two high closes | late buyers | tlt+ief+lqd | ((c - l) / (h - l) > 0.7) & (lag((c - l) / (h - l), 1) > 0.7) | The same, surer
+Shares that closed at their high in a rising market | late buyers | spy+qqq+iwm+dia+mdy | ((c - l) / (h - l) > 0.9) & (c > mean(c, 200)) | Large buyers cut their orders into days
+Foreign funds that closed at their high | late buyers | ewj+ewg+ewu+ewh+ewy+ewa+fxi | (c - l) / (h - l) > 0.9 | Their own markets catch up while America sleeps
+Mondays after a bad week, all sectors | bad week | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (weekday == 1) & (gain(c, 5) < -0.02) | Bad news is read all weekend, and the last sellers come on Monday
+Tuesday after a bad Monday | bad week | spy+iwm+qqq+mdy | (weekday == 1) & (gain(c, 3) < -0.015) | The control with a shorter fall
+Mondays after a bad week, abroad | bad week | efa+eem+ewj+ewg+ewu | (weekday == 1) & (gain(c, 5) < -0.02) | The same people, elsewhere
+Middle of the week after a bad week | bad week | spy+iwm+qqq | (weekday == 3) & (gain(c, 5) < -0.02) | If this does as well, Monday isn't the reason
+Silver far behind gold | catching up | slv | gain(gld, 60) > gain(slv, 60) + 0.08 | The poor man's gold catches up, over a longer time
+Silver behind gold while gold rises | catching up | slv | (gain(gld, 20) > gain(slv, 20) + 0.03) & (gain(gld, 60) > 0) | It only has something to catch up with when gold rises
+Miners behind gold | catching up | gdx | (gain(gld, 20) > gain(gdx, 20) + 0.04) & (gain(gld, 60) > 0) | The same for the miners
+Small companies far behind | catching up | iwm+mdy | (gain(iwm, 250) < gain(spy, 250) - 0.08) & (gain(iwm, 20) > gain(spy, 20)) | Like foreign shares left behind, which came third
+Property far behind | catching up | vnq | (gain(c, 250) < gain(spy, 250) - 0.1) & (gain(c, 20) > gain(spy, 20)) | The turn after a long bad spell is believed late
+Sectors far behind | catching up | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (gain(c, 250) < gain(spy, 250) - 0.12) & (gain(c, 20) > gain(spy, 20) + 0.01) | The same with more cases
+Tech leads and defence lags | catching up | spy+qqq+smh | (gain(xlk, 20) > gain(spy, 20) + 0.01) & (gain(xlp, 20) < gain(spy, 20)) | The opposite was clearly bad in the first batch

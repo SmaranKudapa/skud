@@ -208,3 +208,15 @@ Doesn't follow itself | shape | 5 | -corr(r, lag(r, 1), 60) * r / (spread(r, 60)
 Follows itself | shape | 5 | corr(r, lag(r, 1), 120) * total(r, 5) / (spread(r, 120) + 0.001) | Where moves go on they go on again
 Range shrinks at the top | shape | 20 | (c / high(h, 120)) * mean((h - l) / c, 120) / (mean((h - l) / c, 10) + 0.0001) | Owners stop selling before the next step up
 Weeks agree | shape | 20 | min(total(r - m, 5), min(total(lag(r - m, 5), 5), total(lag(r - m, 10), 5))) | Three good weeks in a row are a trend nobody has named yet
+
+# 29 December 2026, third batch: what did best in step 1 of the second, taken further. A strong company after a setback that wasn't its own fault came out on top twice
+Strong, down with all | strong after a setback | 10 | rank(total(lag(r - m, 20), 120)) - rank(total(less(m, 0 * m) * r, 20)) | Good companies are sold with the rest when cash is needed
+Strong, down on its own | strong after a setback | 10 | rank(total(lag(r - m, 10), 120)) - rank(total(r - m, 10)) | The control: if this does as well, the market's fall isn't the reason
+Strong year, weak month | strong after a setback | 20 | rank(lag(c, 21) / lag(c, 250)) - rank(c / lag(c, 21)) | Owners take profits after a good year whatever comes next
+Strong and calm, down a week | strong after a setback | 5 | rank(mean(r - m, 120) / (spread(r - m, 120) + 0.001)) - 2 * rank(total(r - m, 5)) | A pause in a quiet climb scares only newcomers
+Setback on little trading | strong after a setback | 10 | rank(total(lag(r - m, 20), 100)) - rank(total(r - m, 20)) - rank(mean(v, 20) / mean(v, 120)) | Nobody important is leaving
+Setback on heavy trading | strong after a setback | 10 | rank(total(lag(r - m, 20), 100)) - rank(total(r - m, 20)) + rank(mean(v, 20) / mean(v, 120)) | Somebody was forced out, and is done
+Back above its average after a dip | strong after a setback | 20 | (c / mean(c, 200) - 1) * (c / low(l, 20) - 1) / (spread(r, 60) + 0.002) | The dip is over and few believe it
+Fell least when all fell, strong year | strong after a setback | 20 | rank(total(less(m, 0 * m) * (r - m), 60)) + rank(lag(c, 21) / lag(c, 250)) | Who owns it isn't forced to sell, and others notice late
+Money comes in after a setback | strong after a setback | 10 | rank(total(v * w, 20) / total(v * w, 120)) - rank(total(r, 20)) + rank(total(lag(r - m, 20), 100)) | Somebody buys what others drop
+Moves that go on for a day | shape | 5 | corr(r, lag(r, 1), 60) * r / (spread(r, 60) + 0.001) | The opposite did worst of all in the second batch
