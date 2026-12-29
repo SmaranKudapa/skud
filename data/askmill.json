@@ -1629,5 +1629,178 @@
 "need": 0.01,
 "ok": false
 }
+},
+{
+"name": "Rose, but its rivals stood still",
+"way": "rivals didn't follow",
+"side": "no",
+"rule": "(many > 2) & (day1 > 0.06) & (total > 1.06) & (p > 0.1) & (p < 0.85)",
+"why": "One answer can only become likelier if others become less likely. If they didn't, somebody bought without looking at the rest",
+"at": "2026-12-29T22:13:40Z",
+"first": {
+"ahead": -0.55,
+"z": -0.24,
+"bets": 368,
+"p": 0.59533,
+"paid": -2.89
+}
+},
+{
+"name": "Rose, and its rivals gave way",
+"way": "rivals didn't follow",
+"side": "no",
+"rule": "(many > 2) & (day1 > 0.06) & (total > 0.97) & (total < 1.03) & (p > 0.1) & (p < 0.85)",
+"why": "The control: here the whole question took in the news, so this should earn nothing",
+"at": "2026-12-29T22:13:40Z",
+"first": {
+"ahead": 1.83,
+"z": 0.71,
+"bets": 307,
+"p": 0.23952,
+"paid": -0.61
+}
+},
+{
+"name": "Fell, but its rivals stood still",
+"way": "rivals didn't follow",
+"side": "yes",
+"rule": "(many > 2) & (day1 < -0.06) & (total < 0.99) & (p > 0.1) & (p < 0.85)",
+"why": "The same for a fall: the answers together now cost less than the dollar one of them pays",
+"at": "2026-12-29T22:13:40Z",
+"first": {
+"ahead": -3.76,
+"z": -1.63,
+"bets": 239,
+"p": 0.94867,
+"paid": -5.65
+}
+},
+{
+"name": "Leader rose, the rest stood still",
+"way": "rivals didn't follow",
+"side": "no",
+"rule": "(many > 2) & (rank == 1) & (day1 > 0.04) & (total > 1.05) & (p < 0.85)",
+"why": "Buyers of the leader don't check what the others still cost",
+"at": "2026-12-29T22:13:40Z",
+"first": {
+"ahead": 1.72,
+"z": 0.62,
+"bets": 294,
+"p": 0.2689,
+"paid": -0.61
+}
+},
+{
+"name": "Outsider rose, the leader stood still",
+"way": "rivals didn't follow",
+"side": "no",
+"rule": "(many > 2) & (rank > 1) & (day1 > 0.03) & (total > 1.05) & (p > 0.07) & (p < 0.5)",
+"why": "A story about an outsider moves its own price and nobody else's",
+"at": "2026-12-29T22:13:40Z",
+"first": {
+"ahead": -6.22,
+"z": -2.46,
+"bets": 296,
+"p": 0.99314,
+"paid": -8.61
+}
+},
+{
+"name": "Rose, rivals stood still, weather left out",
+"way": "rivals didn't follow",
+"side": "no",
+"rule": "(weather == 0) & (many > 2) & (day1 > 0.05) & (total > 1.05) & (p > 0.1) & (p < 0.85)",
+"why": "Without the weather, where one forecast moves every range at once",
+"at": "2026-12-29T22:13:40Z",
+"first": {
+"ahead": -3.92,
+"z": -1.27,
+"bets": 213,
+"p": 0.89745,
+"paid": -6.35
+}
+},
+{
+"name": "Holds nearly all there is, and the sum is dear",
+"way": "share of the sum",
+"side": "no",
+"rule": "(many > 2) & (rank == 1) & (p > 0.6 * total) & (total > 1.05) & (p < 0.9)",
+"why": "The leader looks sure, but part of its price is only the surplus everybody pays",
+"at": "2026-12-29T22:13:40Z",
+"first": {
+"ahead": 4.49,
+"z": 1.43,
+"bets": 184,
+"p": 0.0768,
+"paid": 2.52
+}
+},
+{
+"name": "Leader worth more than its price",
+"way": "share of the sum",
+"side": "yes",
+"rule": "(many > 2) & (rank == 1) & (total < 0.97) & (p > 0.4) & (p < 0.88)",
+"why": "Where the answers cost less than a dollar together, the likeliest carries most of the missing cents",
+"at": "2026-12-29T22:13:40Z",
+"first": {
+"ahead": -2.47,
+"z": -1.35,
+"bets": 641,
+"p": 0.91098,
+"paid": -4.98
+}
+},
+{
+"name": "Two thirds of its life is over, still hoped for",
+"way": "running out",
+"side": "no",
+"rule": "(many < 3) & (sport == 0) & (due > 0) & (age > 2 * due) & (p > 0.08) & (p < 0.5)",
+"why": "Every day without news makes a deadline less likely to be met, but holders wait for a reason to sell",
+"at": "2026-12-29T22:13:40Z",
+"first": {
+"ahead": 6.49,
+"z": 2.11,
+"bets": 186,
+"p": 0.01723,
+"paid": 4.26
+},
+"sorted": true,
+"exam": {
+"ahead": 0.0,
+"z": 0.0,
+"p": 1.0,
+"why": "only 39 bets",
+"ok": false
+}
+},
+{
+"name": "Just begun, still hoped for",
+"way": "running out",
+"side": "no",
+"rule": "(due > 0) & (age < 0.5 * due) & (p > 0.08) & (p < 0.5) & (many < 3) & (sport == 0)",
+"why": "The control: with most of the time left nothing has run out yet",
+"at": "2026-12-29T22:13:40Z",
+"first": {
+"ahead": 0.98,
+"z": 0.7,
+"bets": 980,
+"p": 0.24185,
+"paid": -1.37
+}
+},
+{
+"name": "Rose today, but not over the week",
+"way": "comes back",
+"side": "no",
+"rule": "(day1 > 0.05) & (day7 < 0.03) & (p > 0.15) & (p < 0.85)",
+"why": "It mostly won back what it had lost, and whoever sees today's rise alone takes it for news",
+"at": "2026-12-29T22:13:40Z",
+"first": {
+"ahead": -5.22,
+"z": -1.34,
+"bets": 139,
+"p": 0.91033,
+"paid": -7.69
+}
 }
 ]
