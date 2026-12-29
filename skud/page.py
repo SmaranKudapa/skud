@@ -38,15 +38,23 @@ def flow(rows, seen, slots, judged=True, traded=True):
 
 
 def journal(log, names, attempts, lessons):
-    """One page per trading day: what every live strategy made, what was bought and sold, and what was learned."""
+    """One page per trading day: what every live strategy made, what was bought and sold, and what was learned.
+    usd is the day in dollars for each account size: every strategy starts with that much and carries its own balance on, fees included.
+    The dashboard's front page counts the same way."""
     days = {}
     for i, rows in log.items():
+        if i not in names:
+            continue
+        has = np.array(E.SIZES, float)
         for k, r in enumerate(rows):
-            if r.get("state") != "live" or i not in names:
+            made = has * r["r"] - np.where(has > 0, r.get("b", 0) * E.BUY_FEE + r.get("s", 0) * E.SELL_FEE, 0)      # the first few records have no counts
+            has = has + made
+            if r.get("state") != "live":
                 continue
-            d = days.setdefault(r["day"], {"n": 0, "r": 0.0, "b": 0, "s": 0, "spy": r["spy"] or 0, "each": [], "buy": {}, "sell": {}, "events": []})
+            d = days.setdefault(r["day"], {"n": 0, "r": 0.0, "usd": np.zeros(len(E.SIZES)), "b": 0, "s": 0, "spy": r["spy"] or 0, "each": [], "buy": {}, "sell": {}, "events": []})
             d["n"] += 1
             d["r"] += r["r"]
+            d["usd"] = d["usd"] + made
             d["b"] += r["b"]
             d["s"] += r["s"]
             d["each"].append((r["r"], names[i]))
@@ -60,7 +68,7 @@ def journal(log, names, attempts, lessons):
         d["each"].sort()
         d["best"], d["worst"] = d["each"][-1], d["each"][0]
         del d["each"]
-        d["r"] = round(d["r"], 6)
+        d["r"], d["usd"] = round(d["r"], 6), [round(float(x), 4) for x in d["usd"]]
         for side in ("buy", "sell"):
             d[side] = [c for c, _ in sorted(d[side].items(), key=lambda x: -x[1])][:12]
     for l in lessons:
@@ -130,7 +138,7 @@ def build(st, m):
     st.page.write_text(json.dumps({
         "at": now(), "prices": str(m.prices.index[-1].date()), "from": str(m.prices.index[0].date()), "sealed": str(m.sealed_from.date()),
         "practice": m.name.startswith("practice"), "attempts": len(past), "bar": checks.bar(len(A.tried(st, m))),
-        "fees": [E.BUY_FEE, E.SELL_FEE], "sizes": E.SIZES, "spy": _points(spy), "spy_year": round(E.stats(spy[:a])["yearly"], 4),
+        "fees": [E.BUY_FEE, E.SELL_FEE], "sizes": E.SIZES, "room": A.LIVE, "spy": _points(spy), "spy_year": round(E.stats(spy[:a])["yearly"], 4),
         "agents": st.state["agents"], "flow": {"round": views(last, queue), "all": flow(past, seen, slots), "lanes": lanes, "lanes_all": every},
         "failed": {k: [len(v), v[-SHOW:]] for k, v in failed.items()}, "strategies": out, "fixes": fixes, "learning": A.learning(past), "learned": learned(known), "team": {"pool": len(A.unbred(past)), "next": next((n for n in T.SIZES if n > max([t["size"] for t in A.teams(st, m)] + [q for q in T.SIZES if q <= len(A.unbred(past))], default=0)), None),
                                                        "ready": not m.name.startswith("alpaca") or m.name == FULL}, "kinds": known["kinds"],

@@ -231,6 +231,11 @@ def test_journal_matches_the_paper_log(tmp_path):
     j, rows = page.journal(A.paper_log(st), {sid(EASY): "x"}, [], []), st.read("paper")
     assert list(j) == [r["day"] for r in rows] and [d["r"] for d in j.values()] == pytest.approx([r["r"] for r in rows], abs=1e-6)
     assert len(j[rows[2]["day"]]["buy"]) == rows[2]["b"] == 5 and not j[rows[1]["day"]]["buy"]
+    for k, size in enumerate(E.SIZES):                   # the days in dollars add up to what the account made, fees included
+        has = size
+        for r in rows:
+            has = has * (1 + r["r"]) - (r["b"] * E.BUY_FEE + r["s"] * E.SELL_FEE if has > 0 else 0)
+        assert sum(d["usd"][k] for d in j.values()) == pytest.approx(has - size, abs=.01)
 
 
 def test_random_share_rises_when_learning_does_not_help():
