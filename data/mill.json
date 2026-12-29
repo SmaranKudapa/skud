@@ -2629,5 +2629,328 @@
 "z": 1.42,
 "fees": 0.0175
 }
+},
+{
+"name": "Strong year or weak month, whichever is clearer",
+"way": "kept apart",
+"hold": 20,
+"formula": "max(rank(lag(c, 21) / lag(c, 250)), rank(-c / lag(c, 21)))",
+"why": "Two crowds make two mistakes: one is slow to believe in winners, the other sells in a hurry. The average finds stocks where neither is large",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.062,
+"z": 1.01,
+"fees": 0.0074
+}
+},
+{
+"name": "Strong or down with all, whichever is clearer",
+"way": "kept apart",
+"hold": 10,
+"formula": "max(rank(total(lag(r - m, 20), 120)), rank(-total(less(m, 0 * m) * r, 20)))",
+"why": "The same with the pair that did best in step 1",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.0391,
+"z": 0.74,
+"fees": 0.0108
+}
+},
+{
+"name": "Near its high or far below what was paid",
+"way": "kept apart",
+"hold": 10,
+"formula": "max(rank(c / high(c, 250)), rank(mean(w, 5) / c))",
+"why": "People hesitate to buy at a high, and others give up at a loss. Both are late, for different reasons",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": -0.0099,
+"z": -0.3,
+"fees": 0.0223
+}
+},
+{
+"name": "Only as good as its weaker side",
+"way": "kept apart",
+"hold": 10,
+"formula": "min(rank(total(lag(r - m, 20), 120)), rank(-total(r - m, 20)))",
+"why": "The control: it asks for both at once. If the reasons are better apart, this should do worse",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.0791,
+"z": 1.6,
+"fees": 0.017
+}
+},
+{
+"name": "Fear gone, strength kept",
+"way": "steady-risk funds",
+"hold": 20,
+"formula": "rank(high(spread(r, 20), 60) / spread(r, 20)) + rank(total(r - m, 120))",
+"why": "Funds that had to sell a wild stock may hold more of it once it is calm, and they take weeks",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.0313,
+"z": 0.57,
+"fees": 0.0087
+}
+},
+{
+"name": "Wild for two weeks, strong before",
+"way": "steady-risk funds",
+"hold": 10,
+"formula": "rank(spread(r, 10) / spread(r, 120)) + rank(total(lag(r - m, 10), 120))",
+"why": "Whoever must cut what swings sells good companies too",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.0272,
+"z": 0.45,
+"fees": 0.02
+}
+},
+{
+"name": "Wild stocks once the market calms",
+"way": "steady-risk funds",
+"hold": 20,
+"formula": "spread(r, 120) * (less(spread(m, 20), lag(spread(m, 20), 20)) - 0.5)",
+"why": "What was cut most in the scare is bought back most after it",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.0049,
+"z": 0.11,
+"fees": 0.0093
+}
+},
+{
+"name": "Sold on the market's wildest days",
+"way": "steady-risk funds",
+"hold": 20,
+"formula": "-cov(r, abs(m), 60)",
+"why": "Selling by rule happens on the wildest days, and has nothing to do with the company",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.01,
+"z": 0.17,
+"fees": 0.0071
+}
+},
+{
+"name": "Fell for a month without news",
+"way": "bounce",
+"hold": 10,
+"formula": "-total((r - m) * less(v, 1.5 * adv(60)), 20)",
+"why": "Falls on ordinary days are somebody leaving, falls on heavy days are news",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.0599,
+"z": 0.88,
+"fees": 0.0171
+}
+},
+{
+"name": "Fell for a month without news, but strong",
+"way": "bounce",
+"hold": 10,
+"formula": "rank(-total((r - m) * less(v, 1.5 * adv(60)), 20)) + rank(total(lag(r - m, 20), 120))",
+"why": "The same, for companies people will want back",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.0724,
+"z": 1.45,
+"fees": 0.0165
+}
+},
+{
+"name": "Fell this week after a huge day",
+"way": "bounce",
+"hold": 5,
+"formula": "rank(-total(r - m, 5)) + rank(high(r, 20))",
+"why": "Those who came for the jump leave together",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.0075,
+"z": 0.15,
+"fees": 0.0391
+}
+},
+{
+"name": "Sold into the close, but strong",
+"way": "who pays",
+"hold": 10,
+"formula": "rank(mean((w - c) / w, 5)) + rank(mean(r - m, 120))",
+"why": "Whoever must be out by the close takes a bad price, day after day until done",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.0361,
+"z": 0.61,
+"fees": 0.0192
+}
+},
+{
+"name": "The close undoes the day",
+"way": "who pays",
+"hold": 20,
+"formula": "-corr(c / w - 1, w / lag(c, 1) - 1, 60)",
+"why": "Where the last hours take back what the day did, somebody was pushing and paid for it",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": -0.0057,
+"z": -0.19,
+"fees": 0.0066
+}
+},
+{
+"name": "Rare huge falls, strong since",
+"way": "rare shocks",
+"hold": 20,
+"formula": "rank(mean(min(r - m, 0 * r) * min(r - m, 0 * r) * min(r - m, 0 * r) * min(r - m, 0 * r), 250) / (power(spread(r - m, 250), 4) + 0.0000000001)) + rank(total(r - m, 60))",
+"why": "The shock is remembered longer than it matters",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.0053,
+"z": 0.16,
+"fees": 0.0065
+}
+},
+{
+"name": "One huge fall, months ago",
+"way": "rare shocks",
+"hold": 20,
+"formula": "-low(lag(r - m, 60), 180) / spread(r - m, 250)",
+"why": "The same, leaving out falls that are still news",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.0348,
+"z": 1.09,
+"fees": 0.0032
+}
+},
+{
+"name": "Shocks fall, they don't rise",
+"way": "rare shocks",
+"hold": 20,
+"formula": "log((mean(min(r - m, 0 * r) * min(r - m, 0 * r) * min(r - m, 0 * r), 250) * (0 - 1) + 0.0000000001) / (mean(max(r - m, 0 * r) * max(r - m, 0 * r) * max(r - m, 0 * r), 250) + 0.0000000001))",
+"why": "People want the stocks that jump up and shun those that jump down",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.0385,
+"z": 1.1,
+"fees": 0.0031
+}
+},
+{
+"name": "Near its high while the market is calm",
+"way": "market mood",
+"hold": 20,
+"formula": "(rank(mean(c / high(c, 250), 5)) - 0.5) * (less(spread(m, 20), spread(m, 120)) - 0.5)",
+"why": "People hesitate to buy at a high, and in a scare they are right to. Five days together, so that stocks at their high don't tie",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.004,
+"z": 0.07,
+"fees": 0.0099
+}
+},
+{
+"name": "Old and new strength after a good year for all",
+"way": "market mood",
+"hold": 20,
+"formula": "(min(rank(total(lag(r - m, 20), 60)), rank(total(lag(r - m, 80), 120))) - 0.3) * (less(0 * r, total(m, 250)) - 0.5)",
+"why": "After good years people push winners further, and two stretches are harder to reach by luck than one",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.1761,
+"z": 2.35,
+"fees": 0.0072
+},
+"twin": "Winners after a good year for all"
+},
+{
+"name": "Strong, down with all, after a good year for all",
+"way": "market mood",
+"hold": 10,
+"formula": "(rank(total(lag(r - m, 20), 120)) - rank(total(less(m, 0 * m) * r, 20))) * (less(0 * r, total(m, 250)) - 0.5)",
+"why": "A dip in good times is bought back, one in bad times may go on",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.13,
+"z": 2.64,
+"fees": 0.0148
+},
+"twin": "Strong, down with all"
+},
+{
+"name": "Hit hardest, the worst days counting most",
+"way": "bad days",
+"hold": 10,
+"formula": "rank(total(r * min(m, 0 * m), 20)) + rank(mean(r - m, 120))",
+"why": "On the worst days most of the selling is for cash",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.1168,
+"z": 2.03,
+"fees": 0.0129
+},
+"sorted": true,
+"exam": {
+"ahead": -0.0746,
+"z": -0.75,
+"fees": 0.0108,
+"p": 0.77337,
+"need": 0.01,
+"ok": false
+}
+},
+{
+"name": "Ahead for long, resting now",
+"way": "beats the rest",
+"hold": 20,
+"formula": "total(lag(r - m, 20), 200) - 3 * total(r - m, 20)",
+"why": "People sell winners the moment they pause",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.0786,
+"z": 1.24,
+"fees": 0.0093
+}
+},
+{
+"name": "Ahead in both halves, resting now",
+"way": "beats the rest",
+"hold": 10,
+"formula": "min(rank(total(lag(r - m, 20), 60)), rank(total(lag(r - m, 80), 120))) - rank(total(r - m, 20))",
+"why": "People sell winners the moment they pause, and two good stretches are harder to reach by luck than one",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.0816,
+"z": 1.44,
+"fees": 0.017
+}
+},
+{
+"name": "Ahead without news, resting now",
+"way": "beats the rest",
+"hold": 10,
+"formula": "total(lag((r - m) * less(v, 1.5 * adv(60)), 20), 100) - 2 * total(r - m, 20)",
+"why": "A lead built on ordinary days gets no headlines",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.0948,
+"z": 1.79,
+"fees": 0.016
+}
+},
+{
+"name": "The great sell-off is over",
+"way": "volume",
+"hold": 10,
+"formula": "rank(high(v, 60) / mean(v, 5)) + rank(-total(r - m, 60))",
+"why": "The day everybody left is past and nobody is left to sell",
+"at": "2026-12-29T16:40:07Z",
+"first": {
+"ahead": 0.0562,
+"z": 1.22,
+"fees": 0.0121
+}
 }
 ]
