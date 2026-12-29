@@ -10,14 +10,14 @@ else
   ask=$(cat .github/scouts/both.md ".github/scouts/$PART.md"; echo; echo "Today is $(date -u '+%A %-d %B %Y').")
 fi
 code=0
-printf '%s' "$ask" | timeout 100m claude -p --model opus --output-format json --dangerously-skip-permissions \
-  --tools Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch --disallowedTools 'Read(//proc/**)' > /tmp/scout/out.json 2> /tmp/scout/err.txt || code=$?
+printf '%s' "$ask" | timeout 100m claude -p --model opus --output-format json --permission-mode acceptEdits \
+  --tools Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch --allowedTools Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch --add-dir /tmp --disallowedTools 'Read(//proc/**)' > /tmp/scout/out.json 2> /tmp/scout/err.txt || code=$?
 said=$(python3 - <<'PY'
 import json
 try:
     d = json.load(open("/tmp/scout/out.json"))
     d = [x for x in d if x.get("type") == "result"][-1] if isinstance(d, list) else d
-    print(("bad " if d.get("is_error") else "good ") + str(d.get("result", ""))[:300].replace("\n", " "))
+    print(("bad " if d.get("is_error") else "good ") + str(d.get("result", ""))[:900].replace("\n", " "))
 except Exception:
     print("bad " + open("/tmp/scout/err.txt").read()[-300:].replace("\n", " "))
 PY
