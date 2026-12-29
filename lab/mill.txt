@@ -143,3 +143,31 @@ Hard to push, and calm | volume | 20 | -rank(mean(abs(r) / (v * c), 20) / mean(a
 Paid more late in the day | pressure | 10 | mean((c - w) / w, 10) / spread((c - w) / w, 60) | Funds that split a large order over days are not done yet
 Stuck under its high | place | 20 | less(0.95 * high(c, 250), c) * less(c, 0.99 * high(c, 250)) * total(r, 120) | People sell at the old high out of habit, which holds the price back for a while (George and Hwang, 2004)
 Same quarter last year against the market | calendar | 20 | total(lag(r - m, 190), 60) | The seasons of a business come back every year, and few people plan for them
+
+# 29 December 2026, second round. No formula from here on may give the same score to many stocks: ties go to the busiest stocks, which is a bet on giants (see lab/ideas-stocks.md)
+# Changes to what did best in step 1, leaving out the ones that were only ties
+Behind the market for two weeks | slow | 10 | cov(r, m, 120) / power(spread(m, 120), 2) * total(m, 10) - total(r, 10) | News for everybody reaches the less watched stocks last, and waiting two weeks halves the costs
+Behind the market and little traded | slow | 5 | rank(cov(r, m, 120) / power(spread(m, 120), 2) * total(m, 5) - total(r, 5)) + rank(-mean(v * c, 60)) | The fewer people watch a stock, the later it follows (Lo and MacKinlay, 1990)
+Low long ago, busier since | place | 20 | rank(-when(-c, 120)) + rank(mean(v, 20) / mean(v, 120)) | Sellers have been gone for months, and now somebody is coming back
+Own winners when the market is calm | market mood | 20 | total(lag(r - m, 21), 180) * (less(spread(m, 20), spread(m, 120)) - 0.5) | Trends break when fear is high (Daniel and Moskowitz, 2016), here only for gains that weren't the market's
+Winners after a good year for all | market mood | 20 | total(lag(r, 21), 180) * (less(0 * r, total(m, 250)) - 0.5) | After good years people are too sure of themselves and push winners further (Cooper, Gutierrez and Hameed, 2004)
+Far below what was paid, easy to sell | bounce | 5 | rank(mean(w, 5) / c) + rank(-mean(abs(r) / (v * c), 60)) | Whoever needs cash sells what is easiest to sell, not what is worst
+Drying up after a fall of its own | volume | 10 | max(-total(r - m, 20), 0 * r) * mean(v, 60) / mean(v, 5) | Sellers are running out, and the market had nothing to do with it
+Drying up far below its high | volume | 10 | (1 - c / high(c, 120)) * mean(v * c, 60) / mean(v * c, 5) | The further a stock has fallen, the more a lack of sellers says
+Year without its best day | trend | 20 | lag(total(r, 220), 21) - lag(high(r, 220), 21) | A year made by one day is luck or old news, the rest is slow buying
+Paid more every day, by how much | pressure | 20 | mean(min(max(delta(w, 1) / lag(w, 1) / spread(r, 60), 0 * r - 1), 0 * r + 1), 60) | A patient buyer who has to finish an order. Each day counts by its size, up to a usual day, so no two stocks tie
+Busiest stocks that rose for a year | volume | 20 | mean(v * c, 60) * less(0 * r, mean(r, 250)) | A control. If this does as well as the wild stocks without a gain, those only held the giants. Funds that copy an index must hold more of whatever has grown
+
+# New ones, and two new directions: what stands out, and what is sold when cash is needed
+Eye-catching falls, dull rises | stands out | 20 | -cov(r, abs(r - m) / (abs(r) + abs(m) + 0.1), 20) | People overpay for stocks whose rises caught the eye and shun those whose falls did (Cosemans and Frehen, 2021)
+Eye-catching falls, dull rises, a quarter | stands out | 20 | -cov(r, abs(r - m) / (abs(r) + abs(m) + 0.1), 60) | The same, for those who look back further than a month
+Never stands out | stands out | 20 | -mean(abs(r - m) / (abs(r) + abs(m) + 0.1), 60) | Nobody talks about a stock that moves like all the others, so nobody has overpaid for it
+One day that frightened everybody | stands out | 10 | -low((r - m) / spread(r - m, 120), 20) | A single huge fall is remembered better than it deserves, and people stay away too long
+Sold because it is easy to sell | sold for cash | 5 | rank(-mean(abs(r) / (v * c), 60)) * rank(1 - c / high(c, 250)) * rank(-total(r - m, 6)) | Funds that need cash sell large losers over six days, and about a third of the fall comes back within days (Nathan, Suominen and Tasa, 2026)
+Nobody sells it for cash | sold for cash | 20 | rank(c / high(c, 250)) * rank(mean(abs(r) / (v * c), 60)) | The other side: near its high and costly to sell, so it is the last thing a fund lets go of
+The selling has stopped | sold for cash | 10 | rank(1 - c / high(c, 250)) * rank(total(r - m, 5) - total(lag(r - m, 5), 5)) | A big order to sell pushes a poor stock down for days, and then it is done
+Heavy selling far below its high | sold for cash | 10 | rank(1 - c / high(c, 250)) * rank(-total((r - m) * v, 10) / total(v, 10)) | Sold for the tax loss or for cash rather than for news
+Nights and days pull apart | day and night | 20 | -corr(o / lag(c, 1) - 1, c / o - 1, 60) | Where days undo what nights did, two crowds fight, and whoever stands between them is paid
+Bought by night and by day | trend | 20 | min(total(o / lag(c, 1) - 1, 120), total(c / o - 1, 120)) | Small investors and funds agree, so there is no crowd left on the other side
+Wide days that lead nowhere | calm | 20 | -mean(log(h / l), 60) / spread(r, 60) | Much movement within the day and little by the close is noise, and noise draws in gamblers
+Closes strong when the market falls | pressure | 10 | mean(less(m, 0 * m) * (c - w) / w, 60) | Funds that want in keep buying until the close on days when others leave
