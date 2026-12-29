@@ -1,0 +1,116 @@
+{
+ "id": "drift",
+ "name": "When the mix has drifted",
+ "labels": [
+  "The one that fell behind",
+  "Only when it was stocks",
+  "Only when it was bonds",
+  "Outside the end of the month",
+  "Worse over five days instead"
+ ],
+ "note": "What it made until the next switch, compared with usual",
+ "at": "2026-12-29T06:52:12Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.06289923142556897
+  },
+  {
+   "check": "luck",
+   "ok": true,
+   "got": 0.0014625992478061011,
+   "need": 0.0025
+  },
+  {
+   "check": "spy",
+   "ok": true,
+   "got": 0.08205809841245548,
+   "need": 0.09532432746594077,
+   "how": "partner",
+   "mix_drop": -0.3729321864390004,
+   "spy_drop": -0.552011045721401
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 3
+  }
+ ],
+ "stats": {
+  "yearly": 0.08205809841245548,
+  "sharpe": 0.618592512895724,
+  "worst_drop": -0.28503610517146105
+ },
+ "spy": {
+  "yearly": 0.09532432746594077,
+  "sharpe": 0.5723114140580003,
+  "worst_drop": -0.552011045721401
+ },
+ "held": 1.0,
+ "sealed": {
+  "checks": [
+   {
+    "check": "costs",
+    "ok": true,
+    "got": 0.0521572542982065
+   },
+   {
+    "check": "luck",
+    "ok": false,
+    "got": 0.13448735019973368,
+    "need": 0.01
+   },
+   {
+    "check": "spy",
+    "ok": false,
+    "got": 0.0626931430749944,
+    "need": 0.19554828722381257,
+    "how": null,
+    "mix_drop": -0.15476436698468143,
+    "spy_drop": -0.18755388287430863
+   },
+   {
+    "check": "eras",
+    "ok": false,
+    "got": 1
+   }
+  ],
+  "stats": {
+   "yearly": 0.0626931430749944,
+   "sharpe": 0.5544221375360049,
+   "worst_drop": -0.1581576063786716
+  },
+  "spy": {
+   "yearly": 0.19554828722381257,
+   "sharpe": 1.231512755837148,
+   "worst_drop": -0.18755388287430863
+  },
+  "held": 1.0,
+  "ok": false
+ },
+ "from": "2003-01-02",
+ "unit": "spells",
+ "levels": {
+  "main": {
+   "n": 357,
+   "ahead": 0.003054131875722258
+  },
+  "stocks": {
+   "n": 179,
+   "ahead": 0.005489781146124141
+  },
+  "bonds": {
+   "n": 178,
+   "ahead": 0.0006047991824529491
+  },
+  "away": {
+   "n": 494,
+   "ahead": 0.0001996267005873433
+  },
+  "plain": {
+   "n": 1062,
+   "ahead": 0.001124194599616154
+  }
+ }
+}
