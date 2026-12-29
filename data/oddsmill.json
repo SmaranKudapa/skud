@@ -1,0 +1,567 @@
+[
+{
+"name": "Lucky team",
+"way": "luck",
+"side": "no",
+"rule": "(soccer == 1) & (draw == 0) & (lucky > 0.5)",
+"why": "Goals beyond what the shots were worth don't come back, but everybody remembers the results (Flepp, 2024)",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -1.05,
+"z": -2.64,
+"bets": 13927,
+"p": 0.99589,
+"fees": 2.03,
+"paid": -3.07
+}
+},
+{
+"name": "Unlucky team",
+"way": "luck",
+"side": "yes",
+"rule": "(soccer == 1) & (draw == 0) & (lucky < -0.5)",
+"why": "The same from the other side",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -0.38,
+"z": -0.96,
+"bets": 13912,
+"p": 0.83094,
+"fees": 1.94,
+"paid": -2.31
+}
+},
+{
+"name": "Very lucky team",
+"way": "luck",
+"side": "no",
+"rule": "(soccer == 1) & (draw == 0) & (lucky > 0.9)",
+"why": "More luck, more mistake, if the reason is right",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -0.99,
+"z": -1.6,
+"bets": 6401,
+"p": 0.94569,
+"fees": 2.02,
+"paid": -3.01
+}
+},
+{
+"name": "Unlucky against lucky",
+"way": "luck",
+"side": "yes",
+"rule": "(soccer == 1) & (draw == 0) & (lucky < -0.3) & (foelucky > 0.3)",
+"why": "Both mistakes at once",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -0.48,
+"z": -0.92,
+"bets": 7255,
+"p": 0.82126,
+"fees": 1.87,
+"paid": -2.35
+}
+},
+{
+"name": "Lucky favourite",
+"way": "luck",
+"side": "no",
+"rule": "(soccer == 1) & (draw == 0) & (lucky > 0.5) & (p > 0.5)",
+"why": "Where the public's money goes",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -1.75,
+"z": -2.28,
+"bets": 4255,
+"p": 0.98857,
+"fees": 2.09,
+"paid": -3.84
+}
+},
+{
+"name": "Lucky in small leagues",
+"way": "luck",
+"side": "no",
+"rule": "(soccer == 1) & (draw == 0) & (tier > 1) & (lucky > 0.5)",
+"why": "Nobody counts shots there",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -1.04,
+"z": -1.89,
+"bets": 7484,
+"p": 0.97036,
+"fees": 2.08,
+"paid": -3.12
+}
+},
+{
+"name": "Against the winner of an upset, tennis",
+"way": "after an upset",
+"side": "no",
+"rule": "(tennis == 1) & (won == 1) & (lastp < 0.35) & (rest < 8)",
+"why": "One great day is taken for a new level (Tennis Edge, 2026: the next opponent earned 5.3%)",
+"at": "2026-12-29T22:59:58Z",
+"few": "only 0 bets"
+},
+{
+"name": "Against the winner of a big upset, tennis",
+"way": "after an upset",
+"side": "no",
+"rule": "(tennis == 1) & (won == 1) & (lastp < 0.22) & (rest < 8)",
+"why": "More surprise, more mistake",
+"at": "2026-12-29T22:59:58Z",
+"few": "only 0 bets"
+},
+{
+"name": "Against the winner of an upset, soccer",
+"way": "after an upset",
+"side": "no",
+"rule": "(soccer == 1) & (draw == 0) & (won == 1) & (lastp < 0.25) & (rest < 15)",
+"why": "The same in soccer",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -0.99,
+"z": -1.45,
+"bets": 5404,
+"p": 0.92684,
+"fees": 1.99,
+"paid": -2.97
+}
+},
+{
+"name": "Favourite that was just beaten, soccer",
+"way": "after an upset",
+"side": "yes",
+"rule": "(soccer == 1) & (draw == 0) & (won == 0) & (margin < 0) & (lastp > 0.6) & (rest < 15)",
+"why": "One bad day weighs more than a season",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": 0.13,
+"z": 0.1,
+"bets": 1165,
+"p": 0.46004,
+"fees": 1.99,
+"paid": -1.85
+}
+},
+{
+"name": "Favourite that was just beaten, tennis",
+"way": "after an upset",
+"side": "yes",
+"rule": "(tennis == 1) & (won == 0) & (lastp > 0.7) & (rest < 40)",
+"why": "The same in tennis",
+"at": "2026-12-29T22:59:58Z",
+"few": "only 0 bets"
+},
+{
+"name": "Favourite who won and is dearer now",
+"way": "last win overpaid",
+"side": "no",
+"rule": "(draw == 0) & (won == 1) & (p > 0.55) & (p < 0.9) & (p > lastp)",
+"why": "On Kalshi this was 3.9 cents ahead on 569 games. Is it true of twenty years?",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -1.74,
+"z": -3.11,
+"bets": 6687,
+"p": 0.99907,
+"fees": 2.01,
+"paid": -3.75
+}
+},
+{
+"name": "Favourite who won and is cheaper now",
+"way": "last win overpaid",
+"side": "no",
+"rule": "(draw == 0) & (won == 1) & (p > 0.55) & (p < 0.9) & (p < lastp)",
+"why": "Control: here the win didn't lift the price",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -2.72,
+"z": -2.62,
+"bets": 2000,
+"p": 0.99563,
+"fees": 2.08,
+"paid": -4.8
+}
+},
+{
+"name": "Favourite who won last time",
+"way": "last win overpaid",
+"side": "no",
+"rule": "(draw == 0) & (won == 1) & (p > 0.6) & (p < 0.9)",
+"why": "Without looking at the last price",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -2.0,
+"z": -3.41,
+"bets": 5890,
+"p": 0.99968,
+"fees": 1.94,
+"paid": -3.93
+}
+},
+{
+"name": "Favourite who didn't win last time",
+"way": "last win overpaid",
+"side": "no",
+"rule": "(draw == 0) & (won == 0) & (p > 0.6) & (p < 0.9)",
+"why": "Control",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -2.78,
+"z": -4.43,
+"bets": 5600,
+"p": 1.0,
+"fees": 1.99,
+"paid": -4.77
+}
+},
+{
+"name": "Four wins in a row",
+"way": "runs",
+"side": "no",
+"rule": "(draw == 0) & (streak > 3) & (p < 0.9)",
+"why": "Runs are mostly chance, but people see a hand that is hot",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -2.36,
+"z": -3.16,
+"bets": 3658,
+"p": 0.99922,
+"fees": 2.02,
+"paid": -4.38
+}
+},
+{
+"name": "Six without a win",
+"way": "runs",
+"side": "yes",
+"rule": "(draw == 0) & (streak < -5) & (p > 0.1)",
+"why": "Nobody wants a loser",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -1.22,
+"z": -2.7,
+"bets": 9730,
+"p": 0.99648,
+"fees": 1.88,
+"paid": -3.11
+}
+},
+{
+"name": "Better than its prices, soccer",
+"way": "runs",
+"side": "no",
+"rule": "(soccer == 1) & (draw == 0) & (form > 0.25)",
+"why": "Wheatcroft (2020): prices follow the last games too closely",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -1.16,
+"z": -3.18,
+"bets": 14639,
+"p": 0.99926,
+"fees": 2.0,
+"paid": -3.16
+}
+},
+{
+"name": "Worse than its prices, soccer",
+"way": "runs",
+"side": "yes",
+"rule": "(soccer == 1) & (draw == 0) & (form < -0.25)",
+"why": "The same from the other side",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -1.29,
+"z": -3.3,
+"bets": 14058,
+"p": 0.99952,
+"fees": 1.92,
+"paid": -3.21
+}
+},
+{
+"name": "Worse than its prices at home",
+"way": "runs",
+"side": "yes",
+"rule": "(soccer == 1) & (home == 1) & (form < -0.2)",
+"why": "Fans are angriest there, and home still counts",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -1.6,
+"z": -3.65,
+"bets": 10979,
+"p": 0.99987,
+"fees": 2.07,
+"paid": -3.68
+}
+},
+{
+"name": "Better than its prices, tennis",
+"way": "runs",
+"side": "yes",
+"rule": "(tennis == 1) & (form > 0.25) & (p < 0.9)",
+"why": "In tennis form may be real: injuries heal, rankings are slow",
+"at": "2026-12-29T22:59:58Z",
+"few": "only 0 bets"
+},
+{
+"name": "Worse than its prices, tennis",
+"way": "runs",
+"side": "no",
+"rule": "(tennis == 1) & (form < -0.25) & (p > 0.1)",
+"why": "The same from the other side",
+"at": "2026-12-29T22:59:58Z",
+"few": "only 0 bets"
+},
+{
+"name": "Thrashed last time",
+"way": "runs",
+"side": "yes",
+"rule": "(soccer == 1) & (draw == 0) & (margin < -2)",
+"why": "A heavy defeat is one game like any other",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -1.16,
+"z": -2.29,
+"bets": 8526,
+"p": 0.98885,
+"fees": 1.93,
+"paid": -3.09
+}
+},
+{
+"name": "Won by three or more last time",
+"way": "runs",
+"side": "no",
+"rule": "(soccer == 1) & (draw == 0) & (margin > 2)",
+"why": "So is a big win",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -2.1,
+"z": -4.18,
+"bets": 8547,
+"p": 0.99999,
+"fees": 1.98,
+"paid": -4.09
+}
+},
+{
+"name": "Promoted, first ten games",
+"way": "new in the league",
+"side": "yes",
+"rule": "(soccer == 1) & (draw == 0) & (new == 1) & (played < 10)",
+"why": "People think of last year's league, not of the momentum",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -1.44,
+"z": -1.38,
+"bets": 1935,
+"p": 0.9161,
+"fees": 1.86,
+"paid": -3.29
+}
+},
+{
+"name": "Promoted, first ten games away",
+"way": "new in the league",
+"side": "yes",
+"rule": "(soccer == 1) & (draw == 0) & (home == 0) & (new == 1) & (played < 10)",
+"why": "A study of the Bundesliga found it strongest away",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": 1.09,
+"z": 0.85,
+"bets": 1022,
+"p": 0.19768,
+"fees": 1.64,
+"paid": -0.55
+}
+},
+{
+"name": "Relegated, first ten games",
+"way": "new in the league",
+"side": "no",
+"rule": "(soccer == 1) & (draw == 0) & (new == -1) & (played < 10)",
+"why": "The big name is remembered, the sold players aren't",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -1.99,
+"z": -1.71,
+"bets": 1857,
+"p": 0.95609,
+"fees": 2.1,
+"paid": -4.1
+}
+},
+{
+"name": "Season opener, outsider",
+"way": "new in the league",
+"side": "yes",
+"rule": "(soccer == 1) & (draw == 0) & (played < 3) & (p < 0.35) & (p > 0.12)",
+"why": "Early on nobody knows anything, so prices should be closer together",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -2.05,
+"z": -2.93,
+"bets": 4617,
+"p": 0.9983,
+"fees": 1.79,
+"paid": -3.84
+}
+},
+{
+"name": "Short rest against long rest, soccer",
+"way": "tired",
+"side": "no",
+"rule": "(soccer == 1) & (draw == 0) & (rest < 4) & (foerest > 5)",
+"why": "Everybody looks at the table, few at the calendar",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -3.81,
+"z": -2.93,
+"bets": 1190,
+"p": 0.99832,
+"fees": 1.94,
+"paid": -5.75
+}
+},
+{
+"name": "Played five sets, tennis",
+"way": "tired",
+"side": "no",
+"rule": "(tennis == 1) & (sets > 4) & (rest < 4) & (foesets < 5)",
+"why": "The scoreboard says won, the legs say otherwise",
+"at": "2026-12-29T22:59:58Z",
+"few": "only 0 bets"
+},
+{
+"name": "Played three sets, women",
+"way": "tired",
+"side": "no",
+"rule": "(women == 1) & (sets > 2) & (rest < 3) & (foesets < 3)",
+"why": "The same in best of three",
+"at": "2026-12-29T22:59:58Z",
+"few": "only 0 bets"
+},
+{
+"name": "Long break, tennis",
+"way": "tired",
+"side": "no",
+"rule": "(tennis == 1) & (rest > 60) & (rest < 400) & (p > 0.4)",
+"why": "The name comes back before the form does",
+"at": "2026-12-29T22:59:58Z",
+"few": "only 0 bets"
+},
+{
+"name": "First match on another surface",
+"way": "surface",
+"side": "no",
+"rule": "(tennis == 1) & (moved == 1) & (foerest < 8) & (p > 0.5)",
+"why": "Rankings add up all surfaces",
+"at": "2026-12-29T22:59:58Z",
+"few": "only 0 bets"
+},
+{
+"name": "Favourite on grass",
+"way": "surface",
+"side": "no",
+"rule": "(tennis == 1) & (grass == 1) & (p > 0.65) & (p < 0.95)",
+"why": "Few matches a year, so names decide the price",
+"at": "2026-12-29T22:59:58Z",
+"few": "only 0 bets"
+},
+{
+"name": "Outsider on clay, best of five",
+"way": "surface",
+"side": "yes",
+"rule": "(tennis == 1) & (clay == 1) & (five == 1) & (p < 0.35) & (p > 0.08)",
+"why": "Control: long matches should help the better player, so this should lose",
+"at": "2026-12-29T22:59:58Z",
+"few": "only 0 bets"
+},
+{
+"name": "Better ranked but costs less than half",
+"way": "ranking",
+"side": "yes",
+"rule": "(tennis == 1) & (ranks > 0.7) & (p < 0.5)",
+"why": "The market sees an injury and may see too much of it",
+"at": "2026-12-29T22:59:58Z",
+"few": "only 0 bets"
+},
+{
+"name": "Much better ranked, first round",
+"way": "ranking",
+"side": "no",
+"rule": "(tennis == 1) & (stage == 1) & (ranks > 2) & (p > 0.6) & (p < 0.92)",
+"why": "The ranking is all most people know about first rounds",
+"at": "2026-12-29T22:59:58Z",
+"few": "only 0 bets"
+},
+{
+"name": "Won the last meeting",
+"way": "ranking",
+"side": "no",
+"rule": "(draw == 0) & (met == 1) & (p < 0.8) & (p > 0.2)",
+"why": "One old result, quoted in every preview",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -1.43,
+"z": -5.62,
+"bets": 35088,
+"p": 1.0,
+"fees": 2.07,
+"paid": -3.5
+}
+},
+{
+"name": "Draw between equals, small leagues",
+"way": "draws",
+"side": "yes",
+"rule": "(soccer == 1) & (draw == 1) & (p > 0.29) & (tier > 1)",
+"why": "Nobody bets on a draw for fun",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -0.87,
+"z": -1.65,
+"bets": 7388,
+"p": 0.95016,
+"fees": 2.0,
+"paid": -2.87
+}
+},
+{
+"name": "Draw in the last weeks",
+"way": "draws",
+"side": "yes",
+"rule": "(soccer == 1) & (draw == 1) & (month == 5) & (p > 0.25)",
+"why": "Sometimes a point is all both sides need",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -3.91,
+"z": -4.66,
+"bets": 3125,
+"p": 1.0,
+"fees": 1.92,
+"paid": -5.83
+}
+},
+{
+"name": "Against the unlikely draw",
+"way": "draws",
+"side": "no",
+"rule": "(soccer == 1) & (draw == 1) & (p < 0.2)",
+"why": "With a big favourite on the field, a draw is a long shot like any other",
+"at": "2026-12-29T22:59:58Z",
+"first": {
+"ahead": -0.75,
+"z": -1.4,
+"bets": 4690,
+"p": 0.91949,
+"fees": 1.42,
+"paid": -2.17
+}
+}
+]
