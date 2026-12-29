@@ -1328,3 +1328,40 @@ def test_deadlines_after_the_data_end_are_left_out():
     assert ok("Will it pass before Jun 1, 2026?", end) and ok("Will Thien Ho place first in the 2026 CA-06 primary?", end) and ok("Will Katie Hobbs win Pinal County?", end) and ok("Will he win by May 2026?", end)
     assert not ok("What will the president say in May?", end)
     assert favourites.half("KXA-26") == favourites.half("KXA-26") and 400 < sum(favourites.half(f"E{i}") for i in range(1000)) < 600
+
+
+def test_the_drifting_mix_buys_what_fell_behind_a_day_later_and_knows_no_future():
+    from lab import drift as F
+    days = pd.bdate_range("2003-01-01", periods=40)
+    flat = pd.DataFrame(100.0, days, ["spy", "ief"])
+    assert (F.drift(flat) == 0).all() and F.books(flat)["main"].to_numpy().sum() == 0                   # no signal yet, no trade
+    c = flat.copy(); c.loc[days[10]:, "spy"] = 95.0; c.loc[days[20]:, "spy"] = 115.0
+    d, b = F.drift(c), F.books(c)["main"]
+    share = .6 * .95 / (.6 * .95 + .4)
+    assert np.isclose(d.iloc[10], share - .6) and d.iloc[11] == pytest.approx((share - .6) * (F.FAR > .6 - share).mean())      # 1.2% light: funds that act at 1.2% or less are back at 60% the next day
+    assert b.iloc[:12].to_numpy().sum() == 0 and (b.spy.iloc[12:22] == 1).all() and (b.ief.iloc[22:] == 1).all() and (b.sum(axis=1) <= 1).all()
+    assert (F.books(c)["stocks"].ief == 0).all() and F.books(c)["stocks"].spy.equals(b.spy)
+    g = np.random.default_rng(3); days = pd.bdate_range("2003-01-01", periods=600)
+    x = pd.DataFrame(100 * np.cumprod(1 + g.normal(0, [.012, .004], (600, 2)), 0), days, ["spy", "ief"])
+    late = x.copy(); late.iloc[400:] *= g.uniform(.5, 2, (200, 2))
+    for k, p in F.books(x).items():
+        if k != "away":                                                                           # that one is only shown, and only counts days of finished months
+            assert p.iloc[:401].equals(F.books(late)[k].iloc[:401]), k
+    assert not F.books(x)["main"].equals(F.books(late)["main"])
+
+
+def test_the_drifting_mix_finds_a_push_that_is_there_and_the_hidden_years_do_not_leak():
+    from lab import drift as F
+    days, p = pd.bdate_range("2002-08-01", "2025-12-31"), {}
+    for push in (0, .6):
+        g, w, late, r = np.random.default_rng(4), np.full(26, .6), 0.0, np.zeros((len(days), 2))
+        for t in range(len(days)):
+            s, b = g.normal(4e-4, .011) - push * late, g.normal(1e-4, .004)
+            r[t] = s, b
+            w = w * (1 + s) / (w * (1 + s) + (1 - w) * (1 + b)); late = (w - .6).mean(); w = np.where(np.abs(w - .6) >= F.FAR, .6, w)
+        c = pd.DataFrame(100 * np.cumprod(1 + r, 0), days, ["spy", "ief"])
+        test = lambda c: clock.judge(F.books(c)["main"], c, c["spy"], F.START, None, {}, cost=F.COST, need=.0025)["checks"][1]["got"]
+        p[push] = test(c)
+        flip = c.copy(); flip.loc["2023-01-02":] *= g.uniform(.5, 2, (len(flip.loc["2023-01-02":]), 2))
+        assert test(flip) == p[push]
+    assert p[.6] < .0025 < p[0]
