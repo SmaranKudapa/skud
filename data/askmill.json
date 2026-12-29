@@ -1,0 +1,623 @@
+[
+{
+"name": "Jumped up in an old question",
+"way": "comes back",
+"side": "no",
+"rule": "(day1 > 0.12) & (age > 30) & (p < 0.9)",
+"why": "People get excited by news that decides little",
+"at": "2026-12-29T09:57:01Z",
+"few": "only 75 bets"
+},
+{
+"name": "Fell in an old question",
+"way": "comes back",
+"side": "yes",
+"rule": "(day1 < -0.12) & (age > 30) & (p > 0.1)",
+"why": "Holders lose patience and sell at any price",
+"at": "2026-12-29T09:57:01Z",
+"few": "only 85 bets"
+},
+{
+"name": "Jumped on little money",
+"way": "comes back",
+"side": "no",
+"rule": "(day1 > 0.1) & (size < 200) & (p < 0.9)",
+"why": "One buyer in a hurry moved it, not a fact",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -1.89,
+"z": -0.67,
+"bets": 249,
+"p": 0.74939,
+"paid": -4.26
+}
+},
+{
+"name": "Fell on little money",
+"way": "comes back",
+"side": "yes",
+"rule": "(day1 < -0.1) & (size < 200) & (p > 0.1)",
+"why": "One seller in a hurry",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": 2.91,
+"z": 0.99,
+"bets": 191,
+"p": 0.16221,
+"paid": 0.94
+}
+},
+{
+"name": "A week's climb",
+"way": "comes back",
+"side": "no",
+"rule": "(day7 > 0.2) & (day1 < 0.02) & (p < 0.9)",
+"why": "The story is told and nobody new comes",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": 4.94,
+"z": 1.11,
+"bets": 119,
+"p": 0.13335,
+"paid": 2.55
+}
+},
+{
+"name": "A week's fall",
+"way": "comes back",
+"side": "yes",
+"rule": "(day7 < -0.2) & (day1 > -0.02) & (p > 0.1)",
+"why": "The same the other way round",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -0.62,
+"z": -0.17,
+"bets": 129,
+"p": 0.56876,
+"paid": -2.96
+}
+},
+{
+"name": "Political excitement",
+"way": "comes back",
+"side": "no",
+"rule": "(politics == 1) & (day1 > 0.08) & (p < 0.8)",
+"why": "Headlines move politics more than votes do",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -2.9,
+"z": -0.7,
+"bets": 105,
+"p": 0.75933,
+"paid": -5.38
+}
+},
+{
+"name": "Political gloom",
+"way": "comes back",
+"side": "yes",
+"rule": "(politics == 1) & (day1 < -0.08) & (p > 0.2)",
+"why": "The same the other way round",
+"at": "2026-12-29T09:57:01Z",
+"few": "only 85 bets"
+},
+{
+"name": "The new favourite of today",
+"way": "comes back",
+"side": "no",
+"rule": "(rank == 1) & (day1 > 0.15) & (many > 2) & (p < 0.8)",
+"why": "Everybody piles into the answer that just took the lead",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": 0.79,
+"z": 0.43,
+"bets": 681,
+"p": 0.33463,
+"paid": -1.64
+}
+},
+{
+"name": "Up with a lot of money",
+"way": "goes on",
+"side": "yes",
+"rule": "(day1 > 0.08) & (size > 4 * size1) & (size > 1000) & (p < 0.85)",
+"why": "Somebody who knows something buys more than usual",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -5.97,
+"z": -3.65,
+"bets": 780,
+"p": 0.99987,
+"paid": -8.44
+}
+},
+{
+"name": "Down with a lot of money",
+"way": "goes on",
+"side": "no",
+"rule": "(day1 < -0.08) & (size > 4 * size1) & (size > 1000) & (p > 0.15)",
+"why": "The same for no",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": 3.01,
+"z": 1.07,
+"bets": 264,
+"p": 0.14191,
+"paid": 0.56
+}
+},
+{
+"name": "Economy creeps up",
+"way": "goes on",
+"side": "yes",
+"rule": "(economy == 1) & (day7 > 0.08) & (p < 0.85)",
+"why": "Estimates move in small steps, and each step points to the next",
+"at": "2026-12-29T09:57:01Z",
+"few": "only 54 bets"
+},
+{
+"name": "Economy creeps down",
+"way": "goes on",
+"side": "no",
+"rule": "(economy == 1) & (day7 < -0.08) & (p > 0.15)",
+"why": "The same the other way round",
+"at": "2026-12-29T09:57:01Z",
+"few": "only 43 bets"
+},
+{
+"name": "Likely and rising",
+"way": "goes on",
+"side": "yes",
+"rule": "(p > 0.7) & (p < 0.93) & (day7 > 0.05)",
+"why": "Few bother to buy the last cents early",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -7.36,
+"z": -2.82,
+"bets": 240,
+"p": 0.99761,
+"paid": -9.5
+}
+},
+{
+"name": "Unlikely and falling",
+"way": "goes on",
+"side": "no",
+"rule": "(p < 0.3) & (p > 0.07) & (day7 < -0.05)",
+"why": "Hope sells slowly",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": 4.07,
+"z": 1.62,
+"bets": 243,
+"p": 0.05243,
+"paid": 2.0
+}
+},
+{
+"name": "Long shots weeks ahead",
+"way": "long shots",
+"side": "no",
+"rule": "(p < 0.2) & (p > 0.05) & (due > 6) & (due < 32)",
+"why": "A cheap ticket is bought for the dream",
+"at": "2026-12-29T09:57:01Z",
+"few": "only 73 bets"
+},
+{
+"name": "Long shots in new questions",
+"way": "long shots",
+"side": "no",
+"rule": "(p < 0.2) & (p > 0.05) & (age < 2)",
+"why": "Nobody has done the sum yet",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": 1.26,
+"z": 1.89,
+"bets": 3022,
+"p": 0.02949,
+"paid": -0.64
+}
+},
+{
+"name": "Long shots in politics",
+"way": "long shots",
+"side": "no",
+"rule": "(politics == 1) & (p < 0.2) & (p > 0.06) & (due > 14)",
+"why": "Fans bet on their own side",
+"at": "2026-12-29T09:57:01Z",
+"few": "only 8 bets"
+},
+{
+"name": "Long shots in culture",
+"way": "long shots",
+"side": "no",
+"rule": "(culture == 1) & (p < 0.2) & (p > 0.06)",
+"why": "Fans again",
+"at": "2026-12-29T09:57:01Z",
+"few": "only 41 bets"
+},
+{
+"name": "Long shots that people are eager for",
+"way": "long shots",
+"side": "no",
+"rule": "(p < 0.25) & (p > 0.05) & (eager > 0.8) & (size > 100)",
+"why": "Whoever takes an offer on a long shot loses most (Becker, 2026)",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": 2.51,
+"z": 1.73,
+"bets": 704,
+"p": 0.04206,
+"paid": 0.47
+}
+},
+{
+"name": "Long shots nobody wants",
+"way": "long shots",
+"side": "yes",
+"rule": "(p < 0.25) & (p > 0.05) & (eager < 0.2) & (size > 100)",
+"why": "If the crowd overpays when eager, it may underpay when not",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -2.63,
+"z": -2.09,
+"bets": 543,
+"p": 0.9815,
+"paid": -4.3
+}
+},
+{
+"name": "Weather long shots",
+"way": "long shots",
+"side": "no",
+"rule": "(weather == 1) & (p < 0.15) & (p > 0.05)",
+"why": "Ranges far from the forecast still find buyers",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -0.03,
+"z": -0.03,
+"bets": 1128,
+"p": 0.51192,
+"paid": -1.78
+}
+},
+{
+"name": "Clear weather favourite",
+"way": "favourite",
+"side": "yes",
+"rule": "(weather == 1) & (rank == 1) & (p > 0.5) & (p < 0.85)",
+"why": "People who bet against the favourite use a forecast that doesn't know which days are easy",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -3.99,
+"z": -3.14,
+"bets": 1259,
+"p": 0.99916,
+"paid": -6.41
+}
+},
+{
+"name": "Weather favourite with a long lead",
+"way": "favourite",
+"side": "yes",
+"rule": "(weather == 1) & (rank == 1) & (p > 0.4) & (p * 2 > total)",
+"why": "The same, seen from its rivals",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -3.78,
+"z": -3.33,
+"bets": 1489,
+"p": 0.99956,
+"paid": -6.12
+}
+},
+{
+"name": "Weather, both sides unsure",
+"way": "favourite",
+"side": "no",
+"rule": "(weather == 1) & (rank == 1) & (p < 0.35)",
+"why": "A low favourite means nobody knows, and then the favourite is only a habit",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": 1.2,
+"z": 0.87,
+"bets": 909,
+"p": 0.19205,
+"paid": -1.01
+}
+},
+{
+"name": "Favourite of many",
+"way": "favourite",
+"side": "yes",
+"rule": "(rank == 1) & (many > 4) & (p > 0.5) & (p < 0.85)",
+"why": "Money is spread over the many others for fun",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -2.3,
+"z": -0.71,
+"bets": 204,
+"p": 0.76238,
+"paid": -4.78
+}
+},
+{
+"name": "Favourite far ahead in time",
+"way": "favourite",
+"side": "yes",
+"rule": "(p > 0.65) & (p < 0.92) & (due > 13)",
+"why": "Nobody wants money tied up for weeks",
+"at": "2026-12-29T09:57:01Z",
+"few": "only 90 bets"
+},
+{
+"name": "Favourite in economic numbers",
+"way": "favourite",
+"side": "yes",
+"rule": "(economy == 1) & (p > 0.6) & (p < 0.9) & (due < 4)",
+"why": "The estimates are in, only the patient collect",
+"at": "2026-12-29T09:57:01Z",
+"few": "only 82 bets"
+},
+{
+"name": "Favourite in culture",
+"way": "favourite",
+"side": "yes",
+"rule": "(culture == 1) & (rank == 1) & (p > 0.55) & (p < 0.88)",
+"why": "Fans of the others keep betting",
+"at": "2026-12-29T09:57:01Z",
+"few": "only 83 bets"
+},
+{
+"name": "More than a dollar for all",
+"way": "adds up",
+"side": "no",
+"rule": "(total > 1.12) & (many > 3) & (rank > 1) & (p > 0.08)",
+"why": "Every answer has its fans, and together they pay too much",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -2.03,
+"z": -1.62,
+"bets": 1069,
+"p": 0.94698,
+"paid": -4.21
+}
+},
+{
+"name": "Second place in a dear question",
+"way": "adds up",
+"side": "no",
+"rule": "(total > 1.08) & (rank == 2) & (many > 2)",
+"why": "The runner-up gets the hope of all who dislike the first",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -2.67,
+"z": -2.48,
+"bets": 1421,
+"p": 0.9934,
+"paid": -4.82
+}
+},
+{
+"name": "Less than a dollar for all",
+"way": "adds up",
+"side": "yes",
+"rule": "(total < 0.9) & (many > 3) & (rank == 1)",
+"why": "Somebody sold in a hurry and nobody looked",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -1.03,
+"z": -0.48,
+"bets": 378,
+"p": 0.68502,
+"paid": -3.24
+}
+},
+{
+"name": "Two answers neck and neck",
+"way": "adds up",
+"side": "yes",
+"rule": "(rank == 2) & (many > 2) & (p > 0.35)",
+"why": "People pay for the name in front",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -1.74,
+"z": -1.58,
+"bets": 1580,
+"p": 0.94304,
+"paid": -4.09
+}
+},
+{
+"name": "Everybody buys yes",
+"way": "eager",
+"side": "no",
+"rule": "(eager > 0.9) & (size > 500) & (p > 0.15) & (p < 0.85)",
+"why": "Buying yes is fun, buying no is work",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -1.23,
+"z": -0.66,
+"bets": 503,
+"p": 0.7446,
+"paid": -3.6
+}
+},
+{
+"name": "Everybody buys no",
+"way": "eager",
+"side": "yes",
+"rule": "(eager < 0.1) & (size > 500) & (p > 0.15) & (p < 0.85)",
+"why": "When even fun-seekers say no, it may have gone too far",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -1.21,
+"z": -0.46,
+"bets": 288,
+"p": 0.67781,
+"paid": -3.6
+}
+},
+{
+"name": "Eager and rising",
+"way": "eager",
+"side": "no",
+"rule": "(eager > 0.8) & (day1 > 0.05) & (size > 500) & (p < 0.85)",
+"why": "A crowd in a mood pays too much",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -0.33,
+"z": -0.15,
+"bets": 386,
+"p": 0.55861,
+"paid": -2.7
+}
+},
+{
+"name": "Quiet question, sudden money",
+"way": "eager",
+"side": "yes",
+"rule": "(size > 2000) & (size1 < 50) & (age > 7) & (p < 0.85) & (day1 > 0)",
+"why": "Somebody woke up knowing something",
+"at": "2026-12-29T09:57:01Z",
+"few": "only 36 bets"
+},
+{
+"name": "Words people hope to hear",
+"way": "eager",
+"side": "no",
+"rule": "(words == 1) & (eager > 0.6) & (p > 0.15) & (p < 0.9)",
+"why": "It is more fun to bet that somebody will say it",
+"at": "2026-12-29T09:57:01Z",
+"few": "only 0 bets"
+},
+{
+"name": "First day of a question",
+"way": "when",
+"side": "no",
+"rule": "(age < 1) & (p > 0.3) & (p < 0.7)",
+"why": "The first prices are somebody's guess, and guesses lean to yes",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -3.0,
+"z": -3.39,
+"bets": 2913,
+"p": 0.99966,
+"paid": -5.6
+}
+},
+{
+"name": "Weekend prices in politics",
+"way": "when",
+"side": "no",
+"rule": "(politics == 1) & (weekday > 4) & (day1 > 0.03) & (p < 0.85)",
+"why": "Fewer people look on Sundays, so a push stays",
+"at": "2026-12-29T09:57:01Z",
+"few": "only 80 bets"
+},
+{
+"name": "Monday after a quiet weekend",
+"way": "when",
+"side": "yes",
+"rule": "(weekday == 0) & (day7 < -0.05) & (sport == 0) & (p > 0.15) & (p < 0.85)",
+"why": "What was dumped on the weekend comes back",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -0.59,
+"z": -0.19,
+"bets": 177,
+"p": 0.5761,
+"paid": -3.02
+}
+},
+{
+"name": "Date is near, price is undecided",
+"way": "when",
+"side": "no",
+"rule": "(due > 0) & (due < 4) & (p > 0.4) & (p < 0.6) & (many == 1) & (sport == 0)",
+"why": "Things that need something to happen mostly don't",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -4.52,
+"z": -1.16,
+"bets": 148,
+"p": 0.87685,
+"paid": -7.19
+}
+},
+{
+"name": "Something must still happen",
+"way": "when",
+"side": "no",
+"rule": "(due > 20) & (many == 1) & (p > 0.25) & (p < 0.6) & (politics == 1)",
+"why": "Deadlines pass, and most plans are late",
+"at": "2026-12-29T09:57:01Z",
+"few": "only 9 bets"
+},
+{
+"name": "Old and forgotten",
+"way": "when",
+"side": "yes",
+"rule": "(age > 90) & (size < 100) & (p > 0.7) & (p < 0.93)",
+"why": "Money tied up for long is paid for",
+"at": "2026-12-29T09:57:01Z",
+"few": "only 26 bets"
+},
+{
+"name": "Crypto, middle prices",
+"way": "subject",
+"side": "no",
+"rule": "(crypto == 1) & (p > 0.45) & (p < 0.6) & (due == 0)",
+"why": "Buyers of crypto questions are buyers of crypto",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -6.28,
+"z": -1.86,
+"bets": 191,
+"p": 0.9688,
+"paid": -8.79
+}
+},
+{
+"name": "Markets, likely answer",
+"way": "subject",
+"side": "yes",
+"rule": "(market == 1) & (p > 0.75) & (p < 0.93) & (due < 2)",
+"why": "Prices swing less in a few hours than people fear",
+"at": "2026-12-29T09:57:01Z",
+"first": {
+"ahead": -0.63,
+"z": -0.33,
+"bets": 431,
+"p": 0.62953,
+"paid": -2.71
+}
+},
+{
+"name": "Markets, far from now",
+"way": "subject",
+"side": "no",
+"rule": "(market == 1) & (p < 0.25) & (p > 0.05) & (due > 2)",
+"why": "Big moves are overpriced, as in options",
+"at": "2026-12-29T09:57:02Z",
+"few": "only 38 bets"
+},
+{
+"name": "Sports outsiders",
+"way": "subject",
+"side": "no",
+"rule": "(sport == 1) & (p > 0.2) & (p < 0.4)",
+"why": "Outsiders pay better stories",
+"at": "2026-12-29T09:57:02Z",
+"few": "only 4 bets"
+},
+{
+"name": "Sports favourites",
+"way": "subject",
+"side": "yes",
+"rule": "(sport == 1) & (p > 0.6) & (p < 0.8)",
+"why": "The same from the other side, though Domenig finds buyers of favourites losing 7%",
+"at": "2026-12-29T09:57:02Z",
+"few": "only 1 bets"
+}
+]
