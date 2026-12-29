@@ -98,12 +98,18 @@ def summary(kept, unit):
             "best": [show(k) for k in (sorted(done, key=lambda k: -k["exam"]["z"]) or sorted(ran, key=lambda k: -k["first"]["z"])[:5])[:8]]}
 
 
+def repaired(kept_file):
+    """Rules that the repair shop (repair.py) has sent to the exam."""
+    f = kept_file.with_name(f"repair-{kept_file.name}")
+    return [s["rule"] for s in json.loads(f.read_text(encoding="utf-8"))["sent"]] if f.exists() else []
+
+
 def run(unit, rules, kept_file, shown_file, load):
     """load() -> (first, exam, hidden). Only asked for when there is something new."""
     kept = json.loads(kept_file.read_text(encoding="utf-8")) if kept_file.exists() else []
     kept = [k for k in kept if "broke" not in k]
     have = {k["name"] for k in kept}
-    new = [f for f in rules if f["name"] not in have]
+    new = [f for f in rules + repaired(kept_file) if f["name"] not in have]
     print(len(new), "new rules,", len(kept), "known", flush=True)
     if new:
         kept = grind(new, kept, *load())

@@ -30,6 +30,7 @@ from skud import big, bills
 from skud.store import ROOT, now
 
 from . import ranked, worldquant as Q
+from .sieve import repaired
 
 LIST, KEPT, SHOWN = ROOT / "lab" / "mill.txt", ROOT / "data" / "mill.json", ROOT / "site" / "mill.json"
 EXAM, HIDDEN, SORT, TWIN = pd.Timestamp("2021-01-01"), pd.Timestamp("2023-01-01"), 2.0, .7
@@ -156,7 +157,7 @@ def main():
     kept = json.loads(KEPT.read_text(encoding="utf-8")) if KEPT.exists() else []
     have = {k["name"] for k in kept if "broke" not in k}
     kept = [k for k in kept if k["name"] in have]
-    new = [f for f in lines(LIST.read_text(encoding="utf-8")) if f["name"] not in have]
+    new = [f for f in lines(LIST.read_text(encoding="utf-8")) + [{**f, "formula": f["rule"]} for f in repaired(KEPT)] if f["name"] not in have]
     print(len(new), "new formulas,", len(kept), "known", flush=True)
     if new:
         global YEARS
