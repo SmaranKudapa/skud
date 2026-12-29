@@ -109,6 +109,8 @@ def test_the_question_mill(tmp_path, monkeypatch):
     h = asks(tmp_path, monkeypatch)
     d = K.ready(K.build(B.db()))
     assert {"politics", "weather"} == set(d.kind) and d.many.max() == 3 and (d.due <= 6).all() and d.total.between(.9, 1.35).all()
+    odd = d.head(3).assign(ticker=["KXX-25BEF31-A", "KXX-25JAN05-A", "KXX-A"], series="KXX")
+    assert K.ready(odd).due.isna().tolist() == [True, False, True]
     one = d[(d.day1 > .2)]
     assert len(one) and (one.no_paid <= 1 - one.p + K.SLACK + 1e-6).all() and (one.no_bought > one["at"]).all()
     first, exam, hidden = K.steps(d)

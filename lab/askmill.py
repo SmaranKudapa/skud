@@ -76,9 +76,8 @@ def build(c):
 
 def ready(d):
     """Adds what is read from the names."""
-    from .heat import when
     t = d.drop_duplicates("ticker")
-    day = pd.to_datetime(t.ticker.map(when))
+    day = pd.to_datetime(t.ticker.str.extract(r"^[A-Z0-9]+-(\d{2}[A-Z]{3}\d{2})")[0], format="%y%b%d", errors="coerce")      # some codes only look like a date
     d["due"] = (d.ticker.map(dict(zip(t.ticker, day))) - d["at"].dt.tz_convert(None).dt.normalize()).dt.days
     one = d.series.drop_duplicates()
     d["kind"] = d.series.map(dict(zip(one, subject(one))))
