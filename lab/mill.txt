@@ -117,3 +117,29 @@ Pushed at every close | day and night | 10 | mean((w - c) / w, 20) | Funds that 
 Three trends in one | trend | 20 | rank(c / lag(c, 60)) + rank(c / lag(c, 120)) + rank(c / high(c, 250)) | Winners of forecasting contests average several plain guesses instead of picking one
 Trend, bought on a dip | trend | 10 | rank(lag(c, 21) / lag(c, 250)) - rank(total(r - m, 5)) | Two weak reasons that seldom fail together
 Calm, bought on a dip | calm | 10 | rank(-spread(r, 60)) - rank(total(r - m, 5)) | The same with calm stocks
+
+# 29 December 2026. Changes to what did best in step 1
+Wild year without a gain | calm | 20 | -spread(r, 250) * less(mean(r, 250), 0 * r) | Hopeful losers hold on for as long as a year before they give up
+Wild half year, still falling | calm | 20 | -spread(r, 120) * less(total(r, 120), 0 * r) * less(total(r, 20), 0 * r) | The same, and nothing has turned yet
+Wild days next to a poor trend | calm | 20 | -rank(spread(r, 120)) * rank(-total(r, 120)) | The same idea without a border between gain and loss
+Biggest of its own days in a falling stock | calm | 20 | -high(r - m, 60) * less(mean(r - m, 60), 0 * r) | One huge day of its own keeps the hope alive in a stock that falls behind
+Behind the market for two days | slow | 2 | cov(r, m, 120) / power(spread(m, 120), 2) * total(m, 2) - total(r, 2) | News for everybody reaches the less watched stocks last, mostly within days
+Behind the market this week, for its size of moves | slow | 5 | (cov(r, m, 120) / power(spread(m, 120), 2) * total(m, 5) - total(r, 5)) / spread(r - m, 120) | A gap only means something if it is big for this stock
+Behind the market this week, quiet | slow | 5 | (cov(r, m, 120) / power(spread(m, 120), 2) * total(m, 5) - total(r, 5)) * less(v, adv(60)) | Without heavy trading there was no news of its own, so it is only late
+
+# New ones, and a new direction: what the whole market is doing decides
+Winners when the market is calm | market mood | 20 | total(lag(r, 21), 180) * (less(spread(m, 20), spread(m, 120)) - 0.5) | Trends break when fear is high, because those who bet against the losers must buy them back (Daniel and Moskowitz, 2016)
+Losers when the market is nervous | market mood | 5 | -total(r - m, 5) * spread(m, 20) / spread(m, 120) | Those who usually catch falling stocks have less money when everybody is afraid, so they are paid more (Nagel, 2012)
+Calm after the market fell | market mood | 20 | -spread(r, 120) * (less(total(m, 60), 0 * r) - 0.5) | People who are afraid want calm, and gamblers come back after a rise
+Holds up when the market falls hard | market mood | 20 | total((r - m) * less(m, 0 - spread(m, 60)), 120) | On bad days funds sell what they trust least first
+Suffers most when the market falls hard | market mood | 20 | -total(r * less(m, 0 - spread(m, 60)), 120) | Whoever holds what sinks with everything else wants to be paid for it (Ang, Chen and Xing, 2006)
+Falling out of fashion slowly | trend | 20 | -mean(less(r, 0 * r), 120) + less(0 * r, total(r, 120)) | A rise with few red days is good news in small drips that nobody notices
+Trend of the first half | trend | 20 | lag(c, 120) / lag(c, 250) - 1 | What happened seven to twelve months ago says more than what happened lately (Novy-Marx, 2012)
+Nights calm, days lively | day and night | 20 | mean(abs(c / o - 1), 60) / mean(abs(o / lag(c, 1) - 1), 60) | News comes at night, trading by day. Stocks with little news and much trading are easy to push, and swing back
+Sold every morning, whole after a week | bounce | 5 | -mean(o / lag(c, 1) - 1, 5) / spread(o / lag(c, 1) - 1, 60) | Small investors who are frightened overnight sell at the open to those who wait
+Fell on its heaviest day | bounce | 10 | -total(r * less(0.99 * high(v, 60), v), 5) | On the busiest day of a quarter somebody big had to get out whatever the price
+Trading dries up over half a year | volume | 20 | -mean(v * c, 60) / mean(lag(v * c, 120), 60) | Little growth in trading was the steadiest published idea in fame.py
+Hard to push, and calm | volume | 20 | -rank(mean(abs(r) / (v * c), 20) / mean(abs(r) / (v * c), 120)) | When a stock gets easier to trade, funds that couldn't hold it before move in
+Paid more late in the day | pressure | 10 | mean((c - w) / w, 10) / spread((c - w) / w, 60) | Funds that split a large order over days are not done yet
+Stuck under its high | place | 20 | less(0.95 * high(c, 250), c) * less(c, 0.99 * high(c, 250)) * total(r, 120) | People sell at the old high out of habit, which holds the price back for a while (George and Hwang, 2004)
+Same quarter last year against the market | calendar | 20 | total(lag(r - m, 190), 60) | The seasons of a business come back every year, and few people plan for them
