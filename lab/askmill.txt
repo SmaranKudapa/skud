@@ -103,3 +103,19 @@ Eager long shots, weather left out | long shots | no | (weather == 0) & (p > 0.0
 Unlikely, with days to go | far from the end | no | (due > 2) & (p > 0.06) & (p < 0.3) | Prices are less exact the further away the end is, and hope has more time
 Likely, with days to go | far from the end | yes | (due > 2) & (p > 0.7) & (p < 0.94) | The same seen from the other side: money is tied up, so the likely answer stays too cheap
 First day, the other side | when | yes | (age < 1) & (p > 0.3) & (p < 0.7) | The control: no lost 3 cents here. If yes loses as much, both only pay the costs
+
+# 29 December 2026, fourth batch. It builds on what did best in step 1: long shots with days to go, dearer long shots, the weather's favourite, likely answers out of the news. One new direction, open quarrels: both sides trade at once. The best of the exam (third place) is left alone, it has its own test
+Unlikely, a day or more to go | far from the end | no | (due > 0) & (p > 0.06) & (p < 0.3) & (weather == 0) | Hope needs time, and even one more night leaves room for it
+Unlikely, with days to go, eagerly bought | far from the end | no | (due > 1) & (p > 0.06) & (p < 0.35) & (eager > 0.5) | Those who buy a dream early don't ask what it costs
+Unlikely number or price, days before | far from the end | no | (economy + market == 1) & (due > 0) & (p > 0.06) & (p < 0.35) | Before a number comes out every surprise can be imagined, but most numbers land close to the estimate
+Middling, with days to go | far from the end | no | (due > 2) & (p > 0.3) & (p < 0.6) | The control: if only long shots are too dear far from the end, this earns nothing
+Dearer long shots, weather left out | long shots | no | (weather == 0) & (p > 0.15) & (p < 0.35) & (eager > 0.7) & (size > 100) | The same people one step up, where no official forecast corrects them
+Dearer long shots with real money | long shots | no | (p > 0.15) & (p < 0.35) & (eager > 0.7) & (size > 1000) | If the mistake is only found where little is traded, nobody could earn from it
+Middling and chased | long shots | no | (p > 0.35) & (p < 0.5) & (eager > 0.7) & (size > 100) | One more step up, to see where the mistake ends
+Weather favourite chased by buyers | favourite | no | (weather == 1) & (rank == 1) & (eager > 0.6) & (p > 0.4) & (p < 0.85) | The obvious range is bought by people who have seen one forecast and not how often it is wrong
+Weather favourite with a strong rival | favourite | no | (weather == 1) & (rank == 1) & (p > 0.4) & (p < 0.6) & (total > 1.03) | Two ranges can't both be likely, and the first one carries more of what is paid too much
+Likely, quiet and old | gone quiet | yes | (size < 0.5 * size1) & (size1 > 200) & (p > 0.6) & (p < 0.92) & (age > 3) | A softer form of likely and out of the news, so that there are more cases
+Much money, both ways, price stands still | open quarrel | no | (size > 2000) & (eager > 0.4) & (eager < 0.6) & (day1 > -0.02) & (day1 < 0.02) & (p > 0.2) & (p < 0.8) | Two camps that both feel sure. The one that buys yes usually has the better story, not the better case
+Much money, both ways, price moved up | open quarrel | no | (size > 2000) & (eager > 0.35) & (eager < 0.6) & (day1 > 0.05) & (p > 0.15) & (p < 0.85) | The price rose although as many sold as bought, so the rise has little behind it
+Much money, both ways, price moved down | open quarrel | yes | (size > 2000) & (eager > 0.4) & (eager < 0.65) & (day1 < -0.05) & (p > 0.15) & (p < 0.85) | The same for a fall, and the control for the line above
+Quarrel over a long shot | open quarrel | no | (size > 1000) & (eager > 0.35) & (eager < 0.65) & (p > 0.07) & (p < 0.3) | Somebody keeps selling what others dream of, and sellers of long shots are the more careful ones

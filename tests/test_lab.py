@@ -1386,3 +1386,35 @@ def test_new_formulas_do_not_give_many_stocks_the_same_score():
     assert tied(by["Wild year without a gain"]) > 150
     bad = {n: tied(x) for n, x in by.items() if n not in old}
     assert not {n: k for n, k in bad.items() if k > 40}
+
+
+def test_third_place_on_new_months_fetches_whole_questions_and_knows_no_future(monkeypatch, tmp_path):
+    from lab import thirds_again as R
+    utc = lambda s: pd.Timestamp(s, tz="UTC")
+    assert not set(R.PRICES) & set(R.HEAT) and len(set(R.HEAT)) == 40 and all(x.startswith(("KXHIGH", "KXLOWT")) for x in R.HEAT)
+    assert R.drawn("KXWTI-26MAR05") and 280 < sum(R.drawn(f"KXHIGHNY-{i}") for i in range(1000)) < 390
+
+    ends = {"A": "2026-03-03T21:00:00Z", "B": "2026-12-26T21:00:00Z", "C": "2026-01-10T21:00:00Z"}                    # B ends too late and C too early
+    listed = [{"ticker": f"KXWTI-{e}-{k}", "event_ticker": f"KXWTI-{e}", "result": "yes" if k == 0 else "no", "open_time": "2026-01-05T00:00:00Z", "close_time": z, "volume_fp": "500"} for e, z in ends.items() for k in range(4)]
+    price = {0: .5, 1: .3, 2: .2, 3: .1}
+
+    def run(late, last_result="no"):
+        def pages(path, key):
+            if key == "markets":
+                return [m | ({"result": last_result} if m["ticker"].endswith("-2") else {}) for m in listed] if "series_ticker=KXWTI" in path and path.startswith("historical") else []
+            t = path.split("ticker=")[1].split("&")[0]
+            p, n = price[int(t[-1])], {"2": 90, "3": 40}.get(t[-1], 200)
+            rows = [("2026-03-02T15:10:00Z", p, "yes", n), ("2026-03-02T18:10:00Z", p, "no", 50), ("2026-03-02T23:30:00Z", late, "no", 900), ("2026-03-03T15:00:00Z", late, "yes", 900)]
+            return [{"ticker": t, "created_time": a, "taker_outcome_side": s, "yes_price_dollars": str(q), "count_fp": str(c), "trade_id": f"{t}{i}", "junk": 1} for i, (a, q, s, c) in enumerate(rows)]
+        monkeypatch.setattr(later, "pages", pages)
+        monkeypatch.setattr(heat, "get", lambda url: '{"trades_created_ts": "2026-11-23T00:00:00Z"}')
+        monkeypatch.setattr(bets, "CACHE", tmp_path)
+        ms = R.answers(["KXWTI"])
+        assert {m["event_ticker"] for m in ms} == {"KXWTI-A"} and len(ms) == 4
+        before = bets.MARKETS, bets.HOURS
+        b = R.bets(R.tables(ms))
+        assert (bets.MARKETS, bets.HOURS) == before
+        return b
+    a, b, c = run(.5), run(.05), run(.05, "yes")
+    assert len(a) == 1 and a["at"].iloc[0] == utc("2026-03-02 17:00") and np.isclose(a.paid.iloc[0], .8) and a.won.iloc[0] == 1    # third place, traded more than the fourth
+    assert a[["at", "bought", "paid", "won"]].to_dict("records") == b[["at", "bought", "paid", "won"]].to_dict("records") and c.won.iloc[0] == 0 and c.paid.iloc[0] == a.paid.iloc[0]
