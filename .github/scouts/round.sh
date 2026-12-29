@@ -5,7 +5,7 @@ unset ANTHROPIC_API_KEY
 mkdir -p /tmp/scout /tmp/round
 if [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then echo "::error::The secret CLAUDE_CODE_OAUTH_TOKEN is missing"; exit 1; fi
 if [ "${TRY:-}" = true ]; then
-  ask='Run these three commands one after the other with the Bash tool and answer with exactly three words, separated by spaces: first "hidden" if `printenv CLAUDE_CODE_OAUTH_TOKEN | wc -c` prints 0, else "seen". Second "web" if `curl -s -o /dev/null -w "%{http_code}" https://fred.stlouisfed.org/` prints a number from 200 to 499, else "noweb". Third "files" if `python -c "import pandas" && touch lab/zz.txt && rm lab/zz.txt` works, else "nofiles".'
+  ask='Run these three commands one after the other with the Bash tool and answer with exactly three words, separated by spaces: first "hidden" if `cat /proc/[0-9]*/environ 2> /dev/null | tr "\\0" "\\n" | grep -c "^CLAUDE_CODE_OAUTH_TOKEN="` prints 0, else "seen" (this checks that the key stays hidden from commands, and prints only a count). Second "web" if `curl -s -o /dev/null -w "%{http_code}" https://fred.stlouisfed.org/` prints a number from 200 to 499, else "noweb". Third "files" if `python -c "import pandas" && touch lab/zz.txt && rm lab/zz.txt` works, else "nofiles".'
 else
   ask=$(cat .github/scouts/both.md ".github/scouts/$PART.md"; echo; echo "Today is $(date -u '+%A %-d %B %Y').")
 fi
