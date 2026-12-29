@@ -92,3 +92,21 @@ Tech leads and defence lags | catching up | spy+qqq+smh | (gain(xlk, 20) > gain(
 Real Mondays after a bad week | bad week | spy+iwm+qqq | (weekday == 0) & (gain(c, 4) < -0.02) | The first day after a weekend of bad news, bought at Friday's close
 Tuesdays after a bad week and a bad Friday | bad week | spy+iwm+qqq+efa+eem | (weekday == 1) & (gain(c, 5) < -0.02) & (r < 0) | The last sellers come on Monday, so Tuesday belongs to the buyers
 Tuesdays after a good week | bad week | spy+iwm+qqq+efa+eem | (weekday == 1) & (gain(c, 5) > 0.02) | The control: if this does as well, it is only the day
+
+# 29 December 2026, third batch. New: oil contracts running out (Quantpedia, December 2026: oil funds and SPY were weak on that day and the next, about the 19th to the 23rd, mostly years ago), buying after a fall (Harris, December 2026), sectors by season (Quantseeker, December 2026, own rule, because theirs is not public) and small companies as a sign of growth (Liew and Liew, December 2026)
+Oil, but not while contracts run out | oil contracts | uso | (date < 19) + (date > 23) | Whoever can't take the oil itself must be out by then, at any price
+Shares while oil contracts run out | oil contracts | spy+xle | (date > 18) & (date < 24) | The study says this is a bad time, so it should come out behind. A control
+Up again after a tenth lost | after a fall | spy+qqq+iwm | (low(c, 120) < 0.9 * high(c, 250)) & (gain(c, 60) > 0) | Those who sold in the fall wait too long before they come back
+Up again after a tenth lost, abroad | after a fall | efa+eem+ewj+ewg+ewu | (low(c, 120) < 0.9 * high(c, 250)) & (gain(c, 60) > 0) | The same people, elsewhere
+Still falling after a tenth lost | after a fall | spy+qqq+iwm | (c < 0.9 * high(c, 250)) & (gain(c, 60) < 0) | The control: if this does as well, waiting for the turn is not the reason
+Sectors in last year's good month | sector season | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | lag(gain(c, 20), 231) > lag(gain(spy, 20), 231) + 0.01 | The business year of an industry repeats, and few plan for it
+Sectors in a month good two years running | sector season | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (lag(gain(c, 20), 231) > lag(gain(spy, 20), 231)) & (lag(lag(gain(c, 20), 250), 233) > lag(lag(gain(spy, 20), 250), 233)) | Twice is harder to reach by luck than once
+Small companies lead, industry follows | small ones lead | xli+xlb+xlf | gain(iwm, 60) > gain(spy, 60) + 0.03 | Small companies live from the home economy and feel growth first
+Small companies fall behind, safe bonds follow | small ones lead | tlt+ief | gain(iwm, 60) < gain(spy, 60) - 0.03 | Weak small companies mean less growth and lower rates later
+Tuesdays after a bad week, nervous times | bad week | spy+iwm+qqq+efa+eem | (weekday == 1) & (gain(c, 5) < -0.02) & (vix > 25) | If forced sellers are the reason, it should be strongest when many are forced
+Tuesdays after a bad week, calm times | bad week | spy+iwm+qqq+efa+eem | (weekday == 1) & (gain(c, 5) < -0.015) & (vix < 20) | The control for the one before
+Tuesdays after a very bad week, small industries | bad week | smh+xbi+xhb+xrt+kre+iyt | (weekday == 1) & (gain(c, 5) < -0.04) | The same with wilder funds that hardly anybody has looked at
+Behind for half a year, now turning | catching up | efa+eem+ewj+ewg+ewu+ewa | (gain(c, 120) < gain(spy, 120) - 0.07) & (gain(c, 20) > gain(spy, 20)) | Foreign shares left behind did best of its kind. The same, seen sooner
+Silver behind gold in calm times | catching up | slv | (gain(gld, 20) > gain(slv, 20) + 0.03) & (vix < 20) | In a scare gold runs ahead for a reason, in calm times silver is only late
+First day after a losing month | calendar | spy+qqq+iwm+mdy+efa+eem | (day == 1) & (gain(c, 20) < 0) | Funds with fixed shares of stocks and bonds must top up what has fallen
+Small industries sold for ten days | rest | smh+xbi+xhb+xrt+kre+iyt | (gain(c, 10) < -0.08) & (c > mean(c, 200)) | Whoever wanted out is out
