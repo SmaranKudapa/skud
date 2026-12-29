@@ -289,3 +289,23 @@ def test_the_century_mill():
     z = io.BytesIO(); zf = zipfile.ZipFile(z, "w"); zf.writestr("a.csv", text); zf.close()
     d = C.read(z.getvalue())
     assert list(d.columns) == ["agric", "food"] and len(d) == 2 and np.isnan(d.iloc[1, 0]) and np.isclose(d.iloc[0, 0], .0056)
+
+
+def test_us_games():
+    g, rows = np.random.default_rng(1), []
+    for i in range(300):
+        day = (pd.Timestamp("2010-10-01") + pd.Timedelta(days=i)).strftime("%Y-%m-%d")
+        for h, a in (("A", "B"), ("C", "D")):
+            x, y = 100 + g.integers(1, 9), 100
+            if g.random() < .5: x, y = y, x
+            rows += [{"game_id": f"{i}{h}", "date": day, "season": 2010, "team": t, "opponent": o, "home_away": w, "score_for": f, "score_against": s, "moneyline": m} for t, o, w, f, s, m in ((h, a, "H", x, y, -150), (a, h, "A", y, x, 130))]
+    raw = pd.DataFrame(rows)
+    assert np.allclose(O.american(pd.Series([150, -200, 100, -100])), [2.5, 1.5, 2, 2])
+    d = O.ready(O.league(raw, "nba"))
+    assert len(d) == 1200 and d.us.eq(1).all() and d.nba.eq(1).all() and d.draw.eq(0).all() and d.groupby("game").p.sum().between(.999, 1.001).all() and d.groupby("game").home.sum().eq(1).all()
+    t = d[d.who == "nba A"].sort_values("at"); w = t.result.to_numpy()
+    assert t.record.iloc[:25].isna().all() and t.won.iloc[1:].tolist() == w[:-1].tolist() and (t.rest.iloc[1:] == 1).all()
+    k = 60; f, s = t["for_"].iloc[k - 40:k].mean(), t["against_"].iloc[k - 40:k].mean(); q = (f / s) ** 13.9
+    assert np.isclose(t.record.iloc[k], w[k - 40:k].mean() - q / (1 + q))
+    both = O.ready(pd.concat([O.league(raw, "nba"), O.soccer(soccer_file(3, 100), "England", 1, "1011")], ignore_index=True))
+    assert both.groupby("sport").game.nunique().to_dict() == {"nba": 600, "soccer": 300} and both[both.sport == "nba"].result.sum() == 600

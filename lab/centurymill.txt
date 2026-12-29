@@ -50,3 +50,17 @@ Its own trends go on | followers | 8 | 10 | total(r - m, 10) * corr(r - m, lag(r
 Fell most with the market, market now up | after the storm | 8 | 21 | -total(less(m, 0 * m) * (r - m), 120) * (less(0 * r, total(m, 20)) - 0.5) | What was sold hardest in the fall comes back first
 Held up on the market's worst days | after the storm | 8 | 21 | total(less(m, -0.01 + 0 * m) * (r - m), 250) | Strength shows on bad days, and few look there
 Wilder than usual | after the storm | 8 | 21 | -spread(r, 20) / spread(r, 250) | Fear leaves later than the danger
+
+# 29 December 2026, second batch. In the first, five ways to measure steady strength passed the exam of 1968 to 1999 with room to spare and faded after 2000: still 1.3 to 3% a year ahead, but no longer clearly more than luck. So what is left when strength is taken out, or measured without the market's share?
+Strength of its own | own strength | 8 | 21 | total(lag(r - m * cov(r, m, 250) / cov(m, m, 250), 21), 230) | What the whole market did is taken out properly, so only the industry's own news is left (Gao, Li and others, 2026)
+Steady strength of its own | own strength | 8 | 21 | mean(r - m * cov(r, m, 250) / cov(m, m, 250), 250) / spread(r - m, 250) | The same, in units of its own swings
+Own strength, last month only | own strength | 8 | 21 | total(r - m * cov(r, m, 250) / cov(m, m, 250), 21) / spread(r - m, 60) | News about an industry reaches its companies one after another
+Own strength, last two weeks | own strength | 8 | 10 | total(r - m * cov(r, m, 120) / cov(m, m, 120), 10) / spread(r - m, 60) | The same, faster
+Strong, but resting for a month | own strength | 8 | 21 | rank(mean(lag(r - m, 21), 230) / spread(r - m, 250)) - 0.5 * rank(total(r - m, 21) / spread(r - m, 60)) | Strength is known, the pause makes it cheaper
+Strong and getting calmer | own strength | 8 | 21 | rank(mean(r - m, 250) / spread(r - m, 250)) + rank(-spread(r, 40) / spread(r, 250)) | Quiet buyers are big buyers
+Strong for a year, not for two | own strength | 8 | 21 | rank(total(r - m, 250)) - rank(lag(total(r - m, 250), 250)) | A young trend has more followers still to come
+Strong for two years | own strength | 8 | 21 | rank(total(r - m, 250)) + rank(lag(total(r - m, 250), 250)) | Control for the line above
+Weak for a year, held up lately in falls | turning | 8 | 21 | rank(-total(lag(r - m, 40), 210)) + rank(total(less(m, 0 * m) * (r - m), 40)) | Sellers are done when bad days no longer hurt
+Fear is ebbing | turning | 8 | 21 | (spread(lag(r, 60), 60) - spread(r, 60)) / spread(r, 250) | Danger is remembered longer than it lasts
+Moves more with the others than before | crowds | 8 | 21 | corr(r, m, 60) - corr(r, m, 250) | What everybody owns is sold when everybody sells
+Small ups, large downs lately | crowds | 8 | 21 | -(high(r - m, 60) + low(r - m, 60)) / spread(r - m, 250) | Whoever holds it has only seen ugly days, and sells too cheaply

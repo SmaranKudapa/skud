@@ -59,3 +59,55 @@ Won the last meeting | ranking | no | (draw == 0) & (met == 1) & (p < 0.8) & (p 
 Draw between equals, small leagues | draws | yes | (soccer == 1) & (draw == 1) & (p > 0.29) & (tier > 1) | Nobody bets on a draw for fun
 Draw in the last weeks | draws | yes | (soccer == 1) & (draw == 1) & (month == 5) & (p > 0.25) | Sometimes a point is all both sides need
 Against the unlikely draw | draws | no | (soccer == 1) & (draw == 1) & (p < 0.2) | With a big favourite on the field, a draw is a long shot like any other
+
+# 29 December 2026, second batch: the US leagues, written before any of their results were looked at. The first batch showed: soccer's closing prices are so exact that no belief about luck, runs or upsets was worth more than its costs of two cents
+
+# Skud's best lead on Kalshi, league by league
+Favourite who won and is dearer now, US | last win overpaid | no | (us == 1) & (won == 1) & (p > 0.55) & (p < 0.9) & (p > lastp) | 3.9 cents ahead on 569 games at Kalshi. Do bookmakers' prices show it as well?
+Favourite who won and is cheaper now, US | last win overpaid | no | (us == 1) & (won == 1) & (p > 0.55) & (p < 0.9) & (p < lastp) | Control
+Baseball favourite who won and is dearer now | last win overpaid | no | (mlb == 1) & (won == 1) & (p > 0.55) & (p > lastp) | Most of the 569 games were baseball
+Basketball favourite who won and is dearer now | last win overpaid | no | (nba == 1) & (won == 1) & (p > 0.55) & (p < 0.92) & (p > lastp) | The most watched teams
+
+# Record better than the points say
+Won more than it deserved, US | record against points | no | (us == 1) & (record > 0.08) | Close games are mostly chance, but the table only shows wins
+Won less than it deserved, US | record against points | yes | (us == 1) & (record < -0.08) | The same from the other side
+Deserved less against deserved more | record against points | yes | (us == 1) & (record < -0.04) & (foerecord > 0.04) | Both mistakes at once
+Won more than it deserved, baseball | record against points | no | (mlb == 1) & (record > 0.07) | One-run games decide seasons and don't repeat
+Won more than it deserved, hockey | record against points | no | (nhl == 1) & (record > 0.07) | Overtime and shootouts are close to a coin toss
+Lucky favourite, US | record against points | no | (us == 1) & (record > 0.06) & (p > 0.55) | Where the public's money goes
+
+# Runs and big results
+Five wins in a row, US | runs | no | (us == 1) & (streak > 4) & (p < 0.9) | Everybody has heard of the run
+Five losses in a row, US | runs | yes | (us == 1) & (streak < -4) & (p > 0.1) | Nobody wants a loser
+Eight losses in a row | runs | yes | (us == 1) & (streak < -7) & (p > 0.08) | More of the same reason, so it should be stronger
+Better than its prices, US | runs | no | (us == 1) & (form > 0.25) | Prices follow the last games too closely
+Worse than its prices, US | runs | yes | (us == 1) & (form < -0.25) | The same from the other side
+Won by a landslide, basketball | runs | no | (nba == 1) & (margin > 24) | One great night
+Lost by a landslide, basketball | runs | yes | (nba == 1) & (margin < -24) | One awful night
+Lost by a landslide, football | runs | yes | (nfl == 1) & (margin < -20) | A week of bad headlines
+Shut down by many runs, baseball | runs | yes | (mlb == 1) & (margin < -7) | Tomorrow another pitcher starts
+Beaten as a clear favourite, US | after an upset | yes | (us == 1) & (won == 0) & (lastp > 0.68) & (rest < 9) | One bad day weighs more than a season
+Won as a clear outsider, US | after an upset | no | (us == 1) & (won == 1) & (lastp < 0.32) & (rest < 9) | One big night weighs more than a season
+
+# Tired legs
+Second night in a row, basketball | tired | no | (nba == 1) & (rest == 1) & (foerest > 1) | Known to everybody, so perhaps priced by now
+Second night in a row, hockey | tired | no | (nhl == 1) & (rest == 1) & (foerest > 1) | The second goalkeeper often plays, and that is known late
+Second night on the road, basketball | tired | no | (nba == 1) & (rest == 1) & (foerest > 1) & (home == 0) | A flight at midnight on top
+Rested against tired, outsider | tired | yes | (us == 1) & (nfl == 0) & (mlb == 0) & (rest > 1) & (foerest == 1) & (p < 0.45) | Where one step slower matters most
+After a week off, hockey and basketball | tired | no | (us == 1) & (nfl == 0) & (mlb == 0) & (rest > 6) & (rest < 20) | Rust
+After a free week, football | tired | yes | (nfl == 1) & (rest > 11) & (rest < 20) & (foerest < 9) | Two weeks to prepare
+
+# Home, price and season
+Home outsider, US | home | yes | (us == 1) & (home == 1) & (p < 0.42) | Bettors pick the better team and forget the place
+Home outsider, football | home | yes | (nfl == 1) & (home == 1) & (p < 0.42) | The oldest belief of American bettors
+Travelling favourite, US | home | no | (us == 1) & (home == 0) & (p > 0.6) | The same seen from the other side
+Big favourite, baseball | prices | no | (mlb == 1) & (p > 0.66) | A famous pitcher is paid for
+Big favourite, hockey | prices | no | (nhl == 1) & (p > 0.68) | Hockey is closer to a coin toss than people think
+Long shot, basketball | prices | no | (nba == 1) & (p < 0.12) | A cheap ticket is bought for the dream
+Long shot, baseball | prices | yes | (mlb == 1) & (p < 0.36) | Some studies find the opposite pattern in baseball: outsiders are too cheap
+First ten games, outsider | season | yes | (us == 1) & (nfl == 0) & (played < 10) & (p < 0.4) | Prices still go by last year
+First three weeks, football outsider | season | yes | (nfl == 1) & (played < 3) & (p < 0.4) | The same in football
+End of the baseball season, favourite | season | no | (mlb == 1) & (month == 9) & (p > 0.6) | Who needs the win is paid for as if needing were winning
+End of the basketball season, favourite | season | no | (nba == 1) & (month > 2) & (month < 5) & (p > 0.75) | Good teams rest their stars before the play-offs
+Lost the last meeting, now home | meeting again | yes | (us == 1) & (met == 0) & (home == 1) & (p > 0.3) & (p < 0.7) | Revenge, if there is such a thing
+Beat them last time, now away | meeting again | no | (us == 1) & (met == 1) & (home == 0) & (p > 0.4) | The last meeting is quoted in every preview

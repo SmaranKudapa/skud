@@ -10,12 +10,13 @@ Rules      lab/oddsmill.txt, one a line: name | direction | side (yes or no) | r
            about this side's own past, only from games on earlier days: won lastp form streak rest as in gamemill.py, margin (goals or sets it won or lost the last one by), met (1 if it won the last meeting of the two, 0 if not),
            soccer: played (its games so far this season in this league), new (1 promoted, -1 relegated, 0 neither), lucky (goals above what the shots on target were worth, a game, own minus the opponent's, last five games),
            tennis: ranks (how many times better its ranking is than the other's, as a power of two), sets (played in the last match), moved (1 if the last match was on another surface), clay grass five (1 for best of five), stage (1 for the first round, 2 for the next ones, 3 for quarter-finals, 4 for semi-finals and finals),
-           and foeform foerest foelucky foesets: the same about the other side.
+           US leagues (added the same evening, before their results were looked at): us, or nfl nba mlb nhl. record (share of the last 40 games won, minus what the points scored and allowed in them are worth: above 0 it has won more than it deserved), home and played as in soccer. All answers there are two-way, extra time counts,
+           and foeform foerest foelucky foesets foerecord: the same about the other side.
 Bet        One a game, on the side with the higher price if the rule fits both. It pays what the question would cost if Kalshi's price were the bookmakers' fair one: the closing price with the margin taken out (power method, which also takes out what long shots cost extra), half a cent for the gap between offers, and Kalshi's fee.
 Step 1     To June 2013.   Step 2   July 2013 to June 2019.   Step 3   July 2019 on: 1% luck, and money left at double costs.
 At least   300 bets on 100 days in each step.
 
-Prices: football-data.co.uk and tennis-data.co.uk, free to download for private use. Kept only in the runner's private cache, never saved in the repo.
+Prices: football-data.co.uk, free to download. NFL since 2006, NBA and NHL since 2007, MLB since 2010 (to 2021 to 2026) from github.com/ethanbell528-cmd/fda-project-1, which gathered them from old bookmaker archives and names no licence. tennis-data.co.uk turns programs away, so it isn't asked any more and rules on tennis stay unjudged. Kept only in the runner's private cache, never saved in the repo.
 """
 import http.client
 import io
@@ -23,7 +24,6 @@ import sys
 import time
 import urllib.error
 import urllib.request
-import zipfile
 
 import numpy as np
 import pandas as pd
@@ -36,12 +36,13 @@ from . import askmill as K, sieve as S
 LIST, KEPT, SHOWN, CACHE = ROOT / "lab" / "oddsmill.txt", ROOT / "data" / "oddsmill.json", ROOT / "site" / "oddsmill.json", ROOT / "cache-odds"
 EXAM, HIDDEN = pd.Timestamp("2013-07-01"), pd.Timestamp("2019-07-01")
 GAP = .005
+US = ["nfl", "nba", "mlb", "nhl"]
 MAIN = {"E0": ("England", 1), "E1": ("England", 2), "E2": ("England", 3), "E3": ("England", 4), "EC": ("England", 5), "SC0": ("Scotland", 1), "SC1": ("Scotland", 2), "SC2": ("Scotland", 3), "SC3": ("Scotland", 4), "D1": ("Germany", 1), "D2": ("Germany", 2),
         "I1": ("Italy", 1), "I2": ("Italy", 2), "SP1": ("Spain", 1), "SP2": ("Spain", 2), "F1": ("France", 1), "F2": ("France", 2), "N1": ("Netherlands", 1), "B1": ("Belgium", 1), "P1": ("Portugal", 1), "T1": ("Turkey", 1), "G1": ("Greece", 1)}
 MORE = "ARG AUT BRA CHN DNK FIN IRL JPN MEX NOR POL ROU RUS SWE SWZ USA".split()
-OWN = ["won", "lastp", "form", "streak", "rest", "margin", "met", "lucky", "sets", "moved"]
-FOE = ["form", "rest", "lucky", "sets"]
-WORDS = {"p", "soccer", "tennis", "women", "draw", "home", "tier", "month", "weekday", "played", "new", "ranks", "clay", "grass", "five", "stage", *OWN, *("foe" + k for k in FOE)}
+OWN = ["won", "lastp", "form", "streak", "rest", "margin", "met", "lucky", "sets", "moved", "record"]
+FOE = ["form", "rest", "lucky", "sets", "record"]
+WORDS = {"p", "soccer", "tennis", "women", "draw", "home", "tier", "month", "weekday", "played", "new", "ranks", "clay", "grass", "five", "stage", "us", *US, *OWN, *("foe" + k for k in FOE)}
 
 
 def test(x):
@@ -89,6 +90,22 @@ def soccer(d, country, tier, season):
     return g.dropna(subset=["at", "a", "b", "ga", "gb", "o1", "ox", "o2"])
 
 
+def american(m):
+    """Decimal odds from an American price: 150 is 2.5, -200 is 1.5."""
+    m = pd.to_numeric(m, errors="coerce")
+    return np.where(m >= 100, 1 + m / 100, np.where(m <= -100, 1 - 100 / m, np.nan))
+
+
+def league(d, name):
+    """One row a game from a file with one row a team."""
+    d = d.assign(odds=american(d.moneyline), date=pd.to_datetime(d.date, errors="coerce"))
+    a, b = d[d.home_away == "H"].drop_duplicates("game_id"), d[d.home_away == "A"].drop_duplicates("game_id")
+    g = a.merge(b[["game_id", "odds"]], on="game_id", suffixes=("", "_b"))
+    g = pd.DataFrame({"at": g.date, "a": g.team, "b": g.opponent, "ga": pd.to_numeric(g.score_for, errors="coerce"), "gb": pd.to_numeric(g.score_against, errors="coerce"), "o1": g.odds, "o2": g.odds_b, "season": g.season.astype(str), "place": name, "tier": 1, "sport": name})
+    q = 1 / g.o1 + 1 / g.o2
+    return g[q.between(.99, 1.12) & g["at"].notna() & (g.ga != g.gb)]
+
+
 STAGE = {"1st Round": 1, "Round Robin": 2, "2nd Round": 2, "3rd Round": 2, "4th Round": 2, "Quarterfinals": 3, "Semifinals": 4, "The Final": 4}
 
 
@@ -112,12 +129,12 @@ def tennis(d, women):
 def ready(g):
     """One row for every answer of every game, with what was known the day before. g: games, one a row."""
     g = g.sort_values(["at", "place", "a"], kind="stable").reset_index(drop=True)
-    s = g.sport == "soccer"
+    s, court = g.sport == "soccer", g.sport.isin(US)
     f = np.full((len(g), 3), np.nan)
     f[s.to_numpy()] = fair(g.loc[s, ["o1", "o2", "ox"]]) if s.any() else f[s.to_numpy()]
     if (~s).any():
         f[np.ix_((~s).to_numpy(), [0, 1])] = fair(g.loc[~s, ["o1", "o2"]])
-    won = np.where(s, (g.ga > g.gb).astype(float), g.get("first", np.nan)), np.where(s, (g.gb > g.ga).astype(float), 1 - g.get("first", pd.Series(np.nan, g.index)))
+    won = np.where(s | court, (g.ga > g.gb).astype(float), g.get("first", np.nan)), np.where(s | court, (g.gb > g.ga).astype(float), 1 - g.get("first", pd.Series(np.nan, g.index)))
     side, rows = [("a", "b", "ga", "gb", "sa", "sb", "ra", "rb"), ("b", "a", "gb", "ga", "sb", "sa", "rb", "ra")], []
     for c in ("sa", "sb", "ra", "rb", "surface", "five", "stage"):
         if c not in g:
@@ -125,8 +142,9 @@ def ready(g):
     for i, (me, foe, x, y, sx, sy, r, q) in enumerate(side):
         t = g[["at", "sport", "place", "tier", "season", "surface", "five", "stage"]].copy()
         t["game"], t["who"], t["foe"], t["p"], t["result"] = g.index, g.place + " " + g[me].astype(str), g.place + " " + g[foe].astype(str), f[:, i], won[i]
-        t["home"], t["margin_"], t["sets_"] = float(i == 0) * s.astype(float), g[x] - g[y], np.where(s, np.nan, g[x] + g[y])
+        t["home"], t["margin_"], t["sets_"] = float(i == 0) * (s | court).astype(float), g[x] - g[y], np.where(s | court, np.nan, g[x] + g[y])
         t["lucky_"] = np.where(s, (g[x] - g[y]) - .3 * (g[sx] - g[sy]), np.nan)
+        t["for_"], t["against_"] = g[x].where(court), g[y].where(court)
         t["ranks"] = np.log2(g[q].astype(float) / g[r].astype(float)) if (~s).any() else np.nan
         rows.append(t)
     d = pd.concat(rows, ignore_index=True).sort_values(["who", "at", "game"], kind="stable").reset_index(drop=True)
@@ -135,6 +153,10 @@ def ready(g):
     more = d.result - d.p
     d["form"] = more.groupby(d.who).transform(lambda x: x.shift().rolling(5, min_periods=3).mean())
     d["lucky"] = d.lucky_.groupby(d.who).transform(lambda x: x.shift().rolling(5, min_periods=5).mean())
+    power = d.sport.map({"nfl": 2.37, "nba": 13.9, "mlb": 1.83, "nhl": 2.05})                               # how strongly points turn into wins, the usual numbers
+    last40 = lambda x: x.shift().rolling(40, min_periods=25).mean()
+    ratio = (d["for_"].groupby(d.who).transform(last40) / d["against_"].groupby(d.who).transform(last40)) ** power
+    d["record"] = d.result.where(d["for_"].notna()).groupby(d.who).transform(last40) - ratio / (1 + ratio)
     run = (d.result != by.result.shift()).groupby(d.who).cumsum()
     d["run"] = (d.groupby(["who", run]).cumcount() + 1) * np.where(d.result > 0, 1, -1)
     d["streak"] = d.groupby("who").run.shift()
@@ -144,7 +166,7 @@ def ready(g):
     old = d.rest <= 0                                                                                       # two games on one day: the first one's result may not have been known
     d.loc[old, [*OWN]] = np.nan
     soc = d.sport == "soccer"
-    d["played"] = d.groupby(["who", "season", "tier"]).cumcount().where(soc)
+    d["played"] = d.groupby(["who", "season", "tier"]).cumcount().where(soc | d.sport.isin(US))
     seasons = d[soc].groupby(["who", "season"], sort=False).agg(tier=("tier", "first"), start=("at", "min")).reset_index().sort_values(["who", "start"])
     before = seasons.groupby("who").tier.shift()
     seasons["new"] = np.sign(before - seasons.tier).where((seasons.start - seasons.groupby("who").start.shift()).dt.days < 500, 0).fillna(0)
@@ -156,6 +178,9 @@ def ready(g):
     level = pd.DataFrame({"at": x["at"], "sport": "soccer", "place": x.place, "tier": x.tier, "season": x.season, "game": x.index, "p": f[s.to_numpy(), 2], "result": (x.ga == x.gb).astype(float), "draw": 1, "home": 0.0})
     d = pd.concat([d, level], ignore_index=True)
     d["soccer"], d["tennis"], d["women"], d["month"], d["weekday"] = (d.sport == "soccer").astype(int), (d.sport == "tennis").astype(int), (d.place == "women").astype(int), d["at"].dt.month, d["at"].dt.dayofweek
+    d["us"] = d.sport.isin(US).astype(int)
+    for k in US:
+        d[k] = (d.sport == k).astype(int)
     d["clay"], d["grass"] = (d.surface == "Clay").astype(int), (d.surface == "Grass").astype(int)
     return d[(d.p > .02) & (d.p < .98) & d.result.notna()].sort_values(["at", "game", "p"], kind="stable").reset_index(drop=True)
 
@@ -238,21 +263,12 @@ def table():
             out.append(soccer(csv(raw), code, 1, None))
         except Exception as e:
             missing.append(f"{code} {type(e).__name__}")
-    for y in range(2001, 2027):
-        for women in (False, True):
-            if women and y < 2007:
-                continue
-            for end in ("xlsx", "xls", "zip"):
-                raw = fetch(f"http://www.tennis-data.co.uk/{y}{'w' if women else ''}/{y}.{end}", f"tennis-{y}{'w' if women else ''}.{end}", y >= 2026)
-                if raw and raw[:1] != b"<":
-                    break
-            try:
-                if raw[:2] == b"PK" and end == "zip":
-                    z = zipfile.ZipFile(io.BytesIO(raw))
-                    raw = z.read(next(n for n in z.namelist() if n.lower().endswith((".xls", ".xlsx", ".csv"))))
-                out.append(tennis(pd.read_excel(io.BytesIO(raw)), women))
-            except Exception as e:
-                missing.append(f"tennis {y}{'w' if women else ''} {type(e).__name__}")
+    for name in US:
+        raw = fetch(f"https://raw.githubusercontent.com/ethanbell528-cmd/fda-project-1/HEAD/data/{name}.csv", f"us-{name}.csv", False)
+        try:
+            out.append(league(pd.read_csv(io.BytesIO(raw), low_memory=False, na_values=["n/a"]), name))
+        except Exception as e:
+            missing.append(f"{name} {type(e).__name__}")
     print("::notice::CHECK not read:", missing, flush=True)
     return pd.concat(out, ignore_index=True)
 

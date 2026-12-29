@@ -30,7 +30,7 @@ SURE, HALF, TWIN = 2.0, 1.0, .7
 
 # ---- why a rule failed, from its numbers in step 1
 
-CAUSES = {"few": "Too few cases", "backwards": "The other way round", "costs": "Eaten by costs", "faded": "Fine at first, failed the exam", "weak": "Right, but too weak", "nothing": "Nothing there"}
+CAUSES = {"few": "Too few cases", "backwards": "The other way round", "costs": "Eaten by costs", "faded": "Fine at first, then faded", "weak": "Right, but too weak", "nothing": "Nothing there"}
 CURES = {"few": ["Looser limit", "One condition less", "Other funds"], "backwards": ["Turned round"], "costs": ["Held longer", "Longer window", "Stricter limit", "Two windows averaged"],
          "faded": ["Two windows averaged", "Mixed with another", "One condition less"], "weak": ["Stricter limit", "One condition more", "Mixed with another", "Fewer at once", "Only in good times"], "nothing": ["Turned round", "Other funds", "Longer window", "Shorter window"]}
 
@@ -41,10 +41,11 @@ def cause(x):
     f = x["first"]
     if x.get("exam"):
         return "faded"
-    if f["z"] <= -1.5:
-        return "backwards"
-    if f["ahead"] <= 0 and (f["ahead"] + f["fees"] > 0 if "fees" in f else f["ahead"] > -1.5):      # a bet costs one to two cents
+    fees = f.get("fees", 1.75)                                                                       # a bet on Kalshi costs one to two cents
+    if f["ahead"] <= 0 and f["ahead"] + fees > 0:
         return "costs"
+    if f["z"] <= -1.5 and f["ahead"] + 2 * fees < 0:                                               # only then does the other side pay
+        return "backwards"
     return "weak" if f["z"] > .4 else "nothing"
 
 
@@ -91,7 +92,7 @@ def windows(t):
 
 def window(x, g, by):
     t = ast.parse(x["rule"], mode="eval")
-    n = pick(windows(t), g)
+    n = pick([n for n in windows(t) if (n.args[-1].value < 250 if by > 1 else n.args[-1].value > 1)], g)
     if n is None:
         return None
     v = n.args[-1].value
@@ -231,7 +232,7 @@ def round_(mill, kept, book, books, first, test, g, size=36):
     length, tried = MILLS[mill], {}
     for t in book["tries"]:
         tried[t["root"]] = tried.get(t["root"], 0) + 1
-    pool = [{**{k: v for k, v in x.items() if k not in ("at", "hidden", "why_not")}, "root": x["name"], "steps": []} for x in kept if ("first" in x or "few" in x) and "twin" not in x and "from" not in x] + book["alive"]
+    pool = [{**{k: v for k, v in x.items() if k not in ("at", "hidden", "why_not")}, "root": x["name"], "steps": []} for x in kept if ("first" in x or "few" in x and x["few"] != "only 0 bets") and "twin" not in x and "from" not in x] + book["alive"]
     if not pool:
         return book
     good = sorted((x for x in pool if x.get("first", {}).get("z", 0) > .4), key=lambda x: -x["first"]["z"])[:40]
