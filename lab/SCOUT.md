@@ -20,8 +20,15 @@ One or more rounds a day, up to four hand-made ideas a day in all of them togeth
 
 ## 1b. Feed the question mill, every round
 `lab/askmill.py` tries short rules about wrong prices by the dozen: old months, an exam, hidden months. They cost no luck in step 1, so write 10 to 20 new lines in `lab/askmill.txt` a round. It holds every idea that can be told from prices, times, amounts and subjects alone. Only ideas that need outside data get a test of their own.
-- Read `site/askmill.json` first: which directions did best in step 1, and how far the survivors fell in the exam. Half new ideas, half changes to what did best in step 1, never to what did best in the exam. Always one new direction, at most 40% of the file in one.
+- Read `site/askmill.json` first: which directions did best in step 1, and how far the survivors fell in the exam. New ideas only: the repair shop (1c) does the changes. Always one new direction, at most 40% of the file in one.
 - Every line needs its reason. Names are never reused, and a line that has run is never edited. `python -m lab.askmill check`, then `pytest -q tests/test_sieve.py`.
+- `lab/gamemill.py` does the same for sports, on its own dates (exam September to mid-November 2025) and with each side's own earlier games as words: 10 to 15 new lines in `lab/gamemill.txt` a round, on the same terms, results in `site/gamemill.json`. `python -m lab.gamemill check`. Nothing about sports goes into `askmill.txt` any more: its first step ends before Kalshi asked about games. A rule that passes all three steps gets a test of its own on games of 2026 before anybody believes it.
+
+## 1c. Learn from what failed
+`lab/repair.py` takes every failed rule of the mills, changes it in small ways (limits, windows, sides, conditions), and learns which change helps against which kind of failure. It runs by itself. So don't write small variations of old lines any more: every new line is a new idea or a new reason.
+- Read `site/repair-askmill.json` and `site/repair-gamemill.json`: `causes` says why rules fail and what has helped, `helps` which changes help at all. "Better" there means little, only `exams` counts.
+- Its changes are small. Yours is the one it can't make: each round take ONE failed idea with a test of its own (`site/questions.json`), say in a sentence which check it failed and why, and what would have to be different: other data, other questions, another moment. If prices, times and words can say it, write it as mill lines. If not, put it under Waiting with the new reason. Write the lesson under Learned.
+- Never repair an idea by what its hidden months showed, and never test a repaired idea on months it has already been tested on as if they were new.
 
 ## 2. Research
 Look in one or two places from each part of `lab/places.md` that weren't looked at lately, not only in a web search, and write the date and what was found behind them. Odd corners are worth more than famous papers.

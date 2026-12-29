@@ -103,3 +103,48 @@ Eager long shots, weather left out | long shots | no | (weather == 0) & (p > 0.0
 Unlikely, with days to go | far from the end | no | (due > 2) & (p > 0.06) & (p < 0.3) | Prices are less exact the further away the end is, and hope has more time
 Likely, with days to go | far from the end | yes | (due > 2) & (p > 0.7) & (p < 0.94) | The same seen from the other side: money is tied up, so the likely answer stays too cheap
 First day, the other side | when | yes | (age < 1) & (p > 0.3) & (p < 0.7) | The control: no lost 3 cents here. If yes loses as much, both only pay the costs
+
+# 29 December 2026, fourth batch. It builds on what did best in step 1: long shots with days to go, dearer long shots, the weather's favourite, likely answers out of the news. One new direction, open quarrels: both sides trade at once. The best of the exam (third place) is left alone, it has its own test
+Unlikely, a day or more to go | far from the end | no | (due > 0) & (p > 0.06) & (p < 0.3) & (weather == 0) | Hope needs time, and even one more night leaves room for it
+Unlikely, with days to go, eagerly bought | far from the end | no | (due > 1) & (p > 0.06) & (p < 0.35) & (eager > 0.5) | Those who buy a dream early don't ask what it costs
+Unlikely number or price, days before | far from the end | no | (economy + market == 1) & (due > 0) & (p > 0.06) & (p < 0.35) | Before a number comes out every surprise can be imagined, but most numbers land close to the estimate
+Middling, with days to go | far from the end | no | (due > 2) & (p > 0.3) & (p < 0.6) | The control: if only long shots are too dear far from the end, this earns nothing
+Dearer long shots, weather left out | long shots | no | (weather == 0) & (p > 0.15) & (p < 0.35) & (eager > 0.7) & (size > 100) | The same people one step up, where no official forecast corrects them
+Dearer long shots with real money | long shots | no | (p > 0.15) & (p < 0.35) & (eager > 0.7) & (size > 1000) | If the mistake is only found where little is traded, nobody could earn from it
+Middling and chased | long shots | no | (p > 0.35) & (p < 0.5) & (eager > 0.7) & (size > 100) | One more step up, to see where the mistake ends
+Weather favourite chased by buyers | favourite | no | (weather == 1) & (rank == 1) & (eager > 0.6) & (p > 0.4) & (p < 0.85) | The obvious range is bought by people who have seen one forecast and not how often it is wrong
+Weather favourite with a strong rival | favourite | no | (weather == 1) & (rank == 1) & (p > 0.4) & (p < 0.6) & (total > 1.03) | Two ranges can't both be likely, and the first one carries more of what is paid too much
+Likely, quiet and old | gone quiet | yes | (size < 0.5 * size1) & (size1 > 200) & (p > 0.6) & (p < 0.92) & (age > 3) | A softer form of likely and out of the news, so that there are more cases
+Much money, both ways, price stands still | open quarrel | no | (size > 2000) & (eager > 0.4) & (eager < 0.6) & (day1 > -0.02) & (day1 < 0.02) & (p > 0.2) & (p < 0.8) | Two camps that both feel sure. The one that buys yes usually has the better story, not the better case
+Much money, both ways, price moved up | open quarrel | no | (size > 2000) & (eager > 0.35) & (eager < 0.6) & (day1 > 0.05) & (p > 0.15) & (p < 0.85) | The price rose although as many sold as bought, so the rise has little behind it
+Much money, both ways, price moved down | open quarrel | yes | (size > 2000) & (eager > 0.4) & (eager < 0.65) & (day1 < -0.05) & (p > 0.15) & (p < 0.85) | The same for a fall, and the control for the line above
+Quarrel over a long shot | open quarrel | no | (size > 1000) & (eager > 0.35) & (eager < 0.65) & (p > 0.07) & (p < 0.3) | Somebody keeps selling what others dream of, and sellers of long shots are the more careful ones
+
+# 29 December 2026, fifth batch. Half of it splits what did best in step 1 (long shots with days to go, dearer long shots, the weather's favourite) to see where the mistake sits. One new direction, asked alone: questions with a single answer against long lists. The Stanford study of 41.6 million trades (April 2026) finds yes bought too often where most questions end in no
+Unlikely, days to go, little money | far from the end | no | (due > 0) & (p > 0.06) & (p < 0.3) & (weather == 0) & (size < 300) | Professionals don't come for a few dollars, so a dream stays too dear
+Unlikely, days to go, real money | far from the end | no | (due > 0) & (p > 0.06) & (p < 0.3) & (weather == 0) & (size > 300) | The other half: if only this one is fair, nobody can earn much from the mistake
+Unlikely, days to go, not rising | far from the end | no | (due > 0) & (p > 0.06) & (p < 0.3) & (weather == 0) & (day1 < 0.02) | Without a rise there is no news behind the price, only hope
+Dearer long shots on prices | long shots | no | (market + crypto == 1) & (p > 0.15) & (p < 0.35) & (eager > 0.6) & (size > 100) | Small traders overpay for a big move here as they do with options
+Dearer long shots, no prices or weather | long shots | no | (market + crypto + weather == 0) & (p > 0.15) & (p < 0.35) & (eager > 0.6) & (size > 100) | The other half: here no formula tells the buyer what a long shot is worth
+Weather favourite below 60, a day ahead | favourite | no | (weather == 1) & (rank == 1) & (p > 0.35) & (p < 0.6) & (due > 0) | A day ahead a forecast is often wrong by two degrees, which is a whole range
+Weather favourite that rose, not chased | favourite | no | (weather == 1) & (rank == 1) & (day1 > 0.05) & (p > 0.4) & (p < 0.85) & (eager < 0.6) | The control: if the rise and not the buyers makes it too dear, this earns as much
+One answer only, unlikely | asked alone | no | (many == 1) & (sport == 0) & (p > 0.08) & (p < 0.35) | With no rival answers beside it nobody is reminded of what else could happen
+One answer only, middling | asked alone | no | (many == 1) & (sport == 0) & (p > 0.35) & (p < 0.6) | A question asked alone sounds as if its yes were the plan, and plans fail
+One answer only, likely | asked alone | yes | (many == 1) & (sport == 0) & (p > 0.6) & (p < 0.9) | The control: if yes is too dear in questions asked alone, this loses
+One answer only, eagerly bought | asked alone | no | (many == 1) & (sport == 0) & (eager > 0.7) & (p > 0.1) & (p < 0.6) | Those who come for one question come because they want it to happen
+Weak leader of a long list | asked alone | no | (many > 6) & (rank == 1) & (p < 0.4) & (weather == 0) | The opposite case: in a long list the first name is bought because it stands on top
+Two weeks old and unlikely | when | no | (age > 14) & (p > 0.07) & (p < 0.3) | Whoever still holds a long shot after two weeks has stopped asking what it is worth
+Unlikely on a Friday | when | no | (weekday == 4) & (due > 0) & (p > 0.07) & (p < 0.3) | Over the weekend little happens in offices and courts, but tickets for it are still bought
+
+# 29 December 2026, sixth batch. Two new directions. Rivals didn't follow: one answer jumped and the sum of all prices rose with it (jumps.py bet against every sudden move and lost 1.5 cents, because it couldn't tell news from a push). Zitzewitz (NBER, 2026) finds the answers of one question adding up to 110 to 125% on PredictIt. Running out: how much of a question's life is over
+Rose, but its rivals stood still | rivals didn't follow | no | (many > 2) & (day1 > 0.06) & (total > 1.06) & (p > 0.1) & (p < 0.85) | One answer can only become likelier if others become less likely. If they didn't, somebody bought without looking at the rest
+Rose, and its rivals gave way | rivals didn't follow | no | (many > 2) & (day1 > 0.06) & (total > 0.97) & (total < 1.03) & (p > 0.1) & (p < 0.85) | The control: here the whole question took in the news, so this should earn nothing
+Fell, but its rivals stood still | rivals didn't follow | yes | (many > 2) & (day1 < -0.06) & (total < 0.99) & (p > 0.1) & (p < 0.85) | The same for a fall: the answers together now cost less than the dollar one of them pays
+Leader rose, the rest stood still | rivals didn't follow | no | (many > 2) & (rank == 1) & (day1 > 0.04) & (total > 1.05) & (p < 0.85) | Buyers of the leader don't check what the others still cost
+Outsider rose, the leader stood still | rivals didn't follow | no | (many > 2) & (rank > 1) & (day1 > 0.03) & (total > 1.05) & (p > 0.07) & (p < 0.5) | A story about an outsider moves its own price and nobody else's
+Rose, rivals stood still, weather left out | rivals didn't follow | no | (weather == 0) & (many > 2) & (day1 > 0.05) & (total > 1.05) & (p > 0.1) & (p < 0.85) | Without the weather, where one forecast moves every range at once
+Holds nearly all there is, and the sum is dear | share of the sum | no | (many > 2) & (rank == 1) & (p > 0.6 * total) & (total > 1.05) & (p < 0.9) | The leader looks sure, but part of its price is only the surplus everybody pays
+Leader worth more than its price | share of the sum | yes | (many > 2) & (rank == 1) & (total < 0.97) & (p > 0.4) & (p < 0.88) | Where the answers cost less than a dollar together, the likeliest carries most of the missing cents
+Two thirds of its life is over, still hoped for | running out | no | (many < 3) & (sport == 0) & (due > 0) & (age > 2 * due) & (p > 0.08) & (p < 0.5) | Every day without news makes a deadline less likely to be met, but holders wait for a reason to sell
+Just begun, still hoped for | running out | no | (due > 0) & (age < 0.5 * due) & (p > 0.08) & (p < 0.5) & (many < 3) & (sport == 0) | The control: with most of the time left nothing has run out yet
+Rose today, but not over the week | comes back | no | (day1 > 0.05) & (day7 < 0.03) & (p > 0.15) & (p < 0.85) | It mostly won back what it had lost, and whoever sees today's rise alone takes it for news

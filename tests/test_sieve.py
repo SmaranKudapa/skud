@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lab import askmill as K, bets as B, fundmill as F, sieve as S
+from lab import askmill as K, bets as B, fundmill as F, gamemill as G, pickmill as P, sieve as S
 
 
 def funds(seed=1, start="2003-01-02", end="2026-12-24"):
@@ -26,7 +26,7 @@ def test_only_the_given_words_and_no_look_ahead():
     for bad in ("__import__('os')", "c.shape", "lag(c, 0)", "lag(c, -5)", "mean(c, 300)", "x + 1", "c[0]", "lag(c, d=3)", "(lambda: 1)()", "'a'", "lag(c, 2.5)", "c(1, 2)", "0 < c < 1", "gain > 1", "lag(c)"):
         with pytest.raises((ValueError, SyntaxError)):
             S.check(bad, F.WORDS, F.BLOCKS)
-    for m, least in ((F, 50), (K, 45)):
+    for m, least in ((F, 50), (K, 45), (G, 40), (P, 35)):
         got = m.lines(m.LIST.read_text(encoding="utf-8"))
         assert len(got) >= least and max(sum(x["way"] == w for x in got) for w in {x["way"] for x in got}) <= len(got) * .4
     with pytest.raises(ValueError):
@@ -148,3 +148,72 @@ def test_the_third_place_test_uses_the_mills_own_rule(tmp_path, monkeypatch):
 def test_subjects():
     s = pd.Series(["KXNFLGAME", "KXBTCD", "KXHIGHNY", "KXCPIYOY", "KXINXD", "KXTRUMPMENTION", "KXSENATETX", "KXSPOTIFYD", "KXRT", "KXWHATEVERZZ", "KXNBAMVP", "HIGHCHI"])
     assert list(K.subject(s)) == ["sport", "crypto", "weather", "economy", "market", "words", "politics", "culture", "culture", "other", "sport", "weather"]
+
+
+def test_the_rotation_mill():
+    days, own, _ = funds(5)
+    g = np.random.default_rng(2)
+    for f in sorted(set(sum(P.GROUPS.values(), [])) - set(own)):
+        own[f] = own["spy"] * np.exp(np.cumsum(g.normal(0, .006, len(days))))[:, None]
+    own["fxi"] = own["fxi"].copy(); own["fxi"].loc[days < "2004-10-08"] = np.nan
+    cut = 4000
+    late = {f: d.where(np.repeat(np.arange(len(d))[:, None] < cut, 4, 1), 77.) for f, d in own.items()}
+    for x in P.lines(P.LIST.read_text(encoding="utf-8")):
+        a, b = P.held(x, own), P.held(x, late)
+        assert a.iloc[:cut + 1].equals(b.iloc[:cut + 1]), x["name"]                       # nothing after the last known close is used
+        full = a.sum(axis=1).iloc[1100:]
+        assert full.between(.99, 1.001).all() and (a >= 0).all().all(), x["name"]
+    r, idle = pd.DataFrame({f: d["c"].pct_change(fill_method=None) for f, d in own.items()}), pd.Series(.00005, days)
+    rule = lambda n, f: {"name": n, "way": "x", "funds": "sectors", "best": "3", "hold": "5", "rule": f, "why": "y"}
+    k = P.steps(own, r, idle, r["spy"])
+    assert abs(k[0](rule("nothing", "-total(r, 40)"))[0]["z"]) < 3
+    fees = k[0](rule("nothing", "-r"))[0]["fees"]
+    assert .01 < fees < .06                                                                  # a fifth of the money moves every day at most, both ways
+    wild = {f: d.copy() for f, d in own.items()}
+    z = r[P.SECTORS].shift(2).rank(axis=1) >= 7                                              # what rose two days ago earns a little more
+    r2 = r.copy(); r2[P.SECTORS] = r[P.SECTORS] + z * .002
+    kept = S.grind([rule("real", "r"), rule("copy", "r * 2")], [], *P.steps(wild, r2, idle, r["spy"]))
+    assert kept[0]["exam"]["ok"] and kept[0]["hidden"]["p"] < .01 and kept[1]["twin"] == "real"
+    m = P.look(rule("same", "-total(r, 20)"), own, r, idle, P.F.START, P.F.EXAM)
+    assert abs(np.corrcoef(m.extra, m.usual)[0, 1]) < .01                                    # nothing left of moving with the group
+
+
+def games(n=260):
+    """Four teams that play each other daily, as the table of askmill.py: one row per side."""
+    g, rows, names = np.random.default_rng(4), [], ["AA", "BB", "CC", "DD"]
+    for i in range(n):
+        day = pd.Timestamp("2025-04-01", tz="UTC") + pd.Timedelta(days=i)
+        for a, b in ((0, 1), (2, 3)) if i % 2 else ((0, 2), (1, 3)):
+            e, win = f"KXMLBGAME-{day:%y%b%d}".upper() + names[a] + names[b], g.integers(0, 2)
+            for j, side in enumerate((a, b)):
+                rows.append({"ticker": f"{e}-{names[side]}", "event": e, "series": "KXMLBGAME", "at": day + pd.Timedelta(hours=17), "p": .5, "day1": .0, "day7": np.nan, "age": 1., "size": 100. + j, "size1": 50., "eager": .5, "result": "yes" if j == win else "no",
+                             "closed": day + pd.Timedelta(hours=27), "many": 2, "rank": 1, "total": 1., "due": 0., "kind": "sport", "weekday": day.day_of_week, "yes_paid": .5, "no_paid": .5, "yes_bought": day + pd.Timedelta(hours=18), "no_bought": day + pd.Timedelta(hours=18)})
+    return pd.DataFrame(rows)
+
+
+def test_the_game_mill_knows_only_the_past():
+    raw = games()
+    d = G.ready(raw)
+    assert set(d.what) == {"mlb"} and (d.game == 1).all() and d.groupby("event").second.sum().eq(1).all() and d[d.second == 1].apply(lambda x: x.event.endswith(x.ticker[-2:]), axis=1).all()
+    for team, t in d.groupby("team"):
+        t = t.sort_values("at")
+        w, run = (t.result == "yes").astype(float).tolist(), 0
+        assert np.isnan(t.won.iloc[0]) and t.won.tolist()[1:] == w[:-1] and np.allclose(t.rest.iloc[1:], 14 / 24)
+        for k in range(1, len(w)):
+            run = (run + 1 if run > 0 else 1) if w[k - 1] else (run - 1 if run < 0 else -1)
+            assert t.streak.iloc[k] == run
+            assert np.isnan(t.form.iloc[k]) if k < 3 else np.isclose(t.form.iloc[k], np.mean(w[max(0, k - 5):k]) - .5)
+    flipped = raw.copy()                                                                     # how today's and later games end changes nothing that is known today
+    cut = pd.Timestamp("2025-08-01", tz="UTC")
+    flipped.loc[flipped["at"] > cut, "result"] = "yes"
+    e = G.ready(flipped)
+    known = d["at"] < cut + pd.Timedelta(days=1)
+    assert d.loc[known, G.OWN].equals(e.loc[known, G.OWN])
+    first, exam, _ = K.steps(d, G.EXAM, G.HIDDEN, G.picks)
+    x = {"name": "a", "way": "b", "side": "yes", "rule": "(game == 1) & (p > 0.4)", "why": "c"}
+    b = G.picks(x, d)
+    assert len(b) == d.event.nunique() and b.won.isin([0, 1]).all() and first(x)[0]["bets"] == d[d["at"] < G.EXAM].event.nunique() and isinstance(exam(x), dict)
+    for x in G.lines(G.LIST.read_text(encoding="utf-8")):
+        b = G.picks(x, d)
+        assert b.gain.notna().all() and (b["at"] < b.closed).all(), x["name"]
+    assert list(G.sport(pd.Series(["KXNCAAFGAME", "KXNCAAMBGAME", "KXWNBAGAME", "KXNBAGAME", "KXATPMATCH", "KXUFCFIGHT", "KXEPLGAME", "KXPGATOUR", "KXNFLGAME"]))) == ["college", "college", "women", "nba", "tennis", "fight", "soccer", "other", "nfl"]

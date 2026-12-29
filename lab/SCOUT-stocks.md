@@ -11,10 +11,17 @@ One or more rounds a day, up to four hand-made ideas a day in all of them togeth
 `lab/mill.py` tries formulas by the dozen, so a round brings many answers instead of four. They cost no luck in step 1, so write 20 to 40 new lines in `lab/mill.txt` a round.
 - Read `site/mill.json` first: what each direction did, and how far the survivors fell in the exam years (`before` and `after`). That gap is the price of searching.
 - Spread them: at least five directions, at most a third in one, and always one new direction. Machines left to choose freely dig in one place and find less (AutoAlphaBench, 2026).
-- Every line needs its reason. Half of them new ideas, half changes to those that did best in step 1, never to those that did best in the exam: that would use the exam twice.
+- Every line needs its reason. New ideas only: the repair shop (1c) does the changes, and nobody may start from what did best in the exam, that would use it twice.
 - Names are never reused, and a line that has run is never edited. `python -m lab.mill check`, then `pytest -q tests/test_mill.py`.
 - A formula that passes the exam and the hidden years becomes a hand-made experiment of its own.
 - `lab/fundmill.py` does the same for WHEN to hold a fund: 10 to 20 new lines in `lab/fundmill.txt` a round, on the same terms, results in `site/fundmill.json`. `python -m lab.fundmill check`, then `pytest -q tests/test_sieve.py`. Rules about one or a few funds belong there, not in a test of their own: five such tests passed the known years and missed the hidden ones.
+- `lab/pickmill.py` does the same for WHICH funds to hold (sectors, industries, countries, kinds): 10 to 20 new lines in `lab/pickmill.txt` a round, on the same terms, results in `site/pickmill.json`. `python -m lab.pickmill check`. It has ten years to sort and ten for the exam, so it sees leads half the size of what the formula mill can see: put an idea here first if it can be told of groups as well as of single companies.
+
+## 1c. Learn from what failed
+`lab/repair.py` takes every failed line of the mills, changes it in small ways (windows, days held, groups, mixing two), and learns which change helps against which kind of failure. It runs by itself. So don't write small variations of old lines any more: every new line is a new idea or a new reason.
+- Read `site/repair-mill.json`, `site/repair-fundmill.json` and `site/repair-pickmill.json`: `causes` says why lines fail and what has helped. "Better" there means little, only `exams` counts.
+- Its changes are small. Yours is the one it can't make: each round take ONE failed idea with a test of its own (`site/lab.json`), say in a sentence which check it failed and why, and what would have to be different: other data, other companies, another moment. If prices can say it, write it as mill lines. If not, put it under Waiting with the new reason. Write the lesson under Learned.
+- Never repair an idea by what its hidden years showed, and never test a repaired idea on years it has already been tested on as if they were new.
 
 ## 2. Research
 Look in one or two places from each part of `lab/places.md` that weren't looked at lately, and write the date and what was found behind them. Odd corners are worth more than famous papers.

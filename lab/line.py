@@ -1,17 +1,27 @@
-"""What is waiting to be tested? For the workflow queue.yml: every idea without a result, and which mills have new lines. Standard library only."""
+"""What is waiting to be tested? For the workflow queue.yml: every idea without a result, and which mills have new lines. """
 import json
+from datetime import datetime, timedelta, timezone
 
 from skud.store import ROOT
 
 
+def due(m, root=ROOT):
+    """Has the repair shop (repair.py) looked at this mill in the last five hours? The same as repair.due, without its libraries."""
+    f = root / "data" / f"repair-{m}.json"
+    at = json.loads(f.read_text(encoding="utf-8"))["at"] if f.exists() else None
+    return not at or datetime.now(timezone.utc) - datetime.strptime(at, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) > timedelta(hours=5)
+
+
 def grist(root=ROOT):
-    """Which of the two newer mills (sieve.py) have rules that haven't run."""
+    """Which of the newer mills (sieve.py) have rules that haven't run."""
     out = []
-    for m in ("fundmill", "askmill"):
+    for m in ("fundmill", "askmill", "gamemill", "pickmill"):
         f, k = root / "lab" / f"{m}.txt", root / "data" / f"{m}.json"
         have = {x["name"] for x in json.loads(k.read_text(encoding="utf-8")) if "broke" not in x} if k.exists() else set()
         if f.exists() and {x.split("|")[0].strip() for x in f.read_text(encoding="utf-8").splitlines() if x.strip() and not x.startswith("#")} - have:
             out.append(m)
+        elif k.exists() and due(m, root):
+            out.append(m)                                                                    # time for a round of repairs
     return out
 
 
@@ -30,5 +40,5 @@ def waiting(root=ROOT):
 if __name__ == "__main__":
     ideas, mill = waiting()
     print("ideas=" + json.dumps(ideas))
-    print("mill=" + ("yes" if mill else ""))
+    print("mill=" + ("yes" if mill or due("mill") else ""))
     print("mills=" + json.dumps(grist()))

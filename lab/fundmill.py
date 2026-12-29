@@ -140,10 +140,10 @@ def steps(own, others, cal, r, idle, spy):
     return first, exam, hidden
 
 
-def prices(symbol, key):
-    """Adjusted open, high, low and close. Kept for three days, because a free account gets 50 requests an hour."""
+def prices(symbol, key, fresh=3):
+    """Adjusted open, high, low and close. Kept for a few days, because a free account gets 50 requests an hour."""
     f = CACHE / f"{symbol}.json"
-    if not f.exists() or time.time() - json.loads(f.read_text())["at"] > 3 * 86400:
+    if not f.exists() or time.time() - json.loads(f.read_text())["at"] > fresh * 86400:
         q = urllib.request.Request(f"https://api.tiingo.com/tiingo/daily/{symbol}/prices?startDate=2002-01-01&columns=date,adjOpen,adjHigh,adjLow,adjClose", headers={"Authorization": f"Token {key}"})
         with urllib.request.urlopen(q, timeout=120) as a:
             rows = json.loads(a.read())

@@ -256,3 +256,73 @@ Near its high after a good half year for all | market mood | 20 | (rank(c / high
 Behind the market this week, but strong | slow | 5 | rank(cov(r, m, 120) / power(spread(m, 120), 2) * total(m, 5) - total(r, 5)) + rank(mean(r - m, 120)) | A strong company that is late has a reason to catch up
 Behind the market this week, held for longer | slow | 20 | cov(r, m, 120) / power(spread(m, 120), 2) * total(m, 5) - total(r, 5) | The same signal at a quarter of the costs
 Far below what was paid, but strong | bounce | 10 | rank(mean(w, 5) / c) + rank(mean(r - m, 120)) - rank(mean(abs(r) / (v * c), 60)) | Whoever needs cash sells what is easiest to sell, not what is worst
+
+# 29 December 2026, fifth batch
+# A new direction: kept apart. Quantpedia (8 December 2026) finds that picking by two reasons separately beats picking by their average. The averages of the first two pairs below ran before ("Strong year, weak month" and "Strong, down with all"), so they are the comparison
+Strong year or weak month, whichever is clearer | kept apart | 20 | max(rank(lag(c, 21) / lag(c, 250)), rank(-c / lag(c, 21))) | Two crowds make two mistakes: one is slow to believe in winners, the other sells in a hurry. The average finds stocks where neither is large
+Strong or down with all, whichever is clearer | kept apart | 10 | max(rank(total(lag(r - m, 20), 120)), rank(-total(less(m, 0 * m) * r, 20))) | The same with the pair that did best in step 1
+Near its high or far below what was paid | kept apart | 10 | max(rank(c / high(c, 250)), rank(mean(w, 5) / c)) | People hesitate to buy at a high, and others give up at a loss. Both are late, for different reasons
+Only as good as its weaker side | kept apart | 10 | min(rank(total(lag(r - m, 20), 120)), rank(-total(r - m, 20))) | The control: it asks for both at once. If the reasons are better apart, this should do worse
+
+# Another new direction: steady-risk funds. They sell what has become wild and buy it back when it is calm, whatever it is worth. The ECB (2020) says they may have made that fall worse, and that how much is hard to tell. No study shows it for single stocks
+Fear gone, strength kept | steady-risk funds | 20 | rank(high(spread(r, 20), 60) / spread(r, 20)) + rank(total(r - m, 120)) | Funds that had to sell a wild stock may hold more of it once it is calm, and they take weeks
+Wild for two weeks, strong before | steady-risk funds | 10 | rank(spread(r, 10) / spread(r, 120)) + rank(total(lag(r - m, 10), 120)) | Whoever must cut what swings sells good companies too
+Wild stocks once the market calms | steady-risk funds | 20 | spread(r, 120) * (less(spread(m, 20), lag(spread(m, 20), 20)) - 0.5) | What was cut most in the scare is bought back most after it
+Sold on the market's wildest days | steady-risk funds | 20 | -cov(r, abs(m), 60) | Selling by rule happens on the wildest days, and has nothing to do with the company
+
+# Cleaner bounces. Dai, Medhat, Novy-Marx and Rizova (2023): bounces are clearer without the days of company news, and have shrunk for 20 years. Heavy trading stands in for news here. Chen, Cohen, Liang and Sun: they are larger in stocks that lately had a huge day
+Fell for a month without news | bounce | 10 | -total((r - m) * less(v, 1.5 * adv(60)), 20) | Falls on ordinary days are somebody leaving, falls on heavy days are news
+Fell for a month without news, but strong | bounce | 10 | rank(-total((r - m) * less(v, 1.5 * adv(60)), 20)) + rank(total(lag(r - m, 20), 120)) | The same, for companies people will want back
+Fell this week after a huge day | bounce | 5 | rank(-total(r - m, 5)) + rank(high(r, 20)) | Those who came for the jump leave together
+
+# The last hours of the day. Baltussen, Da and Soebhag (2026) find that they undo the day. Vidovich and Zerjal (November 2026) repeat it: nothing in 2020 to 2022, some again since. Too small for a trade within the day, so this asks for days
+Sold into the close, but strong | who pays | 10 | rank(mean((w - c) / w, 5)) + rank(mean(r - m, 120)) | Whoever must be out by the close takes a bad price, day after day until done
+The close undoes the day | who pays | 20 | -corr(c / w - 1, w / lag(c, 1) - 1, 60) | Where the last hours take back what the day did, somebody was pushing and paid for it
+
+# Changes to what did best in step 1 (2017 to 2020)
+Rare huge falls, strong since | rare shocks | 20 | rank(mean(min(r - m, 0 * r) * min(r - m, 0 * r) * min(r - m, 0 * r) * min(r - m, 0 * r), 250) / (power(spread(r - m, 250), 4) + 0.0000000001)) + rank(total(r - m, 60)) | The shock is remembered longer than it matters
+One huge fall, months ago | rare shocks | 20 | -low(lag(r - m, 60), 180) / spread(r - m, 250) | The same, leaving out falls that are still news
+Shocks fall, they don't rise | rare shocks | 20 | log((mean(min(r - m, 0 * r) * min(r - m, 0 * r) * min(r - m, 0 * r), 250) * (0 - 1) + 0.0000000001) / (mean(max(r - m, 0 * r) * max(r - m, 0 * r) * max(r - m, 0 * r), 250) + 0.0000000001)) | People want the stocks that jump up and shun those that jump down
+Near its high while the market is calm | market mood | 20 | (rank(mean(c / high(c, 250), 5)) - 0.5) * (less(spread(m, 20), spread(m, 120)) - 0.5) | People hesitate to buy at a high, and in a scare they are right to. Five days together, so that stocks at their high don't tie
+Old and new strength after a good year for all | market mood | 20 | (min(rank(total(lag(r - m, 20), 60)), rank(total(lag(r - m, 80), 120))) - 0.3) * (less(0 * r, total(m, 250)) - 0.5) | After good years people push winners further, and two stretches are harder to reach by luck than one
+Strong, down with all, after a good year for all | market mood | 10 | (rank(total(lag(r - m, 20), 120)) - rank(total(less(m, 0 * m) * r, 20))) * (less(0 * r, total(m, 250)) - 0.5) | A dip in good times is bought back, one in bad times may go on
+Hit hardest, the worst days counting most | bad days | 10 | rank(total(r * min(m, 0 * m), 20)) + rank(mean(r - m, 120)) | On the worst days most of the selling is for cash
+Ahead for long, resting now | beats the rest | 20 | total(lag(r - m, 20), 200) - 3 * total(r - m, 20) | People sell winners the moment they pause
+Ahead in both halves, resting now | beats the rest | 10 | min(rank(total(lag(r - m, 20), 60)), rank(total(lag(r - m, 80), 120))) - rank(total(r - m, 20)) | People sell winners the moment they pause, and two good stretches are harder to reach by luck than one
+Ahead without news, resting now | beats the rest | 10 | total(lag((r - m) * less(v, 1.5 * adv(60)), 20), 100) - 2 * total(r - m, 20) | A lead built on ordinary days gets no headlines
+The great sell-off is over | volume | 10 | rank(high(v, 60) / mean(v, 5)) + rank(-total(r - m, 60)) | The day everybody left is past and nobody is left to sell
+
+# 29 December 2026, sixth batch
+# A new direction: busy months. Medhat and Schmeling (2022): last month's winners go on when many shares changed hands and swing back when few did, most clearly in large companies. Chen, Stivers and Sun (2024): most of all near the year's high. We have no count of all shares, so "busy" means compared with the stock's own year
+Rose in a busy month | busy months | 20 | min(rank(total(r, 20)), rank(mean(v, 20) / mean(v, 250))) | Many disagree about news, and those who trust their own opinion learn too little from the price
+Rose in a busy month, near its high | busy months | 20 | min(min(rank(total(r, 20)), rank(mean(v, 20) / mean(v, 250))), rank(c / high(c, 250))) | People hesitate to buy at a high, even when there is news
+Rose in a quiet month | busy months | 20 | min(rank(total(r, 20)), rank(-mean(v, 20) / mean(v, 250))) | The control: the study says these swing back, so this should do worse than the first
+Fell in a quiet month, far below its high | busy months | 10 | min(rank(-total(r, 20)), min(rank(-mean(v, 20) / mean(v, 250)), rank(-c / high(c, 250)))) | Few buyers are around, so whoever must sell pays them
+Rose on its busiest days this month | busy months | 20 | total((r - m) * (v / adv(60) - 1), 20) / spread(r - m, 120) | The same, day by day: what counts is on which days it rose
+Rose this month, easiest to trade | busy months | 20 | min(rank(total(r, 20)), rank(-mean(abs(r) / (v * c), 20))) | The study finds the effect strongest where the most money changes hands
+
+# Another new direction: what owners have gained. Grinblatt and Han (2005): people sell winners too early and hold losers too long, measured from what they paid. An (2016): they sell big gains and big losses soonest
+Owners under water, but turning | owners' gains | 20 | min(rank(total(w * v, 250) / total(v, 250) / c), rank(total(r - m, 20))) | Owners with losses hold on instead of selling, and once it turns those who wanted out are gone
+Big gains or big losses for owners | owners' gains | 20 | abs(log(c * total(v, 250) / total(w * v, 250))) / spread(r, 250) | Both make people sell in a hurry, so both push the price too low
+Bought cheaply by most | owners' gains | 20 | rank(c * total(v, 250) / total(w * v, 250)) - rank(c / mean(c, 250)) | Same rise, but more was bought while it was low, so more owners are tempted to sell
+Owners sit on gains and take them | owners' gains | 10 | min(rank(c * total(v, 250) / total(w * v, 250)), rank(-total(r - m, 10))) | The dip is made by people taking profits, not by news
+
+# Changes to what did best in step 1 (2017 to 2020)
+Strong, down with all, while the market is calm | market mood | 10 | (rank(total(lag(r - m, 20), 120)) - rank(total(less(m, 0 * m) * r, 20))) * (less(spread(m, 20), spread(m, 120)) - 0.5) | A dip in calm times is somebody's need for cash, one in a scare may go on
+Strong half year after a good half year for all | market mood | 20 | (rank(total(lag(r - m, 20), 120)) - 0.5) * (less(0 * r, total(m, 120)) - 0.5) | After good times people push winners further. By order only, so the wildest don't lead just for being wild
+Ahead without news, resting, after a good year for all | market mood | 10 | (rank(total(lag((r - m) * less(v, 1.5 * adv(60)), 20), 100)) - rank(total(r - m, 20))) * (less(0 * r, total(m, 250)) - 0.5) | Winners are sold the moment they pause, and in good times buyers come back
+Hit hardest for a quarter, the worst days counting most | bad days | 20 | rank(total(r * min(m, 0 * m), 60)) + rank(mean(r - m, 120)) | On the worst days most of the selling is for cash. Slower, so cheaper
+Hit harder than its share on the worst days | bad days | 10 | rank(total((r - cov(r, m, 120) / power(spread(m, 120), 2) * m) * min(m, 0 * m), 20)) + rank(mean(r - m, 120)) | Without the stocks that always swing more, what is left was sold by somebody in need
+Ahead on heavy days, resting now | beats the rest | 10 | total(lag((r - m) * max(v / adv(60) - 1, 0 * v), 20), 100) - 2 * total(r - m, 20) | The control: if a lead with headlines does as well, silence isn't the reason
+Strong, resting and calm, the weakest counts | kept apart | 20 | min(min(rank(total(lag(r - m, 20), 120)), rank(-total(r - m, 20))), rank(-spread(r, 120))) | Asking for all at once did better than either alone. Funds that can't borrow leave calm stocks behind
+Strong and hit on the worst days, the weaker counts | kept apart | 10 | min(rank(mean(r - m, 120)), rank(total(r * min(m, 0 * m), 20))) | Good companies are sold with the rest when cash is needed, and only those with both count
+One huge fall months ago, strong since | rare shocks | 20 | min(rank(-low(lag(r - m, 60), 180) / spread(r - m, 250)), rank(total(r - m, 60))) | The shock is remembered longer than it matters
+The great sell-off is over, strong before | volume | 10 | rank(high(v, 60) / mean(v, 5)) + rank(-total(r - m, 60)) + rank(total(lag(r - m, 60), 180)) | The day everybody left is past, and the company was a good one before
+
+# 29 December 2026, evening. Market mood did best in step 1. Other moods than a good year, and the same mood with other picks
+Winners while hardly anything moves alone | market mood | 21 | total(lag(r, 21), 180) * (less(mean(corr(r, m, 60), 5), 0.5 + 0 * r) - 0.5) | When everything moves together, winners are sold with the rest
+Calm ones after a bad year for all | market mood | 21 | spread(r, 120) * (less(0 * r, total(m, 250)) - 0.5) | Fear pays for calm at first and for wild things once it ends
+Near its low after a good year for all | market mood | 21 | -c / low(c, 250) * (less(0 * r, total(m, 250)) - 0.5) | Control: the losers of a good year should do badly in it
+Winners once the market is near its high | market mood | 21 | total(lag(r, 21), 180) * (less(-0.05 + 0 * r, total(m, 60)) - 0.5) | Winners crash when the market turns up from a deep fall
+Up at night, down by day, after a good year | market mood | 21 | (total(o / lag(c, 1) - 1, 60) - total(c / o - 1, 60)) * (less(0 * r, total(m, 250)) - 0.5) | Small buyers push at the open when they feel rich
+Strong for a year, calm lately | calm | 21 | rank(total(lag(r - m, 21), 220)) + rank(-spread(r, 20) / spread(r, 250)) | Quiet strength is noticed late
