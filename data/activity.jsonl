@@ -174,3 +174,4 @@
 {"agent":"tester","at":"2026-12-29T08:12:20Z","did":"Tested 199, 1 passed"}
 {"agent":"judge","at":"2026-12-29T08:12:33Z","did":"Nothing to judge"}
 {"agent":"trader","at":"2026-12-29T08:23:06Z","did":"814 on paper and the team, 791 started"}
+{"agent":"coach","at":"2026-12-29T08:28:43Z","did":"When selling early doesn\u2019t help, removing the sell-early rule helped 75% of the time"}

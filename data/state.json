@@ -1,11 +1,9 @@
 {
  "agents": {
   "coach": {
-   "at": "2026-12-29T07:26:53Z",
-   "doing": "Reviewing results",
+   "at": "2026-12-29T08:28:43Z",
    "last": "When selling early doesn\u2019t help, removing the sell-early rule helped 75% of the time",
-   "since": "2026-12-29T08:23:06Z",
-   "state": "working"
+   "state": "idle"
   },
   "judge": {
    "at": "2026-12-29T08:12:33Z",
@@ -97,12 +95,12 @@
  },
  "learning": {
   "learned": [
-   972,
-   0.2397
+   969,
+   0.2374
   ],
   "random": [
-   528,
-   0.1402
+   531,
+   0.1431
   ],
   "random_share": 0.25
  },
@@ -125,6 +123,7 @@
  "slots": {
   "001eb640c2": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -132,6 +131,7 @@
   },
   "007e33f9ac": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -139,6 +139,7 @@
   },
   "0084ae4f89": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -146,6 +147,7 @@
   },
   "00a950a685": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -153,6 +155,7 @@
   },
   "00e0729d13": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -160,6 +163,7 @@
   },
   "0116f53460": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -167,6 +171,7 @@
   },
   "011fd1a3c2": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -174,6 +179,7 @@
   },
   "018148f1b9": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -181,6 +187,7 @@
   },
   "01897e1f2e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -196,6 +203,7 @@
   },
   "01caf5e0cc": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -203,6 +211,7 @@
   },
   "01e04eb6e3": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -210,6 +219,7 @@
   },
   "01fdd886d5": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -217,6 +227,7 @@
   },
   "0238b83d96": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -224,6 +235,7 @@
   },
   "026ba14a58": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -231,6 +243,7 @@
   },
   "027b4cb965": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -238,6 +251,7 @@
   },
   "02e747fcee": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -245,6 +259,7 @@
   },
   "037fd7bdb7": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -252,6 +267,7 @@
   },
   "03829dc7f0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -259,6 +275,7 @@
   },
   "03f4dbad75": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -266,6 +283,7 @@
   },
   "0449d6801a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -273,6 +291,7 @@
   },
   "044fbfdd95": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -280,6 +299,7 @@
   },
   "045589ea09": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -287,6 +307,7 @@
   },
   "047d0c24de": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -294,6 +315,7 @@
   },
   "04a01edcc9": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -301,6 +323,7 @@
   },
   "04fedd626a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -308,6 +331,7 @@
   },
   "057186a150": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -315,6 +339,7 @@
   },
   "05a9fb057a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -322,6 +347,7 @@
   },
   "064b01d749": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -329,6 +355,7 @@
   },
   "06c2cf2e91": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -336,6 +363,7 @@
   },
   "06e68530f6": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -343,6 +371,7 @@
   },
   "06ec4061c0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -350,6 +379,7 @@
   },
   "06f26a8520": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -357,6 +387,7 @@
   },
   "0721256455": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -364,6 +395,7 @@
   },
   "0758f4a95e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -371,6 +403,7 @@
   },
   "0784a533ce": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -378,6 +411,7 @@
   },
   "07abcf58d5": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -385,6 +419,7 @@
   },
   "07d277eec1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -392,6 +427,7 @@
   },
   "07da386d26": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -399,6 +435,7 @@
   },
   "07f772259a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -406,6 +443,7 @@
   },
   "08605f142f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -413,6 +451,7 @@
   },
   "086f491609": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -420,6 +459,7 @@
   },
   "087bfb6bc8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -427,6 +467,7 @@
   },
   "09655cc9ea": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -434,6 +475,7 @@
   },
   "0983e88582": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -441,6 +483,7 @@
   },
   "09d0c098c9": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -448,6 +491,7 @@
   },
   "0a772e5f9b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -455,6 +499,7 @@
   },
   "0ab5eda22e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -462,6 +507,7 @@
   },
   "0ad07ebfad": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -469,6 +515,7 @@
   },
   "0bb0a740db": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -476,6 +523,7 @@
   },
   "0c67d83b27": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -483,6 +531,7 @@
   },
   "0cf09a5393": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -490,6 +539,7 @@
   },
   "0d870643d0": {
    "core": true,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -497,6 +547,7 @@
   },
   "0da04e512a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -504,6 +555,7 @@
   },
   "0dbbfe826d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -511,6 +563,7 @@
   },
   "0dd7612097": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -518,6 +571,7 @@
   },
   "0e08b0e818": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -525,6 +579,7 @@
   },
   "0e0d1685b4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -532,6 +587,7 @@
   },
   "0e54906272": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -539,6 +595,7 @@
   },
   "0e65c65846": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -546,6 +603,7 @@
   },
   "0e662262ab": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -553,6 +611,7 @@
   },
   "0e6f414709": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -569,6 +628,7 @@
   },
   "0ff39edc28": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -576,6 +636,7 @@
   },
   "1031722bbf": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -583,6 +644,7 @@
   },
   "10511f327c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -590,6 +652,7 @@
   },
   "109fbaf22c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -597,6 +660,7 @@
   },
   "1109913c95": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -604,6 +668,7 @@
   },
   "11195568d0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -611,6 +676,7 @@
   },
   "11ab37ac8b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -618,6 +684,7 @@
   },
   "1229225957": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -625,6 +692,7 @@
   },
   "12bbe6f060": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -632,6 +700,7 @@
   },
   "12d19b5c42": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -639,6 +708,7 @@
   },
   "12df464ab5": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -646,6 +716,7 @@
   },
   "13274e7f0a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -653,6 +724,7 @@
   },
   "1358fdb54a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -660,6 +732,7 @@
   },
   "141ebe31b2": {
    "core": true,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -667,6 +740,7 @@
   },
   "1541687c55": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -674,6 +748,7 @@
   },
   "157667929c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -681,6 +756,7 @@
   },
   "15d1065c3b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -688,6 +764,7 @@
   },
   "15d9fe7d94": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -695,6 +772,7 @@
   },
   "163cb94187": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -702,6 +780,7 @@
   },
   "1643a72c3b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -709,6 +788,7 @@
   },
   "1683c368cf": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -716,6 +796,7 @@
   },
   "16c6158f66": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -723,6 +804,7 @@
   },
   "1718038e5d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -730,6 +812,7 @@
   },
   "17ac73adee": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -737,6 +820,7 @@
   },
   "17c6199786": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -744,6 +828,7 @@
   },
   "181698050a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -751,6 +836,7 @@
   },
   "19750b20a8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -758,6 +844,7 @@
   },
   "197f6d5862": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -765,6 +852,7 @@
   },
   "19a036f5c3": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -772,6 +860,7 @@
   },
   "1a065ed43a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -779,6 +868,7 @@
   },
   "1a243ef7e0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -786,6 +876,7 @@
   },
   "1b3ffb30b4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -793,6 +884,7 @@
   },
   "1b56971940": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -808,6 +900,7 @@
   },
   "1bca77c160": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -815,6 +908,7 @@
   },
   "1c195767c7": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -822,6 +916,7 @@
   },
   "1c331a7e49": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -829,6 +924,7 @@
   },
   "1d2f3cd4b6": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -836,6 +932,7 @@
   },
   "1d7cd4c91c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -843,6 +940,7 @@
   },
   "1de089e2b2": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -858,6 +956,7 @@
   },
   "1e78efed1f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -865,6 +964,7 @@
   },
   "1ed32c29d5": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -872,6 +972,7 @@
   },
   "1eee83b6ec": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -879,6 +980,7 @@
   },
   "1ef039c69e": {
    "core": true,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -886,6 +988,7 @@
   },
   "1f01731096": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -893,6 +996,7 @@
   },
   "209d8c65b2": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -900,6 +1004,7 @@
   },
   "20f05e480b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -907,6 +1012,7 @@
   },
   "2137337086": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -914,6 +1020,7 @@
   },
   "21374d6f4a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -921,6 +1028,7 @@
   },
   "215111a3f2": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -928,6 +1036,7 @@
   },
   "21dd656710": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -935,6 +1044,7 @@
   },
   "21e70e2f1b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -942,6 +1052,7 @@
   },
   "22128c74fd": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -949,6 +1060,7 @@
   },
   "224504197e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -956,6 +1068,7 @@
   },
   "22548f7b16": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -963,6 +1076,7 @@
   },
   "22b3441187": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -970,6 +1084,7 @@
   },
   "23114e7f9c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -977,6 +1092,7 @@
   },
   "234bdbef5b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -984,6 +1100,7 @@
   },
   "23a39509c8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -991,6 +1108,7 @@
   },
   "240bf220a2": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -998,6 +1116,7 @@
   },
   "243ccdffc2": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1005,6 +1124,7 @@
   },
   "2442aef979": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1012,6 +1132,7 @@
   },
   "248470880d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1019,6 +1140,7 @@
   },
   "24b9cb580a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1026,6 +1148,7 @@
   },
   "2513146751": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1033,6 +1156,7 @@
   },
   "253e1a5d9f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1040,6 +1164,7 @@
   },
   "255de689ec": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1047,6 +1172,7 @@
   },
   "262763fb56": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1054,6 +1180,7 @@
   },
   "26787c69e0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1061,6 +1188,7 @@
   },
   "26ccece13b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1068,6 +1196,7 @@
   },
   "26cda5cfbc": {
    "core": true,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1075,6 +1204,7 @@
   },
   "271f67a79f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1082,6 +1212,7 @@
   },
   "274d26a720": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1089,6 +1220,7 @@
   },
   "27f1fa075e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1096,6 +1228,7 @@
   },
   "2800d1094b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1103,6 +1236,7 @@
   },
   "285c62ca1e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1110,6 +1244,7 @@
   },
   "29488bb57a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1117,6 +1252,7 @@
   },
   "298185cda4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1124,6 +1260,7 @@
   },
   "29b0c4bfae": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1131,6 +1268,7 @@
   },
   "2a27bf55d2": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1138,6 +1276,7 @@
   },
   "2a4f676a3a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1145,6 +1284,7 @@
   },
   "2aa69cf574": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1160,6 +1300,7 @@
   },
   "2ae6e32c16": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1167,6 +1308,7 @@
   },
   "2b3bb0fb69": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1174,6 +1316,7 @@
   },
   "2b8dff21e1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1181,6 +1324,7 @@
   },
   "2bf0700f75": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1188,6 +1332,7 @@
   },
   "2c05990a67": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1195,6 +1340,7 @@
   },
   "2c111f2a9a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1202,6 +1348,7 @@
   },
   "2c653c08f2": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1209,6 +1356,7 @@
   },
   "2c6607fc3a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1216,6 +1364,7 @@
   },
   "2c80923c68": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1223,6 +1372,7 @@
   },
   "2d323ef844": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1230,6 +1380,7 @@
   },
   "2d66997ada": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1237,6 +1388,7 @@
   },
   "2d6ec8c3bf": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1244,6 +1396,7 @@
   },
   "2fcd842230": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1251,6 +1404,7 @@
   },
   "2ffd0b7fdb": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1258,6 +1412,7 @@
   },
   "300cb7634f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1265,6 +1420,7 @@
   },
   "304d4e5f52": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1272,6 +1428,7 @@
   },
   "3053ec3fe0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1279,6 +1436,7 @@
   },
   "3149e98bf2": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1286,6 +1444,7 @@
   },
   "3169740e44": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1293,6 +1452,7 @@
   },
   "318fed6e2f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1300,6 +1460,7 @@
   },
   "31a5550480": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1307,6 +1468,7 @@
   },
   "31b5457d5c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1314,6 +1476,7 @@
   },
   "31d70315f9": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1321,6 +1484,7 @@
   },
   "31de50e5c8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1328,6 +1492,7 @@
   },
   "32267b55f5": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1335,6 +1500,7 @@
   },
   "32513b2498": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1342,6 +1508,7 @@
   },
   "326d0fed31": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1349,6 +1516,7 @@
   },
   "3351465d65": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1356,6 +1524,7 @@
   },
   "33d1868670": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1363,6 +1532,7 @@
   },
   "33eb81b27c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1370,6 +1540,7 @@
   },
   "3536def01d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1377,6 +1548,7 @@
   },
   "356b2ba085": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1384,6 +1556,7 @@
   },
   "3586c886b5": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1391,6 +1564,7 @@
   },
   "35a08417ac": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1398,6 +1572,7 @@
   },
   "3606d44aff": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1405,6 +1580,7 @@
   },
   "36ed6aa20b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1412,6 +1588,7 @@
   },
   "378f7b1ddc": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1419,6 +1596,7 @@
   },
   "37ab14ccc8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1426,6 +1604,7 @@
   },
   "37c1c7bbc1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1433,6 +1612,7 @@
   },
   "384cf890b8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1440,6 +1620,7 @@
   },
   "388208f1bf": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1447,6 +1628,7 @@
   },
   "39047d05cb": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1454,6 +1636,7 @@
   },
   "3938e1cad2": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1461,6 +1644,7 @@
   },
   "3966862dec": {
    "core": true,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1468,6 +1652,7 @@
   },
   "39ed812457": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1475,6 +1660,7 @@
   },
   "3a02177802": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1482,6 +1668,7 @@
   },
   "3a308b9872": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1489,6 +1676,7 @@
   },
   "3a5aa4360a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1496,6 +1684,7 @@
   },
   "3ade26f5a3": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1503,6 +1692,7 @@
   },
   "3b88b85440": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1510,6 +1700,7 @@
   },
   "3b950be23d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1517,6 +1708,7 @@
   },
   "3be5eda28b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1524,6 +1716,7 @@
   },
   "3bf1cded5c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1531,6 +1724,7 @@
   },
   "3c6471e05c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1538,6 +1732,7 @@
   },
   "3c68ecaee1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1545,6 +1740,7 @@
   },
   "3c8e351122": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1552,6 +1748,7 @@
   },
   "3d2b3b2bcd": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1559,6 +1756,7 @@
   },
   "3db17b73a0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1566,6 +1764,7 @@
   },
   "3e3396430d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1581,6 +1780,7 @@
   },
   "3e95e51f17": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1588,6 +1788,7 @@
   },
   "400f0f1848": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1595,6 +1796,7 @@
   },
   "4026c9ceac": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1602,6 +1804,7 @@
   },
   "408a4326de": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1609,6 +1812,7 @@
   },
   "40aa1a4caf": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1616,6 +1820,7 @@
   },
   "40d559ec8d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1623,6 +1828,7 @@
   },
   "40dc29bb4f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1630,6 +1836,7 @@
   },
   "414fb3c4f2": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1637,6 +1844,7 @@
   },
   "41ba756be5": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1644,6 +1852,7 @@
   },
   "41fe734e83": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1651,6 +1860,7 @@
   },
   "4236476094": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1658,6 +1868,7 @@
   },
   "4239b16797": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1665,6 +1876,7 @@
   },
   "431223fba0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1672,6 +1884,7 @@
   },
   "4359212552": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1679,6 +1892,7 @@
   },
   "4386aadae9": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1686,6 +1900,7 @@
   },
   "4413f74e9c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1693,6 +1908,7 @@
   },
   "44403489b4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1700,6 +1916,7 @@
   },
   "44574d7216": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1707,6 +1924,7 @@
   },
   "44673be5a8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1714,6 +1932,7 @@
   },
   "44be7a9fdb": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1721,6 +1940,7 @@
   },
   "45366bf53b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1728,6 +1948,7 @@
   },
   "457ce6be7d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1735,6 +1956,7 @@
   },
   "45b3809c83": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1742,6 +1964,7 @@
   },
   "45df3c286e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1749,6 +1972,7 @@
   },
   "4607b8eb2e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1756,6 +1980,7 @@
   },
   "460ddbb8c9": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1763,6 +1988,7 @@
   },
   "463efb2e8a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1770,6 +1996,7 @@
   },
   "479a5fb423": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1777,6 +2004,7 @@
   },
   "479a8cbdd2": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1784,6 +2012,7 @@
   },
   "47b44ac9e7": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1791,6 +2020,7 @@
   },
   "47df19293d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1798,6 +2028,7 @@
   },
   "48f7e86f82": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1805,6 +2036,7 @@
   },
   "48fbb434a4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1812,6 +2044,7 @@
   },
   "4903d675f1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1819,6 +2052,7 @@
   },
   "492953a2ec": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1826,6 +2060,7 @@
   },
   "4930509492": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1833,6 +2068,7 @@
   },
   "4993c9c822": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1840,6 +2076,7 @@
   },
   "49bb9c6164": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1847,6 +2084,7 @@
   },
   "49f6ee1198": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1854,6 +2092,7 @@
   },
   "4a2d4d52dd": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1861,6 +2100,7 @@
   },
   "4aaba54477": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1868,6 +2108,7 @@
   },
   "4ac0aa1db4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1875,6 +2116,7 @@
   },
   "4af9088175": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1882,6 +2124,7 @@
   },
   "4b1bf58fcb": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1889,6 +2132,7 @@
   },
   "4b8bdd412a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1896,6 +2140,7 @@
   },
   "4ba8f61b55": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1903,6 +2148,7 @@
   },
   "4c0f6fdc1e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1910,6 +2156,7 @@
   },
   "4cd95212ed": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1917,6 +2164,7 @@
   },
   "4cec39a811": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1924,6 +2172,7 @@
   },
   "4d3b813071": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1931,6 +2180,7 @@
   },
   "4d62724da4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1954,6 +2204,7 @@
   },
   "4f7e0ad8ca": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1961,6 +2212,7 @@
   },
   "4fcf38d5dd": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1968,6 +2220,7 @@
   },
   "4ffcd81f50": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1975,6 +2228,7 @@
   },
   "50ea261725": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1982,6 +2236,7 @@
   },
   "50ead4a586": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1989,6 +2244,7 @@
   },
   "511c563fc0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -1996,6 +2252,7 @@
   },
   "514b7d7d88": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2003,6 +2260,7 @@
   },
   "518505c855": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2010,6 +2268,7 @@
   },
   "51882ce247": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2017,6 +2276,7 @@
   },
   "521c375abb": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2024,6 +2284,7 @@
   },
   "5255ed1104": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2031,6 +2292,7 @@
   },
   "527d2ef25d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2038,6 +2300,7 @@
   },
   "52d419b299": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2045,6 +2308,7 @@
   },
   "532fad7082": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2052,6 +2316,7 @@
   },
   "5387d321c2": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2059,6 +2324,7 @@
   },
   "53a851bf95": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2074,6 +2340,7 @@
   },
   "547c15cce2": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2081,6 +2348,7 @@
   },
   "54bc183c98": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2088,6 +2356,7 @@
   },
   "5512ae35c4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2095,6 +2364,7 @@
   },
   "56117d12f6": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2102,6 +2372,7 @@
   },
   "57c28dd2df": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2109,6 +2380,7 @@
   },
   "58152b09de": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2116,6 +2388,7 @@
   },
   "58cea55d13": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2123,6 +2396,7 @@
   },
   "58d72fca3e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2130,6 +2404,7 @@
   },
   "5937c01b12": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2137,6 +2412,7 @@
   },
   "595e6c1e74": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2144,6 +2420,7 @@
   },
   "599e290533": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2151,6 +2428,7 @@
   },
   "59dd152489": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2158,6 +2436,7 @@
   },
   "5a182560dc": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2165,6 +2444,7 @@
   },
   "5a4bf38268": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2172,6 +2452,7 @@
   },
   "5a562bece1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2179,6 +2460,7 @@
   },
   "5a60658808": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2186,6 +2468,7 @@
   },
   "5a8b96e3a8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2193,6 +2476,7 @@
   },
   "5aa1539676": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2200,6 +2484,7 @@
   },
   "5ad2780624": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2207,6 +2492,7 @@
   },
   "5b10bf10ea": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2214,6 +2500,7 @@
   },
   "5b3051c51c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2221,6 +2508,7 @@
   },
   "5b43734bbd": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2228,6 +2516,7 @@
   },
   "5ba16c625e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2235,6 +2524,7 @@
   },
   "5bba2cbd2c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2242,6 +2532,7 @@
   },
   "5bd818632d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2249,6 +2540,7 @@
   },
   "5c5271ec80": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2256,6 +2548,7 @@
   },
   "5c9b8c7d79": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2263,6 +2556,7 @@
   },
   "5c9e4a6726": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2270,6 +2564,7 @@
   },
   "5cce517d9c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2277,6 +2572,7 @@
   },
   "5d8b01cbef": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2284,6 +2580,7 @@
   },
   "5e0e0b9e7b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2291,6 +2588,7 @@
   },
   "5e3e5388b1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2298,6 +2596,7 @@
   },
   "5ee0a3c9c5": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2305,6 +2604,7 @@
   },
   "5f51e89c3f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2312,6 +2612,7 @@
   },
   "5f51f66645": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2319,6 +2620,7 @@
   },
   "5f8be970e8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2326,6 +2628,7 @@
   },
   "5fe8b84fc0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2333,6 +2636,7 @@
   },
   "605fd59384": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2340,6 +2644,7 @@
   },
   "60fadb0d55": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2347,6 +2652,7 @@
   },
   "6184506863": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2354,6 +2660,7 @@
   },
   "61c9827e7c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2361,6 +2668,7 @@
   },
   "61f01530a5": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2368,6 +2676,7 @@
   },
   "627355fe68": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2375,6 +2684,7 @@
   },
   "62960f02a8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2382,6 +2692,7 @@
   },
   "62e8f41cdd": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2389,6 +2700,7 @@
   },
   "636ea1a990": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2396,6 +2708,7 @@
   },
   "638d6bcebf": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2403,6 +2716,7 @@
   },
   "640d20c75a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2410,6 +2724,7 @@
   },
   "640ef7b3f7": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2417,6 +2732,7 @@
   },
   "6472aeb3a1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2424,6 +2740,7 @@
   },
   "647e44fb6d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2431,6 +2748,7 @@
   },
   "64b9cecb06": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2438,6 +2756,7 @@
   },
   "64d7201e58": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2445,6 +2764,7 @@
   },
   "65206beb02": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2452,6 +2772,7 @@
   },
   "652dbc0d33": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2459,6 +2780,7 @@
   },
   "659c2b398c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2466,6 +2788,7 @@
   },
   "66169d5214": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2473,6 +2796,7 @@
   },
   "661db9672c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2480,6 +2804,7 @@
   },
   "663597de2d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2487,6 +2812,7 @@
   },
   "667b6d04d6": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2494,6 +2820,7 @@
   },
   "6697516e7a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2501,6 +2828,7 @@
   },
   "66b952f5ca": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2508,6 +2836,7 @@
   },
   "66bdbc1f26": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2515,6 +2844,7 @@
   },
   "66ec34457e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2522,6 +2852,7 @@
   },
   "6700101aa1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2529,6 +2860,7 @@
   },
   "6734cee539": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2536,6 +2868,7 @@
   },
   "67d971cbfc": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2543,6 +2876,7 @@
   },
   "6816ce06a0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2550,6 +2884,7 @@
   },
   "68bf2aa136": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2557,6 +2892,7 @@
   },
   "690448e835": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2564,6 +2900,7 @@
   },
   "69ca55a5df": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2571,6 +2908,7 @@
   },
   "69e31512b6": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2578,6 +2916,7 @@
   },
   "6a0ec0c660": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2585,6 +2924,7 @@
   },
   "6b689ae527": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2592,6 +2932,7 @@
   },
   "6bb06390f1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2599,6 +2940,7 @@
   },
   "6c65730385": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2606,6 +2948,7 @@
   },
   "6c6a39af4a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2613,6 +2956,7 @@
   },
   "6cb6fc82f1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2620,6 +2964,7 @@
   },
   "6d0165e03e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2627,6 +2972,7 @@
   },
   "6e094c7d4d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2634,6 +2980,7 @@
   },
   "6e2bb77660": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2641,6 +2988,7 @@
   },
   "6e5814d103": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2648,6 +2996,7 @@
   },
   "6e8a17016e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2655,6 +3004,7 @@
   },
   "6f9cfa59dc": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2662,6 +3012,7 @@
   },
   "6fbf26c724": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2669,6 +3020,7 @@
   },
   "6fdc2be39f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2676,6 +3028,7 @@
   },
   "702c375d76": {
    "core": true,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2683,6 +3036,7 @@
   },
   "7038a41208": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2690,6 +3044,7 @@
   },
   "70f73f252e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2697,6 +3052,7 @@
   },
   "72339ff226": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2704,6 +3060,7 @@
   },
   "725100f19c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2711,6 +3068,7 @@
   },
   "7277ee2c82": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2718,6 +3076,7 @@
   },
   "72a2e61f60": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2725,6 +3084,7 @@
   },
   "7399cc8d2a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2732,6 +3092,7 @@
   },
   "740f7fa614": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2739,6 +3100,7 @@
   },
   "7421819552": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2746,6 +3108,7 @@
   },
   "744de3160e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2753,6 +3116,7 @@
   },
   "745ad2f49a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2760,6 +3124,7 @@
   },
   "748ebc1dae": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2767,6 +3132,7 @@
   },
   "7492b2a7aa": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2774,6 +3140,7 @@
   },
   "757976dc70": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2781,6 +3148,7 @@
   },
   "75a6c6c256": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2788,6 +3156,7 @@
   },
   "75e9a5cf72": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2795,6 +3164,7 @@
   },
   "767364e867": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2802,6 +3172,7 @@
   },
   "767a64c88c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2809,6 +3180,7 @@
   },
   "77079adb8c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2816,6 +3188,7 @@
   },
   "773d5ce0b6": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2823,6 +3196,7 @@
   },
   "77426cc91d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2830,6 +3204,7 @@
   },
   "78016babbf": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2837,6 +3212,7 @@
   },
   "780375a08b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2844,6 +3220,7 @@
   },
   "780ad60592": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2851,6 +3228,7 @@
   },
   "789893224b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2858,6 +3236,7 @@
   },
   "79413c6dbd": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2865,6 +3244,7 @@
   },
   "7946a55141": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2872,6 +3252,7 @@
   },
   "79a0cd3836": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2879,6 +3260,7 @@
   },
   "7a6316722a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2894,6 +3276,7 @@
   },
   "7b386afaea": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2901,6 +3284,7 @@
   },
   "7b4254e581": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2908,6 +3292,7 @@
   },
   "7b4e3d8e33": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2915,6 +3300,7 @@
   },
   "7b56966864": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2922,6 +3308,7 @@
   },
   "7b8f0c5310": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2929,6 +3316,7 @@
   },
   "7bf376e804": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2936,6 +3324,7 @@
   },
   "7c2f4896da": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2943,6 +3332,7 @@
   },
   "7c53e6929c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2950,6 +3340,7 @@
   },
   "7cffdbd0df": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2957,6 +3348,7 @@
   },
   "7d17594181": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2964,6 +3356,7 @@
   },
   "7d348be9ce": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2971,6 +3364,7 @@
   },
   "7d5775bab2": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2978,6 +3372,7 @@
   },
   "7d68b7ddd9": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2985,6 +3380,7 @@
   },
   "7d75ce8fac": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2992,6 +3388,7 @@
   },
   "7dbf76e1db": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -2999,6 +3396,7 @@
   },
   "7e02593f45": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3006,6 +3404,7 @@
   },
   "7e828fa629": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3013,6 +3412,7 @@
   },
   "7f3fb1ac39": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3020,6 +3420,7 @@
   },
   "7f4952109e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3027,6 +3428,7 @@
   },
   "7f7c28aa51": {
    "core": true,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3034,6 +3436,7 @@
   },
   "7ffe862452": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3041,6 +3444,7 @@
   },
   "80016aa154": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3048,6 +3452,7 @@
   },
   "801eb90474": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3055,6 +3460,7 @@
   },
   "8021c01bde": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3062,6 +3468,7 @@
   },
   "80f45cd53f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3069,6 +3476,7 @@
   },
   "80f672a243": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3076,6 +3484,7 @@
   },
   "811db55af9": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3083,6 +3492,7 @@
   },
   "8126001253": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3090,6 +3500,7 @@
   },
   "826ae97c0f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3097,6 +3508,7 @@
   },
   "828d24ce6b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3104,6 +3516,7 @@
   },
   "82a8b9d23f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3111,6 +3524,7 @@
   },
   "8308e23b62": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3118,6 +3532,7 @@
   },
   "83888ea6b0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3125,6 +3540,7 @@
   },
   "83b9feeedf": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3132,6 +3548,7 @@
   },
   "83f948b9cc": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3139,6 +3556,7 @@
   },
   "8477cbe6f8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3146,6 +3564,7 @@
   },
   "849e4f288f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3153,6 +3572,7 @@
   },
   "84c1883e65": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3160,6 +3580,7 @@
   },
   "85204f65a7": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3167,6 +3588,7 @@
   },
   "854fa34d40": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3182,6 +3604,7 @@
   },
   "86894d0e63": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3189,6 +3612,7 @@
   },
   "86bf44a7e5": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3196,6 +3620,7 @@
   },
   "870ea2e205": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3203,6 +3628,7 @@
   },
   "87164ecdf8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3210,6 +3636,7 @@
   },
   "8717f1c72b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3217,6 +3644,7 @@
   },
   "871f358766": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3224,6 +3652,7 @@
   },
   "871f88e1ce": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3231,6 +3660,7 @@
   },
   "877aa7c2cf": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3238,6 +3668,7 @@
   },
   "87b099fc40": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3245,6 +3676,7 @@
   },
   "8851f11b2d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3252,6 +3684,7 @@
   },
   "8879e94060": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3259,6 +3692,7 @@
   },
   "888e970bf1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3266,6 +3700,7 @@
   },
   "88c3984674": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3273,6 +3708,7 @@
   },
   "88e2703415": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3280,6 +3716,7 @@
   },
   "89405a8c0c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3287,6 +3724,7 @@
   },
   "89d1ca11ab": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3294,6 +3732,7 @@
   },
   "89d2e1fee4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3301,6 +3740,7 @@
   },
   "8a319397f6": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3308,6 +3748,7 @@
   },
   "8a33c5c6c8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3315,6 +3756,7 @@
   },
   "8a99c6e078": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3322,6 +3764,7 @@
   },
   "8b01b98763": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3329,6 +3772,7 @@
   },
   "8bfecd3648": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3336,6 +3780,7 @@
   },
   "8c2ede253e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3343,6 +3788,7 @@
   },
   "8c99ee2cd2": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3350,6 +3796,7 @@
   },
   "8ccbaa7a71": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3357,6 +3804,7 @@
   },
   "8cd0579fff": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3364,6 +3812,7 @@
   },
   "8cf6e5b47e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3371,6 +3820,7 @@
   },
   "8d1a7b1229": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3378,6 +3828,7 @@
   },
   "8d1e7b5873": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3385,6 +3836,7 @@
   },
   "8d3eadbb33": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3392,6 +3844,7 @@
   },
   "8d4148b97c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3399,6 +3852,7 @@
   },
   "8d525499b0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3406,6 +3860,7 @@
   },
   "8d96946b8a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3413,6 +3868,7 @@
   },
   "8da55d1a4c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3420,6 +3876,7 @@
   },
   "8de115e37c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3427,6 +3884,7 @@
   },
   "8e5aef9e9b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3434,6 +3892,7 @@
   },
   "8e69cfd72c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3441,6 +3900,7 @@
   },
   "8e7ebf0638": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3456,6 +3916,7 @@
   },
   "8eeb982ca0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3463,6 +3924,7 @@
   },
   "8f3f4a9c6e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3470,6 +3932,7 @@
   },
   "9013bcdf1c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3477,6 +3940,7 @@
   },
   "91427a06ef": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3484,6 +3948,7 @@
   },
   "9161fc813c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3491,6 +3956,7 @@
   },
   "9223dea63f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3498,6 +3964,7 @@
   },
   "9292f21cec": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3505,6 +3972,7 @@
   },
   "92e5117ae0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3512,6 +3980,7 @@
   },
   "931c0f4d38": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3519,6 +3988,7 @@
   },
   "932e6ba41a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3535,6 +4005,7 @@
   },
   "93b1ec3c56": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3542,6 +4013,7 @@
   },
   "93f90d9a51": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3549,6 +4021,7 @@
   },
   "9415586e11": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3556,6 +4029,7 @@
   },
   "943ac0abfe": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3563,6 +4037,7 @@
   },
   "9479910ac8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3570,6 +4045,7 @@
   },
   "94fa526e9f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3577,6 +4053,7 @@
   },
   "97517402e7": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3584,6 +4061,7 @@
   },
   "98427ef537": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3591,6 +4069,7 @@
   },
   "985d8d4cce": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3598,6 +4077,7 @@
   },
   "98f13ab6b9": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3605,6 +4085,7 @@
   },
   "99408be3f7": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3612,6 +4093,7 @@
   },
   "99cf1534fd": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3619,6 +4101,7 @@
   },
   "99e1519831": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3626,6 +4109,7 @@
   },
   "9a45e5182f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3633,6 +4117,7 @@
   },
   "9a7bfdd4ae": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3640,6 +4125,7 @@
   },
   "9aa5cd8011": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3647,6 +4133,7 @@
   },
   "9ad5a31a4c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3654,6 +4141,7 @@
   },
   "9b4531c284": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3661,6 +4149,7 @@
   },
   "9ba3cd0e01": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3668,6 +4157,7 @@
   },
   "9bbe18db46": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3675,6 +4165,7 @@
   },
   "9c5c3e40d0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3682,6 +4173,7 @@
   },
   "9c7a6f110a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3689,6 +4181,7 @@
   },
   "9cb34d8d79": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3696,6 +4189,7 @@
   },
   "9e3c2b59bb": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3703,6 +4197,7 @@
   },
   "9e78b54aec": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3710,6 +4205,7 @@
   },
   "9f19833f90": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3717,6 +4213,7 @@
   },
   "9ffe580ce3": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3724,6 +4221,7 @@
   },
   "a08d13307e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3731,6 +4229,7 @@
   },
   "a0ab7f65eb": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3738,6 +4237,7 @@
   },
   "a0bc8944f9": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3745,6 +4245,7 @@
   },
   "a1794fbf9b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3752,6 +4253,7 @@
   },
   "a19466b437": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3759,6 +4261,7 @@
   },
   "a1c5770f94": {
    "core": true,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3766,6 +4269,7 @@
   },
   "a228211b51": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3773,6 +4277,7 @@
   },
   "a24ae775fc": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3780,6 +4285,7 @@
   },
   "a2bb66ef1c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3787,6 +4293,7 @@
   },
   "a2c34de142": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3794,6 +4301,7 @@
   },
   "a330ecabdc": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3801,6 +4309,7 @@
   },
   "a3e1a13ce0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3808,6 +4317,7 @@
   },
   "a41bf78459": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3815,6 +4325,7 @@
   },
   "a494637aa8": {
    "core": true,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3822,6 +4333,7 @@
   },
   "a4f29f0018": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3829,6 +4341,7 @@
   },
   "a51598b0ad": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3836,6 +4349,7 @@
   },
   "a51bbdcf51": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3843,6 +4357,7 @@
   },
   "a529e1809a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3850,6 +4365,7 @@
   },
   "a61ad466e5": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3857,6 +4373,7 @@
   },
   "a74be7f43b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3864,6 +4381,7 @@
   },
   "a75c69a697": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3871,6 +4389,7 @@
   },
   "a7647cfc79": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3878,6 +4397,7 @@
   },
   "a77b1a7b7c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3885,6 +4405,7 @@
   },
   "a790b01298": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3900,6 +4421,7 @@
   },
   "a84cd9f112": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3907,6 +4429,7 @@
   },
   "a8f3b24461": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3914,6 +4437,7 @@
   },
   "a8fdb0340a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3921,6 +4445,7 @@
   },
   "a9144d789f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3928,6 +4453,7 @@
   },
   "a94795f004": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3935,6 +4461,7 @@
   },
   "a950a81283": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3950,6 +4477,7 @@
   },
   "a996ba341c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3957,6 +4485,7 @@
   },
   "a9a69d4584": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3964,6 +4493,7 @@
   },
   "a9d6e4cdbe": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3971,6 +4501,7 @@
   },
   "a9f08f9215": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3978,6 +4509,7 @@
   },
   "a9f49ce868": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3985,6 +4517,7 @@
   },
   "aa1a055aab": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3992,6 +4525,7 @@
   },
   "aa318ac5a6": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -3999,6 +4533,7 @@
   },
   "aa7ae8a69d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4006,6 +4541,7 @@
   },
   "aacf6cf3be": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4013,6 +4549,7 @@
   },
   "ab0543bd2d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4020,6 +4557,7 @@
   },
   "abaf4c94ce": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4027,6 +4565,7 @@
   },
   "ac51761b2b": {
    "core": true,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4034,6 +4573,7 @@
   },
   "ad18168c84": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4041,6 +4581,7 @@
   },
   "ad239a5ca0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4048,6 +4589,7 @@
   },
   "ad3e2c967d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4055,6 +4597,7 @@
   },
   "ad46c144bf": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4062,6 +4605,7 @@
   },
   "ad535d2eff": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4069,6 +4613,7 @@
   },
   "add02eb946": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4076,6 +4621,7 @@
   },
   "ae4c17bbbe": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4083,6 +4629,7 @@
   },
   "ae50c5daff": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4090,6 +4637,7 @@
   },
   "af00c05a9a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4097,6 +4645,7 @@
   },
   "af729e5191": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4104,6 +4653,7 @@
   },
   "af7d4d46c8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4111,6 +4661,7 @@
   },
   "af889a2581": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4118,6 +4669,7 @@
   },
   "b03d1e27c1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4125,6 +4677,7 @@
   },
   "b09d0ce45a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4132,6 +4685,7 @@
   },
   "b0c81dbde6": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4139,6 +4693,7 @@
   },
   "b105c7302b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4146,6 +4701,7 @@
   },
   "b11848ccb9": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4153,6 +4709,7 @@
   },
   "b11ab78fc5": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4160,6 +4717,7 @@
   },
   "b1789e14f1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4175,6 +4733,7 @@
   },
   "b1b35d84ee": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4182,6 +4741,7 @@
   },
   "b1f374cdff": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4189,6 +4749,7 @@
   },
   "b23cbbc842": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4196,6 +4757,7 @@
   },
   "b2d395fdc7": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4203,6 +4765,7 @@
   },
   "b2dab521b8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4210,6 +4773,7 @@
   },
   "b369f85481": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4217,6 +4781,7 @@
   },
   "b36f0f82e4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4224,6 +4789,7 @@
   },
   "b38745a4c7": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4231,6 +4797,7 @@
   },
   "b40da91e84": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4238,6 +4805,7 @@
   },
   "b45ebdca86": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4245,6 +4813,7 @@
   },
   "b4febcacb7": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4252,6 +4821,7 @@
   },
   "b502bb9e37": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4259,6 +4829,7 @@
   },
   "b5fb017927": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4266,6 +4837,7 @@
   },
   "b60e3cef00": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4273,6 +4845,7 @@
   },
   "b67d1e2dfb": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4288,6 +4861,7 @@
   },
   "b702668f47": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4295,6 +4869,7 @@
   },
   "b7a18c6971": {
    "core": true,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4302,6 +4877,7 @@
   },
   "b7b1f1fee4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4309,6 +4885,7 @@
   },
   "b7d03c2e7b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4316,6 +4893,7 @@
   },
   "b8355ff3c4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4323,6 +4901,7 @@
   },
   "b88e79335d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4330,6 +4909,7 @@
   },
   "b894970d3b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4337,6 +4917,7 @@
   },
   "b8a82b20f5": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4344,6 +4925,7 @@
   },
   "b8b2aed0ca": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4351,6 +4933,7 @@
   },
   "b8b40ad2fd": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4358,6 +4941,7 @@
   },
   "b8cbca9123": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4365,6 +4949,7 @@
   },
   "b926784a4a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4372,6 +4957,7 @@
   },
   "b9463f088e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4379,6 +4965,7 @@
   },
   "b9f348523e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4386,6 +4973,7 @@
   },
   "ba39b55c8d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4393,6 +4981,7 @@
   },
   "bb694e2e39": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4400,6 +4989,7 @@
   },
   "bd1da2a628": {
    "core": true,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4407,6 +4997,7 @@
   },
   "bd3122813b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4414,6 +5005,7 @@
   },
   "bd65d11d48": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4421,6 +5013,7 @@
   },
   "bdf4523dd3": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4428,6 +5021,7 @@
   },
   "be117f2c33": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4435,6 +5029,7 @@
   },
   "be2e880caf": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4442,6 +5037,7 @@
   },
   "bf88d78136": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4449,6 +5045,7 @@
   },
   "bf96156301": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4456,6 +5053,7 @@
   },
   "bf9b862fa4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4463,6 +5061,7 @@
   },
   "bfeedada0d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4470,6 +5069,7 @@
   },
   "c10586690b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4477,6 +5077,7 @@
   },
   "c19add988c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4484,6 +5085,7 @@
   },
   "c1b148e986": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4491,6 +5093,7 @@
   },
   "c2075277f3": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4498,6 +5101,7 @@
   },
   "c225f70a94": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4505,6 +5109,7 @@
   },
   "c273782ea6": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4512,6 +5117,7 @@
   },
   "c290c88364": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4519,6 +5125,7 @@
   },
   "c2fd50fd8c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4526,6 +5133,7 @@
   },
   "c34c98c661": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4533,6 +5141,7 @@
   },
   "c369ae23f0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4540,6 +5149,7 @@
   },
   "c3f1b83969": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4547,6 +5157,7 @@
   },
   "c3fe59f578": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4554,6 +5165,7 @@
   },
   "c41129ec63": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4561,6 +5173,7 @@
   },
   "c42b06f3b4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4568,6 +5181,7 @@
   },
   "c43666b0c9": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4575,6 +5189,7 @@
   },
   "c467b85b5b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4582,6 +5197,7 @@
   },
   "c46fcc6038": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4589,6 +5205,7 @@
   },
   "c48299017d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4596,6 +5213,7 @@
   },
   "c4838d2f99": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4603,6 +5221,7 @@
   },
   "c4c598e1ef": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4610,6 +5229,7 @@
   },
   "c4e53f570f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4617,6 +5237,7 @@
   },
   "c50120d24c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4624,6 +5245,7 @@
   },
   "c503d5fe23": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4631,6 +5253,7 @@
   },
   "c5629a12b8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4638,6 +5261,7 @@
   },
   "c56df216b5": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4645,6 +5269,7 @@
   },
   "c6bf4a017c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4652,6 +5277,7 @@
   },
   "c6c22520f6": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4659,6 +5285,7 @@
   },
   "c70086576b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4666,6 +5293,7 @@
   },
   "c76e232f59": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4673,6 +5301,7 @@
   },
   "c771a23c1b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4680,6 +5309,7 @@
   },
   "c79255b7b8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4687,6 +5317,7 @@
   },
   "c7ac7f19e7": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4694,6 +5325,7 @@
   },
   "c7be30a2e9": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4701,6 +5333,7 @@
   },
   "c7e1db626b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4716,6 +5349,7 @@
   },
   "c9838245ec": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4723,6 +5357,7 @@
   },
   "ca8b00e859": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4730,6 +5365,7 @@
   },
   "caa1a0a0a9": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4737,6 +5373,7 @@
   },
   "cae45b9f51": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4744,6 +5381,7 @@
   },
   "cb857c2367": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4751,6 +5389,7 @@
   },
   "cb8982baca": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4766,6 +5405,7 @@
   },
   "cbc68356fe": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4782,6 +5422,7 @@
   },
   "cc12ce9747": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4789,6 +5430,7 @@
   },
   "cc44c7f94a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4796,6 +5438,7 @@
   },
   "cc697ba7a9": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4803,6 +5446,7 @@
   },
   "cdc6c84d7b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4810,6 +5454,7 @@
   },
   "ce014d62ec": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4817,6 +5462,7 @@
   },
   "ce52c6431b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4824,6 +5470,7 @@
   },
   "ced87cda57": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4831,6 +5478,7 @@
   },
   "cfc700213e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4838,6 +5486,7 @@
   },
   "cfe234140e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4845,6 +5494,7 @@
   },
   "d03a586f8c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4852,6 +5502,7 @@
   },
   "d104065ca4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4859,6 +5510,7 @@
   },
   "d18199d4fd": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4866,6 +5518,7 @@
   },
   "d27f57b2ed": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4873,6 +5526,7 @@
   },
   "d2bd0b06f5": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4880,6 +5534,7 @@
   },
   "d2c66ce591": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4887,6 +5542,7 @@
   },
   "d2da429eb8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4894,6 +5550,7 @@
   },
   "d30bc69c21": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4901,6 +5558,7 @@
   },
   "d30d3541cc": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4908,6 +5566,7 @@
   },
   "d37e9a30e6": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4915,6 +5574,7 @@
   },
   "d3bb80c2fb": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4922,6 +5582,7 @@
   },
   "d4083cdfde": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4929,6 +5590,7 @@
   },
   "d417c4d856": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4936,6 +5598,7 @@
   },
   "d435ca111e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4943,6 +5606,7 @@
   },
   "d446b6eac8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4950,6 +5614,7 @@
   },
   "d4908d300c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4957,6 +5622,7 @@
   },
   "d49aade55d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4964,6 +5630,7 @@
   },
   "d5a8e656dc": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4971,6 +5638,7 @@
   },
   "d61fdcabee": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4978,6 +5646,7 @@
   },
   "d72ad2936f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4985,6 +5654,7 @@
   },
   "d743cd1f0a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4992,6 +5662,7 @@
   },
   "d79ab59f48": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -4999,6 +5670,7 @@
   },
   "d7b56006ef": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5006,6 +5678,7 @@
   },
   "d7e93a0329": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5013,6 +5686,7 @@
   },
   "d85341bfb4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5020,6 +5694,7 @@
   },
   "d880b61813": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5027,6 +5702,7 @@
   },
   "d8a3c02738": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5034,6 +5710,7 @@
   },
   "d8a4f18dc8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5041,6 +5718,7 @@
   },
   "d8f5df7561": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5048,6 +5726,7 @@
   },
   "d93165ae39": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5055,6 +5734,7 @@
   },
   "d953f9abe4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5062,6 +5742,7 @@
   },
   "d963ea7b3f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5069,6 +5750,7 @@
   },
   "d971d3f813": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5076,6 +5758,7 @@
   },
   "da28c10628": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5083,6 +5766,7 @@
   },
   "da56082a3a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5090,6 +5774,7 @@
   },
   "da9fe8d2f1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5105,6 +5790,7 @@
   },
   "dca0d03c4e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5112,6 +5798,7 @@
   },
   "dd69910755": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5119,6 +5806,7 @@
   },
   "dd963f224a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5126,6 +5814,7 @@
   },
   "ddfa7d93c7": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5133,6 +5822,7 @@
   },
   "de012468c9": {
    "core": true,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5140,6 +5830,7 @@
   },
   "de3763489a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5147,6 +5838,7 @@
   },
   "de6adcca44": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5154,6 +5846,7 @@
   },
   "dea0dbe425": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5161,6 +5854,7 @@
   },
   "deffe13d5e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5168,6 +5862,7 @@
   },
   "df04568ef9": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5175,6 +5870,7 @@
   },
   "df06115e81": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5182,6 +5878,7 @@
   },
   "df2cbd9a24": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5197,6 +5894,7 @@
   },
   "e0b01027c2": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5204,6 +5902,7 @@
   },
   "e0c4d8f642": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5211,6 +5910,7 @@
   },
   "e0d2e08b50": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5218,6 +5918,7 @@
   },
   "e0d43f7d01": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5225,6 +5926,7 @@
   },
   "e0e2905143": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5232,6 +5934,7 @@
   },
   "e199436d1d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5239,6 +5942,7 @@
   },
   "e1ca89084f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5246,6 +5950,7 @@
   },
   "e24738af38": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5253,6 +5958,7 @@
   },
   "e2525fe0ec": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5260,6 +5966,7 @@
   },
   "e2ac4e962c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5267,6 +5974,7 @@
   },
   "e2f0e2d4b0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5274,6 +5982,7 @@
   },
   "e303cdbf2c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5281,6 +5990,7 @@
   },
   "e342a287fc": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5288,6 +5998,7 @@
   },
   "e353202aeb": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5295,6 +6006,7 @@
   },
   "e3cbe0e37f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5302,6 +6014,7 @@
   },
   "e3ed7feb82": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5309,6 +6022,7 @@
   },
   "e5a64fabf0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5316,6 +6030,7 @@
   },
   "e6cd9062df": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5323,6 +6038,7 @@
   },
   "e71dd458e1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5330,6 +6046,7 @@
   },
   "e74edb35d4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5337,6 +6054,7 @@
   },
   "e771c09d6c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5344,6 +6062,7 @@
   },
   "e79f8a1653": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5351,6 +6070,7 @@
   },
   "e7abd20f8e": {
    "core": true,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5358,6 +6078,7 @@
   },
   "e80584a2af": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5365,6 +6086,7 @@
   },
   "e89797f469": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5372,6 +6094,7 @@
   },
   "e8a90424a1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5379,6 +6102,7 @@
   },
   "e90ed77fea": {
    "core": true,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5386,6 +6110,7 @@
   },
   "ea708cf1b4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5393,6 +6118,7 @@
   },
   "ea94cca55f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5400,6 +6126,7 @@
   },
   "ea9ca20bf8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5407,6 +6134,7 @@
   },
   "eaf8f26c33": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5414,6 +6142,7 @@
   },
   "eb0c6b7165": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5421,6 +6150,7 @@
   },
   "eb0e5062c2": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5428,6 +6158,7 @@
   },
   "eb4d35c083": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5435,6 +6166,7 @@
   },
   "eb6ec51f64": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5442,6 +6174,7 @@
   },
   "eb9edaf627": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5449,6 +6182,7 @@
   },
   "ec58850d42": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5456,6 +6190,7 @@
   },
   "ec80f41e24": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5463,6 +6198,7 @@
   },
   "ecd3741e67": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5470,6 +6206,7 @@
   },
   "ece577cf23": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5477,6 +6214,7 @@
   },
   "ed29fcc06e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5492,6 +6230,7 @@
   },
   "ed70790cdf": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5499,6 +6238,7 @@
   },
   "edfdeb1f12": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5506,6 +6246,7 @@
   },
   "ee05104334": {
    "core": true,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5513,6 +6254,7 @@
   },
   "ee4f87f4c5": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5520,6 +6262,7 @@
   },
   "ee5d63db56": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5527,6 +6270,7 @@
   },
   "ee77df12b6": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5534,6 +6278,7 @@
   },
   "eeb684168a": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5541,6 +6286,7 @@
   },
   "eec1d420ba": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5556,6 +6302,7 @@
   },
   "ef09f11a28": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5563,6 +6310,7 @@
   },
   "efb9b132cd": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5570,6 +6318,7 @@
   },
   "efc28c41fe": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5577,6 +6326,7 @@
   },
   "f00e2e174c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5584,6 +6334,7 @@
   },
   "f0192bd3fd": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5591,6 +6342,7 @@
   },
   "f0bd126be1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5598,6 +6350,7 @@
   },
   "f0f2777bd1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5605,6 +6358,7 @@
   },
   "f114d42afb": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5612,6 +6366,7 @@
   },
   "f1d56493cd": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5619,6 +6374,7 @@
   },
   "f1e8f61139": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5626,6 +6382,7 @@
   },
   "f23a754fc5": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5633,6 +6390,7 @@
   },
   "f2541e0c90": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5640,6 +6398,7 @@
   },
   "f285c0381f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5647,6 +6406,7 @@
   },
   "f2a9dcdcf4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5654,6 +6414,7 @@
   },
   "f2da50fe28": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5661,6 +6422,7 @@
   },
   "f3c9331134": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5668,6 +6430,7 @@
   },
   "f3cdf784d4": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5675,6 +6438,7 @@
   },
   "f4019365e9": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5682,6 +6446,7 @@
   },
   "f45fcf60d1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5689,6 +6454,7 @@
   },
   "f481e165db": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5696,6 +6462,7 @@
   },
   "f488b11ef9": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5703,6 +6470,7 @@
   },
   "f52c38dd4b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5710,6 +6478,7 @@
   },
   "f5d1177fe8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5717,6 +6486,7 @@
   },
   "f60879fcb7": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5724,6 +6494,7 @@
   },
   "f6e983ea70": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5731,6 +6502,7 @@
   },
   "f6fb750ad1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5738,6 +6510,7 @@
   },
   "f738b2c287": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5745,6 +6518,7 @@
   },
   "f7a45dc746": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5752,6 +6526,7 @@
   },
   "f8727d6894": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5759,6 +6534,7 @@
   },
   "f9deb93e01": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5766,6 +6542,7 @@
   },
   "fa2c8bcf78": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5773,6 +6550,7 @@
   },
   "fa4e12fd46": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5780,6 +6558,7 @@
   },
   "fa6618d233": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5787,6 +6566,7 @@
   },
   "fa9af0268b": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5794,6 +6574,7 @@
   },
   "fb43953119": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5801,6 +6582,7 @@
   },
   "fcc42a15b6": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5808,6 +6590,7 @@
   },
   "fd05c78f4d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5815,6 +6598,7 @@
   },
   "fd5b91b62e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5822,6 +6606,7 @@
   },
   "fdc4018c87": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5829,6 +6614,7 @@
   },
   "fe005b7c67": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5836,6 +6622,7 @@
   },
   "feaac9d155": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5843,6 +6630,7 @@
   },
   "ff1b996df8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
@@ -5850,6 +6638,7 @@
   },
   "ff8e597df0": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
