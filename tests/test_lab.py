@@ -1418,3 +1418,27 @@ def test_third_place_on_new_months_fetches_whole_questions_and_knows_no_future(m
     a, b, c = run(.5), run(.05), run(.05, "yes")
     assert len(a) == 1 and a["at"].iloc[0] == utc("2026-03-02 17:00") and np.isclose(a.paid.iloc[0], .8) and a.won.iloc[0] == 1    # third place, traded more than the fourth
     assert a[["at", "bought", "paid", "won"]].to_dict("records") == b[["at", "bought", "paid", "won"]].to_dict("records") and c.won.iloc[0] == 0 and c.paid.iloc[0] == a.paid.iloc[0]
+
+
+def test_film_scores_a_week_early_bet_no_on_the_middle_step_and_know_no_future(monkeypatch, tmp_path):
+    from lab import reviews as R
+    utc = lambda s: pd.Timestamp(s, tz="UTC")
+    assert len(R.STUDY) == 54
+    end = {"KXRT-AAA": "2025-03-17 14:00", "KXRT-BBB": "2025-03-14 14:00", "KXRT-ZER": "2025-03-17 14:00"}                  # a Monday, a Friday, and a film the study priced
+    seen = {"60": 88, "70": 66, "80": 52, "90": 30}
+    m = [{"ticker": f"{e}-{k}", "event_ticker": e, "series": "KXRT", "title": "A film Rotten Tomatoes score?", "yes_sub_title": k, "open_time": utc("2025-02-20"), "close_time": utc(z), "volume": 100} for e, z in end.items() for k in seen]
+    c = bets.db()
+
+    def run(after, result):
+        h = [{"ticker": x["ticker"], "hour": utc(t), "side": s, "first": p, "last": p, "n": n} for x in m for t, s, p, n in (
+            ("2025-03-10 12:00", "yes", seen[x["yes_sub_title"]], 50), ("2025-03-11 09:00", "no", seen[x["yes_sub_title"]] - 4, 50), ("2025-03-11 18:00", "no", after, 50), ("2025-03-16 12:00", "yes", after, 900))]
+        for name, rows in (("markets", [x | {"result": result} for x in m]), ("hours", h)):
+            pd.DataFrame(rows).to_parquet(tmp_path / f"{name}.parquet")
+        monkeypatch.setattr(bets, "MARKETS", tmp_path / "markets.parquet")
+        monkeypatch.setattr(bets, "HOURS", tmp_path / "hours.parquet")
+        return R.bets(c, utc("2025-01-01"), utc("2025-07-01"), R.STUDY)
+    a, b, w = run(50, "no"), run(3, "no"), run(3, "yes")
+    assert list(a.ticker) == ["KXRT-AAA-70"] and a["at"].iloc[0] == utc("2025-03-10 17:00") and a.side.iloc[0] == "no" and np.isclose(a.paid.iloc[0], .38) and np.isclose(a["limit"].iloc[0], .39) and a.won.iloc[0] == 1
+    known = ["ticker", "at", "bought", "paid", "limit"]
+    assert a[known].to_dict("records") == b[known].to_dict("records") == w[known].to_dict("records") and w.won.iloc[0] == 0
+    assert R.bets(c, utc("2025-04-01"), utc("2025-07-01")).empty
