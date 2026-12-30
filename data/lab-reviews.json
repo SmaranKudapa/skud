@@ -1,0 +1,62 @@
+{
+ "id": "reviews",
+ "name": "Film scores a week early",
+ "labels": [
+  "Old months, 2024 to June 2025",
+  "New months of 2026, films the study didn't price"
+ ],
+ "note": "Average gain on a question that pays $1, after fees",
+ "at": "2026-12-30T14:21:44Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.29489796086635556,
+   "buys": 109
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.005965464677063759,
+   "z": 2.5141806756493437,
+   "need": 0.0030303030303030303
+  },
+  {
+   "check": "cash",
+   "ok": true,
+   "got": 20.28656224869116,
+   "need": 0.044327526881720425
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 4
+  }
+ ],
+ "bets": 109,
+ "won": 0.41284403669724773,
+ "paid": 0.28660550458715595,
+ "ahead": 0.1124169357798165,
+ "per_dollar": 0.37419039572835655,
+ "line": [],
+ "kind": "bets",
+ "unit": "bets",
+ "from": "2024-03-25",
+ "levels": {
+  "0": {
+   "n": 73,
+   "ahead": 0.14568767123287668
+  },
+  "1": {
+   "n": 36,
+   "ahead": 0.044951277777777764
+  }
+ },
+ "alone": {
+  "bets": 73,
+  "luck": 0.0048309065770174,
+  "won": 0.4520547945205479,
+  "paid": 0.29232876712328765
+ },
+ "sealed": null
+}
