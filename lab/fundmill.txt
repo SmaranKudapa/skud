@@ -216,3 +216,23 @@ Days have carried a sector, not nights | night buyers | xle+xlf+xlk+xlv+xlp+xlu+
 Funds behind for the year, first days of January | tax clock | ewj+ewg+ewu+ewh+ewy+ewa+ewz+fxi+smh+xbi+xhb+xrt+kre+iyt+gdx | (month == 1) & (day < 9) & (lag(gain(c, 240), 10) < lag(gain(spy, 240), 10) - 0.05) | They were sold in December for the tax, and that is over
 Funds ahead for the year, first days of January | tax clock | ewj+ewg+ewu+ewh+ewy+ewa+ewz+fxi+smh+xbi+xhb+xrt+kre+iyt+gdx | (month == 1) & (day < 9) & (lag(gain(c, 240), 10) > lag(gain(spy, 240), 10) + 0.05) | A control: gains are taken once the tax is a year away, so this should do worse
 Funds ahead for the year, last days of December | tax clock | ewj+ewg+ewu+ewh+ewy+ewa+ewz+fxi+smh+xbi+xhb+xrt+kre+iyt+gdx | (month == 12) & (left < 8) & (gain(c, 220) > gain(spy, 220) + 0.05) | Nobody sells a gain a week before the tax on it moves a year away
+
+# 30 December 2026, fifth round. New: other tax years. december.py and the tax clock ask about December, when a hundred other things happen. In Australia the tax year ends on 30 June, in Britain on 5 April. Brown, Ferguson and Sherry (2010, summary only): Australian losers were sold in June and came back in July, 1994 to 2007, most clearly small mining companies. That is about losers, and a fund holds everything, so expect little
+Australia once its tax year is over | other tax years | ewa | (month == 7) & (day < 15) | Whoever sold in June for the tax buys again
+Australia in the last weeks of its tax year | other tax years | ewa | (month == 6) & (left < 12) | A control: this is when they sell, so it should come out behind
+Others in the same days of July | other tax years | ewg+ewy+ewz | (month == 7) & (day < 15) | A control: their tax years end in December, so if they do as well, it isn't the tax
+Britain once its tax year is over | other tax years | ewu | (month == 4) & (date > 6) & (date < 27) | The same for Britain
+Others in the same days of April | other tax years | ewg+ewy+ewz | (month == 4) & (date > 6) & (date < 27) | A control, as above
+
+# New: hedgers at month-end. Melvin and Prins (2015, their slides of 2013 in a summary): funds that hold foreign shares and insure the currency must fix the size of that insurance at the end of the month. After US shares fell they are insured for too much and buy dollars back, after a rise they sell dollars
+US shares fell this month, the dollar at month-end | hedgers at month-end | uup | (left < 3) & (gain(spy, 15) < -0.02) | They must trade by the last day whatever the price
+US shares rose this month, foreign funds at month-end | hedgers at month-end | efa+ewg+ewu+ewj | (left < 3) & (gain(spy, 15) > 0.02) | The same dollars are sold, and foreign shares are worth more in dollars
+US shares fell lately, the dollar in mid-month | hedgers at month-end | uup | (day > 9) & (day < 13) & (gain(spy, 15) < -0.02) | A control: no insurance is due then
+
+# New: index roll. Mou (2011, from memory): funds that copy raw material indexes all swap their contracts from the fifth to the ninth trading day of a month, and those who trade first take money from them. Much of it is said to be gone
+Oil and gas funds once the swap is done | index roll | uso+ung | (day > 9) & (day < 16) | The selling of the near contract is over
+Oil and gas funds during the swap | index roll | uso+ung | (day > 4) & (day < 10) | A control: everybody sells the near contract then, so this should come out behind
+
+# New: jewellers. Baur, "The autumn effect of gold" (2013, from memory): gold rose in September and November from 1980 to 2010. Step 1 lies partly within those years, so only the exam says something new
+Gold in September and November | jewellers | gld+slv | (month == 9) + (month == 11) | Jewellers stock up for weddings in India and for Christmas, and must buy whatever it costs
+Gold in August and October | jewellers | gld+slv | (month == 8) + (month == 10) | A control: the study finds nothing in these months

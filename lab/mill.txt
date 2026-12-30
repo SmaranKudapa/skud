@@ -455,3 +455,35 @@ Falls on most days, fell for two weeks | mostly rising days | 10 | min(rank(-mea
 
 # One more on calm. Asness, Frazzini, Gormsen and Pedersen, "Betting against correlation" (2020, from memory)
 Goes its own way, neither calm nor wild | calm | 20 | min(rank(-corr(r, m, 240)), 1 - 2 * abs(rank(spread(r, 120)) - 0.5)) | Whoever may not borrow buys what moves most with the market, and leaves this
+
+# 30 December 2026, fifth round. New: results days. surprise.py failed with the simplest yardstick for a surprise. Here it is the market's own answer: what the stock did on its busiest day of the quarter, which is mostly results day. Garfinkel and Sokobin (2006): prices drift on after busy results. Martineau (2022): gone in all but the smallest companies since 2006. Subrahmanyam (2025, read about in a summary): not clear of luck without the smallest. So expect little
+Rose on the quarter's busiest day | results days | 20 | total((r - m) * power(v / adv(60), 4), 60) / total(power(v / adv(60), 4), 60) / spread(r - m, 120) | Large funds need weeks to buy what the news told them on one day
+Rose on the busiest day, two quarters running | results days | 20 | min(rank(total((r - m) * power(v / adv(60), 4), 60) / total(power(v / adv(60), 4), 60)), rank(lag(total((r - m) * power(v / adv(60), 4), 60) / total(power(v / adv(60), 4), 60), 63))) | One good answer may be luck. After the second, people still think of the company as it was
+Rose on the quarter's quietest days | results days | 20 | total((r - m) * power(adv(60) / v, 4), 60) / total(power(adv(60) / v, 4), 60) / spread(r - m, 120) | A control: no news came on these days, so if this does as well, the news isn't the reason
+Results are due, and here they are loud | results days | 10 | (mean(lag(v, 46), 15) + mean(lag(v, 109), 15) + mean(lag(v, 172), 15)) / mean(v, 240) | Small investors buy what is about to be in the news, and few dare to stand against them (Frazzini and Lamont, 2007, from memory)
+Results are just out, and here they are loud | results days | 10 | (mean(lag(v, 68), 15) + mean(lag(v, 131), 15) + mean(lag(v, 194), 15)) / mean(v, 240) | A control: the same loud companies three weeks later, when the crowd has left
+
+# New: on the list. Kumar, Ruenzi and Ungeheuer, "Daily Winners and Losers" (2021, read about in a summary): stocks shown on the lists of the day's best and worst did about 1.5% worse than others in the month after, large ones too. That gap is mostly about what NOT to own
+Seldom on the day's lists for how wild it is | on the list | 20 | rank(-mean(power(2 * abs(rank(r) - 0.5), 30), 20)) + rank(spread(r, 120)) | Everybody sees the lists and buys from them, so what isn't on them hasn't been overpaid
+Was on the lists last quarter, not since | on the list | 20 | rank(mean(lag(power(2 * abs(rank(r) - 0.5), 30), 20), 60)) - rank(mean(power(2 * abs(rank(r) - 0.5), 30), 20)) | Those who came because of the lists have left again
+On the list of losers, hardly ever of winners | on the list | 20 | mean(power(1 - rank(r), 30), 60) - mean(power(rank(r), 30), 60) | A control: the study finds that losers on the list do badly too, so this shouldn't pay
+
+# New: hidden cost. Abdi and Ranaldo (2017) read what a trade costs from how the close lies next to the middle of the day before and after. Amihud and Mendelson (1986): owners want to be paid for that cost. Both from memory
+Costly to trade, read from the close | hidden cost | 20 | mean((lag(log(c), 1) - lag(log(h * l) / 2, 1)) * (lag(log(c), 1) - log(h * l) / 2), 120) / power(spread(r, 120), 2) | Whoever may have to sell in a hurry stays away from it
+Got cheaper to trade, read from the close | hidden cost | 20 | mean((lag(log(c), 1) - lag(log(h * l) / 2, 1)) * (lag(log(c), 1) - log(h * l) / 2), 200) / power(spread(r, 200), 2) - mean((lag(log(c), 1) - lag(log(h * l) / 2, 1)) * (lag(log(c), 1) - log(h * l) / 2), 40) / power(spread(r, 40), 2) | Larger funds can come in now, and they take weeks to do it
+
+# New: dip buyers. Dong, Kempf and Yadav (2007, from memory) look at how fast prices recover from a push. Some stocks have patient buyers waiting below, others don't, and the stock's own past says which
+Falls here get bought, and it just fell | dip buyers | 5 | min(rank(total(less(lag(r - m, 1), -0.5 * lag(spread(r - m, 60), 1)) * (r - m), 180) / spread(r - m, 180)), rank(-total(r - m, 3) / spread(r - m, 60))) | Whoever sells in a hurry pays those who are waiting, and here they have always come
+Falls here go on, and it just fell | dip buyers | 5 | min(rank(-total(less(lag(r - m, 1), -0.5 * lag(spread(r - m, 60), 1)) * (r - m), 180) / spread(r - m, 180)), rank(-total(r - m, 3) / spread(r - m, 60))) | A control: nobody has been waiting here, so nothing should come back
+
+# New: there and back. Our own guess, no study known to us: whoever wanted to leave at the old price has had the chance
+Fell deep and came all the way back | there and back | 20 | min(rank(log(lag(c, 120) / low(c, 120)) / spread(r, 120)), rank(-abs(log(c / lag(c, 120))) / spread(r, 120))) | Those who only waited to get their money back have sold on the way up, and nobody is left to stand in the way
+Rose far and gave it all back | there and back | 20 | min(rank(log(high(c, 120) / lag(c, 120)) / spread(r, 120)), rank(-abs(log(c / lag(c, 120))) / spread(r, 120))) | A control: here those who came at the top still wait to get out, so this should do worse
+
+# New: crowded into giants. When a growing share of all money traded goes into the busiest twentieth of stocks, few look at the rest. Our own guess, no study known to us
+Quieter ones while trading crowds into the giants | crowded into giants | 20 | (0.5 - rank(mean(v * c, 60))) * (less(mean((less(0.95 + 0 * r, rank(mean(v * c, 60))) * v * c - alone(less(0.95 + 0 * r, rank(mean(v * c, 60))) * v * c)) / (v * c - alone(v * c)), 120), mean((less(0.95 + 0 * r, rank(mean(v * c, 60))) * v * c - alone(less(0.95 + 0 * r, rank(mean(v * c, 60))) * v * c)) / (v * c - alone(v * c)), 20)) - 0.5) | Money that chases a few names leaves the others too cheap, and comes back when the chase ends
+Winners while trading spreads out | crowded into giants | 20 | (rank(total(lag(r - m, 5), 120)) - 0.5) * (less(mean((less(0.95 + 0 * r, rank(mean(v * c, 60))) * v * c - alone(less(0.95 + 0 * r, rank(mean(v * c, 60))) * v * c)) / (v * c - alone(v * c)), 20), mean((less(0.95 + 0 * r, rank(mean(v * c, 60))) * v * c - alone(less(0.95 + 0 * r, rank(mean(v * c, 60))) * v * c)) / (v * c - alone(v * c)), 120)) - 0.5) | A rise that many stocks share has more buyers still to come than one of a few names
+
+# Two single questions
+Its trading has nothing to do with its moves | volume | 20 | -corr(abs(r - m), v, 180) | It is traded by funds that must, not by people who know something, so its owner is seldom on the wrong side
+Moves against the giants, and strong | moves with | 20 | min(rank(-corr(r - m, less(0.95 + 0 * r, lag(rank(mean(v * c, 60)), 1)) * r - alone(less(0.95 + 0 * r, lag(rank(mean(v * c, 60)), 1)) * r), 180)), rank(total(r - m, 90))) | Whoever buys the whole market buys mostly giants and sells this to do so, and it has risen all the same

@@ -109,3 +109,11 @@ Does well in swings like these | similar times | 8 | 21 | corr(r - m, lag(spread
 # Two more from mill.txt
 Rises on most days, fell for two weeks | mostly rising days | 8 | 10 | min(rank(mean(less(0 * r, r), 63) + 0.001 * mean(r, 63)), rank(-total(r - m, 10))) | Steady buyers come back, and who sells in between is in a hurry
 Goes its own way, neither calm nor wild | calm | 8 | 21 | min(rank(-corr(r, m, 240)), 1 - 2 * abs(rank(spread(r, 120)) - 0.5)) | Whoever may not borrow buys what moves most with the market, and leaves this
+
+# 30 December 2026, fifth round. The new directions of mill.txt that need nothing but returns. The studies are named there and are about single companies
+Falls here get bought, and it just fell | dip buyers | 8 | 10 | min(rank(total(less(lag(r - m, 1), -0.5 * lag(spread(r - m, 60), 1)) * (r - m), 180) / spread(r - m, 180)), rank(-total(r - m, 3) / spread(r - m, 60))) | Whoever sells in a hurry pays those who are waiting. Held for ten days, because five cost 3% a year here
+Falls here go on, and it just fell | dip buyers | 8 | 10 | min(rank(-total(less(lag(r - m, 1), -0.5 * lag(spread(r - m, 60), 1)) * (r - m), 180) / spread(r - m, 180)), rank(-total(r - m, 3) / spread(r - m, 60))) | A control: nobody has been waiting here, so nothing should come back
+Fell deep and came all the way back | there and back | 8 | 21 | min(rank(log(lag(c, 120) / low(c, 120)) / spread(r, 120)), rank(-abs(log(c / lag(c, 120))) / spread(r, 120))) | Those who only waited to get their money back have sold on the way up
+Rose far and gave it all back | there and back | 8 | 21 | min(rank(log(high(c, 120) / lag(c, 120)) / spread(r, 120)), rank(-abs(log(c / lag(c, 120))) / spread(r, 120))) | A control: here those who came at the top still wait to get out, so this should do worse
+Seldom the day's best or worst for how wild it is | on the list | 8 | 21 | rank(-mean(power(2 * abs(rank(r) - 0.5), 16), 20)) + rank(spread(r, 120)) | People buy what they see at the top or bottom of a list
+Was the day's best or worst last quarter, not since | on the list | 8 | 21 | rank(mean(lag(power(2 * abs(rank(r) - 0.5), 16), 20), 60)) - rank(mean(power(2 * abs(rank(r) - 0.5), 16), 20)) | Those who came because of the lists have left again
