@@ -3869,5 +3869,200 @@
 "z": 1.88,
 "fees": 0.0082
 }
+},
+{
+"name": "Old leaps of its own, not given back yet",
+"way": "slow to come down",
+"hold": 20,
+"formula": "-total(lag(max((r - m * cov(r, m, 100) / cov(m, m, 100)) / spread(r - m, 60) - 1.5, 0 * r), 10), 100)",
+"why": "Few can bet against a stock that leapt too high, so it takes months to come down. Best are those with nothing left to give back",
+"at": "2026-12-30T11:29:30Z",
+"first": {
+"ahead": -0.0219,
+"z": -0.83,
+"fees": 0.0064
+}
+},
+{
+"name": "Old plunges of its own, long made good",
+"way": "slow to come down",
+"hold": 20,
+"formula": "total(lag(max(-(r - m * cov(r, m, 100) / cov(m, m, 100)) / spread(r - m, 60) - 1.5, 0 * r), 10), 100)",
+"why": "A control: falls are made good within weeks, so nothing should be left of these",
+"at": "2026-12-30T11:29:30Z",
+"first": {
+"ahead": -0.0187,
+"z": -0.43,
+"fees": 0.0065
+}
+},
+{
+"name": "Fell by itself this week, no leap before it",
+"way": "slow to come down",
+"hold": 5,
+"formula": "rank(-total((r - m * cov(r, m, 100) / cov(m, m, 100)), 5) / spread(r - m, 60)) - rank(total(lag(max((r - m * cov(r, m, 100) / cov(m, m, 100)) / spread(r - m, 60) - 1.5, 0 * r), 5), 100))",
+"why": "Whoever sells in a hurry pays for it, and here no old leap is still being undone",
+"at": "2026-12-30T11:29:30Z",
+"first": {
+"ahead": 0.0248,
+"z": 0.63,
+"fees": 0.0396
+}
+},
+{
+"name": "Rose with the rest, not by itself",
+"way": "slow to come down",
+"hold": 20,
+"formula": "rank(cov(r, m, 100) / cov(m, m, 100) * total(m, 60)) - rank(total((r - m * cov(r, m, 100) / cov(m, m, 100)), 60))",
+"why": "News for all is taken in slowly, while a stock's own rise was often only a push",
+"at": "2026-12-30T11:29:30Z",
+"first": {
+"ahead": -0.065,
+"z": -0.88,
+"fees": 0.0076
+}
+},
+{
+"name": "No leap to give back, and strong",
+"way": "slow to come down",
+"hold": 20,
+"formula": "min(rank(-total(lag(max((r - m * cov(r, m, 100) / cov(m, m, 100)) / spread(r - m, 60) - 1.5, 0 * r), 10), 100)), rank(total(r - m, 100)))",
+"why": "It rose in small steps, so nobody has pushed it too high",
+"at": "2026-12-30T11:29:30Z",
+"first": {
+"ahead": -0.0084,
+"z": -0.23,
+"fees": 0.0083
+}
+},
+{
+"name": "Giants that outgrew the rest",
+"way": "too big to hold",
+"hold": 20,
+"formula": "min(rank(mean(v * c, 60)), rank(total(r - m, 120)))",
+"why": "Funds near their legal limit must sell them although they want them",
+"at": "2026-12-30T11:29:30Z",
+"first": {
+"ahead": 0.0765,
+"z": 1.1,
+"fees": 0.0046
+}
+},
+{
+"name": "Middling ones that rose as much",
+"way": "too big to hold",
+"hold": 20,
+"formula": "min(1 - 2 * abs(rank(mean(v * c, 60)) - 0.5), rank(total(r - m, 120)))",
+"why": "A control: no fund reaches a limit with these, so if they do as well, it is only strength",
+"at": "2026-12-30T11:29:30Z",
+"first": {
+"ahead": 0.0331,
+"z": 0.74,
+"fees": 0.0059
+}
+},
+{
+"name": "Giants that outgrew the rest, sold this week",
+"way": "too big to hold",
+"hold": 10,
+"formula": "min(min(rank(mean(v * c, 60)), rank(total(lag(r - m, 5), 120))), rank(-total(r - m, 5)))",
+"why": "The forced sale itself, for those who have cash",
+"at": "2026-12-30T11:29:30Z",
+"first": {
+"ahead": 0.0657,
+"z": 1.43,
+"fees": 0.0193
+}
+},
+{
+"name": "Moves with all at night, not by day",
+"way": "danger at night",
+"hold": 20,
+"formula": "cov((o / lag(c, 1) - 1), ((o / lag(c, 1) - 1) - alone((o / lag(c, 1) - 1))), 120) / cov(((o / lag(c, 1) - 1) - alone((o / lag(c, 1) - 1))), ((o / lag(c, 1) - 1) - alone((o / lag(c, 1) - 1))), 120) - cov((c / o - 1), ((c / o - 1) - alone((c / o - 1))), 120) / cov(((c / o - 1) - alone((c / o - 1))), ((c / o - 1) - alone((c / o - 1))), 120)",
+"why": "Nobody can get out at night, so that danger is paid for. By day gamblers pay to have it",
+"at": "2026-12-30T11:29:30Z",
+"first": {
+"ahead": -0.0271,
+"z": -0.46,
+"fees": 0.0052
+}
+},
+{
+"name": "Moves with all at night, not by day, and strong",
+"way": "danger at night",
+"hold": 20,
+"formula": "min(rank(cov((o / lag(c, 1) - 1), ((o / lag(c, 1) - 1) - alone((o / lag(c, 1) - 1))), 120) / cov(((o / lag(c, 1) - 1) - alone((o / lag(c, 1) - 1))), ((o / lag(c, 1) - 1) - alone((o / lag(c, 1) - 1))), 120) - cov((c / o - 1), ((c / o - 1) - alone((c / o - 1))), 120) / cov(((c / o - 1) - alone((c / o - 1))), ((c / o - 1) - alone((c / o - 1))), 120)), rank(total(r - m, 90)))",
+"why": "The same among those that somebody is buying already",
+"at": "2026-12-30T11:29:30Z",
+"first": {
+"ahead": 0.0223,
+"z": 0.39,
+"fees": 0.0069
+}
+},
+{
+"name": "Trading comes and goes with everybody's",
+"way": "dries up together",
+"hold": 20,
+"formula": "corr(v / adv(40), (v / adv(40) - alone(v / adv(40))), 180)",
+"why": "When its owners need a buyer, all the buyers have left everywhere",
+"at": "2026-12-30T11:29:30Z",
+"first": {
+"ahead": -0.019,
+"z": -0.75,
+"fees": 0.0037
+}
+},
+{
+"name": "Trading comes and goes with everybody's, and strong",
+"way": "dries up together",
+"hold": 20,
+"formula": "min(rank(corr(v / adv(40), (v / adv(40) - alone(v / adv(40))), 180)), rank(total(r - m, 120)))",
+"why": "The same among those that somebody is buying already",
+"at": "2026-12-30T11:29:30Z",
+"first": {
+"ahead": -0.0177,
+"z": -0.48,
+"fees": 0.006
+}
+},
+{
+"name": "Suffers on the market's wild days, up or down",
+"way": "hidden ties",
+"hold": 20,
+"formula": "-corr((r - m * cov(r, m, 60) / cov(m, m, 60)), m * m, 180)",
+"why": "It adds to the pain when a portfolio can least bear it, and that has to be paid for",
+"at": "2026-12-30T11:29:30Z",
+"first": {
+"ahead": 0.001,
+"z": 0.03,
+"fees": 0.0044
+}
+},
+{
+"name": "Suffers after wild nights",
+"way": "hidden ties",
+"hold": 20,
+"formula": "-corr(alone((c / o - 1)), abs(((o / lag(c, 1) - 1) - alone((o / lag(c, 1) - 1)))), 180)",
+"why": "Whoever was frightened at night sells it all day, whatever it is worth",
+"at": "2026-12-30T11:29:30Z",
+"first": {
+"ahead": 0.0236,
+"z": 0.79,
+"fees": 0.0048
+}
+},
+{
+"name": "Good in this month last year, weak in the others",
+"way": "calendar",
+"hold": 20,
+"formula": "rank(total(lag(r - m, 230), 20)) - rank(total(lag(r - m, 21), 200))",
+"why": "Few people plan for seasons, and money comes back to what was sold all year",
+"at": "2026-12-30T11:29:30Z",
+"first": {
+"ahead": -0.0921,
+"z": -1.81,
+"fees": 0.0104
+}
 }
 ]
