@@ -1,0 +1,29 @@
+name: stress
+# Attacks on a rule that passed everything (lab/stress.py). Runs when they change, or by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [lab/stress.py, .github/workflows/stress.yml]
+permissions: {contents: write}
+concurrency: {group: stress}
+jobs:
+  stress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env: {TIINGO_KEY: "${{ secrets.TIINGO_KEY }}"}
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./load.sh
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -q -r requirements.txt pyarrow duckdb cryptography && python -m pytest -q tests/test_stress.py
+      - uses: actions/cache/restore@v4
+        with: {path: cache-funds, key: "funds-stress-${{ github.run_id }}", restore-keys: funds-}
+      - run: |
+          set -o pipefail
+          python -u -m lab.stress 2>&1 | tee out.txt || { echo "::error::$(tail -c 700 out.txt | tr '\n' ' ')"; exit 1; }
+      - run: pc/put.sh "Stress" data/stress.json
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: cache-funds, key: "funds-stress-${{ github.run_id }}"}
