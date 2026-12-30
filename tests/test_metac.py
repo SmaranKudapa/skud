@@ -99,8 +99,9 @@ def test_which_questions():
 
 def test_reading_and_handing_in(tmp_path, monkeypatch, capsys):
     post = {"id": 8, "question": {"id": 6, "status": "open", "type": "binary", "title": "Will it?", "scheduled_close_time": "2027-02-01T12:00:00Z", "my_forecasts": {"latest": None}, "description": None}}
-    assert K.read(post)["mine"] is False and K.read({**post, "question": {**post["question"], "status": "closed"}}) is None and K.read({"id": 1}) is None
-    assert K.read({**post, "question": {**post["question"], "my_forecasts": {"latest": {"forecast_values": [.5, .5]}}}})["mine"] is True
+    mine = lambda v: K.read({**post, "question": {**post["question"], "my_forecasts": {"latest": v}}})[0]["mine"]
+    assert K.read(post)[0]["mine"] is False and K.read({**post, "question": {**post["question"], "status": "closed"}}) == [] and K.read({"id": 1}) == []
+    assert mine({"forecast_values": [.5, .5], "end_time": None}) and not mine({"forecast_values": [.5, .5], "end_time": 1000.0})
     sent = []
     monkeypatch.setattr(K, "call", lambda path, body=None: sent.append((path, body)) or {})
     monkeypatch.setattr(K, "SHOWN", tmp_path / "metac.json")
@@ -118,3 +119,21 @@ def test_the_part_that_reads_the_web_has_no_other_key():
     assert all(not ("METACULUS_TOKEN: " in s and "CLAUDE_CODE_OAUTH_TOKEN" in s) for s in steps) and sum("metac.think" in s and "METACULUS_TOKEN" in s for s in steps) == 0
     code = Path(T.__file__).read_text()
     assert '"--tools", "WebSearch,WebFetch"' in code and "METACULUS" not in code
+
+
+def test_groups_share_their_rules(monkeypatch):
+    sub = lambda k, status="open": {"id": k, "status": status, "type": "numeric", "title": f"Return gap ({k} January)", "label": f"{k} January", "scheduled_close_time": "2027-01-20T12:00:00Z", "scaling": SCALE, "resolution_criteria": "", "fine_print": "Only this one." if k == 2 else ""}
+    post = {"id": 50, "title": "Return gap", "group_of_questions": {"resolution_criteria": "According to the exchange.", "fine_print": "No dividends.", "questions": [sub(1), sub(2), sub(3, "resolved")]}}
+    a, b = K.read(post)
+    assert a["rules"] == b["rules"] == "According to the exchange." and a["small"] == "No dividends." and b["small"] == "No dividends.\n\nOnly this one." and a["post"] == b["post"] == 50 and a["title"] == "Return gap (1 January)"
+
+    def answer(path, body=None):
+        if "market-pulse" in path:
+            raise RuntimeError("Metaculus answered 400")
+        return {"results": [post]}
+    monkeypatch.setattr(K, "call", answer)
+    got = K.everywhere()
+    assert set(got) == {"33232", "minibench"} and len(got["minibench"]) == 2
+    monkeypatch.setattr(K, "call", lambda path, body=None: (_ for _ in ()).throw(RuntimeError("down")))
+    with pytest.raises(SystemExit):
+        K.everywhere()

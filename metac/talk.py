@@ -19,7 +19,9 @@ from skud.store import ROOT, now
 from . import shape
 
 API, SHOWN = "https://www.metaculus.com/api", ROOT / "site" / "metac.json"
-SEASON, PLACES, PRACTICE = "33232", ("33232", "minibench"), "bot-testing-area"                      # 33232: Spring 2027 FutureEval Bot Tournament, 25 January to 1 May 2027
+# 33232: Spring 2027 FutureEval Bot Tournament, 25 January to 1 May 2027. Market Pulse asks about markets every quarter and lets programs win too. Its page for 2027 isn't there yet, and is used once it is.
+# Not entered: Animal Futures (33016), because prizes need forecasts that stood for most of a tournament already half over on 30 December 2026. In all others programs can't win.
+PLACES, PRACTICE = ("33232", "minibench", "market-pulse-27q1"), "bot-testing-area"
 KINDS = ("binary", "multiple_choice", "numeric", "discrete")
 DAY, ROUND = int(os.environ.get("METAC_DAY") or 15), 6                                              # each question is three long talks with Claude, on the plan that everything else runs on too
 
@@ -46,23 +48,47 @@ def call(path, body=None, wait=time.sleep):
             wait(5 * (k + 1))
 
 
+def stands(q, t=None):
+    """Has this bot a forecast there that still counts? One that has run out doesn't."""
+    last = (q.get("my_forecasts") or {}).get("latest") or {}
+    return bool(last.get("forecast_values")) and not (last.get("end_time") and float(last["end_time"]) < (t or time.time()))
+
+
 def read(post):
-    """What is needed of one question, or None if it can't be answered."""
-    q = post.get("question") or {}
-    if q.get("status") != "open" or q.get("type") not in KINDS:
-        return None
-    out = {"id": q["id"], "post": post["id"], "title": q["title"], "type": q["type"], "closes": q.get("actual_close_time") or q["scheduled_close_time"], "ends": q.get("scheduled_resolve_time"),
-           "background": (q.get("description") or "")[:6000], "rules": (q.get("resolution_criteria") or "")[:6000], "small": (q.get("fine_print") or "")[:4000], "mine": bool(((q.get("my_forecasts") or {}).get("latest") or {}).get("forecast_values"))}
-    if q["type"] == "multiple_choice":
-        out["options"] = list(q["options"])
-    if q["type"] in ("numeric", "discrete"):
-        out |= {"scaling": q["scaling"], "open_lower_bound": bool(q.get("open_lower_bound")), "open_upper_bound": bool(q.get("open_upper_bound")), "unit": q.get("unit") or ""}
+    """What is needed of each question of a post. A group keeps the rules that all its questions share in one place."""
+    group, out = post.get("group_of_questions") or {}, []
+    for q in [post["question"]] if post.get("question") else group.get("questions") or []:
+        if q.get("status") != "open" or q.get("type") not in KINDS:
+            continue
+        both = lambda k, most: "\n\n".join(dict.fromkeys(x.strip() for x in (group.get(k), q.get(k)) if x and x.strip()))[:most]
+        title = q.get("title") or q.get("label") or ""
+        if group and post.get("title") and post["title"] not in title:
+            title = f"{post['title']}: {q.get('label') or title}"
+        x = {"id": q["id"], "post": post["id"], "title": title, "type": q["type"], "closes": q.get("actual_close_time") or q["scheduled_close_time"], "ends": q.get("scheduled_resolve_time"),
+             "background": both("description", 6000), "rules": both("resolution_criteria", 6000), "small": both("fine_print", 4000), "mine": stands(q)}
+        if q["type"] == "multiple_choice":
+            x["options"] = list(q["options"])
+        if q["type"] in ("numeric", "discrete"):
+            x |= {"scaling": q["scaling"], "open_lower_bound": bool(q.get("open_lower_bound")), "open_upper_bound": bool(q.get("open_upper_bound")), "unit": q.get("unit") or ""}
+        out.append(x)
     return out
 
 
 def opened(place):
-    want = urllib.parse.urlencode({"limit": 100, "tournaments": place, "statuses": "open", "forecast_type": ",".join(KINDS), "include_description": "true"})
-    return [q for q in map(read, call(f"/posts/?{want}")["results"]) if q]
+    want = urllib.parse.urlencode({"limit": 100, "tournaments": place, "statuses": "open", "include_description": "true"})
+    return [q for post in call(f"/posts/?{want}")["results"] for q in read(post)]
+
+
+def everywhere(places=PLACES):
+    out = {}
+    for p in places:
+        try:
+            out[p] = opened(p)
+        except RuntimeError as e:                                                                # one that isn't there yet, or any more, must not stop the others
+            print(f"{p}: {str(e)[:120]}")
+    if not out:
+        raise SystemExit("::error::Metaculus shows none of the tournaments")
+    return out
 
 
 def choose(found, done, t, day=DAY):
@@ -84,7 +110,7 @@ def look(to, practice=False):
             kinds.setdefault(q["type"], {**q, "place": PRACTICE})
         out = list(kinds.values())
     else:
-        out = choose({p: opened(p) for p in PLACES}, done, t)
+        out = choose(everywhere(), done, t)
     with open(to, "w", encoding="utf-8") as f:
         json.dump(out, f)
     print(len(out), "to answer")
