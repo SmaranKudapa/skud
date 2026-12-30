@@ -1705,5 +1705,170 @@
 "fees": 0.0046,
 "paid": -0.0096
 }
+},
+{
+"name": "Paydays late in the quarter",
+"way": "payday",
+"funds": "spy+iwm+mdy",
+"rule": "(quarter == 3) & (date > 9) & (date < 18)",
+"why": "Funds and savers buy shares with the money when it arrives, whatever the price",
+"at": "2026-12-30T00:18:39Z",
+"first": {
+"ahead": 0.0264,
+"z": 1.26,
+"spells": 40,
+"fees": 0.004,
+"paid": 0.0224
+}
+},
+{
+"name": "Paydays, funds that pay little themselves",
+"way": "payday",
+"funds": "qqq+smh+xbi+iwm",
+"rule": "(quarter == 3) & (date > 9) & (date < 18)",
+"why": "The money goes into other shares than those it came from, so this should do best",
+"at": "2026-12-30T00:18:39Z",
+"first": {
+"ahead": 0.0203,
+"z": 0.9,
+"spells": 40,
+"fees": 0.004,
+"paid": 0.0163
+}
+},
+{
+"name": "Paydays, funds that pay a lot",
+"way": "payday",
+"funds": "xlu+xlp+vnq",
+"rule": "(quarter == 3) & (date > 9) & (date < 18)",
+"why": "The control: these shares pay the money and get less of it back",
+"at": "2026-12-30T00:18:39Z",
+"first": {
+"ahead": 0.0274,
+"z": 1.48,
+"spells": 40,
+"fees": 0.004,
+"paid": 0.0234
+}
+},
+{
+"name": "The same dates early in the quarter",
+"way": "payday",
+"funds": "spy+iwm+mdy",
+"rule": "(quarter == 1) & (date > 9) & (date < 18)",
+"why": "The control: fewer companies pay then, so it should do less",
+"at": "2026-12-30T00:18:39Z",
+"first": {
+"ahead": -0.0068,
+"z": -0.29,
+"spells": 40,
+"fees": 0.004,
+"paid": -0.0108
+}
+},
+{
+"name": "Paydays in March",
+"way": "payday",
+"funds": "spy+iwm+mdy+qqq",
+"rule": "(month == 3) & (date > 9) & (date < 18)",
+"why": "The study finds most in the first quarter, when funds put the money back instead of handing it on",
+"at": "2026-12-30T00:18:39Z",
+"first": {
+"ahead": 0.0148,
+"z": 1.15,
+"spells": 10,
+"fees": 0.001,
+"paid": 0.0138
+}
+},
+{
+"name": "Paydays in December",
+"way": "payday",
+"funds": "spy+iwm+mdy+qqq",
+"rule": "(month == 12) & (date > 9) & (date < 18)",
+"why": "The control: at the end of the year funds hand the money on, so it should do less than March",
+"at": "2026-12-30T00:18:39Z",
+"first": {
+"ahead": -0.003,
+"z": -0.3,
+"spells": 10,
+"fees": 0.001,
+"paid": -0.004
+}
+},
+{
+"name": "Paydays at the turn of the quarter",
+"way": "payday",
+"funds": "spy+iwm+mdy",
+"rule": "((quarter == 3) & (left == 0)) + ((quarter == 1) & (day == 1))",
+"why": "Many companies pay on the last or first day of a quarter",
+"at": "2026-12-30T00:18:39Z",
+"first": {
+"ahead": 0.0145,
+"z": 1.18,
+"spells": 41,
+"fees": 0.0041,
+"paid": 0.0105
+}
+},
+{
+"name": "Insurance far dearer than the swings",
+"way": "price of fear",
+"funds": "spy+iwm+efa",
+"rule": "vix > 1587 * wild(spy, 20) + 7",
+"why": "Whoever must insure pays any price, and whoever takes the risk is paid for it",
+"at": "2026-12-30T00:18:39Z",
+"first": {
+"ahead": 0.0373,
+"z": 1.14,
+"spells": 103,
+"fees": 0.0103,
+"paid": 0.027
+}
+},
+{
+"name": "Insurance cheaper than the swings",
+"way": "price of fear",
+"funds": "spy+iwm+efa",
+"rule": "vix < 1587 * wild(spy, 20) - 1",
+"why": "The control: no reward for the risk, so this should come out behind",
+"at": "2026-12-30T00:18:39Z",
+"first": {
+"ahead": -0.0298,
+"z": -0.72,
+"spells": 45,
+"fees": 0.0045,
+"paid": -0.0343
+}
+},
+{
+"name": "Insurance far dearer than the swings in nervous times",
+"way": "price of fear",
+"funds": "spy+iwm+efa+eem",
+"rule": "(vix > 1587 * wild(spy, 20) + 7) & (vix > 24)",
+"why": "The reward should be largest while people are still afraid and the swings have already died down",
+"at": "2026-12-30T00:18:39Z",
+"first": {
+"ahead": 0.0165,
+"z": 0.56,
+"spells": 56,
+"fees": 0.0056,
+"paid": 0.0109
+}
+},
+{
+"name": "Insurance far dearer than the swings, safe bonds",
+"way": "price of fear",
+"funds": "tlt+ief",
+"rule": "vix > 1587 * wild(spy, 20) + 7",
+"why": "The control: bonds don't carry this risk, so nothing should come of it",
+"at": "2026-12-30T00:18:39Z",
+"first": {
+"ahead": -0.0335,
+"z": -1.98,
+"spells": 103,
+"fees": 0.0103,
+"paid": -0.0438
+}
 }
 ]
