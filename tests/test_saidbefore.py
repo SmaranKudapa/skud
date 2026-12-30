@@ -78,3 +78,31 @@ def test_the_whole_run_on_a_made_up_exchange(tmp_path, monkeypatch):
 def test_a_code_that_only_looks_like_a_date_is_left_out():
     m = {"ticker": "KXMVEMENTIONSSINGLE-13ACA05B348-4F10C2F95E2", "open_time": "2025-09-01T00:00:00Z", "close_time": "2025-10-01T00:00:00Z"}
     assert not S.usable(m) and S.usable({**m, "ticker": "KXMENTION-25SEP20-A"})
+
+
+def test_one_question_without_trades_is_skipped_but_not_many(monkeypatch):
+    import json
+    import urllib.error
+
+    import pytest
+
+    from lab import later
+    ms = [{"ticker": f"KXMENTION-26MAR{d:02d}-A{k}", "event_ticker": f"KXMENTION-26MAR{d:02d}", "result": "yes", "yes_sub_title": "A", "volume_fp": "50", "open_time": "2026-02-01T00:00:00Z", "close_time": f"2026-03-{d:02d}T12:00:00Z"} for d in range(1, 29) for k in range(5)]
+    lost = {ms[7]["ticker"]}
+
+    def get(url):
+        if "cutoff" in url:
+            return '{"trades_created_ts": "2026-06-01T00:00:00Z"}'
+        if "markets?" in url:
+            return json.dumps({"markets": ms if "historical" in url else []})
+        t = url.split("ticker=")[1].split("&")[0]
+        if t in lost:
+            raise urllib.error.HTTPError(url, 404, "Not Found", None, None)
+        return json.dumps({"trades": [{"ticker": t, "created_time": "2026-02-27T10:00:00Z", "taker_outcome_side": "yes", "yes_price_dollars": "0.40", "count_fp": "20", "trade_id": t}]})
+    monkeypatch.setattr(later.heat, "get", get)
+    monkeypatch.setattr(later.time, "sleep", lambda s: None)
+    a, b, got = later.fetch(["KXMENTION"])
+    assert len(got) == len(ms) and len(pd.read_parquet(b)) == len(ms) - 1
+    lost |= {m["ticker"] for m in ms[:20]}
+    with pytest.raises(ValueError):
+        later.fetch(["KXMENTION"])

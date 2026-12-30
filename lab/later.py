@@ -15,6 +15,7 @@ Private       Kalshi's data is for members' own trading, not for passing on. It 
 import json
 import tempfile
 import time
+import urllib.error
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -59,12 +60,24 @@ def fetch(series, keep=lambda m: True, days=4, window=None, start=START, end=Non
     ms = [m for m in ms.values() if float(m.get("volume_fp") or 0) >= 20 and keep(m)]
     moved = pd.Timestamp(json.loads(heat.get(f"{club.API}/historical/cutoff"))["trades_created_ts"])
 
+    gone = []
+
     def ask(m):
         a, b = window(m) if window else (pd.Timestamp(m["close_time"]) - pd.Timedelta(days=days), pd.Timestamp(m["close_time"]) + pd.Timedelta(seconds=1))
         where = (["historical/trades"] if a < moved else []) + (["markets/trades"] if b >= moved else [])                # older trades are kept in another place
-        return [t for p in where for t in pages(f"{p}?ticker={m['ticker']}&min_ts={int(a.timestamp())}&max_ts={int(b.timestamp())}", "trades")]
+        try:
+            return [t for p in where for t in pages(f"{p}?ticker={m['ticker']}&min_ts={int(a.timestamp())}&max_ts={int(b.timestamp())}", "trades")]
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+            gone.append(m["ticker"])                                                          # without trades there is no price, so no bet either
+            return []
     with ThreadPoolExecutor(5) as pool:                                                       # at most about 15 questions a second
         trades = [{k: t.get(k) for k in USED} for got in pool.map(ask, ms) for t in got]
+    if gone:
+        print("CHECK trades that couldn't be found for", len(gone), "of", len(ms), "answers, such as", gone[:3], flush=True)
+        if len(gone) > max(3, len(ms) // 100):
+            raise ValueError(f"trades missing for {len(gone)} of {len(ms)} answers")
     print(series, len(ms), "answers,", len(trades), "trades", flush=True)
     where = Path(tempfile.mkdtemp())
     d = pd.DataFrame({"ticker": [m["ticker"] for m in ms], "event_ticker": [m["event_ticker"] for m in ms], "series": [m["ticker"].split("-")[0] for m in ms], "title": [m.get("title") or "" for m in ms],

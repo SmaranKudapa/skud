@@ -35,8 +35,8 @@ def get(url):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=WHO), timeout=180) as r:
                 return r.read().decode()
-        except (urllib.error.URLError, TimeoutError, ConnectionError):
-            if k == 5:
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if k == 5 or getattr(e, "code", None) == 404:                                       # what isn't there won't come back
                 raise
             time.sleep(10 * (k + 1))
 
