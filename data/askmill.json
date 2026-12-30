@@ -2525,5 +2525,155 @@
 "p": 0.16951,
 "paid": 0.95
 }
+},
+{
+"name": "Woke up today, bought",
+"way": "woke up",
+"side": "no",
+"rule": "(size1 < 5) & (size > 200) & (age > 3) & (eager > 0.6) & (p > 0.12) & (p < 0.85)",
+"why": "After a day without a trade somebody in a hurry meets old offers and nobody who watches",
+"at": "2026-12-30T14:20:30Z",
+"first": {
+"ahead": -1.2,
+"z": -0.39,
+"bets": 225,
+"p": 0.65324,
+"paid": -3.64
+}
+},
+{
+"name": "Woke up today, sold",
+"way": "woke up",
+"side": "yes",
+"rule": "(size1 < 5) & (size > 200) & (age > 3) & (eager < 0.4) & (p > 0.15) & (p < 0.88)",
+"why": "The same with sellers in a hurry. If both lose, waking up only means wide gaps between offers",
+"at": "2026-12-30T14:20:30Z",
+"first": {
+"ahead": 6.31,
+"z": 1.42,
+"bets": 129,
+"p": 0.0781,
+"paid": 4.02
+}
+},
+{
+"name": "Behind a clear leader",
+"way": "clear leader",
+"side": "no",
+"rule": "(many > 3) & (rank == 2) & (p > 0.08) & (p < 0.35) & (total > 0.95) & (total < 1.15) & (weather == 0)",
+"why": "The second name is what people buy who want to be against the leader",
+"at": "2026-12-30T14:20:30Z",
+"first": {
+"ahead": 1.49,
+"z": 0.89,
+"bets": 721,
+"p": 0.18689,
+"paid": -0.93
+}
+},
+{
+"name": "Weekend, likely answer",
+"way": "weekend crowd",
+"side": "yes",
+"rule": "(weekday > 4) & (sport + weather == 0) & (p > 0.6) & (p < 0.92)",
+"why": "At the weekend people come for something exciting, not for a few safe cents",
+"at": "2026-12-30T14:20:30Z",
+"first": {
+"ahead": -0.88,
+"z": -0.39,
+"bets": 358,
+"p": 0.65172,
+"paid": -3.17
+}
+},
+{
+"name": "Weekend, unlikely answer",
+"way": "weekend crowd",
+"side": "no",
+"rule": "(weekday > 4) & (sport + weather == 0) & (p > 0.07) & (p < 0.35)",
+"why": "The same from the other side: hobby buyers are there and those who usually sell to them are not",
+"at": "2026-12-30T14:20:30Z",
+"first": {
+"ahead": 2.02,
+"z": 0.95,
+"bets": 347,
+"p": 0.17024,
+"paid": -0.07
+}
+},
+{
+"name": "Midweek, unlikely answer",
+"way": "weekend crowd",
+"side": "no",
+"rule": "(weekday > 0) & (weekday < 4) & (sport + weather == 0) & (p > 0.07) & (p < 0.35) & (due > 0)",
+"why": "The control: with everybody at work a long shot should cost what it is worth",
+"at": "2026-12-30T14:20:30Z",
+"first": {
+"ahead": 1.55,
+"z": 0.77,
+"bets": 400,
+"p": 0.2213,
+"paid": -0.59
+}
+},
+{
+"name": "Woke up today, unlikely",
+"way": "woke up",
+"side": "no",
+"rule": "(size1 < 5) & (size > 50) & (age > 2) & (p > 0.07) & (p < 0.35)",
+"why": "The first buyer after a silence comes with a story, and no seller has thought about the price since",
+"at": "2026-12-30T14:20:30Z",
+"first": {
+"ahead": 1.87,
+"z": 1.06,
+"bets": 574,
+"p": 0.14388,
+"paid": -0.3
+}
+},
+{
+"name": "Clear leader of several",
+"way": "clear leader",
+"side": "yes",
+"rule": "(many > 3) & (rank == 1) & (p > 0.4) & (p > 0.5 * total) & (total < 1.3) & (weather == 0)",
+"why": "Long shots are bought for fun, and each cent paid for them is missing from the leader",
+"at": "2026-12-30T14:20:30Z",
+"first": {
+"ahead": -0.3,
+"z": -0.12,
+"bets": 391,
+"p": 0.54847,
+"paid": -2.91
+}
+},
+{
+"name": "Behind the leading range",
+"way": "clear leader",
+"side": "no",
+"rule": "(weather == 1) & (many > 3) & (rank == 2) & (p > 0.08) & (p < 0.3) & (total > 0.95) & (total < 1.15)",
+"why": "The control in a subject with forecasts for every range: the second range should be priced as well as the first",
+"at": "2026-12-30T14:20:30Z",
+"first": {
+"ahead": -5.43,
+"z": -1.87,
+"bets": 232,
+"p": 0.96898,
+"paid": -7.81
+}
+},
+{
+"name": "Weekend, middling and chased",
+"way": "weekend crowd",
+"side": "no",
+"rule": "(weekday > 4) & (sport + weather == 0) & (eager > 0.6) & (p > 0.35) & (p < 0.65)",
+"why": "Hobby buyers in a hurry, and the desks that would sell to them are empty",
+"at": "2026-12-30T14:20:30Z",
+"first": {
+"ahead": -6.7,
+"z": -1.68,
+"bets": 142,
+"p": 0.95303,
+"paid": -9.36
+}
 }
 ]
