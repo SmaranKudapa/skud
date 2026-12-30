@@ -1,0 +1,62 @@
+{
+ "id": "saidbefore_again",
+ "name": "What they said last time, on new months",
+ "labels": [
+  "New months, November 2025 to March 2026",
+  "First look, April to December 2026"
+ ],
+ "note": "Average gain on a question that pays $1, after fees",
+ "at": "2026-12-30T11:16:49Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.010334385242764598,
+   "buys": 4167
+  },
+  {
+   "check": "luck",
+   "ok": true,
+   "got": 0.000478347969775975,
+   "z": 3.302961288307974,
+   "need": 0.003125
+  },
+  {
+   "check": "cash",
+   "ok": true,
+   "got": 11.076839706025263,
+   "need": 0.037234159999999995
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 3
+  }
+ ],
+ "bets": 4167,
+ "won": 0.5759539236861051,
+ "paid": 0.5313366930645548,
+ "ahead": 0.030128997840172783,
+ "per_dollar": 0.05519901421408733,
+ "line": [],
+ "kind": "bets",
+ "unit": "bets",
+ "from": "2025-11-01",
+ "levels": {
+  "0": {
+   "n": 2340,
+   "ahead": 0.03153867094017094
+  },
+  "1": {
+   "n": 1827,
+   "ahead": 0.028323505199781055
+  }
+ },
+ "alone": {
+  "bets": 2340,
+  "luck": 0.011102165161890951,
+  "won": 0.5794871794871795,
+  "paid": 0.5338290598290598
+ },
+ "sealed": null
+}
