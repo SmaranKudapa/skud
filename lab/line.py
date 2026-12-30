@@ -12,6 +12,13 @@ def due(m, root=ROOT):
     return not at or datetime.now(timezone.utc) - datetime.strptime(at, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) > timedelta(hours=5)
 
 
+def winner(m, root=ROOT):
+    """Has something passed everything that the breaker (breaker.py) hasn't attacked yet?"""
+    k, f = root / "data" / f"{m}.json", root / "data" / f"breaker-{m}.json"
+    done = {x["name"] for x in json.loads(f.read_text(encoding="utf-8"))} if f.exists() else set()
+    return k.exists() and any((x.get("hidden") or {}).get("ok") and x["name"] not in done for x in json.loads(k.read_text(encoding="utf-8")))
+
+
 def grist(root=ROOT):
     """Which of the newer mills (sieve.py) have rules that haven't run."""
     out = []
@@ -20,7 +27,7 @@ def grist(root=ROOT):
         have = {x["name"] for x in json.loads(k.read_text(encoding="utf-8")) if "broke" not in x} if k.exists() else set()
         if f.exists() and {x.split("|")[0].strip() for x in f.read_text(encoding="utf-8").splitlines() if x.strip() and not x.startswith("#")} - have:
             out.append(m)
-        elif k.exists() and due(m, root):
+        elif k.exists() and (due(m, root) or winner(m, root)):
             out.append(m)                                                                    # time for a round of repairs
     return out
 
@@ -40,5 +47,5 @@ def waiting(root=ROOT):
 if __name__ == "__main__":
     ideas, mill = waiting()
     print("ideas=" + json.dumps(ideas))
-    print("mill=" + ("yes" if mill or due("mill") else ""))
+    print("mill=" + ("yes" if mill or due("mill") or winner("mill") else ""))
     print("mills=" + json.dumps(grist()))

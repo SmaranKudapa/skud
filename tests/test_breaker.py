@@ -114,3 +114,13 @@ def test_a_strategy_that_passes_is_attacked():
     got = A.strategy(SPECS[0], M)
     assert got["verdict"] in ("survived", "cracked", "broke") and {"time", "best days", "late", "costs"} <= set(got["marks"])
     json.dumps(got)
+
+
+def test_a_winner_brings_its_mill_into_line(tmp_path):
+    from lab import line
+    (tmp_path / "data").mkdir()
+    assert not line.winner("pickmill", tmp_path)
+    (tmp_path / "data" / "pickmill.json").write_text(json.dumps([{"name": "a", "hidden": {"ok": True}}, {"name": "b", "hidden": {"ok": False}}, {"name": "c"}]))
+    assert line.winner("pickmill", tmp_path)
+    (tmp_path / "data" / "breaker-pickmill.json").write_text(json.dumps([{"name": "a"}]))
+    assert not line.winner("pickmill", tmp_path)

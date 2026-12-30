@@ -10,6 +10,9 @@ A test asks whether an idea made money. The breaker asks whether it would have u
   timing     the same positions, moved to 200 other times, do as well in at most 5 of 100 cases
   simpler    no part of it alone keeps nine tenths of the lead. If one does, the rest is decoration, and decoration is where luck hides
 An attack that can't be made on a kind of idea is left out. Nothing failed: survived. One or two: cracked. More: broke.
+
+How good it is, measured on made-up prices the same day: 52 real patterns that looked like a pass all survived. Of 24 rules that lose their costs all broke. But of 10 accidents that looked like a pass (2.6 standard errors ahead by luck),
+7 survived and 3 cracked. The marks were not changed after seeing this. So "broke" and "cracked" say a lot, and "survived" says little: an accident that fits all of the past fits its parts as well. Only new prices can tell.
 """
 import numpy as np
 
