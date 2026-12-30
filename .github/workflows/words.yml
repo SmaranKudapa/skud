@@ -1,0 +1,23 @@
+name: words
+run-name: "${{ inputs.learn && 'words, learning' || 'words' }}"
+# Paper bets on what people will say (lab/words_live.py). A round a day around 17:00 UTC, started from outside. Learning takes an hour or more, once a month.
+on:
+  workflow_dispatch: {inputs: {learn: {type: boolean, default: false}}}
+permissions: {contents: write}
+concurrency: {group: "words-${{ inputs.learn }}"}
+jobs:
+  words:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env: {TIINGO_KEY: "${{ secrets.TIINGO_KEY }}", OMP_NUM_THREADS: 1, OPENBLAS_NUM_THREADS: 1}
+    steps:
+      - uses: actions/checkout@v5
+        with: {ref: main}
+      - run: ./load.sh
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -q -r requirements.txt pyarrow duckdb cryptography && mkdir -p cache-lab
+      - if: inputs.learn
+        run: python -u -m lab.words_live learn && pc/put.sh "Words, learned" data/words-curve.json
+      - if: ${{ !inputs.learn }}
+        run: python -u -m lab.words_live && pc/put.sh "Words" data/words.bin site/words.json

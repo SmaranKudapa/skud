@@ -35,8 +35,8 @@ def get(url):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=WHO), timeout=180) as r:
                 return r.read().decode()
-        except (urllib.error.URLError, TimeoutError, ConnectionError):
-            if k == 5:
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if k == 5 or getattr(e, "code", None) == 404:                                       # what isn't there won't come back
                 raise
             time.sleep(10 * (k + 1))
 
@@ -89,7 +89,7 @@ def highs(d):
 
 def when(ticker):
     m = re.match(r"^[A-Z0-9]+-(\d{2}[A-Z]{3}\d{2})", ticker)
-    return pd.to_datetime(m[1], format="%y%b%d") if m else pd.NaT
+    return pd.to_datetime(m[1], format="%y%b%d", errors="coerce") if m else pd.NaT      # some codes only look like a date
 
 
 def span(text):

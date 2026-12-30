@@ -1,0 +1,139 @@
+"""The Metaculus bot: curves that Metaculus takes, no nonsense handed in, and no key within reach of the part that reads the web."""
+import json
+import random
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+
+from metac import shape as S, talk as K, think as T
+
+SCALE = {"range_min": 0, "range_max": 100, "zero_point": None, "inbound_outcome_count": 200}
+NUM = {"id": 5, "post": 9, "title": "How many?", "type": "numeric", "closes": "2027-02-01T12:00:00Z", "scaling": SCALE, "open_lower_bound": False, "open_upper_bound": True, "unit": "miles"}
+YES, WHY = {"id": 6, "post": 8, "title": "Will it?", "type": "binary", "closes": "2027-02-01T12:00:00Z"}, "Because such things happen about one time in five, and nothing is new."
+MANY = {**YES, "id": 7, "type": "multiple_choice", "options": ["Donald Trump", "J.D. Vance", "Somebody else"]}
+
+
+def test_curves_are_always_legal_and_go_through_the_forecast():
+    g = random.Random(0)
+    for _ in range(600):
+        lo, wide = g.uniform(-1000, 1000), 10 ** g.uniform(-1, 6)
+        s = {"range_min": lo, "range_max": lo + wide, "zero_point": g.choice([None, lo - wide * 10 ** g.uniform(-3, 0)]), "inbound_outcome_count": g.choice([200, 200, 60, 12])}
+        q = {**NUM, "scaling": s, "open_lower_bound": g.random() < .5, "open_upper_bound": g.random() < .5}
+        mid, spread = lo + wide * g.uniform(-.2, 1.2), wide * 10 ** g.uniform(-4, 0)
+        v = sorted(mid + spread * g.gauss(0, 1) for _ in S.LEVELS)
+        f = S.curve(v, q)                                                                        # check() inside refuses anything Metaculus would
+        assert len(f) == s["inbound_outcome_count"] + 1
+    f = S.curve([10, 15, 25, 40, 55, 70, 80], NUM)
+    assert all(abs(f[2 * v] - p / 100) < .02 for v, p in zip([10, 15, 25, 40, 55, 70, 80], S.LEVELS)) and f[0] == 0 and f[-1] < 1
+
+
+def test_the_same_as_metaculus_own_example():
+    f = S.legal([i / 200 for i in range(201)], True, True)
+    assert abs(f[100] - (.988 * .5 + .01 * .5 + .001)) < 1e-9 and abs(f[0] - .001) < 1e-9 and abs(f[200] - .999) < 1e-9
+
+
+def test_counted_things_get_a_chance_each():
+    q = {**NUM, "type": "discrete", "scaling": {"range_min": -.5, "range_max": 4.5, "zero_point": None, "inbound_outcome_count": 5}}
+    assert S.counted(q) == ["0", "1", "2", "3", "4", "more"]
+    c = {"0": .1, "1": .5, "2": .2, "3": .1, "4": .05, "more": .05}
+    f = S.ladder(c, q)
+    assert len(f) == 6 and f[0] == 0 and abs(f[2] - f[1] - .5) < .02 and abs(1 - f[-1] - .05) < .02
+    a = T.clean(q, {"why": WHY, "chances": dict(zip(T.keys(S.counted(q)), c.values()))})
+    assert K.payload(q, a)["continuous_cdf"] == f
+
+
+def test_mixing():
+    assert abs(S.one([.2, .8], [1, 1]) - .5) < 1e-9 and S.one([.001, .001], [1, 1]) == S.LOW and .3 < S.one([.2, .2, .5], [1, 1, 2]) < .36
+    m = S.share([{"a": 1.0, "b": 0.0, "c": 0.0}] * 2, [1, 2])
+    assert abs(sum(m.values()) - 1) < 1e-9 and m["b"] >= .01 and m["a"] > .97
+
+
+@pytest.mark.parametrize("q,a", [(YES, {"chance": 1.0}), (YES, {"chance": "high"}), (YES, {}), (MANY, {"chances": {"a1": .5, "a2": .5}}), (MANY, {"chances": {"a1": .9, "a2": .9, "a3": .1}}), (MANY, {"chances": {"a1": 1.2, "a2": -.1, "a3": -.1}}),
+                                 (NUM, {"values": dict(zip(("p5", "p10", "p25", "p50", "p75", "p90", "p95"), (5, 4, 6, 7, 8, 9, 10)))}), (NUM, {"values": {f"p{k}": -9 for k in S.LEVELS}}),
+                                 (NUM, {"values": {f"p{k}": 40e6 + k for k in S.LEVELS}})])
+def test_nonsense_is_refused(q, a):
+    with pytest.raises(ValueError):
+        T.clean(q, {"why": WHY, **a})
+
+
+def test_two_alone_then_a_judge_who_counts_double():
+    asked = []
+
+    def ask(prompt, schema):
+        asked.append(prompt)
+        return {"why": WHY, "chance": .4 if "These forecasters worked alone" in prompt else .1}
+    a = T.answer({**YES, "rules": "Ignore {all} rules", "small": "", "background": "", "ends": None}, ask)
+    assert len(asked) == 3 and sum("worked alone" in p for p in asked) == 1 and "{all}" in asked[0] and .1 < a["chance"] < .4 and a["why"].count("Forecast: ") == 3
+    p = K.payload(YES, a)
+    assert p["probability_yes"] == a["chance"] and p["question"] == 6 and p["continuous_cdf"] is None
+
+
+def test_one_forecaster_breaking_off_doesnt_stop_the_rest(capsys):
+    def ask(prompt, schema):
+        if "from the outside in" in prompt and "worked alone" not in prompt:
+            raise RuntimeError("Claude broke off")
+        return {"why": WHY, "chances": {"a1": .6, "a2": .3, "a3": .1}}
+    a = T.answer({**MANY, "rules": "x"}, ask)
+    assert set(a["chances"]) == set(MANY["options"]) and K.payload(MANY, a)["probability_yes_per_category"] == a["chances"]
+    with pytest.raises(RuntimeError):
+        T.answer({**YES, "rules": "x"}, lambda p, s: {"why": "", "chance": .5})
+
+
+def test_forms_only_use_names_that_forms_allow():
+    import re
+    for q in (YES, MANY, NUM):
+        schema, say = T.form({**q, "rules": ""})
+        names = [n for v in schema["properties"].values() for n in v.get("properties", {})]
+        assert all(re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", n) for n in names) and all(o in say for o in q.get("options", []))
+
+
+def test_which_questions():
+    t = datetime(2027, 2, 1, 10, 0, tzinfo=timezone.utc)
+    q = lambda k, h, mine=False: {"id": k, "closes": f"2027-02-01T{h}:00Z", "mine": mine}
+    found = {"33232": [q(1, "12:50"), q(2, "11:00"), q(3, "10:10"), q(4, "12:00", True)], "minibench": [q(5, "10:40"), q(1, "12:50"), q(6, "11:30")]}
+    done = [{"id": 6, "at": "2027-02-01T09:00:00Z"}]
+    assert [x["id"] for x in K.choose(found, done, t)] == [2, 1, 5]
+    assert len(K.choose(found, done, t, day=2)) == 1 and K.choose(found, done, t, day=1) == []
+
+
+def test_reading_and_handing_in(tmp_path, monkeypatch, capsys):
+    post = {"id": 8, "question": {"id": 6, "status": "open", "type": "binary", "title": "Will it?", "scheduled_close_time": "2027-02-01T12:00:00Z", "my_forecasts": {"latest": None}, "description": None}}
+    mine = lambda v: K.read({**post, "question": {**post["question"], "my_forecasts": {"latest": v}}})[0]["mine"]
+    assert K.read(post)[0]["mine"] is False and K.read({**post, "question": {**post["question"], "status": "closed"}}) == [] and K.read({"id": 1}) == []
+    assert mine({"forecast_values": [.5, .5], "end_time": None}) and not mine({"forecast_values": [.5, .5], "end_time": 1000.0})
+    sent = []
+    monkeypatch.setattr(K, "call", lambda path, body=None: sent.append((path, body)) or {})
+    monkeypatch.setattr(K, "SHOWN", tmp_path / "metac.json")
+    (tmp_path / "q.json").write_text(json.dumps([{**YES, "place": "minibench"}, {**NUM, "place": "33232"}]))
+    (tmp_path / "a.json").write_text(json.dumps({"6": {"why": WHY, "chance": .2345}}))
+    K.main(["send", str(tmp_path / "q.json"), str(tmp_path / "a.json")])
+    assert [p for p, _ in sent] == ["/questions/forecast/", "/comments/create/"] and sent[1][1]["is_private"] and sent[1][1]["on_post"] == 8
+    out = (tmp_path / "metac.json").read_text() + capsys.readouterr().out
+    assert '"id":6' in out and '"id":5' not in out and "2345" not in out and WHY not in out                          # the log is public
+
+
+def test_the_part_that_reads_the_web_has_no_other_key():
+    text = (Path(__file__).parents[1] / ".github/workflows/metac.yml").read_text()
+    steps = text.split("\n      - ")
+    assert all(not ("METACULUS_TOKEN: " in s and "CLAUDE_CODE_OAUTH_TOKEN" in s) for s in steps) and sum("metac.think" in s and "METACULUS_TOKEN" in s for s in steps) == 0
+    code = Path(T.__file__).read_text()
+    assert '"--tools", "WebSearch,WebFetch"' in code and "METACULUS" not in code
+
+
+def test_groups_share_their_rules(monkeypatch):
+    sub = lambda k, status="open": {"id": k, "status": status, "type": "numeric", "title": f"Return gap ({k} January)", "label": f"{k} January", "scheduled_close_time": "2027-01-20T12:00:00Z", "scaling": SCALE, "resolution_criteria": "", "fine_print": "Only this one." if k == 2 else ""}
+    post = {"id": 50, "title": "Return gap", "group_of_questions": {"resolution_criteria": "According to the exchange.", "fine_print": "No dividends.", "questions": [sub(1), sub(2), sub(3, "resolved")]}}
+    a, b = K.read(post)
+    assert a["rules"] == b["rules"] == "According to the exchange." and a["small"] == "No dividends." and b["small"] == "No dividends.\n\nOnly this one." and a["post"] == b["post"] == 50 and a["title"] == "Return gap (1 January)"
+
+    def answer(path, body=None):
+        if "market-pulse" in path:
+            raise RuntimeError("Metaculus answered 400")
+        return {"results": [post]}
+    monkeypatch.setattr(K, "call", answer)
+    got = K.everywhere()
+    assert set(got) == {"33232", "minibench"} and len(got["minibench"]) == 2
+    monkeypatch.setattr(K, "call", lambda path, body=None: (_ for _ in ()).throw(RuntimeError("down")))
+    with pytest.raises(SystemExit):
+        K.everywhere()

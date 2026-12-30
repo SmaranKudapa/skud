@@ -29,4 +29,17 @@ Not a contest, but real money: a small program offered prices on daily highs on 
 - Every forecast is now argued against before it is written down (`lab/SCOUT.md`, part 0).
 
 ## Still to look at
-JPX Tokyo (the seventh's code, github.com/J-Quants) and Ubiquant on Kaggle (scored on later months. One search on 30 December 2026 found no write-up of Ubiquant's winners), Mitsui's commodity contest, Numerai Signals (what its best entries share. One search on 29 December 2026 found only its rules: it pays for what its own signals don't already know, and nobody has published what the best share), ForecastBench, Kalshi and Polymarket hackathons (one search on 29 December 2026 found no list of winners and no results after fees), BallotBench (nine AI programs on the 2026 elections, no results found yet), M6's best forecasters of ranks (they did have some skill at forecasting, unlike investing).
+JPX Tokyo (the seventh's code, github.com/J-Quants) and Ubiquant on Kaggle (scored on later months. Two searches on 30 December 2026 found no write-up of Ubiquant's winners), Mitsui's commodity contest, Numerai Signals (what its best entries share. One search on 29 December 2026 found only its rules: it pays for what its own signals don't already know, and nobody has published what the best share), ForecastBench, Kalshi and Polymarket hackathons (one search on 29 December 2026 found no list of winners and no results after fees), BallotBench (nine AI programs on the 2026 elections, no results found yet), M6's best forecasters of ranks (they did have some skill at forecasting, unlike investing).
+
+## Which to enter (looked at on 30 December 2026)
+| Contest | Prize | For Skud | State |
+|---|---|---|---|
+| Metaculus Spring 2027 for programs, and MiniBench | $50,000, and $1,000 every two weeks | `metac/` | entered |
+| Metaculus Market Pulse, every quarter | $7,500, programs may win | same bot, once the page for 2027 is there. Eight kinds of questions about markets over two weeks, scored once at a set time | entered in advance |
+| AI & Social Science Prediction League, DrivenData, to early 2028 | $500,000 in two divisions, five overall places each | what 300 experiments that aren't finished will find. Any model allowed in the open division. Submissions from late January, first lock 1 March 2027. A simple benchmark must be beaten | needs an account of a person, 18 or older |
+| UChicago Trading Competition, April 2027 | about $13,000 | first and second years only, teams of three or four | for the owner, apply by 15 January |
+| Citadel's Central Bank Challenge, New York, February 2027 | cash, travel paid | first and second years only | for the owner, apply by 14 January |
+
+Not worth it: Animal Futures on Metaculus (prizes need forecasts that stood for most of the time, and half is over), DataCrunch weekly (disguised data, 1,000 USDC a week and nearly all of it to the very top), The Predictions Cup (paper prizes in crypto from a site nobody here knows, and three weeks left), Berkeley's, MIT's and Yale's own contests (closed in early December).
+
+What is known about guessing experiments: GPT-4 guessed 70 survey experiments with a correlation of .85, but its effects were about twice too big (slope .56, Nature, July 2026). So shrink. Models trained on 72,000 questions with known answers did much better than asking a model outright (Query2Effect, arXiv 2605.29631).
