@@ -77,3 +77,19 @@ Strength of its own, industries | own strength | industries | 4 | 21 | total(lag
 Strength of its own, sectors | own strength | sectors | 3 | 21 | total(lag(r - m * cov(r, m, 250) / cov(m, m, 250), 21), 230) | The same for the large sectors
 Strength of its own, countries | own strength | countries | 4 | 21 | total(lag(r - m * cov(r, m, 250) / cov(m, m, 250), 21), 230) | The same for countries
 Strong and getting calmer, industries | own strength | industries | 4 | 21 | rank(mean(r - m, 250) / spread(r - m, 250)) + rank(-spread(r, 40) / spread(r, 250)) | Quiet buyers are big buyers
+
+# 30 December 2026. The new directions of today's formula mill, asked of groups. The studies are about single companies and quoted from memory
+# How the path bends. Gulen and Woeppel (price-path convexity): of two stocks with the same gain, the one that made it at the very end does worse after
+Rose early in the month, then flat, industries | how the path bends | industries | 4 | 10 | mean(c, 20) / (c + lag(c, 19)) | People draw the last stretch of a chart further and overpay for a line that bends upwards
+Rose early in the month, then flat, countries | how the path bends | countries | 4 | 10 | mean(c, 20) / (c + lag(c, 19)) | The same for countries
+Rose early in the quarter, then flat, countries | how the path bends | countries | 4 | 21 | mean(c, 60) / (c + lag(c, 59)) | The same over the stretch most charts show
+# Steady habits. Baltussen, van Bekkum and van der Grient (2018): shares whose swings themselves jump about did worse
+Swings about the same every day, industries | steady habits | industries | 4 | 21 | -spread((h - l) / c, 120) / mean((h - l) / c, 120) | Nobody can say how dangerous an unsteady industry is, so those with strong opinions set its price too high
+Swings about the same every day, countries | steady habits | countries | 4 | 21 | -spread((h - l) / c, 120) / mean((h - l) / c, 120) | The same for countries
+Swings about the same every day, kinds | steady habits | kinds | 3 | 21 | -spread((h - l) / c, 120) / mean((h - l) / c, 120) | The same for kinds of investment
+# As a gamble. Barberis, Mukherjee and Wang (2016): losses hurt 2.25 times as much as gains please
+Looks like a bad bet, but rising, countries | as a gamble | countries | 4 | 21 | min(rank(2.25 * mean(power(max(m - r, 0 * r), 0.88), 250) - mean(power(max(r - m, 0 * r), 0.88), 250)), rank(total(r - m, 60))) | What looks bad at a glance is shunned, also after it has begun to do well
+Looks like a bad bet, but rising, industries | as a gamble | industries | 4 | 21 | min(rank(2.25 * mean(power(max(m - r, 0 * r), 0.88), 250) - mean(power(max(r - m, 0 * r), 0.88), 250)), rank(total(r - m, 60))) | The same for industries
+# Falls together. Jiang, Wu and Zhou (2018)
+Tied to the rest only when all fall, industries | falls together | industries | 4 | 21 | corr(min(r, 0 * r), min(m, 0 * m), 250) - corr(max(r, 0 * r), max(m, 0 * m), 250) | It spreads the risk until the day that matters, and careful owners want to be paid for that
+Tied to the rest only when all fall, countries | falls together | countries | 4 | 21 | corr(min(r, 0 * r), min(m, 0 * m), 250) - corr(max(r, 0 * r), max(m, 0 * m), 250) | The same for countries

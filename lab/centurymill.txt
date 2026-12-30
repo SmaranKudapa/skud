@@ -64,3 +64,16 @@ Weak for a year, held up lately in falls | turning | 8 | 21 | rank(-total(lag(r 
 Fear is ebbing | turning | 8 | 21 | (spread(lag(r, 60), 60) - spread(r, 60)) / spread(r, 250) | Danger is remembered longer than it lasts
 Moves more with the others than before | crowds | 8 | 21 | corr(r, m, 60) - corr(r, m, 250) | What everybody owns is sold when everybody sells
 Small ups, large downs lately | crowds | 8 | 21 | -(high(r - m, 60) + low(r - m, 60)) / spread(r - m, 250) | Whoever holds it has only seen ugly days, and sells too cheaply
+
+# 30 December 2026. New directions, asked here first because they need nothing but returns. The studies are about single companies and quoted from memory
+# How the path bends. Gulen and Woeppel (price-path convexity): of two stocks with the same gain, the one that made it at the very end does worse after
+Rose early in the month, then flat | how the path bends | 8 | 10 | mean(c, 20) / (c + lag(c, 19)) | People draw the last stretch of a chart further and overpay for a line that bends upwards
+Rose early in the quarter, then flat | how the path bends | 8 | 21 | mean(c, 60) / (c + lag(c, 59)) | The same over the stretch most charts show
+Rose early in the year, then flat | how the path bends | 8 | 21 | mean(c, 250) / (c + lag(c, 249)) | The same over a year
+# As a gamble. Barberis, Mukherjee and Wang (2016): losses hurt 2.25 times as much as gains please
+Looks like a bad bet, but rising | as a gamble | 8 | 21 | min(rank(2.25 * mean(power(max(m - r, 0 * r), 0.88), 250) - mean(power(max(r - m, 0 * r), 0.88), 250)), rank(total(r - m, 60))) | Still shunned for its past while it has begun to do well
+# Steady habits. Baltussen, van Bekkum and van der Grient (2018): shares whose swings themselves jump about did worse
+Swings about the same every day | steady habits | 8 | 21 | -spread(abs(r), 120) / mean(abs(r), 120) | Nobody can say how dangerous an unsteady industry is, so those with strong opinions set its price too high
+Its own swings about the same every day | steady habits | 8 | 21 | -spread(abs(r - m), 250) / mean(abs(r - m), 250) | The same without the market's share, over a year
+# Falls together. Jiang, Wu and Zhou (2018)
+Tied to the rest only when all fall | falls together | 8 | 21 | corr(min(r, 0 * r), min(m, 0 * m), 250) - corr(max(r, 0 * r), max(m, 0 * m), 250) | It spreads the risk until the day that matters, and careful owners want to be paid for that
