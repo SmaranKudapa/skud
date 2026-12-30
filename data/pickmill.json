@@ -1213,5 +1213,209 @@
 "need": 0.01,
 "ok": false
 }
+},
+{
+"name": "Calm or wild, whichever has led, industries",
+"way": "in favour",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "(rank(-spread(r, 60)) - 0.5) * total((lag(rank(-spread(r, 60)), 1) - 0.5) * (r - m) - alone((lag(rank(-spread(r, 60)), 1) - 0.5) * (r - m)), 120)",
+"why": "Money moves from one kind to another over many months, because funds are judged once a quarter",
+"at": "2026-12-30T04:18:40Z",
+"first": {
+"ahead": -0.0334,
+"z": -0.83,
+"p": 0.79555,
+"fees": 0.0041,
+"paid": -0.0375
+}
+},
+{
+"name": "Calm or wild, whichever has led, countries",
+"way": "in favour",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "(rank(-spread(r, 60)) - 0.5) * total((lag(rank(-spread(r, 60)), 1) - 0.5) * (r - m) - alone((lag(rank(-spread(r, 60)), 1) - 0.5) * (r - m)), 120)",
+"why": "The same for countries",
+"at": "2026-12-30T04:18:40Z",
+"first": {
+"ahead": 0.0109,
+"z": 0.35,
+"p": 0.36161,
+"fees": 0.0037,
+"paid": 0.0071
+}
+},
+{
+"name": "Calm or wild, whichever has led, kinds",
+"way": "in favour",
+"funds": "kinds",
+"best": "3",
+"hold": "21",
+"rule": "(rank(-spread(r, 60)) - 0.5) * total((lag(rank(-spread(r, 60)), 1) - 0.5) * (r - m) - alone((lag(rank(-spread(r, 60)), 1) - 0.5) * (r - m)), 120)",
+"why": "The same for kinds of investment",
+"at": "2026-12-30T04:18:40Z",
+"first": {
+"ahead": 0.0183,
+"z": 0.33,
+"p": 0.37015,
+"fees": 0.0034,
+"paid": 0.0149
+}
+},
+{
+"name": "Strong or weak, whichever has led, industries",
+"way": "in favour",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "(rank(total(lag(r - m, 21), 90)) - 0.5) * total((lag(rank(total(lag(r - m, 21), 90)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 21), 90)), 1) - 0.5) * (r - m)), 90)",
+"why": "Winners go on for a while and then crash, and what they did lately says in which of the two times we are",
+"at": "2026-12-30T04:18:40Z",
+"first": {
+"ahead": 0.0293,
+"z": 0.79,
+"p": 0.21338,
+"fees": 0.0061,
+"paid": 0.0233
+}
+},
+{
+"name": "Strong or weak, whichever has led, countries",
+"way": "in favour",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "(rank(total(lag(r - m, 21), 90)) - 0.5) * total((lag(rank(total(lag(r - m, 21), 90)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 21), 90)), 1) - 0.5) * (r - m)), 90)",
+"why": "The same for countries",
+"at": "2026-12-30T04:18:40Z",
+"first": {
+"ahead": 0.0314,
+"z": 1.26,
+"p": 0.10453,
+"fees": 0.0052,
+"paid": 0.0262
+}
+},
+{
+"name": "Moves with the winners, hasn't risen yet, industries",
+"way": "moves with",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(corr(r - m, less(0.8 + 0 * r, lag(rank(total(r - m, 100)), 1)) * (r - m) - alone(less(0.8 + 0 * r, lag(rank(total(r - m, 100)), 1)) * (r - m)), 100)), rank(-total(r - m, 100)))",
+"why": "What lifts the winners reaches their quieter relatives later, because fewer people follow them",
+"at": "2026-12-30T04:18:40Z",
+"first": {
+"ahead": 0.0067,
+"z": 0.22,
+"p": 0.41362,
+"fees": 0.0045,
+"paid": 0.0022
+}
+},
+{
+"name": "Moves with the winners, hasn't risen yet, countries",
+"way": "moves with",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(corr(r - m, less(0.8 + 0 * r, lag(rank(total(r - m, 100)), 1)) * (r - m) - alone(less(0.8 + 0 * r, lag(rank(total(r - m, 100)), 1)) * (r - m)), 100)), rank(-total(r - m, 100)))",
+"why": "The same for countries",
+"at": "2026-12-30T04:18:40Z",
+"first": {
+"ahead": -0.0047,
+"z": -0.21,
+"p": 0.58474,
+"fees": 0.0044,
+"paid": -0.0092
+}
+},
+{
+"name": "Suffers when the group drifts apart, industries",
+"way": "hidden ties",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "-corr(r - m, abs(r - m) - alone(abs(r - m)), 160)",
+"why": "Such days are when investors get hurt one by one, so what loses then must pay more",
+"at": "2026-12-30T04:18:41Z",
+"first": {
+"ahead": 0.029,
+"z": 0.79,
+"p": 0.21432,
+"fees": 0.0035,
+"paid": 0.0255
+}
+},
+{
+"name": "Suffers when the group drifts apart, countries",
+"way": "hidden ties",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "-corr(r - m, abs(r - m) - alone(abs(r - m)), 160)",
+"why": "The same for countries",
+"at": "2026-12-30T04:18:41Z",
+"first": {
+"ahead": 0.0206,
+"z": 0.86,
+"p": 0.19372,
+"fees": 0.0034,
+"paid": 0.0172
+}
+},
+{
+"name": "Hears the group's news a day late, countries",
+"way": "followers",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "corr(r, lag(m, 1), 240) - 0.5 * corr(r, m, 240)",
+"why": "Few people watch it, and whoever holds it wants to be paid for that",
+"at": "2026-12-30T04:18:41Z",
+"first": {
+"ahead": 0.0244,
+"z": 1.0,
+"p": 0.15882,
+"fees": 0.0017,
+"paid": 0.0227
+}
+},
+{
+"name": "Winners while the group differs little, industries",
+"way": "market mood",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "(rank(total(lag(r, 21), 150)) - 0.5) * (less(mean(abs(r - m) - alone(abs(r - m)), 20), mean(abs(r - m) - alone(abs(r - m)), 120)) - 0.5)",
+"why": "When the group has just gone far apart, the winners are the ones that were bought too dearly",
+"at": "2026-12-30T04:18:41Z",
+"first": {
+"ahead": 0.0248,
+"z": 0.7,
+"p": 0.24333,
+"fees": 0.0056,
+"paid": 0.0192
+}
+},
+{
+"name": "Winners while the group differs little, countries",
+"way": "market mood",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "(rank(total(lag(r, 21), 150)) - 0.5) * (less(mean(abs(r - m) - alone(abs(r - m)), 20), mean(abs(r - m) - alone(abs(r - m)), 120)) - 0.5)",
+"why": "The same for countries",
+"at": "2026-12-30T04:18:41Z",
+"first": {
+"ahead": -0.0171,
+"z": -0.73,
+"p": 0.76821,
+"fees": 0.0064,
+"paid": -0.0235
+}
 }
 ]
