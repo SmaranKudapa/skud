@@ -200,3 +200,19 @@ Large shares after weak last days while fear rose | weak last week | spy+dia | (
 # New: big funds may hold only so much of one company, by law (Pastor, Sikorskaya and Wang, 2026). The large technology funds feel that first
 Tech far ahead of the rest for half a year, the rest catches up | too big to hold | iwm+mdy+xli+xlf | (gain(xlk, 120) > gain(spy, 120) + 0.06) & (gain(xlk, 10) < gain(spy, 10)) | Funds at their limit put the money into everything else
 Tech far ahead of the rest for half a year, tech itself | too big to hold | xlk+qqq | (gain(xlk, 120) > gain(spy, 120) + 0.06) & (gain(xlk, 10) < gain(spy, 10)) | A control: it is being trimmed, so it should do worse than the rest
+
+# 30 December 2026, fourth round. New: all sold at once. When shares and safe bonds fall together, funds that hold both to steady their risk have to cut both (the reason is told in BIS and ECB notes, from memory; we know of no study of the days after)
+Shares and bonds fell together, shares | all sold at once | spy+qqq+iwm+mdy | (gain(spy, 20) < -0.02) & (gain(tlt, 20) < -0.015) | Funds that borrow to hold both must sell both, and that ends when they have cut enough
+Shares and bonds fell together, bonds | all sold at once | tlt+ief+lqd | (gain(spy, 20) < -0.02) & (gain(tlt, 20) < -0.015) | The same from the other side
+Shares fell and bonds rose, shares | all sold at once | spy+qqq+iwm+mdy | (gain(spy, 20) < -0.02) & (gain(tlt, 20) > 0.015) | A control: bonds paid for the loss, so nobody had to sell
+Even gold fell with shares | all sold at once | gld+slv+gdx | (gain(spy, 20) < -0.02) & (gain(gld, 20) < -0.03) | Gold is sold in a scare only by those who need cash, and they are soon done
+
+# New: night buyers. Lou, Polk and Skouras (June 2026, already under Waiting in ideas-stocks.md): when the market's gains have come mostly at night for long, the time after is worse. They look at years and quarters, here it is half a year, so that there are enough cases
+Days have carried the market, not nights | night buyers | spy+qqq+iwm+dia | mean(c / o - 1, 120) > mean(o / lag(c, 1) - 1, 120) | Large funds buy by day after thinking, small ones at the opening in a hurry
+Nights have carried the market, not days | night buyers | spy+qqq+iwm+dia | mean(o / lag(c, 1) - 1, 120) > mean(c / o - 1, 120) + 0.0005 | A control: whoever bought at the opening paid too much, so this should come out behind
+Days have carried a sector, not nights | night buyers | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | mean(c / o - 1, 120) > mean(o / lag(c, 1) - 1, 120) + 0.0005 | The same one sector at a time
+
+# New: the tax clock. december.py failed for single stocks. Sellers with a gain wait for the new year to pay the tax a year later, sellers with a loss don't
+Funds behind for the year, first days of January | tax clock | ewj+ewg+ewu+ewh+ewy+ewa+ewz+fxi+smh+xbi+xhb+xrt+kre+iyt+gdx | (month == 1) & (day < 9) & (lag(gain(c, 240), 10) < lag(gain(spy, 240), 10) - 0.05) | They were sold in December for the tax, and that is over
+Funds ahead for the year, first days of January | tax clock | ewj+ewg+ewu+ewh+ewy+ewa+ewz+fxi+smh+xbi+xhb+xrt+kre+iyt+gdx | (month == 1) & (day < 9) & (lag(gain(c, 240), 10) > lag(gain(spy, 240), 10) + 0.05) | A control: gains are taken once the tax is a year away, so this should do worse
+Funds ahead for the year, last days of December | tax clock | ewj+ewg+ewu+ewh+ewy+ewa+ewz+fxi+smh+xbi+xhb+xrt+kre+iyt+gdx | (month == 12) & (left < 8) & (gain(c, 220) > gain(spy, 220) + 0.05) | Nobody sells a gain a week before the tax on it moves a year away
