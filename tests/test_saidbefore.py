@@ -106,3 +106,27 @@ def test_one_question_without_trades_is_skipped_but_not_many(monkeypatch):
     lost |= {m["ticker"] for m in ms[:20]}
     with pytest.raises(ValueError):
         later.fetch(["KXMENTION"])
+
+
+def test_new_months_are_bet_on_alone_and_the_old_ones_come_out_as_before(tmp_path, monkeypatch):
+    from lab import heat, later, saidbefore_again as R
+    ms, seen = world(6, .5, speakers=30, words=8)
+    g, trades = np.random.default_rng(6), []
+    for m in ms:
+        for left in S.LOOKS:
+            at = S.moment(m["ticker"], left)
+            for hours, side in ((-2, "yes"), (1, "yes"), (2, "no")):
+                trades.append({"ticker": m["ticker"], "created_time": (at + pd.Timedelta(hours=hours)).isoformat(), "taker_outcome_side": side, "yes_price_dollars": f"{float(np.clip(seen[m['ticker']] + g.normal(0, .01), .03, .97)):.2f}", "count_fp": "50.00", "trade_id": f"{m['ticker']}{left}{hours}"})
+    pd.DataFrame({"ticker": [m["ticker"] for m in ms], "result": [m["result"] for m in ms], "close_time": pd.to_datetime([m["close_time"] for m in ms], utc=True, format="ISO8601")}).to_parquet(tmp_path / "m.parquet")
+    later.hours(trades).to_parquet(tmp_path / "h.parquet")
+    out, got, real = {}, [], R.stretch
+    monkeypatch.setattr(R, "stretch", lambda *a: got.append(real(*a)) or got[-1])
+    monkeypatch.setattr(later, "fetch", lambda *a, **k: (tmp_path / "m.parquet", tmp_path / "h.parquet", ms))
+    monkeypatch.setattr(heat, "get", lambda url: '{"series": [{"ticker": "KXMENTION00X"}]}')
+    monkeypatch.setattr(R.bills, "rates", lambda: {str(x.date()): 4.0 for x in pd.date_range("2025-01-01", "2026-12-31", freq="ME")})
+    monkeypatch.setattr(B, "tried", lambda id: 20)
+    monkeypatch.setattr(R, "publish", lambda id, name, labels, note, test: out.update(test(None), id=id))
+    before = S.BETS
+    R.main()
+    new, old = got[0][0], got[1][0]
+    assert S.BETS == before and new["at"].min() >= R.BEGIN and new["at"].max() < before <= old["at"].min() and out["bets"] == len(new) + len(old) and out["alone"]["bets"] == len(new) > 50
