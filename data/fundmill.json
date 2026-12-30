@@ -2325,5 +2325,185 @@
 "need": 0.01,
 "ok": false
 }
+},
+{
+"name": "Australia once its tax year is over",
+"way": "other tax years",
+"funds": "ewa",
+"rule": "(month == 7) & (day < 15)",
+"why": "Whoever sold in June for the tax buys again",
+"at": "2026-12-30T16:19:20Z",
+"first": {
+"ahead": 0.0069,
+"z": 0.4,
+"spells": 10,
+"fees": 0.001,
+"paid": 0.0059
+}
+},
+{
+"name": "Australia in the last weeks of its tax year",
+"way": "other tax years",
+"funds": "ewa",
+"rule": "(month == 6) & (left < 12)",
+"why": "A control: this is when they sell, so it should come out behind",
+"at": "2026-12-30T16:19:20Z",
+"first": {
+"ahead": -0.0038,
+"z": -0.23,
+"spells": 10,
+"fees": 0.001,
+"paid": -0.0048
+}
+},
+{
+"name": "Others in the same days of July",
+"way": "other tax years",
+"funds": "ewg+ewy+ewz",
+"rule": "(month == 7) & (day < 15)",
+"why": "A control: their tax years end in December, so if they do as well, it isn't the tax",
+"at": "2026-12-30T16:19:20Z",
+"first": {
+"ahead": 0.0056,
+"z": 0.32,
+"spells": 10,
+"fees": 0.001,
+"paid": 0.0046
+}
+},
+{
+"name": "Britain once its tax year is over",
+"way": "other tax years",
+"funds": "ewu",
+"rule": "(month == 4) & (date > 6) & (date < 27)",
+"why": "The same for Britain",
+"at": "2026-12-30T16:19:20Z",
+"first": {
+"ahead": 0.0088,
+"z": 0.58,
+"spells": 10,
+"fees": 0.001,
+"paid": 0.0078
+}
+},
+{
+"name": "Others in the same days of April",
+"way": "other tax years",
+"funds": "ewg+ewy+ewz",
+"rule": "(month == 4) & (date > 6) & (date < 27)",
+"why": "A control, as above",
+"at": "2026-12-30T16:19:20Z",
+"first": {
+"ahead": 0.0041,
+"z": 0.25,
+"spells": 10,
+"fees": 0.001,
+"paid": 0.0031
+}
+},
+{
+"name": "US shares fell this month, the dollar at month-end",
+"way": "hedgers at month-end",
+"funds": "uup",
+"rule": "(left < 3) & (gain(spy, 15) < -0.02)",
+"why": "They must trade by the last day whatever the price",
+"at": "2026-12-30T16:19:20Z",
+"first": {
+"ahead": 0.0074,
+"z": 1.36,
+"spells": 28,
+"fees": 0.0028,
+"paid": 0.0046
+}
+},
+{
+"name": "US shares rose this month, foreign funds at month-end",
+"way": "hedgers at month-end",
+"funds": "efa+ewg+ewu+ewj",
+"rule": "(left < 3) & (gain(spy, 15) > 0.02)",
+"why": "The same dollars are sold, and foreign shares are worth more in dollars",
+"at": "2026-12-30T16:19:20Z",
+"first": {
+"ahead": -0.0116,
+"z": -0.89,
+"spells": 50,
+"fees": 0.005,
+"paid": -0.0166
+}
+},
+{
+"name": "US shares fell lately, the dollar in mid-month",
+"way": "hedgers at month-end",
+"funds": "uup",
+"rule": "(day > 9) & (day < 13) & (gain(spy, 15) < -0.02)",
+"why": "A control: no insurance is due then",
+"at": "2026-12-30T16:19:20Z",
+"first": {
+"ahead": 0.0016,
+"z": 0.3,
+"spells": 21,
+"fees": 0.0021,
+"paid": -0.0005
+}
+},
+{
+"name": "Oil and gas funds once the swap is done",
+"way": "index roll",
+"funds": "uso+ung",
+"rule": "(day > 9) & (day < 16)",
+"why": "The selling of the near contract is over",
+"at": "2026-12-30T16:19:20Z",
+"first": {
+"ahead": -0.0182,
+"z": -0.42,
+"spells": 81,
+"fees": 0.0081,
+"paid": -0.0264
+}
+},
+{
+"name": "Oil and gas funds during the swap",
+"way": "index roll",
+"funds": "uso+ung",
+"rule": "(day > 4) & (day < 10)",
+"why": "A control: everybody sells the near contract then, so this should come out behind",
+"at": "2026-12-30T16:19:20Z",
+"first": {
+"ahead": -0.0096,
+"z": -0.25,
+"spells": 81,
+"fees": 0.0081,
+"paid": -0.0177
+}
+},
+{
+"name": "Gold in September and November",
+"way": "jewellers",
+"funds": "gld+slv",
+"rule": "(month == 9) + (month == 11)",
+"why": "Jewellers stock up for weddings in India and for Christmas, and must buy whatever it costs",
+"at": "2026-12-30T16:19:20Z",
+"first": {
+"ahead": 0.0315,
+"z": 0.85,
+"spells": 17,
+"fees": 0.0017,
+"paid": 0.0298
+}
+},
+{
+"name": "Gold in August and October",
+"way": "jewellers",
+"funds": "gld+slv",
+"rule": "(month == 8) + (month == 10)",
+"why": "A control: the study finds nothing in these months",
+"at": "2026-12-30T16:19:20Z",
+"first": {
+"ahead": -0.0041,
+"z": -0.12,
+"spells": 16,
+"fees": 0.0016,
+"paid": -0.0057
+}
 }
 ]
