@@ -107,7 +107,7 @@ def asks(tmp_path, monkeypatch, n=900):
 
 def test_the_question_mill(tmp_path, monkeypatch):
     h = asks(tmp_path, monkeypatch)
-    d = K.ready(K.build(B.db()))
+    d = K.join(K.ready(K.build(B.db())), pd.DataFrame({"ticker": [], "at": pd.to_datetime([], utc=True), "y": [], "n": []}))
     assert {"politics", "weather"} == set(d.kind) and d.many.max() == 3 and (d.due <= 6).all() and d.total.between(.9, 1.35).all()
     odd = d.head(3).assign(ticker=["KXX-25BEF31-A", "KXX-25JAN05-A", "KXX-A"], series="KXX")
     assert K.ready(odd).due.isna().tolist() == [True, False, True]
@@ -121,7 +121,7 @@ def test_the_question_mill(tmp_path, monkeypatch):
     # what happens after the look changes the price paid, never the choice
     late = h.copy(); late.loc[late.hour.dt.hour == 18, ["first", "last"]] = 50
     late.to_parquet(tmp_path / "h.parquet")
-    e = K.ready(K.build(B.db()))
+    e = K.join(K.ready(K.build(B.db())), pd.DataFrame({"ticker": [], "at": pd.to_datetime([], utc=True), "y": [], "n": []}))
     a, c = (z.sort_values(["ticker", "at"]).reset_index(drop=True) for z in (d, e))
     k = a.merge(c, on=["ticker", "at"])
     assert len(k) == len(a) == len(c) and np.allclose(k.p_x, k.p_y) and np.allclose(k.day1_x.dropna(), k.day1_y.dropna()) and np.allclose(k.eager_x, k.eager_y)
@@ -129,7 +129,7 @@ def test_the_question_mill(tmp_path, monkeypatch):
 
 def test_every_question_rule_runs(tmp_path, monkeypatch):
     asks(tmp_path, monkeypatch, 200)
-    d = K.ready(K.build(B.db()))
+    d = K.join(K.ready(K.build(B.db())), pd.DataFrame({"ticker": [], "at": pd.to_datetime([], utc=True), "y": [], "n": []}))
     for x in K.lines(K.LIST.read_text(encoding="utf-8")):
         b = K.picks(x, d)
         assert b.gain.notna().all() and (b["at"] < b.closed).all(), x["name"]
@@ -323,3 +323,14 @@ def test_bookmakers_find_their_games():
     d = d.assign(ticker=d.event + "-" + d.code, what="mlb", game=1, at=pd.to_datetime(d.day, utc=True) + pd.Timedelta(hours=17))
     book, hours = books.join(d, look)
     assert not unknown and np.allclose(book[[0, 1, 4]], [.4, .6, .6]) and np.isnan(book[[2, 3]]).all() and hours[0] == 6 and hours[4] == 30      # a game that has begun and two on one day are left out
+
+
+def test_big_money_is_counted_by_side_and_only_until_five(tmp_path):
+    t = pd.DataFrame({"ticker": ["A"] * 5 + ["B"], "count": [1000, 1000, 100, 2000, 500, 900], "yes_price": [40, 40, 40, 90, 40, 20], "taker_side": ["yes", "no", "yes", "no", "yes", "no"],
+                      "created_time": pd.to_datetime(["2024-05-01 18:00", "2024-05-02 16:59", "2024-05-02 12:00", "2024-05-02 12:00", "2024-05-02 17:00", "2024-05-02 09:00"], utc=True)})
+    t.to_parquet(tmp_path / "t.parquet")
+    w = K.big(B.db(), tmp_path / "t.parquet")                                             # 400 yes, 600 no, 40 too small, 200 too small; 200 too small; 720 no
+    at = pd.Timestamp("2024-05-02 17:00", tz="UTC")
+    d = K.join(pd.DataFrame({"ticker": ["A", "B", "C"], "at": [at] * 3}), w)
+    assert d.whales.round(6).tolist() == [1000, 720, 0] and d.whale.round(6).tolist() == [.4, 0, .5]
+    assert len(w) == 2

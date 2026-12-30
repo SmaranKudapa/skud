@@ -10,6 +10,8 @@ Rules      lab/askmill.txt, one a line: name | direction | side (yes or no) | ru
            p (price of yes, 0 to 1), day1 and day7 (how much p changed since a day and a week ago), age (days since it could first be bet on), due (days to the date in the question's code, if it has one), size (dollars traded in 24 hours), size1 (the day before),
            eager (share of that traded by people buying yes), many (answers of this question traded today), rank (1 is the likeliest), total (the prices of all of them added up), weekday (0 is Monday), and 1 or 0 for the subject: sport crypto market economy weather
            politics culture words other.
+           Since 30 December 2026: whales (dollars in the last 24 hours from single trades in which somebody who took an offer risked $300 or more) and whale (share of those dollars that went on yes, one half if there were none). Ng and others (2026) find that the
+           direction of large trades says where a price goes next and that of small ones doesn't. Older rules don't use these words, so nothing about them changes.
            When a question really closed is NOT offered as a word, because many close the moment they are answered.
 Bet        The first day a rule fits, once per question, on the answer traded most. Filled only if somebody really paid no more than 2 cents above the last price for that side within six hours (as in bets.py), held to the end. Kalshi's fee.
 Step 1     To the end of 2024.   Step 2   January to June 2025, luck: the stricter of the daily results and of prices that are exactly fair.   Step 3   July 2025 to January 2026: 1% luck, and money left at double fees and a cent.
@@ -28,7 +30,7 @@ from skud.store import ROOT
 from . import bets as B, sieve as S
 
 LIST, KEPT, SHOWN = ROOT / "lab" / "askmill.txt", ROOT / "data" / "askmill.json", ROOT / "site" / "askmill.json"
-TABLE, FIELDS, SLACK, FEW, DAYS = B.CACHE / "bets-asks-1.parquet", ("name", "way", "side", "rule", "why"), .02, 100, 30
+TABLE, BIG, FIELDS, SLACK, FEW, DAYS = B.CACHE / "bets-asks-1.parquet", B.CACHE / "bets-big-1.parquet", ("name", "way", "side", "rule", "why"), .02, 100, 30
 EXAM, HIDDEN = pd.Timestamp("2025-01-01", tz="UTC"), B.SPLIT
 KINDS = {"words": r"MENTION|SAY", "sport": r"NFL|NBA|MLB|NHL|NCAA|WNBA|UFC|ATP|WTA|TENNIS|EPL|UCL|MLS|LALIGA|SERIEA|BUNDES|LIGUE|SOCCER|PGA|GOLF|F1|NASCAR|SUPERBOWL|SB(?:LX|$)|CFB|CBB|MARMAD|OLYMP|CHESS|BOXING|FIFA|CRICKET|IPL|HEISMAN|GAME$|MATCH$|LOL|CSGO|DOTA",
          "crypto": r"BTC|ETH|SOL|DOGE|XRP|SHIBA|CRYPTO|BITCOIN|COIN", "weather": r"HIGH|LOWT|LOW(?:NY|CHI|MIA|AUS|DEN|PHIL|LAX)|RAIN|SNOW|TEMP|HURR|TORNADO|QUAKE|HEAT|STORM|CLIMATE",
@@ -36,7 +38,7 @@ KINDS = {"words": r"MENTION|SAY", "sport": r"NFL|NBA|MLB|NHL|NCAA|WNBA|UFC|ATP|W
          "politics": r"PRES|SENATE|HOUSE|GOV|TRUMP|BIDEN|HARRIS|APPR|NOM|EO|BILL|CABINET|SCOTUS|VOTE|ELECT|MAYOR|POLL|CONGRESS|PARDON|IMPEACH|SPEAKER|STATE|PARTY|PM$|538|MUSK|DOGECUT|LEAVE|OUT$|RESIGN|VISIT|UKRAIN|ISRAEL|CHINA",
          "culture": r"RT|SPOTIFY|BILLBOARD|OSCAR|GRAM|EMMY|NETFLIX|TOPSONG|TOPALBUM|ALBUM|SONG|MOVIE|BOX|YOUTUBE|TWEET|STREAM|TONY|GLOBES|EUROVISION|APPRANK|LLM|OPENAI|GPT|GTA|STEAM"}
 SUBJECTS = [*KINDS, "other"]
-WORDS = {"p", "day1", "day7", "age", "due", "size", "size1", "eager", "many", "rank", "total", "weekday", *SUBJECTS}
+WORDS = {"p", "day1", "day7", "age", "due", "size", "size1", "eager", "many", "rank", "total", "weekday", "whale", "whales", *SUBJECTS}
 
 
 def subject(series):
@@ -72,6 +74,33 @@ def build(c):
                       AND h.hour >= s."at" AND h.hour < s."at" + INTERVAL {B.WINDOW} HOUR WHERE ({price}) / 100.0 <= {mine} + {SLACK} + 1e-9 AND h.hour < s.closed GROUP BY ALL""")
     return c.execute("""SELECT s.*, count(*) OVER e AS many, rank() OVER (PARTITION BY event, s."at" ORDER BY p DESC) AS rank, sum(p) OVER e AS total, yes_paid, yes_bought, no_paid, no_bought FROM s LEFT JOIN fyes USING (ticker, "at") LEFT JOIN fno USING (ticker, "at")
                         WINDOW e AS (PARTITION BY event, s."at")""").df()
+
+
+def big(c, file, least=300):
+    """Per answer and day (17:00 to 17:00 UTC): dollars risked on each side in single trades of at least `least` dollars."""
+    risk = "count * (CASE WHEN taker_side = 'yes' THEN yes_price ELSE 100 - yes_price END) / 100.0"
+    return c.execute(f"""SELECT ticker, date_trunc('day', created_time + INTERVAL 7 HOUR) + INTERVAL 17 HOUR AS "at", sum(CASE WHEN taker_side = 'yes' THEN {risk} ELSE 0 END) AS y, sum(CASE WHEN taker_side = 'no' THEN {risk} ELSE 0 END) AS n
+                         FROM read_parquet('{file}') WHERE {risk} >= {least} GROUP BY ALL""").df()
+
+
+def whales():
+    """From every trade in the archive, which has to be read again: the table of bets.py doesn't keep how big each trade was."""
+    if not BIG.exists():
+        c, parts = B.db(), []
+        for n in [n for n in B.files(B.DATA.split("/", 1)[1]) if n.startswith("trades")]:
+            f = B.grab(B.DATA, n, B.CACHE / n)
+            parts.append(big(c, f))
+            f.unlink()
+            print(n, len(parts[-1]), flush=True)
+        pd.concat(parts).groupby(["ticker", "at"], as_index=False)[["y", "n"]].sum().to_parquet(BIG)          # a day can be split between two files
+    return pd.read_parquet(BIG)
+
+
+def join(d, w):
+    k = d[["ticker", "at"]].merge(w, on=["ticker", "at"], how="left").fillna({"y": 0.0, "n": 0.0})
+    d["whales"] = (k.y + k.n).to_numpy()
+    d["whale"] = np.where(d.whales > 0, k.y.to_numpy() / d.whales.where(d.whales > 0, 1), .5)
+    return d
 
 
 def ready(d):
@@ -128,12 +157,15 @@ def table():
     c = B.prepare()
     if not TABLE.exists():
         ready(build(c)).to_parquet(TABLE)
-    return pd.read_parquet(TABLE)
+    d = pd.read_parquet(TABLE)
+    return d if d.empty else join(d, whales())
 
 
 def load():
     d = table()
     print(len(d), "prices of", d.event.nunique(), "questions. Subjects:", d[d["at"] < HIDDEN].drop_duplicates("event").kind.value_counts().to_dict(), flush=True)
+    old = d[d["at"] < EXAM]
+    print("CHECK big money, step 1 only: answers and days with any", int((old.whales > 0).sum()), "| all on no", int(((old.whales > 0) & (old.whale < .25)).sum()), "| all on yes", int((old.whale > .75).sum()), flush=True)
     return steps(d)
 
 
