@@ -1485,5 +1485,158 @@
 "fees": 0.0029,
 "paid": 0.013
 }
+},
+{
+"name": "Old leaps of its own, not given back yet, industries",
+"way": "slow to come down",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "-total(lag(max((r - m * cov(r, m, 100) / cov(m, m, 100)) / spread(r - m, 60) - 1.5, 0 * r), 10), 100)",
+"why": "A leap too high is undone over months, because few bet against it",
+"at": "2026-12-30T11:28:05Z",
+"first": {
+"ahead": 0.0213,
+"z": 0.95,
+"p": 0.17163,
+"fees": 0.0032,
+"paid": 0.0181
+}
+},
+{
+"name": "Rose with the rest, not by itself, industries",
+"way": "slow to come down",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "rank(cov(r, m, 100) / cov(m, m, 100) * total(m, 60)) - rank(total((r - m * cov(r, m, 100) / cov(m, m, 100)), 60))",
+"why": "News for all is taken in slowly, while a rise of its own was often only a push",
+"at": "2026-12-30T11:28:05Z",
+"first": {
+"ahead": -0.034,
+"z": -0.98,
+"p": 0.83625,
+"fees": 0.0052,
+"paid": -0.0392
+}
+},
+{
+"name": "Moves with all at night, not by day, industries",
+"way": "danger at night",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "cov((o / lag(c, 1) - 1), ((o / lag(c, 1) - 1) - alone((o / lag(c, 1) - 1))), 120) / cov(((o / lag(c, 1) - 1) - alone((o / lag(c, 1) - 1))), ((o / lag(c, 1) - 1) - alone((o / lag(c, 1) - 1))), 120) - cov((c / o - 1), ((c / o - 1) - alone((c / o - 1))), 120) / cov(((c / o - 1) - alone((c / o - 1))), ((c / o - 1) - alone((c / o - 1))), 120)",
+"why": "Nobody can get out at night, so that danger is paid for",
+"at": "2026-12-30T11:28:06Z",
+"first": {
+"ahead": 0.0111,
+"z": 0.38,
+"p": 0.35085,
+"fees": 0.0029,
+"paid": 0.0081
+}
+},
+{
+"name": "Suffers on the group's wild days, up or down, industries",
+"way": "hidden ties",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "-corr((r - m * cov(r, m, 60) / cov(m, m, 60)), m * m, 180)",
+"why": "It adds to the pain when it can least be borne, and that has to be paid for",
+"at": "2026-12-30T11:28:06Z",
+"first": {
+"ahead": 0.0132,
+"z": 0.32,
+"p": 0.37458,
+"fees": 0.0027,
+"paid": 0.0105
+}
+},
+{
+"name": "Old leaps of its own, not given back yet, countries",
+"way": "slow to come down",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "-total(lag(max((r - m * cov(r, m, 100) / cov(m, m, 100)) / spread(r - m, 60) - 1.5, 0 * r), 10), 100)",
+"why": "The same for countries",
+"at": "2026-12-30T11:28:06Z",
+"first": {
+"ahead": 0.0168,
+"z": 0.93,
+"p": 0.17552,
+"fees": 0.0039,
+"paid": 0.0129
+}
+},
+{
+"name": "Rose with the rest, not by itself, countries",
+"way": "slow to come down",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "rank(cov(r, m, 100) / cov(m, m, 100) * total(m, 60)) - rank(total((r - m * cov(r, m, 100) / cov(m, m, 100)), 60))",
+"why": "The same for countries",
+"at": "2026-12-30T11:28:06Z",
+"first": {
+"ahead": 0.0144,
+"z": 0.6,
+"p": 0.27458,
+"fees": 0.0054,
+"paid": 0.0089
+}
+},
+{
+"name": "Moves with all at night, not by day, countries",
+"way": "danger at night",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "cov((o / lag(c, 1) - 1), ((o / lag(c, 1) - 1) - alone((o / lag(c, 1) - 1))), 120) / cov(((o / lag(c, 1) - 1) - alone((o / lag(c, 1) - 1))), ((o / lag(c, 1) - 1) - alone((o / lag(c, 1) - 1))), 120) - cov((c / o - 1), ((c / o - 1) - alone((c / o - 1))), 120) / cov(((c / o - 1) - alone((c / o - 1))), ((c / o - 1) - alone((c / o - 1))), 120)",
+"why": "At night in New York these markets are open, so news about them arrives then",
+"at": "2026-12-30T11:28:07Z",
+"first": {
+"ahead": 0.0022,
+"z": 0.09,
+"p": 0.46516,
+"fees": 0.0027,
+"paid": -0.0005
+}
+},
+{
+"name": "Suffers on the group's wild days, up or down, countries",
+"way": "hidden ties",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "-corr((r - m * cov(r, m, 60) / cov(m, m, 60)), m * m, 180)",
+"why": "The same for countries",
+"at": "2026-12-30T11:28:07Z",
+"first": {
+"ahead": 0.0207,
+"z": 0.89,
+"p": 0.18764,
+"fees": 0.0031,
+"paid": 0.0176
+}
+},
+{
+"name": "Moves with all at night, not by day, sectors",
+"way": "danger at night",
+"funds": "sectors",
+"best": "3",
+"hold": "21",
+"rule": "cov((o / lag(c, 1) - 1), ((o / lag(c, 1) - 1) - alone((o / lag(c, 1) - 1))), 120) / cov(((o / lag(c, 1) - 1) - alone((o / lag(c, 1) - 1))), ((o / lag(c, 1) - 1) - alone((o / lag(c, 1) - 1))), 120) - cov((c / o - 1), ((c / o - 1) - alone((c / o - 1))), 120) / cov(((c / o - 1) - alone((c / o - 1))), ((c / o - 1) - alone((c / o - 1))), 120)",
+"why": "The same for large sectors",
+"at": "2026-12-30T11:28:07Z",
+"first": {
+"ahead": -0.0154,
+"z": -0.77,
+"p": 0.77858,
+"fees": 0.0026,
+"paid": -0.018
+}
 }
 ]
