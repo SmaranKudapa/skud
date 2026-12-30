@@ -1757,5 +1757,124 @@
 "fees": 0.0027,
 "paid": 0.0323
 }
+},
+{
+"name": "Falls here get bought, and it just fell, industries",
+"way": "dip buyers",
+"funds": "industries",
+"best": "4",
+"hold": "5",
+"rule": "min(rank(total(less(lag(r - m, 1), -0.5 * lag(spread(r - m, 60), 1)) * (r - m), 180) / spread(r - m, 180)), rank(-total(r - m, 3) / spread(r - m, 60)))",
+"why": "Whoever sells in a hurry pays those who are waiting, and here they have always come",
+"at": "2026-12-30T16:19:05Z",
+"first": {
+"ahead": -0.0079,
+"z": -0.34,
+"p": 0.63151,
+"fees": 0.0288,
+"paid": -0.0367
+}
+},
+{
+"name": "Falls here get bought, and it just fell, countries",
+"way": "dip buyers",
+"funds": "countries",
+"best": "4",
+"hold": "5",
+"rule": "min(rank(total(less(lag(r - m, 1), -0.5 * lag(spread(r - m, 60), 1)) * (r - m), 180) / spread(r - m, 180)), rank(-total(r - m, 3) / spread(r - m, 60)))",
+"why": "The same for countries",
+"at": "2026-12-30T16:19:05Z",
+"first": {
+"ahead": -0.0074,
+"z": -0.45,
+"p": 0.67324,
+"fees": 0.0273,
+"paid": -0.0347
+}
+},
+{
+"name": "Fell deep and came all the way back, industries",
+"way": "there and back",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(log(lag(c, 120) / low(c, 120)) / spread(r, 120)), rank(-abs(log(c / lag(c, 120))) / spread(r, 120)))",
+"why": "Those who only waited to get their money back have sold on the way up",
+"at": "2026-12-30T16:19:05Z",
+"first": {
+"ahead": -0.0149,
+"z": -0.59,
+"p": 0.72278,
+"fees": 0.0064,
+"paid": -0.0213
+}
+},
+{
+"name": "Fell deep and came all the way back, countries",
+"way": "there and back",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(log(lag(c, 120) / low(c, 120)) / spread(r, 120)), rank(-abs(log(c / lag(c, 120))) / spread(r, 120)))",
+"why": "The same for countries",
+"at": "2026-12-30T16:19:05Z",
+"first": {
+"ahead": 0.0029,
+"z": 0.17,
+"p": 0.43225,
+"fees": 0.0066,
+"paid": -0.0036
+}
+},
+{
+"name": "Rose far and gave it all back, countries",
+"way": "there and back",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(log(high(c, 120) / lag(c, 120)) / spread(r, 120)), rank(-abs(log(c / lag(c, 120))) / spread(r, 120)))",
+"why": "A control: here those who came at the top still wait to get out, so this should do worse",
+"at": "2026-12-30T16:19:05Z",
+"first": {
+"ahead": -0.0066,
+"z": -0.42,
+"p": 0.66094,
+"fees": 0.007,
+"paid": -0.0136
+}
+},
+{
+"name": "Seldom the day's best or worst for how wild it is, industries",
+"way": "on the list",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "rank(-mean(power(2 * abs(rank(r) - 0.5), 8), 20)) + rank(spread(r, 120))",
+"why": "People buy what they see at the top or bottom of a list",
+"at": "2026-12-30T16:19:06Z",
+"first": {
+"ahead": -0.0378,
+"z": -1.7,
+"p": 0.95508,
+"fees": 0.0064,
+"paid": -0.0442
+}
+},
+{
+"name": "Seldom the day's best or worst for how wild it is, countries",
+"way": "on the list",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "rank(-mean(power(2 * abs(rank(r) - 0.5), 8), 20)) + rank(spread(r, 120))",
+"why": "The same for countries",
+"at": "2026-12-30T16:19:06Z",
+"first": {
+"ahead": 0.007,
+"z": 0.45,
+"p": 0.32561,
+"fees": 0.0064,
+"paid": 0.0006
+}
 }
 ]
