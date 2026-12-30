@@ -4281,5 +4281,239 @@
 "z": 0.25,
 "fees": 0.0046
 }
+},
+{
+"name": "Rose on the quarter's busiest day",
+"way": "results days",
+"hold": 20,
+"formula": "total((r - m) * power(v / adv(60), 4), 60) / total(power(v / adv(60), 4), 60) / spread(r - m, 120)",
+"why": "Large funds need weeks to buy what the news told them on one day",
+"at": "2026-12-30T16:19:53Z",
+"first": {
+"ahead": 0.0607,
+"z": 1.2,
+"fees": 0.0059
+}
+},
+{
+"name": "Rose on the busiest day, two quarters running",
+"way": "results days",
+"hold": 20,
+"formula": "min(rank(total((r - m) * power(v / adv(60), 4), 60) / total(power(v / adv(60), 4), 60)), rank(lag(total((r - m) * power(v / adv(60), 4), 60) / total(power(v / adv(60), 4), 60), 63)))",
+"why": "One good answer may be luck. After the second, people still think of the company as it was",
+"at": "2026-12-30T16:19:53Z",
+"first": {
+"ahead": 0.0096,
+"z": 0.19,
+"fees": 0.0065
+}
+},
+{
+"name": "Rose on the quarter's quietest days",
+"way": "results days",
+"hold": 20,
+"formula": "total((r - m) * power(adv(60) / v, 4), 60) / total(power(adv(60) / v, 4), 60) / spread(r - m, 120)",
+"why": "A control: no news came on these days, so if this does as well, the news isn't the reason",
+"at": "2026-12-30T16:19:53Z",
+"first": {
+"ahead": 0.0358,
+"z": 0.99,
+"fees": 0.0078
+}
+},
+{
+"name": "Results are due, and here they are loud",
+"way": "results days",
+"hold": 10,
+"formula": "(mean(lag(v, 46), 15) + mean(lag(v, 109), 15) + mean(lag(v, 172), 15)) / mean(v, 240)",
+"why": "Small investors buy what is about to be in the news, and few dare to stand against them (Frazzini and Lamont, 2007, from memory)",
+"at": "2026-12-30T16:19:53Z",
+"first": {
+"ahead": 0.0006,
+"z": 0.02,
+"fees": 0.0203
+}
+},
+{
+"name": "Results are just out, and here they are loud",
+"way": "results days",
+"hold": 10,
+"formula": "(mean(lag(v, 68), 15) + mean(lag(v, 131), 15) + mean(lag(v, 194), 15)) / mean(v, 240)",
+"why": "A control: the same loud companies three weeks later, when the crowd has left",
+"at": "2026-12-30T16:19:53Z",
+"first": {
+"ahead": 0.0403,
+"z": 1.39,
+"fees": 0.0203
+}
+},
+{
+"name": "Seldom on the day's lists for how wild it is",
+"way": "on the list",
+"hold": 20,
+"formula": "rank(-mean(power(2 * abs(rank(r) - 0.5), 30), 20)) + rank(spread(r, 120))",
+"why": "Everybody sees the lists and buys from them, so what isn't on them hasn't been overpaid",
+"at": "2026-12-30T16:19:53Z",
+"first": {
+"ahead": -0.0036,
+"z": -0.14,
+"fees": 0.0103
+}
+},
+{
+"name": "Was on the lists last quarter, not since",
+"way": "on the list",
+"hold": 20,
+"formula": "rank(mean(lag(power(2 * abs(rank(r) - 0.5), 30), 20), 60)) - rank(mean(power(2 * abs(rank(r) - 0.5), 30), 20))",
+"why": "Those who came because of the lists have left again",
+"at": "2026-12-30T16:19:53Z",
+"first": {
+"ahead": 0.014,
+"z": 0.66,
+"fees": 0.0109
+}
+},
+{
+"name": "On the list of losers, hardly ever of winners",
+"way": "on the list",
+"hold": 20,
+"formula": "mean(power(1 - rank(r), 30), 60) - mean(power(rank(r), 30), 60)",
+"why": "A control: the study finds that losers on the list do badly too, so this shouldn't pay",
+"at": "2026-12-30T16:19:53Z",
+"first": {
+"ahead": 0.0015,
+"z": 0.02,
+"fees": 0.0069
+}
+},
+{
+"name": "Costly to trade, read from the close",
+"way": "hidden cost",
+"hold": 20,
+"formula": "mean((lag(log(c), 1) - lag(log(h * l) / 2, 1)) * (lag(log(c), 1) - log(h * l) / 2), 120) / power(spread(r, 120), 2)",
+"why": "Whoever may have to sell in a hurry stays away from it",
+"at": "2026-12-30T16:19:53Z",
+"first": {
+"ahead": 0.001,
+"z": 0.04,
+"fees": 0.0059
+}
+},
+{
+"name": "Got cheaper to trade, read from the close",
+"way": "hidden cost",
+"hold": 20,
+"formula": "mean((lag(log(c), 1) - lag(log(h * l) / 2, 1)) * (lag(log(c), 1) - log(h * l) / 2), 200) / power(spread(r, 200), 2) - mean((lag(log(c), 1) - lag(log(h * l) / 2, 1)) * (lag(log(c), 1) - log(h * l) / 2), 40) / power(spread(r, 40), 2)",
+"why": "Larger funds can come in now, and they take weeks to do it",
+"at": "2026-12-30T16:19:53Z",
+"first": {
+"ahead": 0.0282,
+"z": 1.11,
+"fees": 0.0095
+}
+},
+{
+"name": "Falls here get bought, and it just fell",
+"way": "dip buyers",
+"hold": 5,
+"formula": "min(rank(total(less(lag(r - m, 1), -0.5 * lag(spread(r - m, 60), 1)) * (r - m), 180) / spread(r - m, 180)), rank(-total(r - m, 3) / spread(r - m, 60)))",
+"why": "Whoever sells in a hurry pays those who are waiting, and here they have always come",
+"at": "2026-12-30T16:19:53Z",
+"first": {
+"ahead": 0.0129,
+"z": 0.49,
+"fees": 0.0405
+}
+},
+{
+"name": "Falls here go on, and it just fell",
+"way": "dip buyers",
+"hold": 5,
+"formula": "min(rank(-total(less(lag(r - m, 1), -0.5 * lag(spread(r - m, 60), 1)) * (r - m), 180) / spread(r - m, 180)), rank(-total(r - m, 3) / spread(r - m, 60)))",
+"why": "A control: nobody has been waiting here, so nothing should come back",
+"at": "2026-12-30T16:19:53Z",
+"first": {
+"ahead": -0.0132,
+"z": -0.28,
+"fees": 0.0403
+}
+},
+{
+"name": "Fell deep and came all the way back",
+"way": "there and back",
+"hold": 20,
+"formula": "min(rank(log(lag(c, 120) / low(c, 120)) / spread(r, 120)), rank(-abs(log(c / lag(c, 120))) / spread(r, 120)))",
+"why": "Those who only waited to get their money back have sold on the way up, and nobody is left to stand in the way",
+"at": "2026-12-30T16:19:53Z",
+"first": {
+"ahead": -0.0301,
+"z": -1.1,
+"fees": 0.0098
+}
+},
+{
+"name": "Rose far and gave it all back",
+"way": "there and back",
+"hold": 20,
+"formula": "min(rank(log(high(c, 120) / lag(c, 120)) / spread(r, 120)), rank(-abs(log(c / lag(c, 120))) / spread(r, 120)))",
+"why": "A control: here those who came at the top still wait to get out, so this should do worse",
+"at": "2026-12-30T16:19:53Z",
+"first": {
+"ahead": -0.0027,
+"z": -0.09,
+"fees": 0.01
+}
+},
+{
+"name": "Quieter ones while trading crowds into the giants",
+"way": "crowded into giants",
+"hold": 20,
+"formula": "(0.5 - rank(mean(v * c, 60))) * (less(mean((less(0.95 + 0 * r, rank(mean(v * c, 60))) * v * c - alone(less(0.95 + 0 * r, rank(mean(v * c, 60))) * v * c)) / (v * c - alone(v * c)), 120), mean((less(0.95 + 0 * r, rank(mean(v * c, 60))) * v * c - alone(less(0.95 + 0 * r, rank(mean(v * c, 60))) * v * c)) / (v * c - alone(v * c)), 20)) - 0.5)",
+"why": "Money that chases a few names leaves the others too cheap, and comes back when the chase ends",
+"at": "2026-12-30T16:19:53Z",
+"first": {
+"ahead": 0.0021,
+"z": 0.05,
+"fees": 0.0055
+}
+},
+{
+"name": "Winners while trading spreads out",
+"way": "crowded into giants",
+"hold": 20,
+"formula": "(rank(total(lag(r - m, 5), 120)) - 0.5) * (less(mean((less(0.95 + 0 * r, rank(mean(v * c, 60))) * v * c - alone(less(0.95 + 0 * r, rank(mean(v * c, 60))) * v * c)) / (v * c - alone(v * c)), 20), mean((less(0.95 + 0 * r, rank(mean(v * c, 60))) * v * c - alone(less(0.95 + 0 * r, rank(mean(v * c, 60))) * v * c)) / (v * c - alone(v * c)), 120)) - 0.5)",
+"why": "A rise that many stocks share has more buyers still to come than one of a few names",
+"at": "2026-12-30T16:19:53Z",
+"first": {
+"ahead": 0.0597,
+"z": 0.9,
+"fees": 0.0075
+}
+},
+{
+"name": "Its trading has nothing to do with its moves",
+"way": "volume",
+"hold": 20,
+"formula": "-corr(abs(r - m), v, 180)",
+"why": "It is traded by funds that must, not by people who know something, so its owner is seldom on the wrong side",
+"at": "2026-12-30T16:19:53Z",
+"first": {
+"ahead": -0.0283,
+"z": -1.26,
+"fees": 0.0037
+}
+},
+{
+"name": "Moves against the giants, and strong",
+"way": "moves with",
+"hold": 20,
+"formula": "min(rank(-corr(r - m, less(0.95 + 0 * r, lag(rank(mean(v * c, 60)), 1)) * r - alone(less(0.95 + 0 * r, lag(rank(mean(v * c, 60)), 1)) * r), 180)), rank(total(r - m, 90)))",
+"why": "Whoever buys the whole market buys mostly giants and sells this to do so, and it has risen all the same",
+"at": "2026-12-30T16:19:53Z",
+"first": {
+"ahead": 0.0002,
+"z": 0.0,
+"fees": 0.0064
+}
 }
 ]
