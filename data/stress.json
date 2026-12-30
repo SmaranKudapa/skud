@@ -1,0 +1,139 @@
+{
+ "at": "2026-12-30T06:07:07Z",
+ "rule": "rank(rank(total(r - m, 250)) - rank(lag(total(r - m, 250), 250))) * less(0 * r, total(m, 250)) + rank(-spread(r, 120)) * (1 - less(0 * r, total(m, 250)))",
+ "again": {
+  "ahead": 0.0494,
+  "z": 3.02,
+  "own": 0.1538,
+  "market": 0.1004,
+  "swings": 0.188,
+  "market swings": 0.195
+ },
+ "years": {
+  "stretches": {
+   "2000": 0.0417,
+   "2005": 0.0201,
+   "2010": 0.0446,
+   "2015": 0.016,
+   "2020": 0.078
+  },
+  "best years": [
+   2021,
+   2026,
+   2022
+  ],
+  "without them": 0.032,
+  "years ahead": "19 of 27",
+  "ok": true
+ },
+ "halves": {
+  "fresh strength always": {
+   "ahead": 0.0469,
+   "z": 2.98
+  },
+  "calm always": {
+   "ahead": 0.0091,
+   "z": 0.72
+  },
+  "strength of any age instead of fresh": {
+   "ahead": 0.043,
+   "z": 2.02
+  },
+  "all industries instead of calm ones": {
+   "ahead": 0.0459,
+   "z": 3.39
+  }
+ },
+ "moment": {
+  "real": 0.0492,
+  "moved, middle": 0.0394,
+  "as good": 0.068,
+  "changes": 28,
+  "good times": 0.83,
+  "ok": false
+ },
+ "neighbours": {
+  "ahead": "24 of 24",
+  "middle": 0.0437,
+  "worst": [
+   "mood over 120, 12 held 42 days",
+   0.0243
+  ],
+  "ok": true
+ },
+ "delay": {
+  "a day later": {
+   "ahead": 0.0497,
+   "z": 3.03
+  },
+  "a week later": {
+   "ahead": 0.0483,
+   "z": 2.94
+  },
+  "four times the costs": {
+   "ahead": 0.0377,
+   "z": 2.3
+  },
+  "ok": true
+ },
+ "maps": {
+  "30": {
+   "ahead": 0.0573,
+   "z": 3.12
+  },
+  "17": {
+   "ahead": 0.053,
+   "z": 2.89
+  },
+  "12": {
+   "ahead": 0.0476,
+   "z": 2.61
+  },
+  "ok": true
+ },
+ "factor": {
+  "tie": 0.27,
+  "ahead": 0.0407,
+  "z": 2.95
+ },
+ "funds": {
+  "known in 2008": 32,
+  "the rule": {
+   "ahead": 0.0284,
+   "z": 1.11,
+   "own": 0.1367,
+   "spy": 0.1327,
+   "beats spy": false
+  },
+  "stretches": {
+   "2000": NaN,
+   "2005": -0.0288,
+   "2010": 0.0511,
+   "2015": -0.0262,
+   "2020": 0.0684
+  },
+  "ok": false,
+  "fresh strength always": {
+   "ahead": 0.0058,
+   "z": 0.23,
+   "own": 0.1286,
+   "spy": 0.1327,
+   "beats spy": false
+  },
+  "calm always": {
+   "ahead": 0.0247,
+   "z": 1.34,
+   "own": 0.1121,
+   "spy": 0.1327,
+   "beats spy": false
+  }
+ },
+ "held": {
+  "years": true,
+  "moment": false,
+  "neighbours": true,
+  "delay": true,
+  "maps": true,
+  "funds": false
+ }
+}
