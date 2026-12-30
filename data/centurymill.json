@@ -1247,5 +1247,85 @@
 "fees": 0.0056,
 "paid": -0.0189
 }
+},
+{
+"name": "Old leaps of its own, not given back yet",
+"way": "slow to come down",
+"best": "8",
+"hold": "21",
+"rule": "-total(lag(max((r - m * cov(r, m, 100) / cov(m, m, 100)) / spread(r - m, 60) - 1.5, 0 * r), 10), 100)",
+"why": "A leap too high is undone over months, because few bet against it",
+"at": "2026-12-30T11:28:03Z",
+"first": {
+"ahead": -0.0138,
+"z": -1.57,
+"p": 0.9413,
+"fees": 0.004,
+"paid": -0.0178
+}
+},
+{
+"name": "Old plunges of its own, long made good",
+"way": "slow to come down",
+"best": "8",
+"hold": "21",
+"rule": "total(lag(max(-(r - m * cov(r, m, 100) / cov(m, m, 100)) / spread(r - m, 60) - 1.5, 0 * r), 10), 100)",
+"why": "A control: falls are made good within weeks, so nothing should be left of these",
+"at": "2026-12-30T11:28:06Z",
+"first": {
+"ahead": -0.0215,
+"z": -2.02,
+"p": 0.97854,
+"fees": 0.0038,
+"paid": -0.0254
+}
+},
+{
+"name": "Fell by itself this week, no leap before it",
+"way": "slow to come down",
+"best": "8",
+"hold": "5",
+"rule": "rank(-total((r - m * cov(r, m, 100) / cov(m, m, 100)), 5) / spread(r - m, 60)) - rank(total(lag(max((r - m * cov(r, m, 100) / cov(m, m, 100)) / spread(r - m, 60) - 1.5, 0 * r), 5), 100))",
+"why": "Whoever sells in a hurry pays for it, and here no old leap is still being undone",
+"at": "2026-12-30T11:28:13Z",
+"first": {
+"ahead": -0.0384,
+"z": -4.82,
+"p": 1.0,
+"fees": 0.0297,
+"paid": -0.0682
+}
+},
+{
+"name": "Rose with the rest, not by itself",
+"way": "slow to come down",
+"best": "8",
+"hold": "21",
+"rule": "rank(cov(r, m, 100) / cov(m, m, 100) * total(m, 60)) - rank(total((r - m * cov(r, m, 100) / cov(m, m, 100)), 60))",
+"why": "News for all is taken in slowly, while a rise of its own was often only a push",
+"at": "2026-12-30T11:28:18Z",
+"first": {
+"ahead": -0.0231,
+"z": -2.02,
+"p": 0.97852,
+"fees": 0.0057,
+"paid": -0.0287
+}
+},
+{
+"name": "Suffers on the market's wild days, up or down",
+"way": "hidden ties",
+"best": "8",
+"hold": "21",
+"rule": "-corr((r - m * cov(r, m, 60) / cov(m, m, 60)), m * m, 180)",
+"why": "It adds to the pain when a portfolio can least bear it, and that has to be paid for",
+"at": "2026-12-30T11:28:25Z",
+"first": {
+"ahead": 0.0059,
+"z": 0.64,
+"p": 0.26243,
+"fees": 0.003,
+"paid": 0.003
+}
 }
 ]
