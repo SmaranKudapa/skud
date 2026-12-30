@@ -29,3 +29,12 @@
 {"id":"rain HOU 2026-12-31","subject":"rain","chance":0.025,"usual":0.24,"ask":"Rain in HOU on 2026-12-31","at":"2026-12-30T23:24:18Z","before":"210dbd44ab41224c8e19","print":"b21ef91cb71991c79785"}
 {"id":"rain DFW 2026-12-31","subject":"rain","chance":0.028,"usual":0.184,"ask":"Rain in DFW on 2026-12-31","at":"2026-12-30T23:24:18Z","before":"b21ef91cb71991c79785","print":"6e6ad90407cbe2e1fa4b"}
 {"id":"rain AUS 2026-12-31","subject":"rain","chance":0.024,"usual":0.16,"ask":"Rain in AUS on 2026-12-31","at":"2026-12-30T23:24:18Z","before":"6e6ad90407cbe2e1fa4b","print":"29a8b9263987c479a13d"}
+{"id":"rain SAT 2026-12-31","subject":"rain","chance":0.038,"usual":0.152,"ask":"Rain in SAT on 2026-12-31","at":"2026-12-30T23:34:55Z","before":"29a8b9263987c479a13d","print":"77c319899bda538ca39d"}
+{"id":"rain ORD 2026-12-31","subject":"rain","chance":0.05,"usual":0.36,"ask":"Rain in ORD on 2026-12-31","at":"2026-12-30T23:34:55Z","before":"77c319899bda538ca39d","print":"907107de7e531d2f50b8"}
+{"id":"rain DTW 2026-12-31","subject":"rain","chance":0.073,"usual":0.464,"ask":"Rain in DTW on 2026-12-31","at":"2026-12-30T23:34:55Z","before":"907107de7e531d2f50b8","print":"04c62cd45ba633527d9e"}
+{"id":"rain MSP 2026-12-31","subject":"rain","chance":0.041,"usual":0.32,"ask":"Rain in MSP on 2026-12-31","at":"2026-12-30T23:34:55Z","before":"04c62cd45ba633527d9e","print":"a50f70482d4bab20a501"}
+{"id":"rain DEN 2026-12-31","subject":"rain","chance":0.015,"usual":0.136,"ask":"Rain in DEN on 2026-12-31","at":"2026-12-30T23:34:55Z","before":"a50f70482d4bab20a501","print":"44313c090d714b2f954c"}
+{"id":"rain SEA 2026-12-31","subject":"rain","chance":0.275,"usual":0.631,"ask":"Rain in SEA on 2026-12-31","at":"2026-12-30T23:34:55Z","before":"44313c090d714b2f954c","print":"3cc5316a7be10e9cb0f8"}
+{"id":"rain SFO 2026-12-31","subject":"rain","chance":0.97,"usual":0.411,"ask":"Rain in SFO on 2026-12-31","at":"2026-12-30T23:34:55Z","before":"3cc5316a7be10e9cb0f8","print":"8897a9dec42552cab24d"}
+{"id":"rain LAX 2026-12-31","subject":"rain","chance":0.955,"usual":0.145,"ask":"Rain in LAX on 2026-12-31","at":"2026-12-30T23:34:55Z","before":"8897a9dec42552cab24d","print":"17dac9ce79af2c829d00"}
+{"id":"rain PDX 2026-12-31","subject":"rain","chance":0.453,"usual":0.667,"ask":"Rain in PDX on 2026-12-31","at":"2026-12-30T23:34:55Z","before":"17dac9ce79af2c829d00","print":"4994bc9bd2d7d6c97a8f"}
