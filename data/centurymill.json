@@ -1407,5 +1407,101 @@
 "fees": 0.0022,
 "paid": 0.0093
 }
+},
+{
+"name": "Falls here get bought, and it just fell",
+"way": "dip buyers",
+"best": "8",
+"hold": "10",
+"rule": "min(rank(total(less(lag(r - m, 1), -0.5 * lag(spread(r - m, 60), 1)) * (r - m), 180) / spread(r - m, 180)), rank(-total(r - m, 3) / spread(r - m, 60)))",
+"why": "Whoever sells in a hurry pays those who are waiting. Held for ten days, because five cost 3% a year here",
+"at": "2026-12-30T16:18:33Z",
+"first": {
+"ahead": 0.0044,
+"z": 0.61,
+"p": 0.26981,
+"fees": 0.0158,
+"paid": -0.0114
+}
+},
+{
+"name": "Falls here go on, and it just fell",
+"way": "dip buyers",
+"best": "8",
+"hold": "10",
+"rule": "min(rank(-total(less(lag(r - m, 1), -0.5 * lag(spread(r - m, 60), 1)) * (r - m), 180) / spread(r - m, 180)), rank(-total(r - m, 3) / spread(r - m, 60)))",
+"why": "A control: nobody has been waiting here, so nothing should come back",
+"at": "2026-12-30T16:18:35Z",
+"first": {
+"ahead": -0.0525,
+"z": -7.2,
+"p": 1.0,
+"fees": 0.0153,
+"paid": -0.0678
+}
+},
+{
+"name": "Fell deep and came all the way back",
+"way": "there and back",
+"best": "8",
+"hold": "21",
+"rule": "min(rank(log(lag(c, 120) / low(c, 120)) / spread(r, 120)), rank(-abs(log(c / lag(c, 120))) / spread(r, 120)))",
+"why": "Those who only waited to get their money back have sold on the way up",
+"at": "2026-12-30T16:18:36Z",
+"first": {
+"ahead": -0.0253,
+"z": -3.32,
+"p": 0.99955,
+"fees": 0.0072,
+"paid": -0.0325
+}
+},
+{
+"name": "Rose far and gave it all back",
+"way": "there and back",
+"best": "8",
+"hold": "21",
+"rule": "min(rank(log(high(c, 120) / lag(c, 120)) / spread(r, 120)), rank(-abs(log(c / lag(c, 120))) / spread(r, 120)))",
+"why": "A control: here those who came at the top still wait to get out, so this should do worse",
+"at": "2026-12-30T16:18:37Z",
+"first": {
+"ahead": -0.0105,
+"z": -1.46,
+"p": 0.92758,
+"fees": 0.0074,
+"paid": -0.0179
+}
+},
+{
+"name": "Seldom the day's best or worst for how wild it is",
+"way": "on the list",
+"best": "8",
+"hold": "21",
+"rule": "rank(-mean(power(2 * abs(rank(r) - 0.5), 16), 20)) + rank(spread(r, 120))",
+"why": "People buy what they see at the top or bottom of a list",
+"at": "2026-12-30T16:18:38Z",
+"first": {
+"ahead": -0.0224,
+"z": -2.65,
+"p": 0.99601,
+"fees": 0.0067,
+"paid": -0.0291
+}
+},
+{
+"name": "Was the day's best or worst last quarter, not since",
+"way": "on the list",
+"best": "8",
+"hold": "21",
+"rule": "rank(mean(lag(power(2 * abs(rank(r) - 0.5), 16), 20), 60)) - rank(mean(power(2 * abs(rank(r) - 0.5), 16), 20))",
+"why": "Those who came because of the lists have left again",
+"at": "2026-12-30T16:18:38Z",
+"first": {
+"ahead": 0.0057,
+"z": 0.74,
+"p": 0.23034,
+"fees": 0.0091,
+"paid": -0.0033
+}
 }
 ]
