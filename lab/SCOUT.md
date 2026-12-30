@@ -24,6 +24,9 @@ One or more rounds a day, up to four hand-made ideas a day in all of them togeth
 - Every line needs its reason. Names are never reused, and a line that has run is never edited. `python -m lab.askmill check`, then `pytest -q tests/test_sieve.py`.
 - `lab/gamemill.py` does the same for sports, on its own dates (exam September to mid-November 2025) and with each side's own earlier games as words: 10 to 15 new lines in `lab/gamemill.txt` a round, on the same terms, results in `site/gamemill.json`. `python -m lab.gamemill check`. Nothing about sports goes into `askmill.txt` any more: its first step ends before Kalshi asked about games. A rule that passes all three steps gets a test of its own on games of 2026 before anybody believes it.
 
+- `lab/oddsmill.py` tries beliefs about sport on 301,000 games with bookmakers' closing prices (soccer since 2005, NFL, NBA, NHL and MLB since 2006 to 2010). Any belief about teams (form, luck, rest, rivals) goes into `lab/oddsmill.txt` FIRST, 10 new lines a round at most, and only what holds there is worth a line in `gamemill.txt`. `python -m lab.oddsmill check`. It says what is true of sport, never what Kalshi's prices are.
+- `gamemill.txt` is for what only Kalshi can show: its crowd, its odd hours, and where it disagrees with bookmakers (`book`, `gap`, `hours`, from `books.py`).
+
 ## 1c. Learn from what failed
 `lab/repair.py` takes every failed rule of the mills, changes it in small ways (limits, windows, sides, conditions), and learns which change helps against which kind of failure. It runs by itself. So don't write small variations of old lines any more: every new line is a new idea or a new reason.
 - Read `site/repair-askmill.json` and `site/repair-gamemill.json`: `causes` says why rules fail and what has helped, `helps` which changes help at all. "Better" there means little, only `exams` counts.

@@ -10,6 +10,7 @@ Trying more rules costs nothing in the later steps, and nothing for the experime
 """
 import ast
 import json
+import traceback
 
 import numpy as np
 
@@ -112,7 +113,13 @@ def run(unit, rules, kept_file, shown_file, load):
     new = [f for f in rules + repaired(kept_file) if f["name"] not in have]
     print(len(new), "new rules,", len(kept), "known", flush=True)
     if new:
-        kept = grind(new, kept, *load())
+        try:
+            tools = load()
+        except Exception as e:                                                                # said on the run's page, where it can be read without signing in
+            where = traceback.extract_tb(e.__traceback__)[-6:]
+            print("::error::" + (repr(e)[:400] + " at " + ", ".join(f"{t.filename.split('/')[-1]}:{t.lineno}" for t in where)).replace("\n", " "), flush=True)
+            raise
+        kept = grind(new, kept, *tools)
     said = summary(kept, unit)
     kept_file.write_text(json.dumps(kept, indent=0, ensure_ascii=False), encoding="utf-8")
     shown_file.write_text(json.dumps(said, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")

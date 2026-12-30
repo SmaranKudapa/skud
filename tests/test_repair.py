@@ -6,9 +6,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lab import askmill, fundmill, gamemill, line, mill, pickmill, repair as R, sieve as S
+from lab import askmill, centurymill, fundmill, gamemill, line, mill, oddsmill, pickmill, repair as R, sieve as S
 
-LISTS = {"fundmill": fundmill, "pickmill": pickmill, "askmill": askmill, "gamemill": gamemill}
+LISTS = {"fundmill": fundmill, "pickmill": pickmill, "askmill": askmill, "gamemill": gamemill, "oddsmill": oddsmill, "centurymill": centurymill}
 
 
 def rules(m):

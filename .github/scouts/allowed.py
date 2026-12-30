@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-NOTES = {"lab/families.json", "lab/queue.txt", "lab/queue-stocks.txt", "lab/ideas.md", "lab/ideas-stocks.md", "lab/competitions.md", "lab/mill.txt", "lab/fundmill.txt", "lab/askmill.txt", "lab/gamemill.txt", "lab/pickmill.txt", "lab/places.md", "tests/test_lab.py"}
+NOTES = {"lab/families.json", "lab/queue.txt", "lab/queue-stocks.txt", "lab/ideas.md", "lab/ideas-stocks.md", "lab/competitions.md", "lab/mill.txt", "lab/fundmill.txt", "lab/askmill.txt", "lab/gamemill.txt", "lab/pickmill.txt", "lab/oddsmill.txt", "lab/centurymill.txt", "lab/places.md", "tests/test_lab.py"}
 
 
 def wrong(rows, waiting):

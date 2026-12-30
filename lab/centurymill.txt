@@ -1,0 +1,79 @@
+# name | direction | how many (of 49) | days held | formula | why somebody should keep losing the money
+# lab/centurymill.py explains the words. Highest score first.
+
+# Known, to compare with
+Last year's winners | strength | 8 | 21 | total(lag(r, 21), 230) | Known since 1999: news about an industry spreads slowly
+Last month's winners | strength | 8 | 21 | total(r, 21) | Known: other than single companies, industries go on after one month
+Near the high | strength | 8 | 21 | c / high(c, 250) | People hesitate to buy at a record
+
+# Skud's own leads, on ninety years they have never seen
+Strong half year, weak month | strong after a setback | 8 | 21 | rank(total(lag(r - m, 20), 120)) - rank(total(r - m, 20)) | The best family among single companies since 2017
+Strong half year, weak week | strong after a setback | 8 | 5 | rank(total(lag(r - m, 5), 120)) - rank(total(r - m, 5)) | Sellers in a hurry
+Winners only after a good year for all | market mood | 8 | 21 | total(lag(r, 21), 180) * (less(0 * r, total(m, 250)) - 0.5) | Winners go on in good times and crash in the turn
+Winners only while the market is calm | market mood | 8 | 21 | total(lag(r, 21), 180) * (less(spread(m, 20), spread(m, 250)) - 0.5) | In rough weeks the leaders are sold first
+Winners only near the market's high | market mood | 8 | 21 | total(lag(r, 21), 180) * (less(-0.05 + 0 * r, total(m, 60)) - 0.5) | Winners crash when everything turns up from a deep fall
+Worst day long ago | calm | 8 | 21 | low(r, 60) / spread(r, 250) | Whoever was burnt stays away too long
+
+# Quality of the strength
+Steady climbers | how it rose | 8 | 21 | mean(r - m, 250) / spread(r - m, 250) | Slow good news is noticed late
+Many small steps | how it rose | 8 | 21 | total(sign(r - m), 250) | Small gains draw less attention than one large one
+Rose, but not on one day | how it rose | 8 | 21 | total(r - m, 120) - high(r - m, 120) * 3 | One great day is in every paper, thirty good ones aren't
+Rose in the older half of the year | how it rose | 8 | 21 | total(lag(r - m, 120), 120) | Some studies find the older half matters more
+Rose in the newer half of the year | how it rose | 8 | 21 | total(lag(r - m, 10), 110) | Control for the line above
+Speeding up | how it rose | 8 | 21 | total(r - m, 60) - total(lag(r - m, 60), 60) | People expect a rise to go on as it did, and are late when it quickens
+
+# Coming back
+Two years down | comes back | 8 | 60 | -lag(total(r - m, 250), 250) - total(r - m, 250) | An industry nobody wants for years is cheap
+Two years down, turning | comes back | 8 | 60 | rank(-lag(total(r - m, 250), 60) - lag(total(r - m, 250), 250)) + rank(total(r - m, 60)) | Cheap, and somebody has started to notice
+Fell for a week | comes back | 8 | 5 | -total(r - m, 5) | Control: known to work with companies, not with industries
+
+# Calm
+Calmest | calm | 8 | 21 | -spread(r, 250) | People who may not borrow buy wild things instead
+Calmest beside the market | calm | 8 | 21 | -spread(r - m, 250) | The same without the market's share
+Moves least with the others | calm | 8 | 21 | -cov(r, m, 250) | What falls less in a crash is dull until then
+No lottery days | calm | 8 | 21 | -high(r, 21) | Big days attract gamblers who overpay
+Falls harder than it rises | calm | 8 | 21 | -(high(r, 120) + low(r, 120)) | Whoever has seen ugly days wants to be paid for them
+Calm and strong | calm | 8 | 21 | rank(-spread(r, 250)) + rank(total(lag(r, 21), 230)) | Two known things that rarely fail together
+
+# The same month
+Same month last year | season | 8 | 21 | total(lag(r - m, 230), 21) | Money comes and goes on the same dates every year
+Same month last year, not the others | season | 8 | 21 | total(lag(r - m, 230), 21) * 11 - total(lag(r - m, 1), 229) | The month alone, whatever the rest of the year was
+Half a year ago's month | season | 8 | 21 | total(lag(r - m, 105), 21) | Control
+
+# Who follows whom
+Late to the common move | followers | 8 | 5 | total(m, 5) * cov(r, lag(m, 1), 250) | Some industries always react days later
+Late to the common move, slower | followers | 8 | 10 | total(m, 20) * cov(r, lag(m, 5), 250) | The same over weeks
+Goes its own way lately | followers | 8 | 21 | -corr(r, m, 60) + corr(r, m, 250) | Something is happening there that people haven't put a name to
+Its own trends go on | followers | 8 | 10 | total(r - m, 10) * corr(r - m, lag(r - m, 1), 250) | Where yesterday's news still moves today's price, follow it. Elsewhere bet against it
+
+# After the storm
+Fell most with the market, market now up | after the storm | 8 | 21 | -total(less(m, 0 * m) * (r - m), 120) * (less(0 * r, total(m, 20)) - 0.5) | What was sold hardest in the fall comes back first
+Held up on the market's worst days | after the storm | 8 | 21 | total(less(m, -0.01 + 0 * m) * (r - m), 250) | Strength shows on bad days, and few look there
+Wilder than usual | after the storm | 8 | 21 | -spread(r, 20) / spread(r, 250) | Fear leaves later than the danger
+
+# 29 December 2026, second batch. In the first, five ways to measure steady strength passed the exam of 1968 to 1999 with room to spare and faded after 2000: still 1.3 to 3% a year ahead, but no longer clearly more than luck. So what is left when strength is taken out, or measured without the market's share?
+Strength of its own | own strength | 8 | 21 | total(lag(r - m * cov(r, m, 250) / cov(m, m, 250), 21), 230) | What the whole market did is taken out properly, so only the industry's own news is left (Gao, Li and others, 2026)
+Steady strength of its own | own strength | 8 | 21 | mean(r - m * cov(r, m, 250) / cov(m, m, 250), 250) / spread(r - m, 250) | The same, in units of its own swings
+Own strength, last month only | own strength | 8 | 21 | total(r - m * cov(r, m, 250) / cov(m, m, 250), 21) / spread(r - m, 60) | News about an industry reaches its companies one after another
+Own strength, last two weeks | own strength | 8 | 10 | total(r - m * cov(r, m, 120) / cov(m, m, 120), 10) / spread(r - m, 60) | The same, faster
+Strong, but resting for a month | own strength | 8 | 21 | rank(mean(lag(r - m, 21), 230) / spread(r - m, 250)) - 0.5 * rank(total(r - m, 21) / spread(r - m, 60)) | Strength is known, the pause makes it cheaper
+Strong and getting calmer | own strength | 8 | 21 | rank(mean(r - m, 250) / spread(r - m, 250)) + rank(-spread(r, 40) / spread(r, 250)) | Quiet buyers are big buyers
+Strong for a year, not for two | own strength | 8 | 21 | rank(total(r - m, 250)) - rank(lag(total(r - m, 250), 250)) | A young trend has more followers still to come
+Strong for two years | own strength | 8 | 21 | rank(total(r - m, 250)) + rank(lag(total(r - m, 250), 250)) | Control for the line above
+Weak for a year, held up lately in falls | turning | 8 | 21 | rank(-total(lag(r - m, 40), 210)) + rank(total(less(m, 0 * m) * (r - m), 40)) | Sellers are done when bad days no longer hurt
+Fear is ebbing | turning | 8 | 21 | (spread(lag(r, 60), 60) - spread(r, 60)) / spread(r, 250) | Danger is remembered longer than it lasts
+Moves more with the others than before | crowds | 8 | 21 | corr(r, m, 60) - corr(r, m, 250) | What everybody owns is sold when everybody sells
+Small ups, large downs lately | crowds | 8 | 21 | -(high(r - m, 60) + low(r - m, 60)) / spread(r - m, 250) | Whoever holds it has only seen ugly days, and sells too cheaply
+
+# 30 December 2026. New directions, asked here first because they need nothing but returns. The studies are about single companies and quoted from memory
+# How the path bends. Gulen and Woeppel (price-path convexity): of two stocks with the same gain, the one that made it at the very end does worse after
+Rose early in the month, then flat | how the path bends | 8 | 10 | mean(c, 20) / (c + lag(c, 19)) | People draw the last stretch of a chart further and overpay for a line that bends upwards
+Rose early in the quarter, then flat | how the path bends | 8 | 21 | mean(c, 60) / (c + lag(c, 59)) | The same over the stretch most charts show
+Rose early in the year, then flat | how the path bends | 8 | 21 | mean(c, 250) / (c + lag(c, 249)) | The same over a year
+# As a gamble. Barberis, Mukherjee and Wang (2016): losses hurt 2.25 times as much as gains please
+Looks like a bad bet, but rising | as a gamble | 8 | 21 | min(rank(2.25 * mean(power(max(m - r, 0 * r), 0.88), 250) - mean(power(max(r - m, 0 * r), 0.88), 250)), rank(total(r - m, 60))) | Still shunned for its past while it has begun to do well
+# Steady habits. Baltussen, van Bekkum and van der Grient (2018): shares whose swings themselves jump about did worse
+Swings about the same every day | steady habits | 8 | 21 | -spread(abs(r), 120) / mean(abs(r), 120) | Nobody can say how dangerous an unsteady industry is, so those with strong opinions set its price too high
+Its own swings about the same every day | steady habits | 8 | 21 | -spread(abs(r - m), 250) / mean(abs(r - m), 250) | The same without the market's share, over a year
+# Falls together. Jiang, Wu and Zhou (2018)
+Tied to the rest only when all fall | falls together | 8 | 21 | corr(min(r, 0 * r), min(m, 0 * m), 250) - corr(max(r, 0 * r), max(m, 0 * m), 250) | It spreads the risk until the day that matters, and careful owners want to be paid for that

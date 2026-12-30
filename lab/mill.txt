@@ -326,3 +326,48 @@ Near its low after a good year for all | market mood | 21 | -c / low(c, 250) * (
 Winners once the market is near its high | market mood | 21 | total(lag(r, 21), 180) * (less(-0.05 + 0 * r, total(m, 60)) - 0.5) | Winners crash when the market turns up from a deep fall
 Up at night, down by day, after a good year | market mood | 21 | (total(o / lag(c, 1) - 1, 60) - total(c / o - 1, 60)) * (less(0 * r, total(m, 250)) - 0.5) | Small buyers push at the open when they feel rich
 Strong for a year, calm lately | calm | 21 | rank(total(lag(r - m, 21), 220)) + rank(-spread(r, 20) / spread(r, 250)) | Quiet strength is noticed late
+
+# 29 December 2026, night, from the century mill: strength with the market's share taken out held up best over ninety years of industries. The same for companies, over half a year because this mill loads less history
+Strength of its own | own strength | 20 | total(lag(r - m * cov(r, m, 100) / cov(m, m, 100), 21), 120) | What the whole market did is taken out properly, so only the company's own news is left
+Steady strength of its own | own strength | 20 | mean(lag(r - m * cov(r, m, 100) / cov(m, m, 100), 21), 120) / spread(r - m, 120) | The same, in units of its own swings: one wild month doesn't decide
+Strong on its own, and getting calmer | own strength | 20 | rank(mean(lag(r - m, 21), 120) / spread(r - m, 120)) + rank(-spread(r, 40) / spread(r, 250)) | Quiet buyers are big buyers
+
+# 30 December 2026. New directions and two single questions. The studies named here are quoted from memory and were not opened again today
+# New: steady habits. Baltussen, van Bekkum and van der Grient (2018): shares whose swings themselves jump about did worse. Chordia, Subrahmanyam and Anshuman (2001): the same for trading that comes and goes
+Swings about the same every day | steady habits | 20 | -spread((h - l) / c, 120) / mean((h - l) / c, 120) | Nobody can say how dangerous an unsteady stock is, so gamblers with strong opinions set its price too high
+Steady swings and steady trading | steady habits | 20 | min(rank(-spread((h - l) / c, 120) / mean((h - l) / c, 120)), rank(-spread(v * w, 120) / mean(v * w, 120))) | Both at once, so a single great day of news decides less
+Steady swings after a bad quarter | steady habits | 20 | min(rank(-spread((h - l) / c, 120) / mean((h - l) / c, 120)), rank(-total(r - m, 60))) | It fell without drama, so nobody was forced out and nobody has noticed that it is cheap
+Strong with steady trading | steady habits | 20 | rank(mean(r - m, 120)) + rank(-spread(v * w, 120) / mean(v * w, 120)) | A rise without crowds isn't in the papers, so others come late
+
+# New: how the path bends. Gulen and Woeppel (price-path convexity): two stocks with the same gain, and the one that made it at the very end does worse after
+Rose early in the month, then flat | how the path bends | 10 | mean(c, 20) / (c + lag(c, 19)) | People draw the last stretch of a chart further, and pay too much for a line that bends upwards
+Rose early in the quarter, then flat | how the path bends | 20 | mean(c, 60) / (c + lag(c, 59)) | The same over the stretch that most charts show
+Rose early in the year, then flat | how the path bends | 20 | mean(c, 250) / (c + lag(c, 249)) | The same over a year
+
+# New: one-sided trading. Byun, Lim and Yun (2016): when most of a year's trading happened on rising days, and more so lately, the rise went on
+Busy on rising days, all year | one-sided trading | 20 | fade(sign(r) * v, 250) / mean(v, 250) | People who were right once grow surer of themselves and keep buying
+Busy on days it beat the rest | one-sided trading | 20 | fade(sign(r - m) * v, 220) / mean(v, 220) | The same without the days on which everything rose
+
+# New: how it looks as a gamble. Barberis, Mukherjee and Wang (2016): people judge a stock by its past days as if choosing a lottery ticket, with losses hurting 2.25 times as much as gains please
+Its past looks like a bad bet | as a gamble | 20 | 2.25 * mean(power(max(m - r, 0 * r), 0.88), 250) - mean(power(max(r - m, 0 * r), 0.88), 250) | What looks bad at a glance is shunned and left too cheap
+Looks like a bad bet, but rising | as a gamble | 20 | min(rank(2.25 * mean(power(max(m - r, 0 * r), 0.88), 250) - mean(power(max(r - m, 0 * r), 0.88), 250)), rank(total(r - m, 60))) | It is still shunned for its past while it has begun to do well
+
+# Paid for a risk: ties that only show in bad times. Jiang, Wu and Zhou (2018)
+Tied to the rest only when all fall | falls together | 20 | corr(min(r, 0 * r), min(m, 0 * m), 250) - corr(max(r, 0 * r), max(m, 0 * m), 250) | It spreads the risk until the day that matters, and careful owners want to be paid for that
+Tied to the rest only when all fall, but strong | falls together | 20 | min(rank(corr(min(r, 0 * r), min(m, 0 * m), 250) - corr(max(r, 0 * r), max(m, 0 * m), 250)), rank(mean(r - m, 120))) | The same, among those that somebody is buying already
+
+# News or a need for cash? Llorente, Michaely, Saar and Wang (2002): after busy days some stocks go on and others swing back, depending on who trades them
+Busy days here go on, or swing back | news or cash | 5 | corr(r, lag(r * (v / adv(60) - 1), 1), 120) * total(r * (v / adv(60) - 1), 3) / spread(r, 120) | Where those who know more trade, a busy rise goes on. Where people only need cash, it comes back. Each stock's own past says which it is
+Busy days here go on, own moves only | news or cash | 10 | corr(r - m, lag((r - m) * (v / adv(60) - 1), 1), 150) * total((r - m) * (v / adv(60) - 1), 5) / spread(r - m, 120) | The same with the market taken out and a longer memory, at half the costs
+
+# One more on trading. Gervais, Kaniel and Mingelgrin (2001): unusually busy stocks did better the month after
+Busy for three days and hasn't moved | volume | 20 | rank(mean(v, 3) / mean(v, 60)) - rank(abs(total(r - m, 3)) / spread(r - m, 60)) | More people are looking at it, and the price hasn't told them yet
+
+# New: big news overnight. Boudoukh, Feldman, Kogan and Richardson (2019): what moves prices overnight is mostly public news. Large gaps count far more than small ones here
+Rose on big news overnight | big news overnight | 20 | total((o / lag(c, 1) - 1) * abs(o / lag(c, 1) - 1), 60) / total((o / lag(c, 1) - 1) * (o / lag(c, 1) - 1), 60) | Real news is taken in slowly, chatter during the day isn't news
+Rose on big news overnight, and the days agreed | big news overnight | 20 | min(rank(total((o / lag(c, 1) - 1) * abs(o / lag(c, 1) - 1), 60)), rank(total((c / o - 1) * abs(o / lag(c, 1) - 1), 60))) | On news days large funds went on buying until the close, and they aren't done in a day
+Fell on big news overnight, days bought it | big news overnight | 10 | min(rank(-total((o / lag(c, 1) - 1) * abs(o / lag(c, 1) - 1), 20)), rank(total((c / o - 1) * abs(o / lag(c, 1) - 1), 20))) | Small owners sell at the open in fright, and larger ones take it from them
+
+# New: costly to sell. Brennan, Huh and Subrahmanyam (2013): only being hard to trade on falling days is paid for
+Harder to sell than to buy | costly to sell | 20 | log(total(max(-r, 0 * r) / (v * c), 120) / total(max(-r, 0 * r), 120) / (total(max(r, 0 * r) / (v * c), 120) / total(max(r, 0 * r), 120))) | Little is traded on its falling days. Whoever may have to sell in a hurry wants to be paid for holding it. Divided by how much it moved, so it isn't just a falling stock
+Became costly to sell | costly to sell | 20 | log(mean(max(-r, 0 * r) / (v * c), 20) / mean(max(-r, 0 * r) / (v * c), 250)) | Buyers step back for a while and then return, and who sells in between pays for it

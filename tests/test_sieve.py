@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lab import askmill as K, bets as B, fundmill as F, gamemill as G, pickmill as P, sieve as S
+from lab import askmill as K, bets as B, centurymill as C, oddsmill as O, fundmill as F, gamemill as G, pickmill as P, sieve as S
 
 
 def funds(seed=1, start="2003-01-02", end="2026-12-24"):
@@ -26,7 +26,7 @@ def test_only_the_given_words_and_no_look_ahead():
     for bad in ("__import__('os')", "c.shape", "lag(c, 0)", "lag(c, -5)", "mean(c, 300)", "x + 1", "c[0]", "lag(c, d=3)", "(lambda: 1)()", "'a'", "lag(c, 2.5)", "c(1, 2)", "0 < c < 1", "gain > 1", "lag(c)"):
         with pytest.raises((ValueError, SyntaxError)):
             S.check(bad, F.WORDS, F.BLOCKS)
-    for m, least in ((F, 50), (K, 45), (G, 40), (P, 35)):
+    for m, least in ((F, 50), (K, 45), (G, 40), (P, 35), (O, 35), (C, 30)):
         got = m.lines(m.LIST.read_text(encoding="utf-8"))
         assert len(got) >= least and max(sum(x["way"] == w for x in got) for w in {x["way"] for x in got}) <= len(got) * .4
     with pytest.raises(ValueError):
@@ -217,3 +217,109 @@ def test_the_game_mill_knows_only_the_past():
         b = G.picks(x, d)
         assert b.gain.notna().all() and (b["at"] < b.closed).all(), x["name"]
     assert list(G.sport(pd.Series(["KXNCAAFGAME", "KXNCAAMBGAME", "KXWNBAGAME", "KXNBAGAME", "KXATPMATCH", "KXUFCFIGHT", "KXEPLGAME", "KXPGATOUR", "KXNFLGAME"]))) == ["college", "college", "women", "nba", "tennis", "fight", "soccer", "other", "nfl"]
+
+
+def soccer_file(seed=0, days=420):
+    """Six teams, everybody against everybody, in the columns of football-data.co.uk. Prices are fair with 6% on top."""
+    g, rows = np.random.default_rng(seed), []
+    for i in range(days):
+        t = g.permutation(6)
+        for a, b in ((t[0], t[1]), (t[2], t[3]), (t[4], t[5])):
+            p = np.array([.45, .27, .28]); k = g.choice(3, p=p)
+            h, w = {0: (2, 0), 1: (1, 1), 2: (0, 1)}[k]
+            rows.append({"Date": (pd.Timestamp("2010-08-01") + pd.Timedelta(days=4 * i)).strftime("%d/%m/%y"), "HomeTeam": f"T{a}", "AwayTeam": f"T{b}", "FTHG": h, "FTAG": w, "HST": g.integers(1, 9), "AST": g.integers(1, 9), **{c: 1 / (q * 1.06) for c, q in zip(("B365H", "B365D", "B365A"), p)}})
+    return pd.DataFrame(rows)
+
+
+def test_fair_prices_add_up_and_undo_a_margin():
+    p = np.array([[.5, .3, .2], [.9, .07, .03]])
+    f = O.fair(1 / p ** .93)
+    assert np.allclose(f, p, atol=1e-6) and np.allclose(O.fair([[1.9, 1.9]]), .5)
+
+
+def test_the_odds_mill_knows_only_earlier_days():
+    raw = soccer_file()
+    d = O.ready(O.soccer(raw, "England", 1, "1011"))
+    assert d.groupby("game").p.sum().between(.999, 1.001).all() and d.groupby("game").result.sum().eq(1).all() and set(d.draw) == {0, 1}
+    for who, t in d[d.draw == 0].groupby("who"):
+        t = t.sort_values("at"); w = t.result.tolist()
+        assert np.isnan(t.won.iloc[0]) and t.won.tolist()[1:] == w[:-1] and t.lastp.tolist()[1:] == t.p.tolist()[:-1] and (t.rest.iloc[1:] == t["at"].diff().dt.days.iloc[1:]).all() and t.played.tolist() == list(range(len(t)))
+        assert np.allclose(t.lucky.iloc[5:], [(t.margin_ - 0).iloc[k - 5:k].mean() - (t.margin_ - t.lucky_).iloc[k - 5:k].mean() for k in range(5, len(t))])
+    other = raw.copy(); cut = 900
+    other.loc[cut:, ["FTHG", "FTAG", "HST", "AST"]] = [5, 0, 1, 9]
+    e = O.ready(O.soccer(other, "England", 1, "1011"))
+    early = d["at"] <= pd.to_datetime(raw.Date[cut], dayfirst=True)
+    assert d.loc[early, [*O.OWN, "foelucky", "foeform"]].equals(e.loc[early, [*O.OWN, "foelucky", "foeform"]])      # not even on the day itself
+    x = {"side": "yes", "rule": "(home == 1) & (p > 0.1)"}
+    b = O.picks(x, d)
+    assert len(b) == d.game.nunique() and abs(b.gain.mean() + 2.2) < 4 and len(O.picks({"side": "no", "rule": "draw == 1"}, d)) == d.game.nunique()
+    for x in O.lines(O.LIST.read_text(encoding="utf-8")):
+        O.picks(x, d)
+
+
+def test_tennis_doesnt_give_the_winner_away():
+    g = np.random.default_rng(3); n = 400; names = np.array([f"P{i:02}" for i in range(30)])
+    w = g.integers(0, 30, n); l = (w + g.integers(1, 30, n)) % 30
+    raw = pd.DataFrame({"Date": pd.date_range("2010-01-04", periods=n), "Winner": names[w], "Loser": names[l], "WRank": w + 1, "LRank": l + 1, "Wsets": 2, "Lsets": g.integers(0, 2, n), "Best of": 3, "Surface": g.choice(["Clay", "Hard"], n), "Round": "1st Round", "Comment": ["Walkover" if i == 5 else "Completed" for i in range(n)], "B365W": 1.9, "B365L": 1.9})
+    t = O.tennis(raw, False)
+    d = O.ready(t)
+    assert len(t) == n - 1 and .4 < t["first"].mean() < .6 and d.groupby("game").result.sum().eq(1).all() and np.allclose(d.p, .5)
+    assert np.allclose(d.groupby("game").ranks.sum(), 0) and d.home.eq(0).all() and set(d.sets.dropna()) == {2, 3}
+    assert (t.a < t.b).all()
+
+
+def test_promotion_is_read_from_last_season():
+    a, b = soccer_file(1, 40), soccer_file(2, 40)
+    b.Date = (pd.to_datetime(b.Date, dayfirst=True) + pd.Timedelta(days=365)).dt.strftime("%d/%m/%Y")
+    d = O.ready(pd.concat([O.soccer(a, "England", 2, "1011"), O.soccer(b, "England", 1, "1112")], ignore_index=True))
+    assert d[d.season == "1112"].new.dropna().eq(1).all() and d[d.season == "1011"].new.dropna().eq(0).all()
+
+
+def test_the_century_mill():
+    import io, zipfile
+    g = np.random.default_rng(0); days = pd.bdate_range("1926-07-01", "2005-12-31")
+    r = pd.DataFrame(g.normal(.0004, .01, (len(days), 49)), days, [f"i{k}" for k in range(49)]); r.iloc[:15000, 48] = np.nan
+    f, e, h = C.steps(r, pd.Series(.0001, days), r.mean(axis=1))
+    x = lambda n, rule, hold="5": {"name": n, "way": "w", "best": "8", "hold": hold, "rule": rule, "why": "y"}
+    assert abs(f(x("a", "total(r, 20)"))[0]["z"]) < 3.5 and set(e(x("a", "total(r, 20)"))) >= {"ahead", "z", "p", "paid"} and "spy" in h(x("a", "total(r, 20)"))
+    up = r.shift(2).rank(axis=1) > 41
+    better = r + up * .002
+    assert C.steps(better, pd.Series(.0001, days), r.mean(axis=1))[1](x("b", "r", "1"))["z"] > 5
+    text = "made up\n\n  Average Value Weighted Returns -- Daily\n,Agric,Food \n19260701,   0.56,  -0.07\n19260702,  -99.99,   1.00\n\n  Average Equal Weighted Returns -- Daily\n,Agric,Food\n19260701, 9, 9\n"
+    z = io.BytesIO(); zf = zipfile.ZipFile(z, "w"); zf.writestr("a.csv", text); zf.close()
+    d = C.read(z.getvalue())
+    assert list(d.columns) == ["agric", "food"] and len(d) == 2 and np.isnan(d.iloc[1, 0]) and np.isclose(d.iloc[0, 0], .0056)
+
+
+def test_us_games():
+    g, rows = np.random.default_rng(1), []
+    for i in range(300):
+        day = (pd.Timestamp("2010-10-01") + pd.Timedelta(days=i)).strftime("%Y-%m-%d")
+        for h, a in (("A", "B"), ("C", "D")):
+            x, y = 100 + g.integers(1, 9), 100
+            if g.random() < .5: x, y = y, x
+            rows += [{"game_id": f"{i}{h}", "date": day, "season": 2010, "team": t, "opponent": o, "home_away": w, "score_for": f, "score_against": s, "moneyline": m} for t, o, w, f, s, m in ((h, a, "H", x, y, -150), (a, h, "A", y, x, 130))]
+    raw = pd.DataFrame(rows)
+    assert np.allclose(O.american(pd.Series([150, -200, 100, -100])), [2.5, 1.5, 2, 2])
+    d = O.ready(O.league(raw, "nba"))
+    assert len(d) == 1200 and d.us.eq(1).all() and d.nba.eq(1).all() and d.draw.eq(0).all() and d.groupby("game").p.sum().between(.999, 1.001).all() and d.groupby("game").home.sum().eq(1).all()
+    t = d[d.who == "nba A"].sort_values("at"); w = t.result.to_numpy()
+    assert t.record.iloc[:25].isna().all() and t.won.iloc[1:].tolist() == w[:-1].tolist() and (t.rest.iloc[1:] == 1).all()
+    k = 60; f, s = t["for_"].iloc[k - 40:k].mean(), t["against_"].iloc[k - 40:k].mean(); q = (f / s) ** 13.9
+    assert np.isclose(t.record.iloc[k], w[k - 40:k].mean() - q / (1 + q))
+    both = O.ready(pd.concat([O.league(raw, "nba"), O.soccer(soccer_file(3, 100), "England", 1, "1011")], ignore_index=True))
+    assert both.groupby("sport").game.nunique().to_dict() == {"nba": 600, "soccer": 300} and both[both.sport == "nba"].result.sum() == 600
+
+
+def test_bookmakers_find_their_games():
+    from lab import books
+    for league, names in {"mlb": ["St.Louis Cardinals", "Athletics", "Chicago White Sox", "Boston Red Sox"], "nba": ["Portland Trail Blazers", "Philadelphia 76ers"], "nfl": ["Los Angeles Rams", "Washington Commanders"], "nhl": ["Utah Mammoth", "Vegas Golden Knights", "Columbus Blue Jackets"]}.items():
+        assert all(books.codes(league, n) for n in names)
+    assert books.codes("mlb", "Chicago White Sox") == ["CWS", "CHW"] and [len(t.split("|")) for t in books.TEAMS.values()] == [30, 30, 32, 34]
+    b = pd.DataFrame({"league": "mlb", "date_et": ["2025-06-03", "2025-06-03", "2025-06-04", "2025-06-04"], "start_time_utc": ["2025-06-03T23:00:00Z", "2025-06-03T16:00:00Z", "2025-06-04T23:00:00Z", "2025-06-04T18:00:00Z"],
+                      "home_team": ["Chicago Cubs", "San Diego Padres", "Chicago Cubs", "Chicago Cubs"], "away_team": ["Athletics", "New York Mets", "Athletics", "Athletics"], "open_home_win_prob": [.6, .55, .6, .6]})
+    look, unknown = books.lookup(b)
+    d = pd.DataFrame([("KXMLBGAME-25JUN03ATHCHC", "ATH", "2025-06-03"), ("KXMLBGAME-25JUN03ATHCHC", "CHC", "2025-06-03"), ("KXMLBGAME-25JUN031200NYMSD", "SD", "2025-06-03"), ("KXMLBGAME-25JUN04ATHCHC", "CHC", "2025-06-04"), ("KXMLBGAME-25JUN03ATHCHC", "CHC", "2025-06-02")], columns=["event", "code", "day"])
+    d = d.assign(ticker=d.event + "-" + d.code, what="mlb", game=1, at=pd.to_datetime(d.day, utc=True) + pd.Timedelta(hours=17))
+    book, hours = books.join(d, look)
+    assert not unknown and np.allclose(book[[0, 1, 4]], [.4, .6, .6]) and np.isnan(book[[2, 3]]).all() and hours[0] == 6 and hours[4] == 30      # a game that has begun and two on one day are left out

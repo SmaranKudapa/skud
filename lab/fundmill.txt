@@ -153,3 +153,19 @@ Tuesdays after a Friday that closed low | bad week | spy+iwm+qqq+efa+eem | (week
 Wednesdays after a Monday that closed low | bad week | spy+iwm+qqq+efa+eem | (weekday == 2) & ((c - l) / (h - l) < 0.2) | The control: the same low close on another day
 Tuesdays after a bad week, small industries in nervous times | bad week | smh+xbi+xhb+xrt+kre+iyt | (weekday == 1) & (gain(c, 5) < -0.04) & (vix > 25) | The two that came closest, put together. Many are forced to sell, and few look at these funds
 Tuesdays after a bad week in a rising market | bad week | spy+iwm+qqq+efa+eem | (weekday == 1) & (gain(c, 5) < -0.02) & (c > mean(c, 200)) | If only scared times pay, this should show little. A control
+
+# 30 December 2026. New: payday. Hartzmark and Solomon, "Market-Wide Predictable Price Pressure" (American Economic Review, 2025; read as summaries): from 1926 to 2020 the market made 0.08% on days when companies pay out much and 0.02% when they pay little. People put the money back into shares, mostly into others than those that paid
+# No free list of such days was found. That much is paid between the 10th and the 17th of March, June, September and December is our own guess, written down before running
+Paydays late in the quarter | payday | spy+iwm+mdy | (quarter == 3) & (date > 9) & (date < 18) | Funds and savers buy shares with the money when it arrives, whatever the price
+Paydays, funds that pay little themselves | payday | qqq+smh+xbi+iwm | (quarter == 3) & (date > 9) & (date < 18) | The money goes into other shares than those it came from, so this should do best
+Paydays, funds that pay a lot | payday | xlu+xlp+vnq | (quarter == 3) & (date > 9) & (date < 18) | The control: these shares pay the money and get less of it back
+The same dates early in the quarter | payday | spy+iwm+mdy | (quarter == 1) & (date > 9) & (date < 18) | The control: fewer companies pay then, so it should do less
+Paydays in March | payday | spy+iwm+mdy+qqq | (month == 3) & (date > 9) & (date < 18) | The study finds most in the first quarter, when funds put the money back instead of handing it on
+Paydays in December | payday | spy+iwm+mdy+qqq | (month == 12) & (date > 9) & (date < 18) | The control: at the end of the year funds hand the money on, so it should do less than March
+Paydays at the turn of the quarter | payday | spy+iwm+mdy | ((quarter == 3) & (left == 0)) + ((quarter == 1) & (day == 1)) | Many companies pay on the last or first day of a quarter
+
+# New: the price of fear. Bollerslev, Tauchen and Zhou (2009): when insurance against a fall costs far more than the swings of late justify, shares did better over the next months. The fear index is put next to the last month's swings, both a year (1587 = 100 times the square root of 252)
+Insurance far dearer than the swings | price of fear | spy+iwm+efa | vix > 1587 * wild(spy, 20) + 7 | Whoever must insure pays any price, and whoever takes the risk is paid for it
+Insurance cheaper than the swings | price of fear | spy+iwm+efa | vix < 1587 * wild(spy, 20) - 1 | The control: no reward for the risk, so this should come out behind
+Insurance far dearer than the swings in nervous times | price of fear | spy+iwm+efa+eem | (vix > 1587 * wild(spy, 20) + 7) & (vix > 24) | The reward should be largest while people are still afraid and the swings have already died down
+Insurance far dearer than the swings, safe bonds | price of fear | tlt+ief | vix > 1587 * wild(spy, 20) + 7 | The control: bonds don't carry this risk, so nothing should come of it
