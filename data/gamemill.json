@@ -1319,5 +1319,155 @@
 "why": "Even fewer a day before, and less news has come in between",
 "at": "2026-12-29T23:09:14Z",
 "few": "only 11 bets"
+},
+{
+"name": "Many buy this side, and it falls",
+"way": "sold into the crowd",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (eager > 0.6) & (day1 < -0.02) & (size > 1000) & (p > 0.15) & (p < 0.85)",
+"why": "Buyers should lift a price. If it falls all the same, a professional is selling them as much as they want",
+"at": "2026-12-30T02:18:56Z",
+"first": {
+"ahead": -0.3,
+"z": -0.09,
+"bets": 192,
+"p": 0.53568,
+"paid": -2.82
+}
+},
+{
+"name": "Many buy this side, and it stands still",
+"way": "sold into the crowd",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (eager > 0.65) & (day1 > -0.01) & (day1 < 0.01) & (size > 1000) & (p > 0.2) & (p < 0.85)",
+"why": "A wall of offers with real money behind it",
+"at": "2026-12-30T02:18:56Z",
+"first": {
+"ahead": -9.36,
+"z": -2.24,
+"bets": 123,
+"p": 0.9873,
+"paid": -11.88
+}
+},
+{
+"name": "Many buy this side, and it rises",
+"way": "sold into the crowd",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (eager > 0.6) & (day1 > 0.02) & (size > 1000) & (p > 0.15) & (p < 0.85)",
+"why": "The control: nobody is known to stand against them, so this should only pay the costs",
+"at": "2026-12-30T02:18:56Z",
+"first": {
+"ahead": -0.66,
+"z": -0.21,
+"bets": 208,
+"p": 0.58238,
+"paid": -3.12
+}
+},
+{
+"name": "Favourite yesterday and today, but cheaper",
+"way": "cooled down",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (p > 0.52) & (p < 0.8) & (day1 < -0.02)",
+"why": "It fell but kept its place. Those who bought it dearer are frightened, although it is still the better side",
+"at": "2026-12-30T02:18:56Z",
+"first": {
+"ahead": -0.46,
+"z": -0.12,
+"bets": 131,
+"p": 0.54933,
+"paid": -3.02
+}
+},
+{
+"name": "Hardly any money yesterday, much today",
+"way": "sudden crowd",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (size > 5000) & (size1 < 0.1 * size) & (eager > 0.55) & (p > 0.3) & (p < 0.85)",
+"why": "The public comes on the day of the game, after the careful ones have set the price",
+"at": "2026-12-30T02:18:56Z",
+"first": {
+"ahead": -0.04,
+"z": -0.02,
+"bets": 648,
+"p": 0.50778,
+"paid": -2.57
+}
+},
+{
+"name": "Much money already yesterday",
+"way": "sudden crowd",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (size > 3000) & (size1 > 0.12 * size) & (eager > 0.55) & (p > 0.3) & (p < 0.85)",
+"why": "The control: a game with a long quarrel behind it should be priced well",
+"at": "2026-12-30T02:18:56Z",
+"first": {
+"ahead": 0.72,
+"z": 0.17,
+"bets": 122,
+"p": 0.43198,
+"paid": -1.8
+}
+},
+{
+"name": "Side question, bought and not rising",
+"way": "sold into the crowd",
+"side": "no",
+"rule": "(game == 0) & (eager > 0.65) & (day1 < 0.005) & (size > 500) & (p > 0.1) & (p < 0.8)",
+"why": "Titles and side questions have fans on one side and only patient sellers on the other",
+"at": "2026-12-30T02:18:56Z",
+"first": {
+"ahead": -5.17,
+"z": -1.35,
+"bets": 135,
+"p": 0.91148,
+"paid": -7.56
+}
+},
+{
+"name": "Outsider yesterday and today, but dearer",
+"way": "cooled down",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (draw == 0) & (p < 0.48) & (p > 0.12) & (day1 > 0.01)",
+"why": "The mirror image: a little good news makes an outsider look like a find, and it is an outsider still",
+"at": "2026-12-30T02:18:56Z",
+"first": {
+"ahead": 2.3,
+"z": 0.66,
+"bets": 172,
+"p": 0.25363,
+"paid": -0.15
+}
+},
+{
+"name": "Sudden crowd on the outsider",
+"way": "sudden crowd",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (draw == 0) & (size > 3000) & (size1 < 0.1 * size) & (eager > 0.55) & (p > 0.12) & (p < 0.45)",
+"why": "People who come on the day itself and like a big payout",
+"at": "2026-12-30T02:18:56Z",
+"first": {
+"ahead": -8.88,
+"z": -3.46,
+"bets": 318,
+"p": 0.99973,
+"paid": -11.4
+}
+},
+{
+"name": "Sudden crowd, but few are buying",
+"way": "sudden crowd",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (size > 1500) & (size1 < 0.1 * size) & (eager < 0.5) & (p > 0.2) & (p < 0.85)",
+"why": "The opposite: much money today, and most of it against this side in a hurry",
+"at": "2026-12-30T02:18:56Z",
+"first": {
+"ahead": 2.05,
+"z": 0.52,
+"bets": 157,
+"p": 0.30051,
+"paid": -0.56
+}
 }
 ]
