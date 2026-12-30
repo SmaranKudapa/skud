@@ -41,6 +41,8 @@ def funds(M, t):
             p = F.held(x, own, others, cal)
             return F.book(p.shift(wait), r, idle, F.EXAM, END)[0]
         return run, None                                                # its own luck check already moves the positions about
+    if M.__name__ == "lab.signalmill":
+        return lambda x, wait=0: M.book(x, *t, M.EXAM, M.END, wait)[0], None
     if M.__name__ == "lab.centurymill":
         r, idle, _ = t
         grown = (1 + r.fillna(0)).cumprod().where(r.notna())

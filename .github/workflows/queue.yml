@@ -1,7 +1,7 @@
 name: queue
 on:
   # New ideas are tested as soon as they are added to a list, up to eight at a time. The daily run catches anything left over.
-  push: {branches: [main], paths: [lab/queue.txt, lab/queue-stocks.txt, lab/ideas.md, lab/ideas-stocks.md, lab/families.json, lab/mill.txt, lab/mill.py, lab/sieve.py, lab/fundmill.txt, lab/fundmill.py, lab/askmill.txt, lab/askmill.py, lab/gamemill.txt, lab/gamemill.py, lab/pickmill.txt, lab/pickmill.py, lab/oddsmill.txt, lab/oddsmill.py, lab/centurymill.txt, lab/centurymill.py, lab/repair.py, lab/breaker.py, skud/breaker.py]}
+  push: {branches: [main], paths: [lab/queue.txt, lab/queue-stocks.txt, lab/ideas.md, lab/ideas-stocks.md, lab/families.json, lab/mill.txt, lab/mill.py, lab/sieve.py, lab/fundmill.txt, lab/fundmill.py, lab/askmill.txt, lab/askmill.py, lab/gamemill.txt, lab/gamemill.py, lab/pickmill.txt, lab/pickmill.py, lab/oddsmill.txt, lab/oddsmill.py, lab/centurymill.txt, lab/centurymill.py, lab/signalmill.txt, lab/signalmill.py, lab/repair.py, lab/breaker.py, skud/breaker.py]}
   schedule: [{cron: "26 10 * * *"}]
   workflow_dispatch:
 permissions: {contents: write}
@@ -89,7 +89,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 340
     env:
-      TIINGO_KEY: ${{ contains(fromJSON('["fundmill", "pickmill"]'), matrix.mill) && secrets.TIINGO_KEY || '' }}
+      TIINGO_KEY: ${{ contains(fromJSON('["fundmill", "pickmill", "signalmill"]'), matrix.mill) && secrets.TIINGO_KEY || '' }}
       OMP_NUM_THREADS: 1
       OPENBLAS_NUM_THREADS: 1
     steps:
@@ -100,10 +100,10 @@ jobs:
         with: {python-version: "3.13", cache: pip}
       - run: pip install -q -r requirements.txt pyarrow duckdb cryptography openpyxl xlrd && python -m pytest -q tests/test_sieve.py tests/test_repair.py tests/test_breaker.py
       - uses: actions/cache/restore@v4
-        if: contains(fromJSON('["askmill", "gamemill"]'), matrix.mill)
+        if: contains(fromJSON('["askmill", "gamemill", "signalmill"]'), matrix.mill)
         with: {path: cache-lab, key: "lab-bets-${{ github.run_id }}", restore-keys: lab-bets-}
       - uses: actions/cache/restore@v4
-        if: contains(fromJSON('["fundmill", "pickmill"]'), matrix.mill)
+        if: contains(fromJSON('["fundmill", "pickmill", "signalmill"]'), matrix.mill)
         with: {path: cache-funds, key: "funds-${{ matrix.mill }}-${{ github.run_id }}", restore-keys: funds-}
       - uses: actions/cache/restore@v4
         if: matrix.mill == 'oddsmill'
@@ -117,9 +117,9 @@ jobs:
         if: always() && matrix.mill == 'oddsmill'
         with: {path: cache-odds, key: "odds-${{ github.run_id }}"}
       - uses: actions/cache/save@v4
-        if: always() && contains(fromJSON('["askmill", "gamemill"]'), matrix.mill)
+        if: always() && contains(fromJSON('["askmill", "gamemill", "signalmill"]'), matrix.mill)
         continue-on-error: true
         with: {path: cache-lab, key: "lab-bets-${{ hashFiles('cache-lab/bets-*.parquet') }}"}
       - uses: actions/cache/save@v4
-        if: always() && contains(fromJSON('["fundmill", "pickmill"]'), matrix.mill)
+        if: always() && contains(fromJSON('["fundmill", "pickmill", "signalmill"]'), matrix.mill)
         with: {path: cache-funds, key: "funds-${{ matrix.mill }}-${{ github.run_id }}"}

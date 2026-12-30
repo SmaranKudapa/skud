@@ -19,6 +19,7 @@ One or more rounds a day, up to four hand-made ideas a day in all of them togeth
 
 - `lab/centurymill.py` asks the rotation question of 49 US industries since 1926: up to 10 new lines in `lab/centurymill.txt` a round. `python -m lab.centurymill check`. It is the only test here with enough years to see a small steady lead, so ideas that need nothing but returns start there. What passes, or only just misses its hidden years, goes into `pickmill.txt` and `mill.txt` in the same words, because industries themselves can't be bought.
 
+- `lab/signalmill.py` asks whether funds follow Kalshi's odds about the economy: up to 8 new lines in `lab/signalmill.txt` a round. `python -m lab.signalmill check`. It has two and a half years to sort and one for the exam, so only a clear effect can be seen, and small changes to old lines are worth nothing.
 - A rule of a mill that passes everything is attacked by itself (`lab/breaker.py`, results in `site/breaker-*.json`). "Cracked" with a `core` means that a simpler rule does as well: write that one down as a new line. A test of its own that passes everything needs the same attacks written for it, with the marks of `skud/breaker.py`, before anybody calls it good.
 
 ## 1c. Learn from what failed

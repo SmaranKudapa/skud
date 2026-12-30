@@ -24,7 +24,7 @@ import pandas as pd
 
 from skud.store import ROOT, now
 
-MILLS = {"fundmill": "Q", "pickmill": "Q", "askmill": "M", "gamemill": "W", "mill": "Q", "oddsmill": "Q", "centurymill": "Q"}      # how long one stretch is: quarter, month, week
+MILLS = {"fundmill": "Q", "pickmill": "Q", "askmill": "M", "gamemill": "W", "mill": "Q", "oddsmill": "Q", "centurymill": "Q", "signalmill": "M"}      # how long one stretch is: quarter, month, week
 ROUND, WAIT, REST, DEEP, ALIVE = {"mill": 24}, 5, 48, 5, 40
 SURE, HALF, TWIN = 2.0, 1.0, .7
 
@@ -179,12 +179,12 @@ CHANGES = {
 }
 RULES = ["Stricter limit", "Looser limit", "One condition less", "One condition more", "Turned round"]
 FORMULAS = ["Longer window", "Shorter window", "Turned round", "Held longer", "Held shorter", "Two windows averaged", "Mixed with another", "Only in good times"]
-FITS = {"oddsmill": RULES, "centurymill": FORMULAS + ["More at once", "Fewer at once"], "askmill": RULES, "gamemill": RULES, "fundmill": RULES + ["Longer window", "Shorter window", "Other funds"], "pickmill": FORMULAS + ["Other funds", "More at once", "Fewer at once"], "mill": FORMULAS}
+FITS = {"signalmill": RULES + ["Longer window", "Shorter window", "Other funds"], "oddsmill": RULES, "centurymill": FORMULAS + ["More at once", "Fewer at once"], "askmill": RULES, "gamemill": RULES, "fundmill": RULES + ["Longer window", "Shorter window", "Other funds"], "pickmill": FORMULAS + ["Other funds", "More at once", "Fewer at once"], "mill": FORMULAS}
 
 
 def same(x):
     """What makes a rule this rule and no other."""
-    return "|".join([ast.unparse(ast.parse(x["rule"], mode="eval")), *(str(x.get(k, "")) for k in ("side", "funds", "best", "hold"))])
+    return "|".join([ast.unparse(ast.parse(x["rule"], mode="eval")), *(str(x.get(k, "")) for k in ("side", "funds", "best", "hold")), *([x["when"]] if "when" in x else [])])
 
 
 # ---- what has been learned

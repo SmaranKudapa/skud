@@ -1,0 +1,42 @@
+# name | direction | when | funds | rule | why somebody should keep losing the money
+# lab/signalmill.py explains the words. fed, prices, jobs, growth: how far the odds moved today, in cents, up for a higher rate, more inflation, more jobs, more growth. With "night": from an hour or two before the close until before the opening.
+
+# The odds move first, by day
+Lower rate expected, long bonds | odds lead | close | tlt | fed < -1 | Bond holders who don't read Kalshi hear it tomorrow
+Lower rate expected, stocks | odds lead | close | spy+qqq | fed < -1 | Cheaper money is good for shares
+Lower rate expected, small banks and builders | odds lead | close | kre+xhb | fed < -1 | Small companies are watched least and hang on the rate most
+Lower rate expected, gold | odds lead | close | gld+gdx | fed < -1 | Gold pays nothing, so a lower rate helps it
+Higher rate expected, the dollar | odds lead | close | uup | fed > 1 | Money goes where it earns more
+Higher rate expected, banks | odds lead | close | xlf+kre | fed > 1 | Banks earn more on what they lend
+Less inflation expected, long bonds | odds lead | close | tlt+ief | prices < -1 | Inflation eats what a bond pays
+Less inflation expected, stocks | odds lead | close | spy+qqq | prices < -1 | The central bank can relax
+More inflation expected, gold and oil | odds lead | close | gld+uso | prices > 1 | Things hold their worth when money doesn't
+More jobs expected, small companies | odds lead | close | iwm | jobs > 1 | A strong economy helps the small ones most
+Fewer jobs expected, long bonds | odds lead | close | tlt+ief | jobs < -1 | A weak economy brings the rate down
+Less growth expected, long bonds | odds lead | close | tlt+ief | growth < -1 | The same
+More growth expected, risky bonds and shares | odds lead | close | hyg+iwm | growth > 1 | Whoever owes much is safer when things go well
+
+# Larger moves
+Much lower rate expected, long bonds | large moves | close | tlt | fed < -3 | A large move is news, a small one is noise
+Much lower rate expected, stocks | large moves | close | spy+qqq | fed < -3 | The same for shares
+Much less inflation expected, long bonds | large moves | close | tlt+ief | prices < -3 | The same for inflation
+
+# While the exchange was shut
+Lower rate overnight, long bonds in the day | overnight | open | tlt | fednight < -1 | Kalshi never closes, and small savers trade during the day
+Lower rate overnight, stocks in the day | overnight | open | spy+qqq | fednight < -1 | The same for shares
+Higher rate overnight, the dollar in the day | overnight | open | uup | fednight > 1 | The same for the dollar
+Less inflation overnight, stocks in the day | overnight | open | spy+qqq | pricesnight < -1 | The same for inflation
+After a weekend: lower rate, long bonds | overnight | open | tlt | (fednight < -0.5) & (weekday == 0) | Two days on which only Kalshi was open
+
+# The odds disagree with the funds
+Lower rate expected, but bonds fell | disagree | close | tlt | (fed < -1) & (lag(r, 1) < 0) | Bonds went the wrong way yesterday, so they have more to catch up
+Lower rate expected for three days, long bonds | slow | close | tlt+ief | mean(fed, 3) < -0.7 | Slow news is noticed late
+Lower rate expected for a week, stocks | slow | close | spy+qqq | mean(fed, 5) < -0.5 | The same for shares
+Less inflation expected for a week, long bonds | slow | close | tlt+ief | mean(prices, 5) < -0.5 | The same for inflation
+
+# The odds follow, or overdo it
+Higher rate expected, long bonds come back | overdone | close | tlt | fed > 2 | If Kalshi's crowd runs after the bond market, both went too far
+Lower rate expected, stocks sold in fear come back | overdone | close | spy+iwm | (fed < -2) & (growth < 0) | A lower rate for a bad reason: people sell first
+Nothing moves, long bonds | control | close | tlt | (fed > -0.2) & (fed < 0.2) & (prices > -0.2) & (prices < 0.2) | Control: without news there is nothing to catch up
+Lower rate expected, utilities | control | close | xlu | fed < -1 | They move like bonds, so they should agree with them or it was an accident
+Higher rate expected, long bonds | control | open | tlt | fednight > 1 | Control: the wrong way round, so this should lose
