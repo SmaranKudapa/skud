@@ -62,9 +62,9 @@ def held(x, own):
     return top.rolling(int(x["hold"])).mean().shift(2).fillna(0.0)
 
 
-def look(x, own, r, idle, first, last):
-    """Daily lead over the group, own result and costs."""
-    p = held(x, own)
+def look(x, own, r, idle, first, last, p=None):
+    """Daily lead over the group, own result and costs. p: other positions than the rule's own, for the breaker."""
+    p = held(x, own) if p is None else p
     k = (p.index >= first) & (p.index < last)
     full = p.sum(axis=1)
     fee = (p.diff().abs().sum(axis=1) * F.COST)[k]

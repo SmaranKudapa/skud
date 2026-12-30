@@ -20,7 +20,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-from . import checks, engine as E
+from . import breaker, checks, engine as E, real
 from .strategy import COMPANIES, CURES, FIXES, GRID, KNOWN, check, cross, family, fix, name, on, random_spec, recent, sid, tops, weights
 from .words import DO, WHEN
 from . import team as T
@@ -267,6 +267,9 @@ def judge(st, m):
     opened = {family(r["spec"]) for r in past if r["id"] in seen}
     todo = [r for r in _best_per_family(r for r in past if far(r) == checks.RESEARCH and not r.get("paper_only")) if family(r["spec"]) not in opened]
     rows = [{"id": r["id"], "check": checks.sealed(r["spec"], m, seed_of(r["id"]) + 1, len(seen) + k), "market": m.name, "version": checks.VERSION, "at": now()} for k, r in enumerate(todo)]
+    for r, q in zip(todo, rows):
+        if q["check"]["ok"]:                                    # a winner is attacked before anybody believes it
+            q["check"]["attacks"] = breaker.strategy(r["spec"], m)
     st.add("sealed", rows)
     said = f"Judged {len(rows)}, {sum(r['check']['ok'] for r in rows)} passed" if rows else "Nothing to judge"
     t = form_team(st, m, past)
@@ -434,6 +437,7 @@ def trader(st, m):
     if fresh:
         save_samples(st, m, {i: v for i, v in known.items() if i in slots})
     pick_core(slots, by, seen)
+    fee = real.cost()                                          # what practice orders have really cost, once there are enough days of them
     rows = []
     spy = m.yardstick() if "SPY" in m.prices else None
     for i, s in slots.items():
@@ -453,10 +457,10 @@ def trader(st, m):
             names, earned = q.names(k), dict(zip(q.names(k, earning=True), q.returns[k]))
             held, before = ({c: w for c, w in x.items() if c in earned} for x in (held, before))
             d = [held.get(c, 0) - before.get(c, 0) for c in sorted({*held, *before})]
-            r = sum(w * earned[c] for c, w in held.items()) - sum(map(abs, d)) * E.COST + (max(1 - sum(held.values()), 0) * q.cash[k] if mine else 0)
+            r = sum(w * earned[c] for c, w in held.items()) - sum(map(abs, d)) * fee + (max(1 - sum(held.values()), 0) * q.cash[k] if mine else 0)
             row = {"id": i, "day": days[t], "w": {names[j]: round(float(W[k - first, j]), 5) for j in np.flatnonzero(W[k - first])},
                    "r": round(float(r), 7), "b": sum(x > 1e-6 for x in d), "s": sum(x < -1e-6 for x in d),
-                   "spy": None if spy is None else round(float(spy[t]), 7), "late": t < len(days) - 1, "state": s["state"], "at": now()}
+                   "spy": None if spy is None else round(float(spy[t]), 7), "fee": round(fee, 6), "late": t < len(days) - 1, "state": s["state"], "at": now()}
             mine.append(row)
             rows.append(row)
     st.add("paper", rows)

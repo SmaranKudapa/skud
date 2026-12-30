@@ -19,6 +19,8 @@ One or more rounds a day, up to four hand-made ideas a day in all of them togeth
 
 - `lab/centurymill.py` asks the rotation question of 49 US industries since 1926: up to 10 new lines in `lab/centurymill.txt` a round. `python -m lab.centurymill check`. It is the only test here with enough years to see a small steady lead, so ideas that need nothing but returns start there. What passes, or only just misses its hidden years, goes into `pickmill.txt` and `mill.txt` in the same words, because industries themselves can't be bought.
 
+- A rule of a mill that passes everything is attacked by itself (`lab/breaker.py`, results in `site/breaker-*.json`). "Cracked" with a `core` means that a simpler rule does as well: write that one down as a new line. A test of its own that passes everything needs the same attacks written for it, with the marks of `skud/breaker.py`, before anybody calls it good.
+
 ## 1c. Learn from what failed
 `lab/repair.py` takes every failed line of the mills, changes it in small ways (windows, days held, groups, mixing two), and learns which change helps against which kind of failure. It runs by itself. So don't write small variations of old lines any more: every new line is a new idea or a new reason.
 - Read `site/repair-mill.json`, `site/repair-fundmill.json` and `site/repair-pickmill.json`: `causes` says why lines fail and what has helped. "Better" there means little, only `exams` counts.

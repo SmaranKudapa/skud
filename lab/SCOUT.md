@@ -27,6 +27,8 @@ One or more rounds a day, up to four hand-made ideas a day in all of them togeth
 - `lab/oddsmill.py` tries beliefs about sport on 301,000 games with bookmakers' closing prices (soccer since 2005, NFL, NBA, NHL and MLB since 2006 to 2010). Any belief about teams (form, luck, rest, rivals) goes into `lab/oddsmill.txt` FIRST, 10 new lines a round at most, and only what holds there is worth a line in `gamemill.txt`. `python -m lab.oddsmill check`. It says what is true of sport, never what Kalshi's prices are.
 - `gamemill.txt` is for what only Kalshi can show: its crowd, its odd hours, and where it disagrees with bookmakers (`book`, `gap`, `hours`, from `books.py`).
 
+- A rule of a mill that passes everything is attacked by itself (`lab/breaker.py`, results in `site/breaker-*.json`). "Cracked" with a `core` means that a simpler rule does as well: write that one down as a new line. A test of its own that passes everything needs the same attacks written for it, with the marks of `skud/breaker.py`, before anybody calls it good.
+
 ## 1c. Learn from what failed
 `lab/repair.py` takes every failed rule of the mills, changes it in small ways (limits, windows, sides, conditions), and learns which change helps against which kind of failure. It runs by itself. So don't write small variations of old lines any more: every new line is a new idea or a new reason.
 - Read `site/repair-askmill.json` and `site/repair-gamemill.json`: `causes` says why rules fail and what has helped, `helps` which changes help at all. "Better" there means little, only `exams` counts.

@@ -39,6 +39,7 @@ import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+from . import real
 from .alpaca import fetch
 from .store import ROOT, Store, now
 
@@ -179,6 +180,7 @@ def fill(book, o):
     if asked > 0:
         c = book["costs"]
         c["n"], c["dollars"], c["paid"] = c["n"] + 1, c["dollars"] + qty * price, c["paid"] + sign * qty * (price - asked)
+        real.note(book, (o.get("filled_at") or now())[:10], side, qty * price, sign * qty * (price - asked))
     book["trades"] = (book["trades"] + [{"at": o.get("filled_at") or now(), "life": life["id"], "symbol": s, "side": side, "dollars": round(qty * price, 2), "why": WHY.get(why, why)}])[-1500:]
 
 
@@ -467,7 +469,7 @@ def run(book, b, load, listen=None):
 def ready(book, lab, data):
     """How far Skud is from being trusted with real money. Every line is worked out, and all must be there. (what, how it stands, there yet)"""
     days = max((len(x["curve"]) for x in book["lives"] if x["how"] == "skud"), default=0)
-    good = sum(bool(s.get("good")) for s in data.get("strategies", [])) + sum(bool((x.get("sealed") or {}).get("ok")) for x in lab)
+    good = sum(bool(s.get("good")) and not s.get("broken") for s in data.get("strategies", [])) + sum(bool((x.get("sealed") or {}).get("ok")) for x in lab)
     skud = next((x for x in reversed(book["lives"]) if x["how"] == "skud"), None)
     ahead = skud and skud["curve"] and skud["curve"][-1][1] > skud["curve"][-1][2]
     c = book["costs"]
