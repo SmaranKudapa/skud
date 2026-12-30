@@ -1876,5 +1876,158 @@
 "fees": 0.0064,
 "paid": 0.0006
 }
+},
+{
+"name": "Losers of the week in a storm, winners in calm, industries",
+"way": "served in a storm",
+"funds": "industries",
+"best": "4",
+"hold": "10",
+"rule": "-(rank(total(r - m, 5) / spread(r - m, 60)) - 0.5) * (less(spread(m, 120), spread(m, 20)) - 0.5)",
+"why": "In a storm those who usually catch what falls have no money left. Nagel (2012) finds it among industries too",
+"at": "2026-12-30T20:20:44Z",
+"first": {
+"ahead": -0.0128,
+"z": -0.57,
+"p": 0.7146,
+"fees": 0.0185,
+"paid": -0.0314
+}
+},
+{
+"name": "Losers of the week in a storm, winners in calm, countries",
+"way": "served in a storm",
+"funds": "countries",
+"best": "4",
+"hold": "10",
+"rule": "-(rank(total(r - m, 5) / spread(r - m, 60)) - 0.5) * (less(spread(m, 120), spread(m, 20)) - 0.5)",
+"why": "The same for countries",
+"at": "2026-12-30T20:20:44Z",
+"first": {
+"ahead": -0.0192,
+"z": -1.32,
+"p": 0.90676,
+"fees": 0.0183,
+"paid": -0.0375
+}
+},
+{
+"name": "More bad swings than good within the day, industries",
+"way": "good and bad swings",
+"funds": "industries",
+"best": "4",
+"hold": "10",
+"rule": "total(log(l / o) * log(l / c) - log(h / o) * log(h / c), 20) / total(log(l / o) * log(l / c) + log(h / o) * log(h / c), 20)",
+"why": "People overpay for what jumps up and shun what jumps down",
+"at": "2026-12-30T20:20:44Z",
+"first": {
+"ahead": -0.0532,
+"z": -2.08,
+"p": 0.98107,
+"fees": 0.0126,
+"paid": -0.0659
+}
+},
+{
+"name": "More bad swings than good within the day, countries",
+"way": "good and bad swings",
+"funds": "countries",
+"best": "4",
+"hold": "10",
+"rule": "total(log(l / o) * log(l / c) - log(h / o) * log(h / c), 20) / total(log(l / o) * log(l / c) + log(h / o) * log(h / c), 20)",
+"why": "The same for countries",
+"at": "2026-12-30T20:20:44Z",
+"first": {
+"ahead": -0.004,
+"z": -0.21,
+"p": 0.58366,
+"fees": 0.0123,
+"paid": -0.0163
+}
+},
+{
+"name": "More bad swings than good within the day, kinds",
+"way": "good and bad swings",
+"funds": "kinds",
+"best": "3",
+"hold": "10",
+"rule": "total(log(l / o) * log(l / c) - log(h / o) * log(h / c), 20) / total(log(l / o) * log(l / c) + log(h / o) * log(h / c), 20)",
+"why": "The same for kinds",
+"at": "2026-12-30T20:20:44Z",
+"first": {
+"ahead": -0.0748,
+"z": -2.23,
+"p": 0.98726,
+"fees": 0.0121,
+"paid": -0.0869
+}
+},
+{
+"name": "Its tie to the others has loosened, industries",
+"way": "bought in baskets",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "corr(r, m, 200) - corr(r, m, 40)",
+"why": "Whoever trades everything at once has turned away, so the price says something about the group itself again",
+"at": "2026-12-30T20:20:44Z",
+"first": {
+"ahead": -0.0197,
+"z": -0.51,
+"p": 0.69377,
+"fees": 0.0055,
+"paid": -0.0251
+}
+},
+{
+"name": "Its tie to the others has loosened, countries",
+"way": "bought in baskets",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "corr(r, m, 200) - corr(r, m, 40)",
+"why": "The same for countries",
+"at": "2026-12-30T20:20:45Z",
+"first": {
+"ahead": -0.0212,
+"z": -1.01,
+"p": 0.84442,
+"fees": 0.0059,
+"paid": -0.0271
+}
+},
+{
+"name": "Good in this month two years ago, weak in the others, industries",
+"way": "season",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "rank(lag(total(lag(r - m, 230), 21), 250)) - rank(lag(total(lag(r - m, 1), 229), 250))",
+"why": "Money that comes every year in the same weeks pushes prices, and the push is undone in the rest of the year",
+"at": "2026-12-30T20:20:45Z",
+"first": {
+"ahead": 0.0135,
+"z": 0.44,
+"p": 0.33056,
+"fees": 0.0073,
+"paid": 0.0062
+}
+},
+{
+"name": "Good in this month two years ago, weak in the others, countries",
+"way": "season",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "rank(lag(total(lag(r - m, 230), 21), 250)) - rank(lag(total(lag(r - m, 1), 229), 250))",
+"why": "The same for countries",
+"at": "2026-12-30T20:20:45Z",
+"first": {
+"ahead": -0.0376,
+"z": -1.93,
+"p": 0.97295,
+"fees": 0.0075,
+"paid": -0.0451
+}
 }
 ]
