@@ -2675,5 +2675,185 @@
 "p": 0.95303,
 "paid": -9.36
 }
+},
+{
+"name": "Only small buyers, long shot",
+"way": "only small money",
+"side": "no",
+"rule": "(size > 300) & (whales == 0) & (eager > 0.6) & (p > 0.06) & (p < 0.2)",
+"why": "Much is traded and not one trade is large, so the price is made by people who buy a dream for a few dollars",
+"at": "2026-12-30T18:15:07Z",
+"first": {
+"ahead": 1.25,
+"z": 0.69,
+"bets": 460,
+"p": 0.24646,
+"paid": -0.69
+}
+},
+{
+"name": "Only small buyers, middling",
+"way": "only small money",
+"side": "no",
+"rule": "(size > 500) & (whales == 0) & (eager > 0.65) & (p > 0.3) & (p < 0.7)",
+"why": "Small buyers in a hurry, and nobody with money has thought the other side worth a large trade",
+"at": "2026-12-30T18:15:07Z",
+"first": {
+"ahead": -2.78,
+"z": -1.68,
+"bets": 789,
+"p": 0.95394,
+"paid": -5.29
+}
+},
+{
+"name": "Only small sellers, middling",
+"way": "only small money",
+"side": "yes",
+"rule": "(size > 500) & (whales == 0) & (eager < 0.35) & (p > 0.3) & (p < 0.7)",
+"why": "The mirror image: small holders give up, and nobody with money has joined them",
+"at": "2026-12-30T18:15:07Z",
+"first": {
+"ahead": -2.78,
+"z": -1.09,
+"bets": 349,
+"p": 0.86306,
+"paid": -5.35
+}
+},
+{
+"name": "Large trades on both sides, long shot",
+"way": "only small money",
+"side": "no",
+"rule": "(whales > 600) & (whale > 0.25) & (whale < 0.75) & (p > 0.06) & (p < 0.2)",
+"why": "The control: where people with money disagree about a long shot, its price has been argued over and should be right",
+"at": "2026-12-30T18:15:07Z",
+"first": {
+"ahead": 3.85,
+"z": 1.42,
+"bets": 174,
+"p": 0.07734,
+"paid": 1.96
+}
+},
+{
+"name": "Buying the dip",
+"way": "against the week",
+"side": "no",
+"rule": "(day7 < -0.12) & (eager > 0.65) & (p > 0.1) & (p < 0.7)",
+"why": "It fell all week and people rush to buy it because it used to be dearer, which says nothing about what it is worth",
+"at": "2026-12-30T18:15:07Z",
+"first": {
+"ahead": -2.01,
+"z": -0.48,
+"bets": 111,
+"p": 0.68332,
+"paid": -4.39
+}
+},
+{
+"name": "Selling the dip",
+"way": "against the week",
+"side": "yes",
+"rule": "(day7 < -0.12) & (eager < 0.35) & (p > 0.1) & (p < 0.7)",
+"why": "The control: the same fall, with the last holders running away",
+"at": "2026-12-30T18:15:07Z",
+"first": {
+"ahead": -4.2,
+"z": -1.33,
+"bets": 157,
+"p": 0.90794,
+"paid": -6.49
+}
+},
+{
+"name": "Taking profits",
+"way": "against the week",
+"side": "yes",
+"rule": "(day7 > 0.12) & (eager < 0.35) & (p > 0.3) & (p < 0.9)",
+"why": "Holders sell what went up to feel they have won, and leave the rest to whoever buys from them",
+"at": "2026-12-30T18:15:07Z",
+"first": {
+"ahead": -3.4,
+"z": -0.84,
+"bets": 104,
+"p": 0.79862,
+"paid": -5.8
+}
+},
+{
+"name": "Close second",
+"way": "close race",
+"side": "yes",
+"rule": "(many > 1) & (rank == 2) & (sport == 0) & (p > 0.28) & (p < 0.5) & (total > 0.9) & (total < 1.12)",
+"why": "Two answers nearly level: people like to back the one in front, though the lead means next to nothing",
+"at": "2026-12-30T18:15:07Z",
+"first": {
+"ahead": -1.42,
+"z": -1.26,
+"bets": 1536,
+"p": 0.8967,
+"paid": -3.79
+}
+},
+{
+"name": "Narrow leader",
+"way": "close race",
+"side": "no",
+"rule": "(many > 1) & (rank == 1) & (sport == 0) & (p > 0.35) & (p < 0.55) & (total > 0.9) & (total < 1.12)",
+"why": "The same race from the other side: being first in the list is worth a few cents to people in a hurry",
+"at": "2026-12-30T18:15:07Z",
+"first": {
+"ahead": -0.45,
+"z": -0.31,
+"bets": 1183,
+"p": 0.62344,
+"paid": -3.11
+}
+},
+{
+"name": "Narrow leader that people buy",
+"way": "close race",
+"side": "no",
+"rule": "(many > 1) & (rank == 1) & (sport == 0) & (p > 0.35) & (p < 0.55) & (eager > 0.65) & (day1 > 0)",
+"why": "It has just come to the front and is being bought for that alone",
+"at": "2026-12-30T18:15:07Z",
+"first": {
+"ahead": -1.11,
+"z": -0.39,
+"bets": 293,
+"p": 0.65327,
+"paid": -3.74
+}
+},
+{
+"name": "Busy two days running, unlikely",
+"way": "steady audience",
+"side": "no",
+"rule": "(size1 > 700) & (size > 700) & (day1 > -0.02) & (day1 < 0.02) & (p > 0.07) & (p < 0.3)",
+"why": "Much is traded on both days and nothing changes, so the story still draws buyers and brings no facts",
+"at": "2026-12-30T18:15:07Z",
+"first": {
+"ahead": 0.64,
+"z": 0.18,
+"bets": 114,
+"p": 0.42837,
+"paid": -1.37
+}
+},
+{
+"name": "Busy two days running, likely",
+"way": "steady audience",
+"side": "yes",
+"rule": "(size1 > 700) & (size > 700) & (day1 > -0.02) & (day1 < 0.02) & (p > 0.7) & (p < 0.93)",
+"why": "The same from the other side: two days of doubt by many people have not moved it",
+"at": "2026-12-30T18:15:07Z",
+"first": {
+"ahead": 2.17,
+"z": 0.71,
+"bets": 147,
+"p": 0.23965,
+"paid": 0.2
+}
 }
 ]
