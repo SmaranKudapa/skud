@@ -45,6 +45,10 @@ An account that has lost 30% is sold, stays on the record, and starts over. Fees
 ### On average, not just this one life
 `lab/replay.py` starts every kind of life on hundreds of past days and follows it with the same rules: a year for stocks, three months for Kalshi's questions, never touching the hidden years. The dashboard shows the average, the range eight in ten fall into, and how far off the average may be. News can only be replayed for half a year, and the forecaster not at all.
 
+## The forecasting contest
+
+`metac/` enters [Metaculus's tournaments for programs](https://www.metaculus.com/futureeval/participate/): the Spring 2027 season from 25 January, and the two-week MiniBench. No money is staked. Three times Claude answers each question: once from how often such things happen, once from what is going on now, and once arguing against both. The three are mixed. The part that reads the web can only search and read, and never sees the key that hands answers in. Which questions were answered is public at once, how they were answered only on Metaculus, once a question is over.
+
 ## The track record
 `lab/track.py` writes some forty predictions down every evening (rain, heat, how much prices will move), each chained to the one before by a fingerprint, and scores them in public: [what it said and what happened](https://github.com/SmaranKudapa/skud/blob/data/data/track.md).
 
