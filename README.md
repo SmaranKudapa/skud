@@ -45,6 +45,12 @@ An account that has lost 30% is sold, stays on the record, and starts over. Fees
 ### On average, not just this one life
 `lab/replay.py` starts every kind of life on hundreds of past days and follows it with the same rules: a year for stocks, three months for Kalshi's questions, never touching the hidden years. The dashboard shows the average, the range eight in ten fall into, and how far off the average may be. News can only be replayed for half a year, and the forecaster not at all.
 
+## The track record
+`lab/track.py` writes some forty predictions down every evening (rain, heat, how much prices will move), each chained to the one before by a fingerprint, and scores them in public: [what it said and what happened](https://github.com/SmaranKudapa/skud/blob/data/data/track.md).
+
+## The breaker
+Whatever passes every check is attacked at once by `lab/breaker.py` (mills) or `skud/breaker.py` (strategies), with marks fixed beforehand: equal stretches of time, without its best stretches, close relatives, bought late, at real costs, at other times, and whether a simpler rule does as well. It ends as survived, cracked or broke. It can only take away, never prove. Paper trading and the breaker use what practice orders have really cost (`skud/real.py`), counted by day and with purchases and sales averaged apart.
+
 ## The formula mill
 `lab/mill.py` tries short stock-picking formulas from `lab/mill.txt` by the dozen. Years 2017 to 2020 decide who may go on, 2021 and 2022 are the exam, and 2023 on is opened once for whoever passes it.
 

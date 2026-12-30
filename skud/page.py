@@ -119,6 +119,8 @@ def build(st, m):
              "drop": round(r["stats"]["worst_drop"], 4), "needs": r["needs"], "rough": round(float(np.percentile(x, 1)), 4), "a_year": [round(r["buys_year"], 1), round(r["sells_year"], 1)], "top": r["spec"].get("top", 20), "cause": r["cause"], "origin": r["from"], "fix": r.get("fix"), "cured": r.get("cured"), "source": r.get("source"),
              "line": _points(x), "cut": round(mine_a / mk, 4),           # sealed years are drawn only once the judge has opened them
              "checks": [bool(c["ok"]) for c in r["checks"]] + [None] * (checks.RESEARCH - k) + [bool(s["check"]["ok"]) if s else None]}
+        if s and s["check"].get("attacks"):                # what the breaker did to it
+            o |= {"attacks": s["check"]["attacks"], "broken": s["check"]["attacks"]["verdict"] == "broke"}
         if q is not m:                                     # compared with SPY over the same, shorter stretch
             o |= {"from": str(q.prices.index[0].date()), "spy": _points(q.yardstick()), "spy_year": round(E.stats(q.yardstick()[:mine_a])["yearly"], 4)}
         if r["island"] == "team":                          # its chart is the year-by-year walk; the chosen team itself was picked with hindsight

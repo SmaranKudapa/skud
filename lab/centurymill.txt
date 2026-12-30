@@ -77,3 +77,20 @@ Swings about the same every day | steady habits | 8 | 21 | -spread(abs(r), 120) 
 Its own swings about the same every day | steady habits | 8 | 21 | -spread(abs(r - m), 250) / mean(abs(r - m), 250) | The same without the market's share, over a year
 # Falls together. Jiang, Wu and Zhou (2018)
 Tied to the rest only when all fall | falls together | 8 | 21 | corr(min(r, 0 * r), min(m, 0 * m), 250) - corr(max(r, 0 * r), max(m, 0 * m), 250) | It spreads the risk until the day that matters, and careful owners want to be paid for that
+
+# 30 December 2026, second round. The new directions of the formula mill that need nothing but returns. The studies are named there. Ninety years hold many times in which the leading kind changed, single companies here only have four to sort
+Calm or wild, whichever has led | in favour | 8 | 21 | (rank(-spread(r, 60)) - 0.5) * total((lag(rank(-spread(r, 60)), 1) - 0.5) * (r - m) - alone((lag(rank(-spread(r, 60)), 1) - 0.5) * (r - m)), 120) | Money moves from one kind to another over many months, because funds are judged once a quarter
+Calm or wild, whichever led half a year ago | in favour | 8 | 21 | (rank(-spread(r, 60)) - 0.5) * lag(total((lag(rank(-spread(r, 60)), 1) - 0.5) * (r - m) - alone((lag(rank(-spread(r, 60)), 1) - 0.5) * (r - m)), 60), 120) | A control: if old news does as well as fresh news, it isn't about money that is still on its way
+Strong or weak, whichever has led | in favour | 8 | 21 | (rank(total(lag(r - m, 21), 90)) - 0.5) * total((lag(rank(total(lag(r - m, 21), 90)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 21), 90)), 1) - 0.5) * (r - m)), 90) | Winners go on for a while and then crash, and what they did lately says in which of the two times we are
+Bouncing or going on, whichever has paid | in favour | 8 | 5 | (rank(total(r - m, 5)) - 0.5) * total((lag(rank(total(r - m, 5)), 1) - 0.5) * (r - m) - alone((lag(rank(total(r - m, 5)), 1) - 0.5) * (r - m)), 60) | Those who catch falling prices have more or less money at times, and that lasts for weeks
+Moves with the winners, hasn't risen yet | moves with | 8 | 21 | min(rank(corr(r - m, less(0.8 + 0 * r, lag(rank(total(r - m, 100)), 1)) * (r - m) - alone(less(0.8 + 0 * r, lag(rank(total(r - m, 100)), 1)) * (r - m)), 100)), rank(-total(r - m, 100))) | What lifts the winners reaches their quieter relatives later, because fewer people follow them
+Suffers when industries drift apart | hidden ties | 8 | 21 | -corr(r - m, abs(r - m) - alone(abs(r - m)), 160) | Such days are when investors get hurt one by one, so what loses then must pay more
+Suffers when swings of their own jump | hidden ties | 8 | 21 | -corr(r - m, delta(abs(r - m) - alone(abs(r - m)), 1), 240) | The same with the news in it, and not the level
+Hears the news a day late | followers | 8 | 21 | corr(r, lag(m, 1), 240) - 0.5 * corr(r, m, 240) | Few people watch it, and whoever holds it wants to be paid for that
+Winners while industries differ little | market mood | 8 | 21 | (rank(total(lag(r, 21), 150)) - 0.5) * (less(mean(abs(r - m) - alone(abs(r - m)), 20), mean(abs(r - m) - alone(abs(r - m)), 120)) - 0.5) | When industries have just gone far apart, the winners are the ones that were bought too dearly
+
+# 30 December 2026. Fresh strength held up under attack, so what makes strength fresh or old? Written without looking at anything after 1967
+Newly strong within half a year | fresh strength | 8 | 21 | rank(total(r - m, 120)) - rank(lag(total(r - m, 240), 120)) | If it is youth that matters, a shorter clock should show it too
+At a new high after a long time below | fresh strength | 8 | 21 | rank(c / high(c, 60)) - rank(lag(c / high(c, 250), 120)) | The first new high after a bad stretch is news, the tenth isn't
+Strong now, weakest long ago | fresh strength | 8 | 21 | rank(total(r - m, 200)) + rank(-lag(low(r - m, 120), 200)) | Those who were burnt come back last, and their buying is still ahead
+Strength losing pace | fresh strength | 8 | 21 | rank(total(lag(r - m, 60), 190)) - rank(total(r - m, 60)) | Control: old strength that has stopped should not be bought

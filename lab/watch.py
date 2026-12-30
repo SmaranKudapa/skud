@@ -18,6 +18,11 @@ dips       dips.py: sharp dips in ten big funds, bought the next morning, at mos
 longer     longer.py: long government bonds from the fourth-last close of every month to the last, against SPY over the same days. Added 25 December
            2026 after it passed every check in the research years and missed luck and SPY in the hidden ones. After 0.05% each way.
 
+fresh      Five of 32 industry funds: strongest over the last year but not over the year before, a part of the money moved every day over 21 days. Added 30 December
+           2026, starting at the close of 31 December. It is the part of the century mill's first pass that held up when attacked (stress.py): among 49
+           industries 4.7% a year ahead since 2000. In funds that exist it was only 0.6% since 2008, so little is expected. After 0.05% each way, against
+           holding all 32 in equal parts. Prices from Alpaca.
+
 python -m lab.watch   safe to run as often as you like
 """
 import json
@@ -28,15 +33,17 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
+from skud import big
 from skud.alpaca import keys, sign_in
 from skud.store import ROOT, now
 
-from . import december, dips, hub, insiders as L, longer, monthend, spinoffs, timing as T
+from . import december, dips, hub, insiders as L, longer, monthend, pickmill, spinoffs, stress, timing as T
 
 BEGAN, BOOK, SHOWN = pd.Timestamp("2026-12-23"), ROOT / "data" / "watch.json", ROOT / "site" / "watch.json"
 HOLD = {"december": december.HOLD, "spinoffs": spinoffs.HOLD}
 SWITCH = pd.Timestamp("2026-12-24")
 DIPS, SHARE = pd.Timestamp("2026-12-28"), 0.25
+NEWLY = pd.Timestamp("2026-12-31")
 CATALOGUE, NEW = "datasets/open-edgar-sec/filing-catalog", "0002040000"                         # companies the SEC first numbered in 2024 or later
 
 
@@ -134,6 +141,32 @@ def last_days(close):
     return {"used": len(got), "gain": round(float(np.mean([g for g, _ in got])), 4), "ahead": round(float(np.mean([a for _, a in got])), 4)} if got else None
 
 
+def newly_strong(c):
+    """The fresh rule since it began. c: closes of its funds with dividends counted, two and a half years of them."""
+    p = pickmill.held({**stress.rule(stress.FRESH, best=5), "funds": list(c)}, {f: pd.DataFrame({k: c[f] for k in "ohlc"}) for f in c})
+    now_ = [f.upper() for f in p.iloc[-1].sort_values(ascending=False).index[:5] if p.iloc[-1][f] > 0]
+    k = c.index > NEWLY
+    if not k.any():
+        return {"used": 0, "ahead": None, "gain": None, "now": now_}
+    r = c.pct_change(fill_method=None).fillna(0)
+    p = p.mul((p.index > NEWLY).astype(float), axis=0)
+    own = (p * r).sum(axis=1) - p.diff().abs().sum(axis=1).fillna(0) * pickmill.F.COST
+    g, usual = float((1 + own[k]).prod() - 1), float((1 + r[k].mean(axis=1)).prod() - 1)
+    return {"used": int(k.sum()), "gain": round(g, 4), "ahead": round(g - usual, 4), "now": now_}
+
+
+def fresh_funds(host, headers, today):
+    """Prices for newly_strong. If they can't be had, the rest of the list goes on without it."""
+    try:
+        end = str((today - pd.Timedelta(days=1)).date())
+        c = big.table(big.pull(host, headers, [f.upper() for f in stress.FUNDS], str((today - pd.Timedelta(days=950)).date()), end, end), "c").astype(float)
+        c = c[c.notna().sum(axis=1) > 25].ffill(limit=3)
+        c.columns = [f.lower() for f in c]
+        return newly_strong(c.dropna(axis=1, thresh=520))
+    except Exception as e:
+        print("::warning::newly strong industries:", repr(e)[:200])
+
+
 def dipping(o, c):
     """The dips rule since it began. o, c: opens and closes of its funds, with a year before the start for the averages."""
     W, r = dips.book(c), o.pct_change(fill_method=None).fillna(0)
@@ -173,7 +206,7 @@ def waiting(close, form):
     return sorted(out, key=lambda x: x[1])
 
 
-def summary(book, wait, today, switch=None, dip=None, bonds=None):
+def summary(book, wait, today, switch=None, dip=None, bonds=None, fresh=None):
     """What the dashboard shows."""
     out = []
     for idea, name, vs in (("december", "Stocks dumped in December", "similar stocks"), ("spinoffs", "Companies split off", "similar stocks"), ("monthend", "Month-end pension buying", "the other one")):
@@ -192,6 +225,9 @@ def summary(book, wait, today, switch=None, dip=None, bonds=None):
     m = m if today < m[-1] else month(m[0] + pd.offsets.MonthBegin(1))
     out.append({"id": "longer", "name": "Long bonds, last days of a month", "vs": "SPY", "unit": "month" if b["used"] == 1 else "months", "picks": b["used"], "following": 1, "done": 0, "ahead": b["ahead"], "gain": b["gain"], "names": [],
                 "next": f"From {m[-longer.HOLD - 1]:%B} {m[-longer.HOLD - 1].day} to {m[-1]:%B} {m[-1].day}"})
+    n = fresh or {"used": 0, "ahead": None, "gain": None, "now": []}
+    out.append({"id": "fresh", "name": "Newly strong industries", "vs": "all 32 industry funds", "unit": "day" if n["used"] == 1 else "days", "picks": n["used"], "following": 1, "done": 0, "ahead": n["ahead"], "gain": n["gain"], "names": [],
+                "next": "Holding mostly " + ", ".join(n["now"]) if n["now"] else "No prices today"})
     return {"at": now(), "since": str(BEGAN.date()), "ideas": out}
 
 
@@ -248,7 +284,7 @@ def main():
     got = {f: dips.both(f, key, start) for f in dips.FUNDS}
     o, c = (pd.DataFrame({f: got[f][k] for f in dips.FUNDS}).dropna() for k in (0, 1))
     BOOK.write_text(json.dumps(state, separators=(",", ":")))
-    SHOWN.write_text(json.dumps(summary(book, state["waiting"], today, switching(book, close), dipping(o, c), last_days(close)), separators=(",", ":")))
+    SHOWN.write_text(json.dumps(summary(book, state["waiting"], today, switching(book, close), dipping(o, c), last_days(close), fresh_funds(host, headers, today)), separators=(",", ":")))
     print(SHOWN.read_text()[:3000])
 
 
