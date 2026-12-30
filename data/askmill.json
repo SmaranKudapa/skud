@@ -1802,5 +1802,185 @@
 "p": 0.91033,
 "paid": -7.69
 }
+},
+{
+"name": "Many buy, and it falls",
+"way": "sold into the crowd",
+"side": "no",
+"rule": "(eager > 0.65) & (day1 < -0.03) & (size > 300) & (p > 0.1) & (p < 0.85)",
+"why": "Buyers in a hurry should lift a price. If it falls, somebody who waits with offers sells them all they want, and those who wait lose less often",
+"at": "2026-12-30T02:19:05Z",
+"first": {
+"ahead": 0.17,
+"z": 0.06,
+"bets": 277,
+"p": 0.47417,
+"paid": -2.17
+}
+},
+{
+"name": "Many sell, and it rises",
+"way": "sold into the crowd",
+"side": "yes",
+"rule": "(eager < 0.35) & (day1 > 0.03) & (size > 300) & (p > 0.15) & (p < 0.9)",
+"why": "The mirror image: somebody patient takes everything that is thrown away",
+"at": "2026-12-30T02:19:05Z",
+"first": {
+"ahead": -1.86,
+"z": -0.61,
+"bets": 208,
+"p": 0.72996,
+"paid": -4.2
+}
+},
+{
+"name": "Many buy, and it stands still",
+"way": "sold into the crowd",
+"side": "no",
+"rule": "(eager > 0.65) & (day1 > -0.015) & (day1 < 0.015) & (size > 300) & (p > 0.1) & (p < 0.85)",
+"why": "A wall of offers keeps it down, and whoever builds a wall with real money has a reason",
+"at": "2026-12-30T02:19:05Z",
+"first": {
+"ahead": -0.38,
+"z": -0.14,
+"bets": 236,
+"p": 0.55686,
+"paid": -2.7
+}
+},
+{
+"name": "Many buy, and it rises",
+"way": "sold into the crowd",
+"side": "no",
+"rule": "(eager > 0.65) & (day1 > 0.03) & (day1 < 0.08) & (size > 300) & (p > 0.1) & (p < 0.85)",
+"why": "The control: buyers lift the price as they should, so nobody is known to stand against them",
+"at": "2026-12-30T02:19:05Z",
+"first": {
+"ahead": -1.76,
+"z": -0.71,
+"bets": 321,
+"p": 0.76202,
+"paid": -4.13
+}
+},
+{
+"name": "Many buy, and it falls, weather",
+"way": "sold into the crowd",
+"side": "no",
+"rule": "(weather == 1) & (eager > 0.55) & (day1 < -0.03) & (size > 50) & (p > 0.1) & (p < 0.85)",
+"why": "The patient side has the newest forecast, and the hurried side has the one from breakfast",
+"at": "2026-12-30T02:19:05Z",
+"first": {
+"ahead": -0.29,
+"z": -0.1,
+"bets": 211,
+"p": 0.53937,
+"paid": -2.55
+}
+},
+{
+"name": "Became likely today",
+"way": "crossed the middle",
+"side": "no",
+"rule": "(p > 0.5) & (p < 0.7) & (p - day1 < 0.5) & (day1 > 0.03)",
+"why": "Headlines say it is now expected, and people who read headlines come after the price has moved",
+"at": "2026-12-30T02:19:05Z",
+"first": {
+"ahead": -1.61,
+"z": -0.93,
+"bets": 671,
+"p": 0.82285,
+"paid": -4.05
+}
+},
+{
+"name": "Became unlikely today",
+"way": "crossed the middle",
+"side": "yes",
+"rule": "(p < 0.5) & (p > 0.3) & (p - day1 > 0.5) & (day1 < -0.03)",
+"why": "The mirror image: written off on the day it falls below a half",
+"at": "2026-12-30T02:19:05Z",
+"first": {
+"ahead": -1.87,
+"z": -0.65,
+"bets": 265,
+"p": 0.74361,
+"paid": -4.48
+}
+},
+{
+"name": "Became likely this week, resting today",
+"way": "crossed the middle",
+"side": "no",
+"rule": "(p > 0.5) & (p < 0.85) & (p - day7 < 0.5) & (day1 < 0.03)",
+"why": "The change of mind is a few days old and nobody new is left to be told",
+"at": "2026-12-30T02:19:05Z",
+"first": {
+"ahead": -0.28,
+"z": -0.06,
+"bets": 119,
+"p": 0.52583,
+"paid": -2.83
+}
+},
+{
+"name": "Nearly sure since today",
+"way": "jumped to the edge",
+"side": "yes",
+"rule": "(p > 0.8) & (p < 0.95) & (p - day1 < 0.7)",
+"why": "After such a jump holders take their gain at once, and few want to buy the last cents",
+"at": "2026-12-30T02:19:05Z",
+"first": {
+"ahead": -4.5,
+"z": -2.29,
+"bets": 320,
+"p": 0.98911,
+"paid": -6.36
+}
+},
+{
+"name": "Nearly sure since today, against",
+"way": "jumped to the edge",
+"side": "no",
+"rule": "(p > 0.75) & (p < 0.92) & (p - day1 < 0.65)",
+"why": "The opposite, with slightly wider limits: the news is read as final before anybody has read the rules",
+"at": "2026-12-30T02:19:05Z",
+"first": {
+"ahead": 1.56,
+"z": 0.83,
+"bets": 308,
+"p": 0.20241,
+"paid": -0.16
+}
+},
+{
+"name": "Nearly lost since today",
+"way": "jumped to the edge",
+"side": "yes",
+"rule": "(p > 0.05) & (p < 0.2) & (p - day1 > 0.3)",
+"why": "Holders throw it away at any price on the day of bad news",
+"at": "2026-12-30T02:19:05Z",
+"first": {
+"ahead": -1.34,
+"z": -0.97,
+"bets": 438,
+"p": 0.83326,
+"paid": -2.92
+}
+},
+{
+"name": "Nearly lost since today, against",
+"way": "jumped to the edge",
+"side": "no",
+"rule": "(p > 0.06) & (p < 0.25) & (p - day1 > 0.35)",
+"why": "The opposite: people buy what was dear yesterday as if it were a bargain",
+"at": "2026-12-30T02:19:05Z",
+"first": {
+"ahead": -0.39,
+"z": -0.2,
+"bets": 380,
+"p": 0.57868,
+"paid": -2.4
+}
 }
 ]
