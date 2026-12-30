@@ -1769,5 +1769,80 @@
 "p": 0.1742,
 "paid": -0.06
 }
+},
+{
+"name": "Opened today, favourite",
+"way": "first price of the day",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (age < 1.5) & (p > 0.55) & (p < 0.85)",
+"why": "A game that was only just put up has had no time for anybody to correct it, and careful first prices sit too near the middle",
+"at": "2026-12-30T18:15:05Z",
+"first": {
+"ahead": -5.88,
+"z": -5.21,
+"bets": 1752,
+"p": 1.0,
+"paid": -8.44
+}
+},
+{
+"name": "Opened today, outsider",
+"way": "first price of the day",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (draw == 0) & (age < 1.5) & (p > 0.15) & (p < 0.45)",
+"why": "The mirror image. If the first prices are only wide and not wrong, both lose the same",
+"at": "2026-12-30T18:15:05Z",
+"first": {
+"ahead": 1.58,
+"z": 1.31,
+"bets": 1549,
+"p": 0.09525,
+"paid": -0.98
+}
+},
+{
+"name": "Open for days, favourite",
+"way": "first price of the day",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (age > 2) & (p > 0.55) & (p < 0.85)",
+"why": "The control: days of trading should have put it right",
+"at": "2026-12-30T18:15:05Z",
+"first": {
+"ahead": -2.48,
+"z": -1.03,
+"bets": 295,
+"p": 0.84925,
+"paid": -4.94
+}
+},
+{
+"name": "Dear on both days",
+"way": "nobody changed their mind",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (p > 0.6) & (p < 0.88) & (size1 > 300) & (day1 > -0.03) & (day1 < 0.03)",
+"why": "Money on two days has agreed about the favourite, so a sudden crowd isn't what made it dear",
+"at": "2026-12-30T18:15:05Z",
+"first": {
+"ahead": -10.08,
+"z": -2.88,
+"bets": 147,
+"p": 0.99802,
+"paid": -12.4
+}
+},
+{
+"name": "Cheap on both days",
+"way": "nobody changed their mind",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (draw == 0) & (p > 0.12) & (p < 0.4) & (size1 > 300) & (day1 > -0.03) & (day1 < 0.03)",
+"why": "The same for the outsider",
+"at": "2026-12-30T18:15:05Z",
+"first": {
+"ahead": -10.89,
+"z": -2.49,
+"bets": 102,
+"p": 0.99354,
+"paid": -13.26
+}
 }
 ]
