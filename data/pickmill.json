@@ -1638,5 +1638,124 @@
 "fees": 0.0026,
 "paid": -0.018
 }
+},
+{
+"name": "Better than usual for it after months like this one, industries",
+"way": "similar times",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "2 * total(m, 20) / (spread(m, 200) * 4.5) * cov(r - m, lag(total(m, 20) / (spread(m, 200) * 4.5), 1), 250) - cov(r - m, lag(power(total(m, 20) / (spread(m, 200) * 4.5), 2), 1), 250)",
+"why": "Few ask whether a good year was made in good months or in bad ones",
+"at": "2026-12-30T12:19:56Z",
+"first": {
+"ahead": -0.0411,
+"z": -1.04,
+"p": 0.84999,
+"fees": 0.0058,
+"paid": -0.0469
+}
+},
+{
+"name": "Better than usual for it after months like this one, countries",
+"way": "similar times",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "2 * total(m, 20) / (spread(m, 200) * 4.5) * cov(r - m, lag(total(m, 20) / (spread(m, 200) * 4.5), 1), 250) - cov(r - m, lag(power(total(m, 20) / (spread(m, 200) * 4.5), 2), 1), 250)",
+"why": "The same for countries",
+"at": "2026-12-30T12:19:57Z",
+"first": {
+"ahead": 0.0115,
+"z": 0.43,
+"p": 0.33257,
+"fees": 0.005,
+"paid": 0.0064
+}
+},
+{
+"name": "Rises on most days, fell for two weeks, industries",
+"way": "mostly rising days",
+"funds": "industries",
+"best": "4",
+"hold": "10",
+"rule": "min(rank(mean(less(0 * r, r), 63) + 0.001 * mean(r, 63)), rank(-total(r - m, 10)))",
+"why": "Steady buyers come back, and who sells in between is in a hurry",
+"at": "2026-12-30T12:19:57Z",
+"first": {
+"ahead": -0.0145,
+"z": -0.57,
+"p": 0.71594,
+"fees": 0.0149,
+"paid": -0.0294
+}
+},
+{
+"name": "Rises on most days, fell for two weeks, countries",
+"way": "mostly rising days",
+"funds": "countries",
+"best": "4",
+"hold": "10",
+"rule": "min(rank(mean(less(0 * r, r), 63) + 0.001 * mean(r, 63)), rank(-total(r - m, 10)))",
+"why": "The same for countries",
+"at": "2026-12-30T12:19:57Z",
+"first": {
+"ahead": -0.0081,
+"z": -0.45,
+"p": 0.6735,
+"fees": 0.0154,
+"paid": -0.0235
+}
+},
+{
+"name": "Goes its own way, neither calm nor wild, industries",
+"way": "calm",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(-corr(r, m, 240)), 1 - 2 * abs(rank(spread(r, 120)) - 0.5))",
+"why": "Whoever may not borrow buys what moves most with the others, and leaves this",
+"at": "2026-12-30T12:19:57Z",
+"first": {
+"ahead": 0.005,
+"z": 0.16,
+"p": 0.43542,
+"fees": 0.002,
+"paid": 0.003
+}
+},
+{
+"name": "Goes its own way, neither calm nor wild, countries",
+"way": "calm",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(-corr(r, m, 240)), 1 - 2 * abs(rank(spread(r, 120)) - 0.5))",
+"why": "The same for countries",
+"at": "2026-12-30T12:19:57Z",
+"first": {
+"ahead": 0.0272,
+"z": 1.34,
+"p": 0.08993,
+"fees": 0.0021,
+"paid": 0.0251
+}
+},
+{
+"name": "Risky or tame, whichever closed low, countries",
+"way": "risk left behind",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "(rank(cov(r, m, 100) / cov(m, m, 100)) - 0.5) * -total((lag(rank(cov(r, m, 100) / cov(m, m, 100)), 1) - 0.5) * ((2 * c - h - l) / (h - l + 0.0001)) - alone((lag(rank(cov(r, m, 100) / cov(m, m, 100)), 1) - 0.5) * ((2 * c - h - l) / (h - l + 0.0001))), 120)",
+"why": "A whole kind is sold at once when the public leaves, and closing low day after day stands in for that here",
+"at": "2026-12-30T12:19:58Z",
+"first": {
+"ahead": 0.035,
+"z": 1.33,
+"p": 0.09249,
+"fees": 0.0027,
+"paid": 0.0323
+}
 }
 ]
