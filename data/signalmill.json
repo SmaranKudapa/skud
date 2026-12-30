@@ -1,0 +1,476 @@
+[
+{
+"name": "Lower rate expected, long bonds",
+"way": "odds lead",
+"when": "close",
+"funds": "tlt",
+"rule": "fed < -1",
+"why": "Bond holders who don't read Kalshi hear it tomorrow",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.0766,
+"z": -1.27,
+"days": 164,
+"fees": 0.0472,
+"paid": -0.1238
+}
+},
+{
+"name": "Lower rate expected, stocks",
+"way": "odds lead",
+"when": "close",
+"funds": "spy+qqq",
+"rule": "fed < -1",
+"why": "Cheaper money is good for shares",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": 0.03,
+"z": 0.49,
+"days": 164,
+"fees": 0.0472,
+"paid": -0.0172
+}
+},
+{
+"name": "Lower rate expected, small banks and builders",
+"way": "odds lead",
+"when": "close",
+"funds": "kre+xhb",
+"rule": "fed < -1",
+"why": "Small companies are watched least and hang on the rate most",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": 0.0469,
+"z": 0.52,
+"days": 164,
+"fees": 0.0472,
+"paid": -0.0003
+}
+},
+{
+"name": "Lower rate expected, gold",
+"way": "odds lead",
+"when": "close",
+"funds": "gld+gdx",
+"rule": "fed < -1",
+"why": "Gold pays nothing, so a lower rate helps it",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.202,
+"z": -2.76,
+"days": 164,
+"fees": 0.0472,
+"paid": -0.2492
+}
+},
+{
+"name": "Higher rate expected, the dollar",
+"way": "odds lead",
+"when": "close",
+"funds": "uup",
+"rule": "fed > 1",
+"why": "Money goes where it earns more",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.0679,
+"z": -1.93,
+"days": 250,
+"fees": 0.0532,
+"paid": -0.1211
+}
+},
+{
+"name": "Higher rate expected, banks",
+"way": "odds lead",
+"when": "close",
+"funds": "xlf+kre",
+"rule": "fed > 1",
+"why": "Banks earn more on what they lend",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.1881,
+"z": -1.87,
+"days": 250,
+"fees": 0.0532,
+"paid": -0.2413
+}
+},
+{
+"name": "Less inflation expected, long bonds",
+"way": "odds lead",
+"when": "close",
+"funds": "tlt+ief",
+"rule": "prices < -1",
+"why": "Inflation eats what a bond pays",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.0227,
+"z": -0.44,
+"days": 223,
+"fees": 0.053,
+"paid": -0.0757
+}
+},
+{
+"name": "Less inflation expected, stocks",
+"way": "odds lead",
+"when": "close",
+"funds": "spy+qqq",
+"rule": "prices < -1",
+"why": "The central bank can relax",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.0987,
+"z": -1.28,
+"days": 223,
+"fees": 0.053,
+"paid": -0.1518
+}
+},
+{
+"name": "More inflation expected, gold and oil",
+"way": "odds lead",
+"when": "close",
+"funds": "gld+uso",
+"rule": "prices > 1",
+"why": "Things hold their worth when money doesn't",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.0785,
+"z": -0.92,
+"days": 247,
+"fees": 0.0581,
+"paid": -0.1365
+}
+},
+{
+"name": "More jobs expected, small companies",
+"way": "odds lead",
+"when": "close",
+"funds": "iwm",
+"rule": "jobs > 1",
+"why": "A strong economy helps the small ones most",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.0497,
+"z": -0.64,
+"days": 205,
+"fees": 0.0554,
+"paid": -0.1052
+}
+},
+{
+"name": "Fewer jobs expected, long bonds",
+"way": "odds lead",
+"when": "close",
+"funds": "tlt+ief",
+"rule": "jobs < -1",
+"why": "A weak economy brings the rate down",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.0759,
+"z": -1.57,
+"days": 192,
+"fees": 0.0476,
+"paid": -0.1235
+}
+},
+{
+"name": "Less growth expected, long bonds",
+"way": "odds lead",
+"when": "close",
+"funds": "tlt+ief",
+"rule": "growth < -1",
+"why": "The same",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": 0.0024,
+"z": 0.05,
+"days": 177,
+"fees": 0.046,
+"paid": -0.0435
+}
+},
+{
+"name": "More growth expected, risky bonds and shares",
+"way": "odds lead",
+"when": "close",
+"funds": "hyg+iwm",
+"rule": "growth > 1",
+"why": "Whoever owes much is safer when things go well",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.0717,
+"z": -1.2,
+"days": 229,
+"fees": 0.0544,
+"paid": -0.1262
+}
+},
+{
+"name": "Much lower rate expected, long bonds",
+"way": "large moves",
+"when": "close",
+"funds": "tlt",
+"rule": "fed < -3",
+"why": "A large move is news, a small one is noise",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.0974,
+"z": -2.22,
+"days": 73,
+"fees": 0.0254,
+"paid": -0.1228
+}
+},
+{
+"name": "Much lower rate expected, stocks",
+"way": "large moves",
+"when": "close",
+"funds": "spy+qqq",
+"rule": "fed < -3",
+"why": "The same for shares",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": 0.0208,
+"z": 0.48,
+"days": 73,
+"fees": 0.0254,
+"paid": -0.0046
+}
+},
+{
+"name": "Much less inflation expected, long bonds",
+"way": "large moves",
+"when": "close",
+"funds": "tlt+ief",
+"rule": "prices < -3",
+"why": "The same for inflation",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": 0.0037,
+"z": 0.1,
+"days": 123,
+"fees": 0.0379,
+"paid": -0.0342
+}
+},
+{
+"name": "Lower rate overnight, long bonds in the day",
+"way": "overnight",
+"when": "open",
+"funds": "tlt",
+"rule": "fednight < -1",
+"why": "Kalshi never closes, and small savers trade during the day",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.0759,
+"z": -1.85,
+"days": 153,
+"fees": 0.0617,
+"paid": -0.1376
+}
+},
+{
+"name": "Lower rate overnight, stocks in the day",
+"way": "overnight",
+"when": "open",
+"funds": "spy+qqq",
+"rule": "fednight < -1",
+"why": "The same for shares",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.0454,
+"z": -0.8,
+"days": 153,
+"fees": 0.0617,
+"paid": -0.1071
+}
+},
+{
+"name": "Higher rate overnight, the dollar in the day",
+"way": "overnight",
+"when": "open",
+"funds": "uup",
+"rule": "fednight > 1",
+"why": "The same for the dollar",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.0734,
+"z": -3.8,
+"days": 190,
+"fees": 0.0766,
+"paid": -0.15
+}
+},
+{
+"name": "Less inflation overnight, stocks in the day",
+"way": "overnight",
+"when": "open",
+"funds": "spy+qqq",
+"rule": "pricesnight < -1",
+"why": "The same for inflation",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.0264,
+"z": -0.48,
+"days": 197,
+"fees": 0.0794,
+"paid": -0.1058
+}
+},
+{
+"name": "After a weekend: lower rate, long bonds",
+"way": "overnight",
+"when": "open",
+"funds": "tlt",
+"rule": "(fednight < -0.5) & (weekday == 0)",
+"why": "Two days on which only Kalshi was open",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.0476,
+"z": -2.16,
+"days": 43,
+"fees": 0.0173,
+"paid": -0.065
+}
+},
+{
+"name": "Lower rate expected, but bonds fell",
+"way": "disagree",
+"when": "close",
+"funds": "tlt",
+"rule": "(fed < -1) & (lag(r, 1) < 0)",
+"why": "Bonds went the wrong way yesterday, so they have more to catch up",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.0164,
+"z": -0.39,
+"days": 79,
+"fees": 0.0278,
+"paid": -0.0443
+}
+},
+{
+"name": "Lower rate expected for three days, long bonds",
+"way": "slow",
+"when": "close",
+"funds": "tlt+ief",
+"rule": "mean(fed, 3) < -0.7",
+"why": "Slow news is noticed late",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": 0.0201,
+"z": 0.42,
+"days": 174,
+"fees": 0.0232,
+"paid": -0.0031
+}
+},
+{
+"name": "Lower rate expected for a week, stocks",
+"way": "slow",
+"when": "close",
+"funds": "spy+qqq",
+"rule": "mean(fed, 5) < -0.5",
+"why": "The same for shares",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.0019,
+"z": -0.03,
+"days": 183,
+"fees": 0.0196,
+"paid": -0.0214
+}
+},
+{
+"name": "Less inflation expected for a week, long bonds",
+"way": "slow",
+"when": "close",
+"funds": "tlt+ief",
+"rule": "mean(prices, 5) < -0.5",
+"why": "The same for inflation",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": 0.0615,
+"z": 1.14,
+"days": 248,
+"fees": 0.0183,
+"paid": 0.0432
+}
+},
+{
+"name": "Higher rate expected, long bonds come back",
+"way": "overdone",
+"when": "close",
+"funds": "tlt",
+"rule": "fed > 2",
+"why": "If Kalshi's crowd runs after the bond market, both went too far",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.0698,
+"z": -1.04,
+"days": 179,
+"fees": 0.0423,
+"paid": -0.1121
+}
+},
+{
+"name": "Lower rate expected, stocks sold in fear come back",
+"way": "overdone",
+"when": "close",
+"funds": "spy+iwm",
+"rule": "(fed < -2) & (growth < 0)",
+"why": "A lower rate for a bad reason: people sell first",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": 0.0125,
+"z": 0.32,
+"days": 46,
+"fees": 0.0153,
+"paid": -0.0029
+}
+},
+{
+"name": "Nothing moves, long bonds",
+"way": "control",
+"when": "close",
+"funds": "tlt",
+"rule": "(fed > -0.2) & (fed < 0.2) & (prices > -0.2) & (prices < 0.2)",
+"why": "Control: without news there is nothing to catch up",
+"at": "2026-12-30T07:25:31Z",
+"few": "only 6 days held"
+},
+{
+"name": "Lower rate expected, utilities",
+"way": "control",
+"when": "close",
+"funds": "xlu",
+"rule": "fed < -1",
+"why": "They move like bonds, so they should agree with them or it was an accident",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.0667,
+"z": -1.02,
+"days": 164,
+"fees": 0.0472,
+"paid": -0.1139
+}
+},
+{
+"name": "Higher rate expected, long bonds",
+"way": "control",
+"when": "open",
+"funds": "tlt",
+"rule": "fednight > 1",
+"why": "Control: the wrong way round, so this should lose",
+"at": "2026-12-30T07:25:31Z",
+"first": {
+"ahead": -0.0269,
+"z": -0.57,
+"days": 190,
+"fees": 0.0766,
+"paid": -0.1036
+}
+}
+]
