@@ -88,3 +88,9 @@ Suffers when industries drift apart | hidden ties | 8 | 21 | -corr(r - m, abs(r 
 Suffers when swings of their own jump | hidden ties | 8 | 21 | -corr(r - m, delta(abs(r - m) - alone(abs(r - m)), 1), 240) | The same with the news in it, and not the level
 Hears the news a day late | followers | 8 | 21 | corr(r, lag(m, 1), 240) - 0.5 * corr(r, m, 240) | Few people watch it, and whoever holds it wants to be paid for that
 Winners while industries differ little | market mood | 8 | 21 | (rank(total(lag(r, 21), 150)) - 0.5) * (less(mean(abs(r - m) - alone(abs(r - m)), 20), mean(abs(r - m) - alone(abs(r - m)), 120)) - 0.5) | When industries have just gone far apart, the winners are the ones that were bought too dearly
+
+# 30 December 2026. Fresh strength held up under attack, so what makes strength fresh or old? Written without looking at anything after 1967
+Newly strong within half a year | fresh strength | 8 | 21 | rank(total(r - m, 120)) - rank(lag(total(r - m, 240), 120)) | If it is youth that matters, a shorter clock should show it too
+At a new high after a long time below | fresh strength | 8 | 21 | rank(c / high(c, 60)) - rank(lag(c / high(c, 250), 120)) | The first new high after a bad stretch is news, the tenth isn't
+Strong now, weakest long ago | fresh strength | 8 | 21 | rank(total(r - m, 200)) + rank(-lag(low(r - m, 120), 200)) | Those who were burnt come back last, and their buying is still ahead
+Strength losing pace | fresh strength | 8 | 21 | rank(total(lag(r - m, 60), 190)) - rank(total(r - m, 60)) | Control: old strength that has stopped should not be bought

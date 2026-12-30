@@ -37,3 +37,16 @@ def test_attacks():
     m = T.moments(n, 40)
     assert 0 <= m["as good"] <= 1 and abs(m["real"] - n.look(T.rule())["ahead"]) < .02        # the parts put together are the rule, but for the days on which it changes sides
     assert len(T.neighbours(n)) == 24
+
+
+def test_followed_from_its_first_day_on():
+    from lab import watch
+    g = np.random.default_rng(1)
+    days = pd.bdate_range("2024-05-01", "2027-03-31")
+    c = pd.DataFrame(50 * np.cumprod(1 + g.normal(.0004, .01, (len(days), len(T.FUNDS))), 0), days, T.FUNDS)
+    before = watch.newly_strong(c[:"2026-12-31"])
+    assert before["gain"] is None and len(before["now"]) == 5
+    after = watch.newly_strong(c)
+    assert after["used"] == len(pd.bdate_range("2027-01-01", "2027-03-31")) and abs(after["ahead"]) < .2
+    s = watch.summary([], [], pd.Timestamp("2026-12-30"), fresh=before)["ideas"][-1]
+    assert s["id"] == "fresh" and s["next"].startswith("Holding mostly ")

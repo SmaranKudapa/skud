@@ -68,7 +68,7 @@ def short(s):
 
 def years(d):
     x = (d.extra - d.fee) * 252
-    five = {f"{y}": round(float(x[(x.index.year >= y) & (x.index.year < y + 5)].mean()), 4) for y in range(2000, 2025, 5)}
+    five = {f"{y}": round(float(x[(x.index.year >= y) & (x.index.year < y + 5)].mean()), 4) for y in range(2000, 2025, 5) if ((x.index.year >= y) & (x.index.year < y + 5)).any()}
     by = x.groupby(x.index.year).sum()
     left = x[~x.index.year.isin(by.sort_values().index[-3:])]
     return {"stretches": five, "best years": [int(y) for y in by.sort_values().index[-3:]], "without them": round(float(left.mean()), 4), "years ahead": f"{int((by > 0).sum())} of {len(by)}", "ok": bool(sum(v > 0 for v in five.values()) >= 4 and left.mean() > 0)}
