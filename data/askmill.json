@@ -1982,5 +1982,200 @@
 "p": 0.57868,
 "paid": -2.4
 }
+},
+{
+"name": "Upper step of a ladder",
+"way": "steps of a ladder",
+"side": "no",
+"rule": "(many > 2) & (total > 1.3) & (rank > 2) & (p > 0.1) & (p < 0.35)",
+"why": "On a ladder the high steps are the exciting ones, and nobody checks them against the steps below",
+"at": "2026-12-30T06:21:08Z",
+"first": {
+"ahead": 0.75,
+"z": 0.4,
+"bets": 653,
+"p": 0.34292,
+"paid": -1.55
+}
+},
+{
+"name": "Upper step where no professional keeps order",
+"way": "steps of a ladder",
+"side": "no",
+"rule": "(market + crypto == 0) & (many > 2) & (total > 1.15) & (rank > 1) & (p > 0.08) & (p < 0.4)",
+"why": "neighbours.py looked for single steps out of line and mostly found Bitcoin and stock indexes, where professionals keep the ladder straight. Here a whole end of it may be too dear, and nobody is there to sell it",
+"at": "2026-12-30T06:21:08Z",
+"first": {
+"ahead": -3.7,
+"z": -1.4,
+"bets": 253,
+"p": 0.91963,
+"paid": -5.93
+}
+},
+{
+"name": "Lower step of a ladder",
+"way": "steps of a ladder",
+"side": "yes",
+"rule": "(many > 2) & (total > 1.3) & (rank == 1) & (p > 0.65) & (p < 0.92)",
+"why": "The dull step that is nearly sure ties up money for a few cents, so it may stay too cheap",
+"at": "2026-12-30T06:21:08Z",
+"first": {
+"ahead": -3.43,
+"z": -1.48,
+"bets": 287,
+"p": 0.93104,
+"paid": -5.5
+}
+},
+{
+"name": "Middle step of a ladder, chased",
+"way": "steps of a ladder",
+"side": "no",
+"rule": "(many > 2) & (total > 1.3) & (p > 0.35) & (p < 0.65) & (eager > 0.6)",
+"why": "The step nearest to the estimate is the one people argue about, and those who argue mostly buy yes",
+"at": "2026-12-30T06:21:08Z",
+"first": {
+"ahead": -2.2,
+"z": -0.87,
+"bets": 337,
+"p": 0.8071,
+"paid": -4.72
+}
+},
+{
+"name": "Middle step of a ladder, sold",
+"way": "steps of a ladder",
+"side": "yes",
+"rule": "(many > 2) & (total > 1.3) & (p > 0.35) & (p < 0.65) & (eager < 0.4)",
+"why": "The control: if only the chased step is too dear, this one only pays the costs",
+"at": "2026-12-30T06:21:08Z",
+"first": {
+"ahead": -9.71,
+"z": -3.32,
+"bets": 258,
+"p": 0.99955,
+"paid": -12.25
+}
+},
+{
+"name": "Last day, likely, no prices or weather",
+"way": "the last day",
+"side": "yes",
+"rule": "(due == 0) & (weather + market + crypto + sport == 0) & (p > 0.6) & (p < 0.93)",
+"why": "On the last day most is known, but holders sell early to have their money back",
+"at": "2026-12-30T06:21:08Z",
+"first": {
+"ahead": -2.85,
+"z": -0.85,
+"bets": 156,
+"p": 0.80359,
+"paid": -5.06
+}
+},
+{
+"name": "Last day, unlikely, no prices or weather",
+"way": "the last day",
+"side": "no",
+"rule": "(due == 0) & (weather + market + crypto + sport == 0) & (p > 0.07) & (p < 0.35)",
+"why": "Hope is bought until the last hour, when little time is left for a surprise",
+"at": "2026-12-30T06:21:08Z",
+"first": {
+"ahead": 3.81,
+"z": 1.17,
+"bets": 148,
+"p": 0.12108,
+"paid": 1.71
+}
+},
+{
+"name": "Last day, fell since yesterday, still possible",
+"way": "the last day",
+"side": "no",
+"rule": "(due == 0) & (day1 < -0.05) & (p > 0.1) & (p < 0.45)",
+"why": "Those who hold it can't bring themselves to sell at a loss, so it stays above what it is worth",
+"at": "2026-12-30T06:21:08Z",
+"first": {
+"ahead": -3.09,
+"z": -1.81,
+"bets": 575,
+"p": 0.96467,
+"paid": -5.26
+}
+},
+{
+"name": "Last day, rose since yesterday, not yet sure",
+"way": "the last day",
+"side": "yes",
+"rule": "(due == 0) & (day1 > 0.05) & (p > 0.55) & (p < 0.9)",
+"why": "The mirror image: on the last day a rise is more often a fact than a mood",
+"at": "2026-12-30T06:21:08Z",
+"first": {
+"ahead": -4.69,
+"z": -2.85,
+"bets": 702,
+"p": 0.99784,
+"paid": -7.02
+}
+},
+{
+"name": "Climbed in small steps",
+"way": "steady or sudden",
+"side": "yes",
+"rule": "(day7 > 0.1) & (day1 > 0) & (day1 < 0.04) & (p > 0.2) & (p < 0.9)",
+"why": "Many small steps look like nothing on each single day, so the crowd is slow to add them up",
+"at": "2026-12-30T06:21:08Z",
+"first": {
+"ahead": -6.97,
+"z": -1.98,
+"bets": 169,
+"p": 0.97628,
+"paid": -9.44
+}
+},
+{
+"name": "Climbed in one jump today",
+"way": "steady or sudden",
+"side": "no",
+"rule": "(day7 > 0.1) & (day1 > 0.65 * day7) & (p > 0.12) & (p < 0.92)",
+"why": "The same week's rise made in one day is a headline, and headlines are paid for too well",
+"at": "2026-12-30T06:21:08Z",
+"first": {
+"ahead": 1.05,
+"z": 0.26,
+"bets": 117,
+"p": 0.39926,
+"paid": -1.3
+}
+},
+{
+"name": "Sank in small steps",
+"way": "steady or sudden",
+"side": "no",
+"rule": "(day7 < -0.1) & (day1 < 0) & (day1 > -0.04) & (p > 0.1) & (p < 0.8)",
+"why": "The mirror image of the climb in small steps: nobody announces that hope is fading",
+"at": "2026-12-30T06:21:08Z",
+"first": {
+"ahead": -7.17,
+"z": -1.88,
+"bets": 135,
+"p": 0.96974,
+"paid": -9.55
+}
+},
+{
+"name": "Sank in one fall today",
+"way": "steady or sudden",
+"side": "yes",
+"rule": "(day7 < -0.1) & (day1 < 0.65 * day7) & (p > 0.08) & (p < 0.88)",
+"why": "The mirror image of the climb in one jump: bad news read once by everybody, and sold by all of them on the same day",
+"at": "2026-12-30T06:21:08Z",
+"first": {
+"ahead": -3.87,
+"z": -1.08,
+"bets": 131,
+"p": 0.85938,
+"paid": -6.18
+}
 }
 ]
