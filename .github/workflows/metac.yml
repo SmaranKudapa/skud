@@ -10,13 +10,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 100
     env: {KEY: "${{ secrets.METACULUS_TOKEN != '' }}", WHAT: "${{ inputs.what || 'tournament' }}", METAC_DAY: "${{ vars.METAC_DAY }}", METAC_MODEL: "${{ vars.METAC_MODEL || 'opus' }}"}
-    outputs: {n: "${{ steps.look.outputs.n }}"}
+    outputs: {n: "${{ steps.look.outputs.n }}", new: "${{ steps.settle.outputs.new }}"}
     steps:
       - uses: actions/checkout@v5
         with: {ref: main, persist-credentials: false}
       - run: mkdir -p site && curl -sf "https://raw.githubusercontent.com/${{ github.repository }}/data/site/metac.json?${{ github.run_id }}" -o site/metac.json || rm -f site/metac.json
       - if: env.KEY != 'true' && env.WHAT != 'trial'
         run: echo "There is no key for Metaculus yet (secret METACULUS_TOKEN), so there is nothing to do."
+      - id: settle
+        if: env.KEY == 'true' && env.WHAT == 'tournament'
+        continue-on-error: true
+        env: {METACULUS_TOKEN: "${{ secrets.METACULUS_TOKEN }}"}
+        run: python3 -m metac.talk settle
       - id: look
         if: env.KEY == 'true' && env.WHAT != 'trial'
         env: {METACULUS_TOKEN: "${{ secrets.METACULUS_TOKEN }}"}
@@ -34,12 +39,12 @@ jobs:
         env: {METACULUS_TOKEN: "${{ secrets.METACULUS_TOKEN }}"}
         run: python3 -m metac.talk send /tmp/q.json /tmp/a.json
       # Holds which questions were answered, never how.
-      - if: always() && env.WHAT == 'tournament' && steps.look.outputs.n && steps.look.outputs.n != '0'
+      - if: always() && env.WHAT == 'tournament' && (steps.settle.outputs.new || (steps.look.outputs.n && steps.look.outputs.n != '0'))
         uses: actions/upload-artifact@v4
         with: {name: metac, path: site/metac.json, retention-days: 3}
   save:
     needs: metac
-    if: always() && inputs.what != 'practice' && inputs.what != 'trial' && needs.metac.outputs.n && needs.metac.outputs.n != '0'
+    if: always() && inputs.what != 'practice' && inputs.what != 'trial' && (needs.metac.outputs.new || (needs.metac.outputs.n && needs.metac.outputs.n != '0'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: {contents: write}

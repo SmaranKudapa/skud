@@ -111,3 +111,9 @@ End of the baseball season, favourite | season | no | (mlb == 1) & (month == 9) 
 End of the basketball season, favourite | season | no | (nba == 1) & (month > 2) & (month < 5) & (p > 0.75) | Good teams rest their stars before the play-offs
 Lost the last meeting, now home | meeting again | yes | (us == 1) & (met == 0) & (home == 1) & (p > 0.3) & (p < 0.7) | Revenge, if there is such a thing
 Beat them last time, now away | meeting again | no | (us == 1) & (met == 1) & (home == 0) & (p > 0.4) | The last meeting is quoted in every preview
+
+# 30 December 2026. Away teams and draws in soccer. Lezana ("Fear of the Draw", Journal of Sports Economics, 2026, abstract only) is reported to find both too cheap. Two lines about draws lost here already, so the place is asked first
+Away team, soccer | home | yes | (soccer == 1) & (draw == 0) & (home == 0) & (p > 0.15) & (p < 0.8) | Fans bet on their own ground, and there are more fans of the home team in every stadium
+Home team, soccer | home | yes | (soccer == 1) & (draw == 0) & (home == 1) & (p > 0.15) & (p < 0.8) | The control: if both lose the same, place is priced correctly
+Away favourite, soccer | home | yes | (soccer == 1) & (draw == 0) & (home == 0) & (p > 0.5) & (p < 0.85) | A better team that has to travel is doubted more than it deserves
+Ordinary draw, top leagues | draws | yes | (soccer == 1) & (draw == 1) & (tier == 1) & (p > 0.22) & (p < 0.3) | Neither equals nor a big favourite, so nobody even thinks of the draw
