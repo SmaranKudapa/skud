@@ -84,3 +84,13 @@ def test_only_in_time_and_scored_once_known(weather, monkeypatch):
 def test_the_forecasters_totals():
     said = [{"ours": .3, "price": .4, "yes": k % 2} for k in range(8)]
     assert club.closer({"said": said[:4]}).get("bins") is None and club.closer({"said": said})["bins"] == [[.3, .5, 8]]
+
+
+def test_a_slow_source_costs_only_its_own(weather, monkeypatch):
+    def slow(s, today):
+        raise TimeoutError
+    monkeypatch.setattr(club, "wet_history", slow)
+    t = datetime.now(timezone.utc).replace(hour=22, minute=30)
+    monkeypatch.setattr(T, "moves", lambda today, prices: [("markets A", lambda: {"chance": .5, "usual": .5, "ask": "q"})]); monkeypatch.setattr(T, "heats", lambda today: [("heat A", lambda: {"chance": .5, "usual": .5, "ask": "q"})])
+    assert {x["subject"] for x in T.predict([], t, None)} >= {"heat"} and not [x for x in T.predict([], t, None) if x["subject"] == "rain"]
+    assert T.predict([], t, None, minutes=-1) == []                                                 # no time left: nothing is begun, nothing breaks
