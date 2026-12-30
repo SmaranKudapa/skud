@@ -236,3 +236,25 @@ Oil and gas funds during the swap | index roll | uso+ung | (day > 4) & (day < 10
 # New: jewellers. Baur, "The autumn effect of gold" (2013, from memory): gold rose in September and November from 1980 to 2010. Step 1 lies partly within those years, so only the exam says something new
 Gold in September and November | jewellers | gld+slv | (month == 9) + (month == 11) | Jewellers stock up for weddings in India and for Christmas, and must buy whatever it costs
 Gold in August and October | jewellers | gld+slv | (month == 8) + (month == 10) | A control: the study finds nothing in these months
+
+# 30 December 2026, sixth round. New: served in a storm. Nagel (2012) finds that buying what others must sell pays most when the fear index is high, for groups of whole industries too
+Foreign funds left behind in a storm | served in a storm | ewj+ewg+ewu+ewh+ewy+ewa+ewz | (gain(c, 5) < gain(spy, 5) - 0.03) & (vix > 25) | Those who usually catch what falls have no money left, so they are paid more
+Industries left behind in a storm | served in a storm | smh+xbi+xhb+xrt+kre+iyt+xle+xlf+xlk+xlb | (gain(c, 5) < gain(spy, 5) - 0.03) & (vix > 25) | The same for industries
+Industries left behind in calm | served in a storm | smh+xbi+xhb+xrt+kre+iyt+xle+xlf+xlk+xlb | (gain(c, 5) < gain(spy, 5) - 0.03) & (vix < 16) | A control: money to catch them is plenty then, so little should be paid
+
+# New: oil reaches shares late. Driesprong, Jacobsen and Maat (2008, abstract only): after oil fell, shares did better in the next month in 12 of 18 countries. We found no repeat on the years after 2010
+Oil fell this month, countries that buy it | oil comes late | ewj+ewg+ewy+spy | gain(oil, 20) < -0.08 | Everybody sees the oil price, few work out at once what it saves
+Oil rose this month, countries that buy it | oil comes late | ewj+ewg+ewy+spy | gain(oil, 20) > 0.08 | A control: the study finds the opposite here, so this should come out behind
+Oil fell this month, those who sell it | oil comes late | xle+ewz | gain(oil, 20) < -0.08 | A control: they lose by it, so if they do as well, it is only a rebound
+
+# New: gold and bonds. Quantpedia, among its most read of 2026: hold gold only while gold and safe bonds have both risen. No costs named, much of the history rebuilt, and written with hindsight
+Gold while gold and safe bonds have both risen | gold and bonds | gld+gdx | (gain(gld, 120) > 0) & (gain(ief, 120) > 0) | Falling interest makes it cheap to own what pays nothing, and large funds notice slowly
+Gold while gold has risen and safe bonds fell | gold and bonds | gld+gdx | (gain(gld, 120) > 0) & (gain(ief, 120) < 0) | A control: the same strength of gold without the reason
+
+# New: funds with many options. expiry.py failed with SPY. Stivers and Sun (2013, abstract only) find the good week before options run out in large stocks with MANY options, compared with others. So other funds, and those with few options as the control
+Options run out this week, funds with many of them | many options | qqq+smh+xlf+xle | (expiry > -1) & (expiry < 5) | Those who sold options buy back the shares they had sold short against them
+Options run out this week, funds with few of them | many options | iyt+xlb+ewg+ewu | (expiry > -1) & (expiry < 5) | A control: hardly anybody has to buy back anything here
+
+# New: first day of the month by strength. Quantpedia's sector cycle, among its most read of 2026: strong sectors do best on the first trading day, and lose it again within two days
+Strong sectors on the first day of a month | strong at the start | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (day == 1) & (gain(c, 250) > gain(spy, 250)) | New money comes in on the first and buys what did well
+Weak sectors on the first day of a month | strong at the start | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (day == 1) & (gain(c, 250) < gain(spy, 250)) | A control: new money doesn't go there
