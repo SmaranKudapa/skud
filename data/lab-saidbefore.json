@@ -1,0 +1,56 @@
+{
+ "id": "saidbefore",
+ "name": "What they said last time",
+ "labels": [
+  "Said last time",
+  "Not said last time"
+ ],
+ "note": "Average gain on a question that pays $1, after fees",
+ "at": "2026-12-30T10:07:19Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.002977514130292003,
+   "buys": 1814
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.0087995600219989,
+   "z": 2.4865641042826288,
+   "need": 0.0032258064516129032
+  },
+  {
+   "check": "cash",
+   "ok": true,
+   "got": 7.893470804572009,
+   "need": 0.03668922077922077
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 3
+  }
+ ],
+ "bets": 1814,
+ "won": 0.5711135611907387,
+ "paid": 0.529702315325248,
+ "ahead": 0.02651639581036383,
+ "per_dollar": 0.04868992623537328,
+ "line": [],
+ "kind": "bets",
+ "unit": "bets",
+ "from": "2026-04-01",
+ "levels": {
+  "0": {
+   "n": 494,
+   "ahead": 0.013313354251012141
+  },
+  "1": {
+   "n": 1320,
+   "ahead": 0.03145753409090908
+  }
+ },
+ "sealed": null
+}
