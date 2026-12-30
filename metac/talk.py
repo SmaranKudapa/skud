@@ -2,6 +2,7 @@
 
     python3 -m metac.talk look /tmp/q.json          open questions this bot hasn't answered, the ones that close first on top
     python3 -m metac.talk send /tmp/q.json /tmp/a.json   hands in, and leaves what may be public in site/metac.json
+    python3 -m metac.talk settle                    looks up what became of the answered ones
 
 The log on GitHub is public and other bots are still answering, so no forecast is ever printed or saved. Metaculus itself shows them once a question is over.
 """
@@ -136,7 +137,33 @@ def send(q, a):
     call("/comments/create/", {"text": a["why"][:9000], "parent": None, "included_forecast": True, "is_private": True, "on_post": q["post"]})
 
 
+def settle(book, t, ask=call, most=10):
+    """What became of the answered questions: the answer and Metaculus's own score, both public by then. Each is asked for once a day at most. Says whether anything is new."""
+    new, day = False, t.strftime("%Y-%m-%d")
+    late = lambda x: datetime.fromisoformat(x["closes"].replace("Z", "+00:00")) < t
+    for x in [x for x in book["done"] if x.get("result") is None and x.get("asked") != day and late(x)][:most]:
+        try:
+            post = ask(f"/posts/{x['post']}/")
+        except RuntimeError as e:
+            print(f"{x['post']}: {str(e)[:120]}")
+            continue
+        q = next((q for q in [post.get("question") or {}] + ((post.get("group_of_questions") or {}).get("questions") or []) if q.get("id") == x["id"]), {})
+        x["asked"], new = day, True
+        if q.get("resolution") is not None:
+            marks = (q.get("my_forecasts") or {}).get("score_data") or {}
+            x["result"], x["score"] = str(q["resolution"])[:80], next((round(float(marks[k]), 2) for k in ("spot_peer_score", "peer_score") if marks.get(k) is not None), None)
+    return new
+
+
 def main(args):
+    if args[0] == "settle":
+        book = json.loads(SHOWN.read_text(encoding="utf-8")) if SHOWN.exists() else {"done": []}
+        if settle(book, datetime.now(timezone.utc)):
+            SHOWN.write_text(json.dumps(book, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+            if os.environ.get("GITHUB_OUTPUT"):
+                with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                    f.write("new=1\n")
+        return
     if args[0] == "look":
         n = look(args[1], practice="practice" in args)
         if os.environ.get("GITHUB_OUTPUT"):

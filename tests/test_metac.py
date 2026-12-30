@@ -137,3 +137,32 @@ def test_groups_share_their_rules(monkeypatch):
     monkeypatch.setattr(K, "call", lambda path, body=None: (_ for _ in ()).throw(RuntimeError("down")))
     with pytest.raises(SystemExit):
         K.everywhere()
+
+
+def test_what_became_of_the_answers():
+    t = datetime(2027, 2, 2, tzinfo=timezone.utc)
+    x = lambda i, closes="2027-02-01T12:00:00Z", **k: {"id": i, "post": i + 100, "closes": closes, "at": "2027-01-30T00:00:00Z", **k}
+    book, asked = {"done": [x(1), x(2), x(3, "2027-03-01T00:00:00Z"), x(4, result="no"), x(5, asked="2027-02-02"), x(6), x(7)]}, []
+
+    def ask(path):
+        i = int(path.split("/")[2]) - 100
+        asked.append(i)
+        if i == 7:
+            raise RuntimeError("404")
+        if i == 6:
+            return {"group_of_questions": {"questions": [{"id": 99, "resolution": "yes"}, {"id": 6, "resolution": "12", "my_forecasts": {"score_data": {"peer_score": -3.456}}}]}}
+        return {"question": {"id": i, "resolution": "yes" if i == 1 else None, "my_forecasts": {"score_data": {"spot_peer_score": 8.1, "peer_score": 2} if i == 1 else {}}}}
+    assert K.settle(book, t, ask) and asked == [1, 2, 6, 7]
+    d = {q["id"]: q for q in book["done"]}
+    assert (d[1]["result"], d[1]["score"]) == ("yes", 8.1) and (d[6]["result"], d[6]["score"]) == ("12", -3.46)
+    assert "result" not in d[2] and d[2]["asked"] == "2027-02-02" and "asked" not in d[7]
+    asked.clear()
+    assert K.settle(book, t, ask) is False and asked == [7]
+
+
+def test_the_page_of_competitions():
+    X = json.loads((Path(__file__).parent.parent / "site" / "comps.json").read_text(encoding="utf-8"))["list"]
+    assert len({x["id"] for x in X}) == len(X) and {p for x in X for p in x.get("places", [])} == set(K.PLACES)
+    for x in X:
+        assert x["state"] in ("in", "wait", "you") and (x["state"] == "you") == ("todo" in x) and x["link"].startswith("https://") and "vercel" not in x["link"]
+        assert [e[0] for e in x["events"]] == sorted(e[0] for e in x["events"]) and all(datetime.fromisoformat(e[0]) for e in x["events"])
