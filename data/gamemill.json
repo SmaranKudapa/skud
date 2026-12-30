@@ -1679,5 +1679,95 @@
 "p": 0.96976,
 "paid": -8.77
 }
+},
+{
+"name": "Little money, level game",
+"way": "thin games",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (size > 20) & (size < 300) & (eager > 0.6) & (p > 0.4) & (p < 0.65)",
+"why": "In a game few people watch, whoever buys meets one patient seller and pays that seller's price",
+"at": "2026-12-30T14:19:55Z",
+"first": {
+"ahead": -1.19,
+"z": -0.53,
+"bets": 346,
+"p": 0.70183,
+"paid": -3.89
+}
+},
+{
+"name": "Little money, clear favourite",
+"way": "thin games",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (size > 20) & (size < 300) & (p > 0.65) & (p < 0.9)",
+"why": "Nobody bothers to correct a favourite in a game without an audience",
+"at": "2026-12-30T14:19:55Z",
+"first": {
+"ahead": 4.32,
+"z": 1.06,
+"bets": 117,
+"p": 0.14351,
+"paid": 1.97
+}
+},
+{
+"name": "Much money, outsider",
+"way": "thin games",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (draw == 0) & (size > 3000) & (p > 0.12) & (p < 0.45)",
+"why": "The control: with real money on both sides a professional has looked at the price, so no should only pay the costs",
+"at": "2026-12-30T14:19:55Z",
+"first": {
+"ahead": -8.96,
+"z": -4.02,
+"bets": 433,
+"p": 0.99997,
+"paid": -11.46
+}
+},
+{
+"name": "Friday to Sunday, level game",
+"way": "free evenings",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (weekday > 3) & (p > 0.45) & (p < 0.6) & (eager > 0.6)",
+"why": "At the weekend people with a team of their own have time, and they buy it at any price",
+"at": "2026-12-30T14:19:55Z",
+"first": {
+"ahead": -2.09,
+"z": -1.06,
+"bets": 627,
+"p": 0.85592,
+"paid": -4.8
+}
+},
+{
+"name": "Monday to Thursday, level game",
+"way": "free evenings",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (weekday < 4) & (p > 0.45) & (p < 0.6) & (eager > 0.6)",
+"why": "The control for the line above, with the same prices and the same hurry",
+"at": "2026-12-30T14:19:55Z",
+"first": {
+"ahead": -0.93,
+"z": -0.46,
+"bets": 605,
+"p": 0.67864,
+"paid": -3.63
+}
+},
+{
+"name": "Little money, clear outsider",
+"way": "thin games",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (draw == 0) & (size > 20) & (size < 300) & (p > 0.1) & (p < 0.35)",
+"why": "The opposite of the favourite in the same games. If only one of the two earns, it is about the side and not about the size",
+"at": "2026-12-30T14:19:55Z",
+"first": {
+"ahead": 2.23,
+"z": 0.94,
+"bets": 334,
+"p": 0.1742,
+"paid": -0.06
+}
 }
 ]
