@@ -1503,5 +1503,101 @@
 "fees": 0.0091,
 "paid": -0.0033
 }
+},
+{
+"name": "Weak in the other months, two to five years ago",
+"way": "season",
+"best": "8",
+"hold": "21",
+"rule": "-(lag(total(lag(r - m, 1), 229), 250) + lag(lag(total(lag(r - m, 1), 229), 250), 250) + lag(lag(lag(total(lag(r - m, 1), 229), 250), 250), 250) + lag(lag(lag(lag(total(lag(r - m, 1), 229), 250), 250), 250), 250))",
+"why": "Prices pushed up by money that comes each year in the same weeks sink back in the rest of the year",
+"at": "2026-12-30T20:20:04Z",
+"first": {
+"ahead": 0.0061,
+"z": 0.51,
+"p": 0.30339,
+"fees": 0.0029,
+"paid": 0.0032
+}
+},
+{
+"name": "Good in this month, two to five years ago",
+"way": "season",
+"best": "8",
+"hold": "21",
+"rule": "(lag(total(lag(r - m, 230), 21), 250) + lag(lag(total(lag(r - m, 230), 21), 250), 250) + lag(lag(lag(total(lag(r - m, 230), 21), 250), 250), 250) + lag(lag(lag(lag(total(lag(r - m, 230), 21), 250), 250), 250), 250))",
+"why": "The money comes again in the same weeks",
+"at": "2026-12-30T20:20:04Z",
+"first": {
+"ahead": -0.0189,
+"z": -2.12,
+"p": 0.98319,
+"fees": 0.0093,
+"paid": -0.0282
+}
+},
+{
+"name": "Good in this month and weak in the others, two to five years ago",
+"way": "season",
+"best": "8",
+"hold": "21",
+"rule": "rank((lag(total(lag(r - m, 230), 21), 250) + lag(lag(total(lag(r - m, 230), 21), 250), 250) + lag(lag(lag(total(lag(r - m, 230), 21), 250), 250), 250) + lag(lag(lag(lag(total(lag(r - m, 230), 21), 250), 250), 250), 250))) - rank((lag(total(lag(r - m, 1), 229), 250) + lag(lag(total(lag(r - m, 1), 229), 250), 250) + lag(lag(lag(total(lag(r - m, 1), 229), 250), 250), 250) + lag(lag(lag(lag(total(lag(r - m, 1), 229), 250), 250), 250), 250)))",
+"why": "Both halves of one push",
+"at": "2026-12-30T20:20:05Z",
+"first": {
+"ahead": -0.0109,
+"z": -1.26,
+"p": 0.89634,
+"fees": 0.0087,
+"paid": -0.0196
+}
+},
+{
+"name": "Good half a year away from this month, two to five years ago",
+"way": "season",
+"best": "8",
+"hold": "21",
+"rule": "(lag(total(lag(r - m, 105), 21), 250) + lag(lag(total(lag(r - m, 105), 21), 250), 250) + lag(lag(lag(total(lag(r - m, 105), 21), 250), 250), 250) + lag(lag(lag(lag(total(lag(r - m, 105), 21), 250), 250), 250), 250))",
+"why": "A control: no money comes at this time, and the study expects these to do badly",
+"at": "2026-12-30T20:20:05Z",
+"first": {
+"ahead": -0.0129,
+"z": -1.38,
+"p": 0.91602,
+"fees": 0.0093,
+"paid": -0.0221
+}
+},
+{
+"name": "Losers of the week in a storm, winners in calm",
+"way": "served in a storm",
+"best": "8",
+"hold": "10",
+"rule": "-(rank(total(r - m, 5) / spread(r - m, 60)) - 0.5) * (less(spread(m, 120), spread(m, 20)) - 0.5)",
+"why": "In a storm those who usually catch what falls have no money left. Nagel (2012) finds it among industries too",
+"at": "2026-12-30T20:20:06Z",
+"first": {
+"ahead": -0.0263,
+"z": -3.79,
+"p": 0.99993,
+"fees": 0.0203,
+"paid": -0.0466
+}
+},
+{
+"name": "Losers of the week in a storm, the year's winners in calm",
+"way": "served in a storm",
+"best": "8",
+"hold": "10",
+"rule": "(0.5 + (less(spread(m, 120), spread(m, 20)) - 0.5)) * rank(-total(r - m, 5) / spread(r - m, 60)) + (0.5 - (less(spread(m, 120), spread(m, 20)) - 0.5)) * rank(total(lag(r - m, 20), 200))",
+"why": "Each of the two only at the time when its reason holds",
+"at": "2026-12-30T20:20:08Z",
+"first": {
+"ahead": -0.0074,
+"z": -0.68,
+"p": 0.75161,
+"fees": 0.0122,
+"paid": -0.0195
+}
 }
 ]
