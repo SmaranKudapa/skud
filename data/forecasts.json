@@ -148,5 +148,65 @@
 "chance": 0.3,
 "why": "5.7% in the week of December 21, after 6.3% the week before. It must climb back to 6.0% in another holiday week, when office use is low, but weekly moves of half a point do happen.",
 "written": "2026-12-29T09:28:00+00:00"
+},
+{
+"ticker": "KXBRJOBS-26DEC30-T0",
+"chance": 0.42,
+"why": "October brought only 3,271 jobs and September 121,305, both far fewer than a year before. As remembered, last November was about as strong as last October, which puts this one close to zero.",
+"written": "2026-12-30T02:14:39+00:00"
+},
+{
+"ticker": "KXSARETAIL-27JAN20-T0.0",
+"chance": 0.6,
+"why": "Three small monthly falls in a row, the last 0.1%, while sales are still 2.1% above last year. November has Black Friday, which often lifts even the adjusted number, but it must be more than zero.",
+"written": "2026-12-30T02:14:39+00:00"
+},
+{
+"ticker": "KXDEEPSHARE-27JAN04-37.7",
+"chance": 0.7,
+"why": "About 40.5% in the week of December 21, up from 31.8% two weeks earlier, with a new model growing fast. The reading was a snapshot, and shares can swing by several points in a holiday week.",
+"written": "2026-12-30T02:14:39+00:00"
+},
+{
+"ticker": "KXSATRADEBAL-26DEC31-T28.00",
+"chance": 0.47,
+"why": "11.6 billion in October and 19.8 in September. As remembered, November is usually much better than October, by some 20 billion in the last two years, which lands close to the line.",
+"written": "2026-12-30T02:14:39+00:00"
+},
+{
+"ticker": "KXECONSTATCPICORE-27JAN13-E0.1",
+"chance": 0.15,
+"why": "0.2% in November after three months of 0.3%. With core prices up 2.9% in a year, about 0.24% a month, exactly 0.1% takes a clearly weak month.",
+"written": "2026-12-30T02:14:39+00:00"
+},
+{
+"ticker": "KXMYCPIYOY-27JAN18-T1.6",
+"chance": 0.45,
+"why": "1.9% in November, but the index jumped 0.4 points last December. It takes a rise of about 0.2 points from 137.6 to show 1.7%. That happened in 11 of 21 Decembers, and the last months were nearly flat.",
+"written": "2026-12-30T02:14:39+00:00"
+},
+{
+"ticker": "KXMXCPIYOY-27JAN07-T4.7",
+"chance": 0.48,
+"why": "4.68% in the first half of December, after tomatoes rose 58% in two weeks. The second half must come out a little higher still. Dear tomatoes can climb further or start to fall back.",
+"written": "2026-12-30T02:14:39+00:00"
+},
+{
+"ticker": "KXBAFTA-SHORTAN27-DAU",
+"chance": 0.24,
+"why": "Its director was nominated here in 2019, it had a special mention at Manchester, and one page lists it on the Oscar shortlist. No BAFTA list for 2027 was found, and it must beat all the others.",
+"written": "2026-12-30T02:14:39+00:00"
+},
+{
+"ticker": "KXSAGAWARD-ACTRDRAMA27-KER",
+"chance": 0.3,
+"why": "A regular nominee for The Diplomat, but she lost the 2026 Emmy to Rhea Seehorn. Nominations aren't out yet, and Zendaya and others may be in the running.",
+"written": "2026-12-30T02:14:39+00:00"
+},
+{
+"ticker": "KXCCCOUNT-03JAN27YCSE-2",
+"chance": 0.2,
+"why": "Five nominations: picture, director, supporting actress, editing and score. It needs two, against The Odyssey with a record 19 nominations.",
+"written": "2026-12-30T02:14:39+00:00"
 }
 ]
