@@ -4515,5 +4515,187 @@
 "z": 0.0,
 "fees": 0.0064
 }
+},
+{
+"name": "More bad swings than good within the day",
+"way": "good and bad swings",
+"hold": 5,
+"formula": "total(log(l / o) * log(l / c) - log(h / o) * log(h / c), 20) / total(log(l / o) * log(l / c) + log(h / o) * log(h / c), 20)",
+"why": "People overpay for what jumps up and shun what jumps down",
+"at": "2026-12-30T20:21:52Z",
+"first": {
+"ahead": -0.0231,
+"z": -0.6,
+"fees": 0.0258
+}
+},
+{
+"name": "More bad swings than good within the day, but strong",
+"way": "good and bad swings",
+"hold": 20,
+"formula": "min(rank(total(log(l / o) * log(l / c) - log(h / o) * log(h / c), 60) / total(log(l / o) * log(l / c) + log(h / o) * log(h / c), 60)), rank(total(lag(r - m, 5), 120)))",
+"why": "The same where the company itself is doing well, so the fear has less of a reason",
+"at": "2026-12-30T20:21:52Z",
+"first": {
+"ahead": 0.0354,
+"z": 0.61,
+"fees": 0.0075
+}
+},
+{
+"name": "More bad nights than good ones",
+"way": "good and bad swings",
+"hold": 5,
+"formula": "-total(sign((o / lag(c, 1) - 1)) * (o / lag(c, 1) - 1) * (o / lag(c, 1) - 1), 20) / total((o / lag(c, 1) - 1) * (o / lag(c, 1) - 1), 20)",
+"why": "The same between close and opening, where the largest jumps are",
+"at": "2026-12-30T20:21:52Z",
+"first": {
+"ahead": 0.0242,
+"z": 0.6,
+"fees": 0.0214
+}
+},
+{
+"name": "Losers of the week in a storm, winners in calm",
+"way": "served in a storm",
+"hold": 5,
+"formula": "-(rank(total(r - m, 5) / spread(r - m, 60)) - 0.5) * (less(spread(m, 120), spread(m, 20)) - 0.5)",
+"why": "In a storm those who usually catch falling stocks have no money left, so they are paid more",
+"at": "2026-12-30T20:21:52Z",
+"first": {
+"ahead": 0.0257,
+"z": 0.53,
+"fees": 0.0474
+}
+},
+{
+"name": "Losers of the week in a storm, the year's winners in calm",
+"way": "served in a storm",
+"hold": 10,
+"formula": "(0.5 + (less(spread(m, 120), spread(m, 20)) - 0.5)) * rank(-total(r - m, 5) / spread(r - m, 60)) + (0.5 - (less(spread(m, 120), spread(m, 20)) - 0.5)) * rank(total(lag(r - m, 20), 200))",
+"why": "Each of the two only at the time when its reason holds",
+"at": "2026-12-30T20:21:52Z",
+"first": {
+"ahead": 0.0639,
+"z": 0.76,
+"fees": 0.0132
+}
+},
+{
+"name": "Rose on its own busy days while the rest was quiet",
+"way": "distracted",
+"hold": 20,
+"formula": "total((r - m) * power((v / adv(60)), 3) * less(((v / adv(60)) - alone((v / adv(60)))), mean(((v / adv(60)) - alone((v / adv(60)))), 60)), 60) / total(power((v / adv(60)), 3) * less(((v / adv(60)) - alone((v / adv(60)))), mean(((v / adv(60)) - alone((v / adv(60)))), 60)), 60) / spread(r - m, 120)",
+"why": "A control: here everybody had time to read, so nothing should be left",
+"at": "2026-12-30T20:21:52Z",
+"first": {
+"ahead": 0.0225,
+"z": 0.51,
+"fees": 0.0058
+}
+},
+{
+"name": "Good news on crowded days rather than on quiet ones",
+"way": "distracted",
+"hold": 20,
+"formula": "rank(total((r - m) * power((v / adv(60)), 3) * less(mean(((v / adv(60)) - alone((v / adv(60)))), 60), ((v / adv(60)) - alone((v / adv(60))))), 60) / total(power((v / adv(60)), 3) * less(mean(((v / adv(60)) - alone((v / adv(60)))), 60), ((v / adv(60)) - alone((v / adv(60))))), 60)) - rank(total((r - m) * power((v / adv(60)), 3) * less(((v / adv(60)) - alone((v / adv(60)))), mean(((v / adv(60)) - alone((v / adv(60)))), 60)), 60) / total(power((v / adv(60)), 3) * less(((v / adv(60)) - alone((v / adv(60)))), mean(((v / adv(60)) - alone((v / adv(60)))), 60)), 60))",
+"why": "Nobody can read everything in one day, so part of the news is taken in later",
+"at": "2026-12-30T20:21:52Z",
+"first": {
+"ahead": 0.0288,
+"z": 0.81,
+"fees": 0.0075
+}
+},
+{
+"name": "Pushed down late on the market's big days",
+"way": "doubled push",
+"hold": 5,
+"formula": "total((w - c) / w * power(m / spread(m, 60), 2), 10) / spread(r, 60)",
+"why": "These funds must trade by the close whatever the price, and most of all after a big day",
+"at": "2026-12-30T20:21:52Z",
+"first": {
+"ahead": -0.0842,
+"z": -2.02,
+"fees": 0.0338
+}
+},
+{
+"name": "Pushed down late on the market's small days",
+"way": "doubled push",
+"hold": 5,
+"formula": "total((w - c) / w / (0.1 + power(m / spread(m, 60), 2)), 10) / spread(r, 60)",
+"why": "A control: such funds have little to do then",
+"at": "2026-12-30T20:21:52Z",
+"first": {
+"ahead": -0.0475,
+"z": -1.25,
+"fees": 0.0343
+}
+},
+{
+"name": "Its tie to all others has loosened",
+"way": "bought in baskets",
+"hold": 20,
+"formula": "corr(r, m, 200) - corr(r, m, 40)",
+"why": "Whoever trades baskets has turned to others, so this price says something about the company again",
+"at": "2026-12-30T20:21:52Z",
+"first": {
+"ahead": -0.0207,
+"z": -0.5,
+"fees": 0.0088
+}
+},
+{
+"name": "Fell while its tie to all others tightened",
+"way": "bought in baskets",
+"hold": 10,
+"formula": "min(rank(corr(r, m, 40) - corr(r, m, 200)), rank(-total(r - m, 10) / spread(r - m, 60)))",
+"why": "It was sold as part of a basket and not for what it is",
+"at": "2026-12-30T20:21:52Z",
+"first": {
+"ahead": -0.0081,
+"z": -0.21,
+"fees": 0.0213
+}
+},
+{
+"name": "Fell while its tie to all others loosened",
+"way": "bought in baskets",
+"hold": 10,
+"formula": "min(rank(corr(r, m, 200) - corr(r, m, 40)), rank(-total(r - m, 10) / spread(r - m, 60)))",
+"why": "A control: it fell for reasons of its own, so less should come back",
+"at": "2026-12-30T20:21:52Z",
+"first": {
+"ahead": -0.0164,
+"z": -0.43,
+"fees": 0.0217
+}
+},
+{
+"name": "Wild and strong, or calm and weak",
+"way": "too risky to correct",
+"hold": 20,
+"formula": "(rank(spread(r - m, 60)) - 0.5) * (rank(total(lag(r - m, 20), 200) / spread(r - m, 200)) - 0.5)",
+"why": "Wrong prices last longest where it is dangerous to bet against them",
+"at": "2026-12-30T20:21:52Z",
+"first": {
+"ahead": 0.0787,
+"z": 1.24,
+"fees": 0.0054
+}
+},
+{
+"name": "People have stopped disagreeing",
+"way": "disagreement",
+"hold": 20,
+"formula": "(mean((h - l) / c, 200) / mean(abs(r), 200)) - (mean((h - l) / c, 20) / mean(abs(r), 20))",
+"why": "What was too dear because of hope has come down by now, and sellers are done",
+"at": "2026-12-30T20:21:52Z",
+"first": {
+"ahead": -0.0263,
+"z": -0.73,
+"fees": 0.0117
+}
 }
 ]
