@@ -1417,5 +1417,73 @@
 "fees": 0.0064,
 "paid": -0.0235
 }
+},
+{
+"name": "Newly strong, countries",
+"way": "fresh strength",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "rank(total(r - m, 250)) - rank(lag(total(r - m, 250), 250))",
+"why": "A young trend has more followers still to come, an old one has been bought by everybody",
+"at": "2026-12-30T06:15:17Z",
+"first": {
+"ahead": -0.0371,
+"z": -1.64,
+"p": 0.94916,
+"fees": 0.0042,
+"paid": -0.0413
+}
+},
+{
+"name": "Newly strong, industries",
+"way": "fresh strength",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "rank(total(r - m, 250)) - rank(lag(total(r - m, 250), 250))",
+"why": "The same for industries that can be bought as funds",
+"at": "2026-12-30T06:15:17Z",
+"first": {
+"ahead": -0.0201,
+"z": -0.61,
+"p": 0.7278,
+"fees": 0.0036,
+"paid": -0.0237
+}
+},
+{
+"name": "Newly strong, sectors",
+"way": "fresh strength",
+"funds": "sectors",
+"best": "3",
+"hold": "21",
+"rule": "rank(total(r - m, 250)) - rank(lag(total(r - m, 250), 250))",
+"why": "The same for large sectors",
+"at": "2026-12-30T06:15:17Z",
+"first": {
+"ahead": 0.0091,
+"z": 0.43,
+"p": 0.33222,
+"fees": 0.0035,
+"paid": 0.0056
+}
+},
+{
+"name": "Strong for two years, countries",
+"way": "fresh strength",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "rank(total(r - m, 250)) + rank(lag(total(r - m, 250), 250))",
+"why": "Control: old strength should do worse than new",
+"at": "2026-12-30T06:15:17Z",
+"first": {
+"ahead": 0.0159,
+"z": 0.6,
+"p": 0.27389,
+"fees": 0.0029,
+"paid": 0.013
+}
 }
 ]
