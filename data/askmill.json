@@ -2360,5 +2360,170 @@
 "p": 0.80686,
 "paid": -5.87
 }
+},
+{
+"name": "A week old, people and politics",
+"way": "a week old",
+"side": "no",
+"rule": "(politics + culture + other == 1) & (age > 5) & (age < 12) & (p > 0.2) & (p < 0.8)",
+"why": "Most of these need somebody to do something, and a week after opening the crowd still pays for the announcement and not for the delay",
+"at": "2026-12-30T10:09:09Z",
+"first": {
+"ahead": -2.15,
+"z": -0.85,
+"bets": 332,
+"p": 0.8027,
+"paid": -4.67
+}
+},
+{
+"name": "A week old, numbers and prices",
+"way": "a week old",
+"side": "no",
+"rule": "(economy + market + crypto == 1) & (age > 5) & (age < 12) & (p > 0.2) & (p < 0.8)",
+"why": "The control: a number is published whether anybody acts or not, so here no should earn nothing",
+"at": "2026-12-30T10:09:09Z",
+"first": {
+"ahead": -2.17,
+"z": -0.82,
+"bets": 311,
+"p": 0.79373,
+"paid": -4.7
+}
+},
+{
+"name": "A month old, people and politics",
+"way": "a week old",
+"side": "no",
+"rule": "(politics + culture + other == 1) & (age > 25) & (age < 60) & (p > 0.2) & (p < 0.8)",
+"why": "If the crowd pays for plans that are late, it should still do so after a month without news",
+"at": "2026-12-30T10:09:09Z",
+"first": {
+"ahead": -7.84,
+"z": -1.98,
+"bets": 135,
+"p": 0.97599,
+"paid": -10.33
+}
+},
+{
+"name": "Middling and hasn't moved for a week",
+"way": "hasn't moved",
+"side": "no",
+"rule": "(day7 > -0.03) & (day7 < 0.03) & (day1 > -0.02) & (day1 < 0.02) & (p > 0.2) & (p < 0.8) & (age > 7)",
+"why": "No news for a week is news where something has to happen, but a price nobody touches can't say so",
+"at": "2026-12-30T10:09:09Z",
+"first": {
+"ahead": -0.63,
+"z": -0.15,
+"bets": 122,
+"p": 0.55978,
+"paid": -3.1
+}
+},
+{
+"name": "Likely and hasn't moved for a week",
+"way": "hasn't moved",
+"side": "yes",
+"rule": "(day7 > -0.015) & (day7 < 0.015) & (p > 0.7) & (p < 0.93) & (age > 7)",
+"why": "It should creep up as time for a surprise runs out. If it stands still, those who hold it have stopped looking",
+"at": "2026-12-30T10:09:09Z",
+"first": {
+"ahead": 5.39,
+"z": 1.58,
+"bets": 125,
+"p": 0.05666,
+"paid": 3.38
+}
+},
+{
+"name": "Unlikely and hasn't moved for a week",
+"way": "hasn't moved",
+"side": "no",
+"rule": "(day7 > -0.01) & (day7 < 0.01) & (p > 0.07) & (p < 0.3) & (age > 7)",
+"why": "The same for an unlikely answer: it should have become cheaper by itself with every quiet day",
+"at": "2026-12-30T10:09:09Z",
+"first": {
+"ahead": 3.09,
+"z": 0.96,
+"bets": 121,
+"p": 0.16977,
+"paid": 1.2
+}
+},
+{
+"name": "Traded without its leader, dear",
+"way": "alone today",
+"side": "no",
+"rule": "(many > 1) & (rank == 1) & (p < 0.45) & (total < 0.7) & (weather == 0) & (sport == 0)",
+"why": "The likeliest answers weren't traded today, so whoever bought this one didn't compare it with them",
+"at": "2026-12-30T10:09:09Z",
+"first": {
+"ahead": -4.76,
+"z": -1.96,
+"bets": 329,
+"p": 0.97499,
+"paid": -7.12
+}
+},
+{
+"name": "Few of the answers traded, chased",
+"way": "alone today",
+"side": "no",
+"rule": "(many > 1) & (many < 4) & (total < 0.8) & (eager > 0.6) & (p > 0.1) & (p < 0.6)",
+"why": "Buyers look at one answer, and nobody has traded the rest since, so the question as a whole isn't being priced",
+"at": "2026-12-30T10:09:09Z",
+"first": {
+"ahead": -3.25,
+"z": -1.86,
+"bets": 622,
+"p": 0.96852,
+"paid": -5.65
+}
+},
+{
+"name": "Few of the answers traded, sold",
+"way": "alone today",
+"side": "yes",
+"rule": "(many > 1) & (many < 4) & (total < 0.8) & (eager < 0.4) & (p > 0.1) & (p < 0.6)",
+"why": "The control: here the hurried side sells, so if only chasing makes it dear, this pays the costs and no more",
+"at": "2026-12-30T10:09:09Z",
+"first": {
+"ahead": -0.69,
+"z": -0.38,
+"bets": 493,
+"p": 0.64962,
+"paid": -2.8
+}
+},
+{
+"name": "Thursday or Friday, people and politics",
+"way": "late in the week",
+"side": "no",
+"rule": "(politics + culture + other == 1) & (weekday > 2) & (weekday < 5) & (due > 0) & (due < 5) & (p > 0.1) & (p < 0.7)",
+"why": "Offices close on Friday, so a deadline a few days away has fewer working days left than it seems",
+"at": "2026-12-30T10:09:09Z",
+"first": {
+"ahead": -1.18,
+"z": -0.28,
+"bets": 116,
+"p": 0.61217,
+"paid": -3.56
+}
+},
+{
+"name": "Early in the week, people and politics",
+"way": "late in the week",
+"side": "no",
+"rule": "(politics + culture + other == 1) & (weekday < 2) & (due > 0) & (due < 5) & (p > 0.1) & (p < 0.7)",
+"why": "The control: the same days to go, all of them working days",
+"at": "2026-12-30T10:09:09Z",
+"first": {
+"ahead": 3.37,
+"z": 0.96,
+"bets": 170,
+"p": 0.16951,
+"paid": 0.95
+}
 }
 ]
