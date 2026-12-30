@@ -1327,5 +1327,85 @@
 "fees": 0.003,
 "paid": 0.003
 }
+},
+{
+"name": "Better than usual for it after months like this one, two years",
+"way": "similar times",
+"best": "8",
+"hold": "21",
+"rule": "2 * total(m, 20) / (spread(m, 250) * 4.5) * (cov(r - m, lag(total(m, 20) / (spread(m, 250) * 4.5), 1), 250) + lag(cov(r - m, lag(total(m, 20) / (spread(m, 250) * 4.5), 1), 250), 250)) - cov(r - m, lag(power(total(m, 20) / (spread(m, 250) * 4.5), 2), 1), 250) - lag(cov(r - m, lag(power(total(m, 20) / (spread(m, 250) * 4.5), 2), 1), 250), 250)",
+"why": "Funds are ordered by what they do in good and bad months, and few ask which of the two it is",
+"at": "2026-12-30T12:19:50Z",
+"first": {
+"ahead": -0.0098,
+"z": -0.9,
+"p": 0.81508,
+"fees": 0.0056,
+"paid": -0.0153
+}
+},
+{
+"name": "Does well after rises, or after falls, as it is now",
+"way": "similar times",
+"best": "8",
+"hold": "21",
+"rule": "corr(r - m, lag(total(m, 20), 1), 250) * total(m, 20) / spread(m, 250)",
+"why": "The same with nothing of its own strength in it",
+"at": "2026-12-30T12:19:55Z",
+"first": {
+"ahead": 0.0028,
+"z": 0.31,
+"p": 0.37772,
+"fees": 0.0068,
+"paid": -0.004
+}
+},
+{
+"name": "Does well in swings like these",
+"way": "similar times",
+"best": "8",
+"hold": "21",
+"rule": "corr(r - m, lag(spread(m, 20), 1), 250) * (spread(m, 20) / spread(m, 250) - 1)",
+"why": "The state is how wild the market is, not which way it went",
+"at": "2026-12-30T12:20:01Z",
+"first": {
+"ahead": -0.0015,
+"z": -0.18,
+"p": 0.57005,
+"fees": 0.0059,
+"paid": -0.0075
+}
+},
+{
+"name": "Rises on most days, fell for two weeks",
+"way": "mostly rising days",
+"best": "8",
+"hold": "10",
+"rule": "min(rank(mean(less(0 * r, r), 63) + 0.001 * mean(r, 63)), rank(-total(r - m, 10)))",
+"why": "Steady buyers come back, and who sells in between is in a hurry",
+"at": "2026-12-30T12:20:01Z",
+"first": {
+"ahead": -0.0224,
+"z": -2.8,
+"p": 0.99746,
+"fees": 0.0171,
+"paid": -0.0395
+}
+},
+{
+"name": "Goes its own way, neither calm nor wild",
+"way": "calm",
+"best": "8",
+"hold": "21",
+"rule": "min(rank(-corr(r, m, 240)), 1 - 2 * abs(rank(spread(r, 120)) - 0.5))",
+"why": "Whoever may not borrow buys what moves most with the market, and leaves this",
+"at": "2026-12-30T12:20:06Z",
+"first": {
+"ahead": 0.0115,
+"z": 1.11,
+"p": 0.13376,
+"fees": 0.0022,
+"paid": 0.0093
+}
 }
 ]
