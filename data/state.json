@@ -1,11 +1,9 @@
 {
  "agents": {
   "coach": {
-   "at": "2026-12-30T07:19:59Z",
-   "doing": "Reviewing results",
+   "at": "2026-12-30T13:21:44Z",
    "last": "When selling early doesn\u2019t help, removing the sell-early rule helped 75% of the time",
-   "since": "2026-12-30T13:21:14Z",
-   "state": "working"
+   "state": "idle"
   },
   "judge": {
    "at": "2026-12-30T13:20:31Z",
@@ -97,12 +95,12 @@
  },
  "learning": {
   "learned": [
-   958,
-   0.2401
+   948,
+   0.2405
   ],
   "random": [
-   542,
-   0.1255
+   552,
+   0.1214
   ],
   "random_share": 0.25
  },
@@ -253,6 +251,7 @@
   },
   "02d7cf52b2": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-29",
    "start": "2026-12-29",
@@ -596,6 +595,7 @@
   },
   "0d40471eeb": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-29",
    "start": "2026-12-29",
@@ -635,6 +635,7 @@
   },
   "0df0366400": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-29",
    "start": "2026-12-29",
@@ -690,6 +691,7 @@
   },
   "0e78f73bf7": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-29",
    "start": "2026-12-29",
@@ -1210,6 +1212,7 @@
   },
   "2256265807": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-29",
    "start": "2026-12-29",
@@ -1601,6 +1604,7 @@
   },
   "30758d029c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-29",
    "start": "2026-12-29",
@@ -1728,6 +1732,7 @@
   },
   "35343cac77": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-29",
    "start": "2026-12-29",
@@ -2863,6 +2868,7 @@
   },
   "5e7f0ac31d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-29",
    "start": "2026-12-29",
@@ -3766,6 +3772,7 @@
   },
   "7dfeea8235": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-29",
    "start": "2026-12-29",
@@ -3789,6 +3796,7 @@
   },
   "7eb07980a8": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-29",
    "start": "2026-12-29",
@@ -4437,6 +4445,7 @@
   },
   "93ffc298d1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-29",
    "start": "2026-12-29",
@@ -5308,6 +5317,7 @@
   },
   "b43f22a1aa": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-29",
    "start": "2026-12-29",
@@ -7020,6 +7030,7 @@
   },
   "f2ff258a58": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-29",
    "start": "2026-12-29",
@@ -7211,6 +7222,7 @@
   },
   "fb3c04f293": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-29",
    "start": "2026-12-29",
