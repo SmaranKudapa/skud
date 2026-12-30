@@ -2855,5 +2855,185 @@
 "p": 0.23965,
 "paid": 0.2
 }
+},
+{
+"name": "One hand bought it",
+"way": "one hand",
+"side": "no",
+"rule": "(whales > 0.8 * size) & (whale > 0.75) & (size1 < 0.3 * size) & (p > 0.15) & (p < 0.85)",
+"why": "One impatient buyer pushed the price of a quiet question, and nobody has come back yet to push it down",
+"at": "2026-12-30T22:16:47Z",
+"first": {
+"ahead": -5.23,
+"z": -1.41,
+"bets": 143,
+"p": 0.92076,
+"paid": -7.61
+}
+},
+{
+"name": "One hand sold it",
+"way": "one hand",
+"side": "yes",
+"rule": "(whales * p > 0.8 * size * (1 - p)) & (whale < 0.25) & (size1 < 0.3 * size) & (p > 0.15) & (p < 0.85)",
+"why": "The same with one impatient seller. If this one loses and the other wins, large sellers know something and large buyers don't",
+"at": "2026-12-30T22:16:47Z",
+"first": {
+"ahead": 2.3,
+"z": 0.85,
+"bets": 264,
+"p": 0.19696,
+"paid": -0.01
+}
+},
+{
+"name": "Many hands lifted it",
+"way": "one hand",
+"side": "no",
+"rule": "(size > 1000) & (whales < 0.2 * size) & (day1 > 0.03) & (p > 0.15) & (p < 0.85)",
+"why": "The control: the price rose because of many small buyers, so no single one of them has to regret it",
+"at": "2026-12-30T22:16:47Z",
+"first": {
+"ahead": 0.97,
+"z": 0.58,
+"bets": 716,
+"p": 0.28168,
+"paid": -1.44
+}
+},
+{
+"name": "Doubled since yesterday",
+"way": "percentages",
+"side": "no",
+"rule": "(day1 > 0.03) & (p > 2 * (p - day1)) & (p < 0.35)",
+"why": "Something that doubled looks like a winner, though it only rose by a few cents and is still unlikely",
+"at": "2026-12-30T22:16:47Z",
+"first": {
+"ahead": 1.73,
+"z": 0.79,
+"bets": 342,
+"p": 0.21334,
+"paid": -0.41
+}
+},
+{
+"name": "Up by a few cents in the middle",
+"way": "percentages",
+"side": "no",
+"rule": "(day1 > 0.05) & (day1 < 0.15) & (p > 0.45) & (p < 0.7)",
+"why": "The control: about as many cents, but nobody would call it doubled",
+"at": "2026-12-30T22:16:47Z",
+"first": {
+"ahead": -3.13,
+"z": -1.2,
+"bets": 305,
+"p": 0.88559,
+"paid": -5.67
+}
+},
+{
+"name": "Halved since yesterday",
+"way": "percentages",
+"side": "yes",
+"rule": "(day1 < -0.04) & (p < 0.5 * (p - day1)) & (p > 0.06) & (p < 0.35)",
+"why": "Whoever lost half in a day wants to be rid of the rest and doesn't ask what it is worth",
+"at": "2026-12-30T22:16:47Z",
+"first": {
+"ahead": -0.77,
+"z": -0.69,
+"bets": 674,
+"p": 0.75608,
+"paid": -2.37
+}
+},
+{
+"name": "The doubt halved since yesterday",
+"way": "percentages",
+"side": "yes",
+"rule": "(day1 > 0.04) & (1 - p < 0.5 * (1 - p + day1)) & (p > 0.65) & (p < 0.94)",
+"why": "From 80 to 91 cents looks like a small step, though half of the doubt is gone, so buyers stay away too long",
+"at": "2026-12-30T22:16:47Z",
+"first": {
+"ahead": -4.46,
+"z": -2.8,
+"bets": 598,
+"p": 0.99742,
+"paid": -6.52
+}
+},
+{
+"name": "Leader of a crowded field",
+"way": "crowded field",
+"side": "yes",
+"rule": "(many > 5) & (rank == 1) & (weather == 0) & (total > 0.8) & (total < 1.3) & (p > 0.2) & (p < 0.7)",
+"why": "With six names or more everybody has a pet of their own, and what is spent on pets is missing from the leader",
+"at": "2026-12-30T22:16:47Z",
+"first": {
+"ahead": -1.59,
+"z": -0.8,
+"bets": 508,
+"p": 0.78803,
+"paid": -4.0
+}
+},
+{
+"name": "Back of a crowded field",
+"way": "crowded field",
+"side": "no",
+"rule": "(many > 5) & (rank > 3) & (weather == 0) & (total > 0.8) & (total < 1.3) & (p > 0.05) & (p < 0.2)",
+"why": "The pets themselves",
+"at": "2026-12-30T22:16:47Z",
+"first": {
+"ahead": 1.94,
+"z": 1.12,
+"bets": 365,
+"p": 0.1319,
+"paid": 0.17
+}
+},
+{
+"name": "Two answers only, the unlikely one",
+"way": "crowded field",
+"side": "no",
+"rule": "(many == 2) & (rank == 2) & (sport == 0) & (total > 0.9) & (total < 1.15) & (p > 0.06) & (p < 0.3)",
+"why": "The control: with two names there is nothing to spread hopes over, and one price checks the other",
+"at": "2026-12-30T22:16:47Z",
+"first": {
+"ahead": -2.4,
+"z": -1.08,
+"bets": 307,
+"p": 0.86014,
+"paid": -4.47
+}
+},
+{
+"name": "Two answers only, both wanted",
+"way": "both sides dear",
+"side": "no",
+"rule": "(many == 2) & (rank == 1) & (sport == 0) & (total > 1.02) & (total < 1.25) & (p > 0.35) & (p < 0.88)",
+"why": "Each side has its own buyers who never look at the other price, so together they pay more than a dollar",
+"at": "2026-12-30T22:16:47Z",
+"first": {
+"ahead": -1.66,
+"z": -0.53,
+"bets": 150,
+"p": 0.70111,
+"paid": -3.77
+}
+},
+{
+"name": "Two answers only, neither wanted",
+"way": "both sides dear",
+"side": "yes",
+"rule": "(many == 2) & (rank == 1) & (sport == 0) & (total > 0.85) & (total < 0.98) & (p > 0.4) & (p < 0.88)",
+"why": "Under a dollar for both means that sellers were in a hurry on one side, and the likelier one is the safer guess",
+"at": "2026-12-30T22:16:47Z",
+"first": {
+"ahead": -0.08,
+"z": -0.03,
+"bets": 270,
+"p": 0.51152,
+"paid": -2.5
+}
 }
 ]
