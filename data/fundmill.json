@@ -2170,5 +2170,160 @@
 "fees": 0.0043,
 "paid": -0.0142
 }
+},
+{
+"name": "Shares and bonds fell together, shares",
+"way": "all sold at once",
+"funds": "spy+qqq+iwm+mdy",
+"rule": "(gain(spy, 20) < -0.02) & (gain(tlt, 20) < -0.015)",
+"why": "Funds that borrow to hold both must sell both, and that ends when they have cut enough",
+"at": "2026-12-30T12:20:06Z",
+"first": {
+"ahead": -0.0078,
+"z": -0.39,
+"spells": 27,
+"fees": 0.0027,
+"paid": -0.0105
+}
+},
+{
+"name": "Shares and bonds fell together, bonds",
+"way": "all sold at once",
+"funds": "tlt+ief+lqd",
+"rule": "(gain(spy, 20) < -0.02) & (gain(tlt, 20) < -0.015)",
+"why": "The same from the other side",
+"at": "2026-12-30T12:20:06Z",
+"first": {
+"ahead": -0.0077,
+"z": -1.2,
+"spells": 27,
+"fees": 0.0027,
+"paid": -0.0104
+}
+},
+{
+"name": "Shares fell and bonds rose, shares",
+"way": "all sold at once",
+"funds": "spy+qqq+iwm+mdy",
+"rule": "(gain(spy, 20) < -0.02) & (gain(tlt, 20) > 0.015)",
+"why": "A control: bonds paid for the loss, so nobody had to sell",
+"at": "2026-12-30T12:20:06Z",
+"first": {
+"ahead": 0.0152,
+"z": 0.37,
+"spells": 76,
+"fees": 0.0076,
+"paid": 0.0076
+}
+},
+{
+"name": "Even gold fell with shares",
+"way": "all sold at once",
+"funds": "gld+slv+gdx",
+"rule": "(gain(spy, 20) < -0.02) & (gain(gld, 20) < -0.03)",
+"why": "Gold is sold in a scare only by those who need cash, and they are soon done",
+"at": "2026-12-30T12:20:06Z",
+"first": {
+"ahead": -0.001,
+"z": -0.04,
+"spells": 36,
+"fees": 0.0036,
+"paid": -0.0046
+}
+},
+{
+"name": "Days have carried the market, not nights",
+"way": "night buyers",
+"funds": "spy+qqq+iwm+dia",
+"rule": "mean(c / o - 1, 120) > mean(o / lag(c, 1) - 1, 120)",
+"why": "Large funds buy by day after thinking, small ones at the opening in a hurry",
+"at": "2026-12-30T12:20:06Z",
+"first": {
+"ahead": 0.0319,
+"z": 0.96,
+"spells": 76,
+"fees": 0.0061,
+"paid": 0.0259
+}
+},
+{
+"name": "Nights have carried the market, not days",
+"way": "night buyers",
+"funds": "spy+qqq+iwm+dia",
+"rule": "mean(o / lag(c, 1) - 1, 120) > mean(c / o - 1, 120) + 0.0005",
+"why": "A control: whoever bought at the opening paid too much, so this should come out behind",
+"at": "2026-12-30T12:20:06Z",
+"first": {
+"ahead": -0.0177,
+"z": -0.4,
+"spells": 85,
+"fees": 0.0069,
+"paid": -0.0246
+}
+},
+{
+"name": "Days have carried a sector, not nights",
+"way": "night buyers",
+"funds": "xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb",
+"rule": "mean(c / o - 1, 120) > mean(o / lag(c, 1) - 1, 120) + 0.0005",
+"why": "The same one sector at a time",
+"at": "2026-12-30T12:20:06Z",
+"first": {
+"ahead": 0.0052,
+"z": 0.35,
+"spells": 72,
+"fees": 0.0033,
+"paid": 0.0019
+}
+},
+{
+"name": "Funds behind for the year, first days of January",
+"way": "tax clock",
+"funds": "ewj+ewg+ewu+ewh+ewy+ewa+ewz+fxi+smh+xbi+xhb+xrt+kre+iyt+gdx",
+"rule": "(month == 1) & (day < 9) & (lag(gain(c, 240), 10) < lag(gain(spy, 240), 10) - 0.05)",
+"why": "They were sold in December for the tax, and that is over",
+"at": "2026-12-30T12:20:06Z",
+"few": "only 8 spells"
+},
+{
+"name": "Funds ahead for the year, first days of January",
+"way": "tax clock",
+"funds": "ewj+ewg+ewu+ewh+ewy+ewa+ewz+fxi+smh+xbi+xhb+xrt+kre+iyt+gdx",
+"rule": "(month == 1) & (day < 9) & (lag(gain(c, 240), 10) > lag(gain(spy, 240), 10) + 0.05)",
+"why": "A control: gains are taken once the tax is a year away, so this should do worse",
+"at": "2026-12-30T12:20:06Z",
+"first": {
+"ahead": 0.0029,
+"z": 0.47,
+"spells": 10,
+"fees": 0.0006,
+"paid": 0.0023
+}
+},
+{
+"name": "Funds ahead for the year, last days of December",
+"way": "tax clock",
+"funds": "ewj+ewg+ewu+ewh+ewy+ewa+ewz+fxi+smh+xbi+xhb+xrt+kre+iyt+gdx",
+"rule": "(month == 12) & (left < 8) & (gain(c, 220) > gain(spy, 220) + 0.05)",
+"why": "Nobody sells a gain a week before the tax on it moves a year away",
+"at": "2026-12-30T12:20:06Z",
+"first": {
+"ahead": 0.0094,
+"z": 2.76,
+"spells": 10,
+"fees": 0.0006,
+"paid": 0.0088
+},
+"sorted": true,
+"exam": {
+"ahead": 0.0022,
+"z": 1.4,
+"spells": 10,
+"fees": 0.0003,
+"paid": 0.0019,
+"p": 0.18258,
+"need": 0.01,
+"ok": false
+}
 }
 ]
