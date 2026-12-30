@@ -3340,5 +3340,278 @@
 "z": 0.81,
 "fees": 0.0078
 }
+},
+{
+"name": "Swings about the same every day",
+"way": "steady habits",
+"hold": 20,
+"formula": "-spread((h - l) / c, 120) / mean((h - l) / c, 120)",
+"why": "Nobody can say how dangerous an unsteady stock is, so gamblers with strong opinions set its price too high",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": 0.0048,
+"z": 0.09,
+"fees": 0.006
+}
+},
+{
+"name": "Steady swings and steady trading",
+"way": "steady habits",
+"hold": 20,
+"formula": "min(rank(-spread((h - l) / c, 120) / mean((h - l) / c, 120)), rank(-spread(v * w, 120) / mean(v * w, 120)))",
+"why": "Both at once, so a single great day of news decides less",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": -0.0631,
+"z": -1.73,
+"fees": 0.0056
+}
+},
+{
+"name": "Steady swings after a bad quarter",
+"way": "steady habits",
+"hold": 20,
+"formula": "min(rank(-spread((h - l) / c, 120) / mean((h - l) / c, 120)), rank(-total(r - m, 60)))",
+"why": "It fell without drama, so nobody was forced out and nobody has noticed that it is cheap",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": -0.0259,
+"z": -0.51,
+"fees": 0.0077
+}
+},
+{
+"name": "Strong with steady trading",
+"way": "steady habits",
+"hold": 20,
+"formula": "rank(mean(r - m, 120)) + rank(-spread(v * w, 120) / mean(v * w, 120))",
+"why": "A rise without crowds isn't in the papers, so others come late",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": -0.0245,
+"z": -0.6,
+"fees": 0.0061
+}
+},
+{
+"name": "Rose early in the month, then flat",
+"way": "how the path bends",
+"hold": 10,
+"formula": "mean(c, 20) / (c + lag(c, 19))",
+"why": "People draw the last stretch of a chart further, and pay too much for a line that bends upwards",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": -0.0395,
+"z": -0.97,
+"fees": 0.0239
+}
+},
+{
+"name": "Rose early in the quarter, then flat",
+"way": "how the path bends",
+"hold": 20,
+"formula": "mean(c, 60) / (c + lag(c, 59))",
+"why": "The same over the stretch that most charts show",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": 0.0514,
+"z": 1.05,
+"fees": 0.011
+}
+},
+{
+"name": "Rose early in the year, then flat",
+"way": "how the path bends",
+"hold": 20,
+"formula": "mean(c, 250) / (c + lag(c, 249))",
+"why": "The same over a year",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": -0.0284,
+"z": -0.58,
+"fees": 0.0062
+}
+},
+{
+"name": "Busy on rising days, all year",
+"way": "one-sided trading",
+"hold": 20,
+"formula": "fade(sign(r) * v, 250) / mean(v, 250)",
+"why": "People who were right once grow surer of themselves and keep buying",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": 0.0051,
+"z": 0.09,
+"fees": 0.005
+}
+},
+{
+"name": "Busy on days it beat the rest",
+"way": "one-sided trading",
+"hold": 20,
+"formula": "fade(sign(r - m) * v, 220) / mean(v, 220)",
+"why": "The same without the days on which everything rose",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": 0.0175,
+"z": 0.3,
+"fees": 0.0053
+}
+},
+{
+"name": "Its past looks like a bad bet",
+"way": "as a gamble",
+"hold": 20,
+"formula": "2.25 * mean(power(max(m - r, 0 * r), 0.88), 250) - mean(power(max(r - m, 0 * r), 0.88), 250)",
+"why": "What looks bad at a glance is shunned and left too cheap",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": -0.0307,
+"z": -0.35,
+"fees": 0.0025
+}
+},
+{
+"name": "Looks like a bad bet, but rising",
+"way": "as a gamble",
+"hold": 20,
+"formula": "min(rank(2.25 * mean(power(max(m - r, 0 * r), 0.88), 250) - mean(power(max(r - m, 0 * r), 0.88), 250)), rank(total(r - m, 60)))",
+"why": "It is still shunned for its past while it has begun to do well",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": 0.0137,
+"z": 0.26,
+"fees": 0.0066
+}
+},
+{
+"name": "Tied to the rest only when all fall",
+"way": "falls together",
+"hold": 20,
+"formula": "corr(min(r, 0 * r), min(m, 0 * m), 250) - corr(max(r, 0 * r), max(m, 0 * m), 250)",
+"why": "It spreads the risk until the day that matters, and careful owners want to be paid for that",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": 0.0173,
+"z": 0.38,
+"fees": 0.0042
+}
+},
+{
+"name": "Tied to the rest only when all fall, but strong",
+"way": "falls together",
+"hold": 20,
+"formula": "min(rank(corr(min(r, 0 * r), min(m, 0 * m), 250) - corr(max(r, 0 * r), max(m, 0 * m), 250)), rank(mean(r - m, 120)))",
+"why": "The same, among those that somebody is buying already",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": 0.0574,
+"z": 0.87,
+"fees": 0.0055
+}
+},
+{
+"name": "Busy days here go on, or swing back",
+"way": "news or cash",
+"hold": 5,
+"formula": "corr(r, lag(r * (v / adv(60) - 1), 1), 120) * total(r * (v / adv(60) - 1), 3) / spread(r, 120)",
+"why": "Where those who know more trade, a busy rise goes on. Where people only need cash, it comes back. Each stock's own past says which it is",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": -0.025,
+"z": -0.9,
+"fees": 0.0454
+}
+},
+{
+"name": "Busy days here go on, own moves only",
+"way": "news or cash",
+"hold": 10,
+"formula": "corr(r - m, lag((r - m) * (v / adv(60) - 1), 1), 150) * total((r - m) * (v / adv(60) - 1), 5) / spread(r - m, 120)",
+"why": "The same with the market taken out and a longer memory, at half the costs",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": -0.037,
+"z": -1.54,
+"fees": 0.0229
+}
+},
+{
+"name": "Busy for three days and hasn't moved",
+"way": "volume",
+"hold": 20,
+"formula": "rank(mean(v, 3) / mean(v, 60)) - rank(abs(total(r - m, 3)) / spread(r - m, 60))",
+"why": "More people are looking at it, and the price hasn't told them yet",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": -0.0312,
+"z": -2.65,
+"fees": 0.0118
+}
+},
+{
+"name": "Rose on big news overnight",
+"way": "big news overnight",
+"hold": 20,
+"formula": "total((o / lag(c, 1) - 1) * abs(o / lag(c, 1) - 1), 60) / total((o / lag(c, 1) - 1) * (o / lag(c, 1) - 1), 60)",
+"why": "Real news is taken in slowly, chatter during the day isn't news",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": 0.0084,
+"z": 0.18,
+"fees": 0.0065
+}
+},
+{
+"name": "Rose on big news overnight, and the days agreed",
+"way": "big news overnight",
+"hold": 20,
+"formula": "min(rank(total((o / lag(c, 1) - 1) * abs(o / lag(c, 1) - 1), 60)), rank(total((c / o - 1) * abs(o / lag(c, 1) - 1), 60)))",
+"why": "On news days large funds went on buying until the close, and they aren't done in a day",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": 0.0582,
+"z": 1.24,
+"fees": 0.0065
+}
+},
+{
+"name": "Fell on big news overnight, days bought it",
+"way": "big news overnight",
+"hold": 10,
+"formula": "min(rank(-total((o / lag(c, 1) - 1) * abs(o / lag(c, 1) - 1), 20)), rank(total((c / o - 1) * abs(o / lag(c, 1) - 1), 20)))",
+"why": "Small owners sell at the open in fright, and larger ones take it from them",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": 0.001,
+"z": 0.03,
+"fees": 0.0164
+}
+},
+{
+"name": "Harder to sell than to buy",
+"way": "costly to sell",
+"hold": 20,
+"formula": "log(total(max(-r, 0 * r) / (v * c), 120) / total(max(-r, 0 * r), 120) / (total(max(r, 0 * r) / (v * c), 120) / total(max(r, 0 * r), 120)))",
+"why": "Little is traded on its falling days. Whoever may have to sell in a hurry wants to be paid for holding it. Divided by how much it moved, so it isn't just a falling stock",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": -0.0053,
+"z": -0.11,
+"fees": 0.0053
+}
+},
+{
+"name": "Became costly to sell",
+"way": "costly to sell",
+"hold": 20,
+"formula": "log(mean(max(-r, 0 * r) / (v * c), 20) / mean(max(-r, 0 * r) / (v * c), 250))",
+"why": "Buyers step back for a while and then return, and who sells in between pays for it",
+"at": "2026-12-30T00:20:56Z",
+"first": {
+"ahead": 0.017,
+"z": 0.31,
+"fees": 0.0099
+}
 }
 ]
