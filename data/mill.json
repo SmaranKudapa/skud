@@ -4064,5 +4064,222 @@
 "z": -1.81,
 "fees": 0.0104
 }
+},
+{
+"name": "Risky or tame, whichever people have sold",
+"way": "risk left behind",
+"hold": 20,
+"formula": "(rank(cov(r, m, 100) / cov(m, m, 100)) - 0.5) * -total((lag(rank(cov(r, m, 100) / cov(m, m, 100)), 1) - 0.5) * (sign(c - w) - alone(sign(c - w))) * v / adv(60) - alone((lag(rank(cov(r, m, 100) / cov(m, m, 100)), 1) - 0.5) * (sign(c - w) - alone(sign(c - w))) * v / adv(60)), 120)",
+"why": "The public sells a whole kind of stock at once, and whoever takes it wants to be paid",
+"at": "2026-12-30T12:21:55Z",
+"first": {
+"ahead": -0.0401,
+"z": -0.69,
+"fees": 0.0047
+}
+},
+{
+"name": "Risky or tame, whichever is traded less than usual",
+"way": "risk left behind",
+"hold": 20,
+"formula": "(rank(cov(r, m, 100) / cov(m, m, 100)) - 0.5) * -(mean(alone((rank(cov(r, m, 100) / cov(m, m, 100)) - 0.5) * v / adv(60)), 20) - mean(alone((rank(cov(r, m, 100) / cov(m, m, 100)) - 0.5) * v / adv(60)), 120))",
+"why": "The kind nobody talks about is owned by those who had to be paid to hold it",
+"at": "2026-12-30T12:21:55Z",
+"first": {
+"ahead": 0.0037,
+"z": 0.11,
+"fees": 0.0087
+}
+},
+{
+"name": "Giants or small ones, whichever people have sold",
+"way": "risk left behind",
+"hold": 20,
+"formula": "(rank(mean(v * c, 60)) - 0.5) * -total((lag(rank(mean(v * c, 60)), 1) - 0.5) * sign(c - w) * v / adv(60) - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * sign(c - w) * v / adv(60)), 120)",
+"why": "The same for size",
+"at": "2026-12-30T12:21:55Z",
+"first": {
+"ahead": 0.0983,
+"z": 2.1,
+"fees": 0.0038
+},
+"sorted": true,
+"exam": {
+"ahead": -0.0529,
+"z": -0.86,
+"fees": 0.0038,
+"p": 0.80511,
+"need": 0.01,
+"ok": false
+}
+},
+{
+"name": "Better than usual for it after months like this one",
+"way": "similar times",
+"hold": 20,
+"formula": "2 * total(m, 20) / (spread(m, 100) * 4.5) * cov(r - m, lag(total(m, 20) / (spread(m, 100) * 4.5), 1), 140) - cov(r - m, lag(power(total(m, 20) / (spread(m, 100) * 4.5), 2), 1), 140)",
+"why": "Funds are ordered by what they do in good and bad months, and few ask which of the two it is",
+"at": "2026-12-30T12:21:55Z",
+"first": {
+"ahead": 0.0668,
+"z": 1.38,
+"fees": 0.0078
+}
+},
+{
+"name": "Does well after rises, or after falls, as it is now",
+"way": "similar times",
+"hold": 20,
+"formula": "corr(r - m, lag(total(m, 20), 1), 200) * total(m, 20) / spread(m, 200)",
+"why": "The same with nothing of its own strength in it",
+"at": "2026-12-30T12:21:55Z",
+"first": {
+"ahead": -0.0089,
+"z": -0.28,
+"fees": 0.0079
+}
+},
+{
+"name": "Nobody can foresee who buys it",
+"way": "orders in pieces",
+"hold": 20,
+"formula": "-corr((c - w) / (h - l + 0.001), lag((c - w) / (h - l + 0.001), 1), 180)",
+"why": "Large funds that trade it in pieces pay for being seen, and here nobody is seen",
+"at": "2026-12-30T12:21:55Z",
+"first": {
+"ahead": -0.0448,
+"z": -1.36,
+"fees": 0.005
+}
+},
+{
+"name": "Bought in pieces, and not done yet",
+"way": "orders in pieces",
+"hold": 5,
+"formula": "corr((c - w) / (h - l + 0.001), lag((c - w) / (h - l + 0.001), 1), 180) * mean((c - w) / (h - l + 0.001), 5)",
+"why": "Whoever must buy much needs many days for it, whatever the price",
+"at": "2026-12-30T12:21:55Z",
+"first": {
+"ahead": -0.0349,
+"z": -1.16,
+"fees": 0.0417
+}
+},
+{
+"name": "Traded evenly for two weeks, busier than usual, and rose",
+"way": "orders in pieces",
+"hold": 10,
+"formula": "min(min(rank(-spread(v, 10) / mean(v, 10)), rank(mean(v, 10) / mean(v, 120))), rank(total(r - m, 10)))",
+"why": "A patient program buys the same share of the day every day, and it seldom stops after two weeks",
+"at": "2026-12-30T12:21:55Z",
+"first": {
+"ahead": -0.0744,
+"z": -2.81,
+"fees": 0.0228
+}
+},
+{
+"name": "Sold by force three weeks ago, quiet since",
+"way": "margin calls",
+"hold": 20,
+"formula": "min(rank(-total(lag((r - m) * v / adv(60), 15), 10) / spread(r - m, 60)), rank(-mean(v, 10) / mean(lag(v, 15), 10)))",
+"why": "Lenders sell at any price, and once they are done nobody has to",
+"at": "2026-12-30T12:21:55Z",
+"first": {
+"ahead": 0.0054,
+"z": 0.25,
+"fees": 0.0122
+}
+},
+{
+"name": "Borrowers' favourite, thrown out",
+"way": "margin calls",
+"hold": 20,
+"formula": "min(min(rank(high(c, 120) / c), rank(lag(mean(v, 40) / mean(v, 150), 40))), rank(lag(total(r, 60), 60)))",
+"why": "It was the busiest and the best, so it was bought on borrowed money, and falls end in forced sales",
+"at": "2026-12-30T12:21:55Z",
+"first": {
+"ahead": 0.043,
+"z": 1.31,
+"fees": 0.0095
+}
+},
+{
+"name": "Bought a year ago, and they sit on a loss",
+"way": "tax clock",
+"hold": 20,
+"formula": "min(rank(total(lag(v * w, 225), 20) / total(lag(v, 225), 20) / c), rank(total(lag(v, 225), 20) / total(v, 240)))",
+"why": "Whoever wants the better tax sells before the year is over, and in the next weeks they are done",
+"at": "2026-12-30T12:21:55Z",
+"first": {
+"ahead": -0.0421,
+"z": -1.03,
+"fees": 0.0091
+}
+},
+{
+"name": "Bought half a year ago, and they sit on a loss",
+"way": "tax clock",
+"hold": 20,
+"formula": "min(rank(total(lag(v * w, 115), 20) / total(lag(v, 115), 20) / c), rank(total(lag(v, 115), 20) / total(v, 240)))",
+"why": "A control: nothing changes for them soon, so if this does as well, it isn't the tax",
+"at": "2026-12-30T12:21:55Z",
+"first": {
+"ahead": -0.0584,
+"z": -1.39,
+"fees": 0.0103
+}
+},
+{
+"name": "Bought a year ago, and they sit on a gain",
+"way": "tax clock",
+"hold": 20,
+"formula": "min(rank(-total(lag(v * w, 225), 20) / total(lag(v, 225), 20) / c), rank(total(lag(v, 225), 20) / total(v, 240)))",
+"why": "A control: they have waited for the lower tax and may sell from now on, so this should come out behind",
+"at": "2026-12-30T12:21:55Z",
+"first": {
+"ahead": 0.0358,
+"z": 0.64,
+"fees": 0.0088
+}
+},
+{
+"name": "Rises on most days, fell for two weeks",
+"way": "mostly rising days",
+"hold": 10,
+"formula": "min(rank(mean(less(0 * r, r), 63) + 0.001 * mean(r, 63)), rank(-total(r - m, 10)))",
+"why": "Steady buyers come back, and who sells in between is in a hurry",
+"at": "2026-12-30T12:21:55Z",
+"first": {
+"ahead": 0.0161,
+"z": 0.44,
+"fees": 0.022
+}
+},
+{
+"name": "Falls on most days, fell for two weeks",
+"way": "mostly rising days",
+"hold": 10,
+"formula": "min(rank(-mean(less(0 * r, r), 63) - 0.001 * mean(r, 63)), rank(-total(r - m, 10)))",
+"why": "A control: without steady buyers nothing should come back",
+"at": "2026-12-30T12:21:55Z",
+"first": {
+"ahead": -0.0274,
+"z": -0.44,
+"fees": 0.02
+}
+},
+{
+"name": "Goes its own way, neither calm nor wild",
+"way": "calm",
+"hold": 20,
+"formula": "min(rank(-corr(r, m, 240)), 1 - 2 * abs(rank(spread(r, 120)) - 0.5))",
+"why": "Whoever may not borrow buys what moves most with the market, and leaves this",
+"at": "2026-12-30T12:21:55Z",
+"first": {
+"ahead": 0.0129,
+"z": 0.25,
+"fees": 0.0046
+}
 }
 ]
