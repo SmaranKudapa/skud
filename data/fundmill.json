@@ -2505,5 +2505,185 @@
 "fees": 0.0016,
 "paid": -0.0057
 }
+},
+{
+"name": "Foreign funds left behind in a storm",
+"way": "served in a storm",
+"funds": "ewj+ewg+ewu+ewh+ewy+ewa+ewz",
+"rule": "(gain(c, 5) < gain(spy, 5) - 0.03) & (vix > 25)",
+"why": "Those who usually catch what falls have no money left, so they are paid more",
+"at": "2026-12-30T20:20:48Z",
+"first": {
+"ahead": 0.0228,
+"z": 0.8,
+"spells": 84,
+"fees": 0.0036,
+"paid": 0.0192
+}
+},
+{
+"name": "Industries left behind in a storm",
+"way": "served in a storm",
+"funds": "smh+xbi+xhb+xrt+kre+iyt+xle+xlf+xlk+xlb",
+"rule": "(gain(c, 5) < gain(spy, 5) - 0.03) & (vix > 25)",
+"why": "The same for industries",
+"at": "2026-12-30T20:20:48Z",
+"first": {
+"ahead": 0.0168,
+"z": 0.86,
+"spells": 85,
+"fees": 0.0034,
+"paid": 0.0133
+}
+},
+{
+"name": "Industries left behind in calm",
+"way": "served in a storm",
+"funds": "smh+xbi+xhb+xrt+kre+iyt+xle+xlf+xlk+xlb",
+"rule": "(gain(c, 5) < gain(spy, 5) - 0.03) & (vix < 16)",
+"why": "A control: money to catch them is plenty then, so little should be paid",
+"at": "2026-12-30T20:20:48Z",
+"first": {
+"ahead": 0.0026,
+"z": 0.59,
+"spells": 115,
+"fees": 0.0022,
+"paid": 0.0004
+}
+},
+{
+"name": "Oil fell this month, countries that buy it",
+"way": "oil comes late",
+"funds": "ewj+ewg+ewy+spy",
+"rule": "gain(oil, 20) < -0.08",
+"why": "Everybody sees the oil price, few work out at once what it saves",
+"at": "2026-12-30T20:20:48Z",
+"first": {
+"ahead": -0.0148,
+"z": -0.28,
+"spells": 64,
+"fees": 0.0064,
+"paid": -0.0212
+}
+},
+{
+"name": "Oil rose this month, countries that buy it",
+"way": "oil comes late",
+"funds": "ewj+ewg+ewy+spy",
+"rule": "gain(oil, 20) > 0.08",
+"why": "A control: the study finds the opposite here, so this should come out behind",
+"at": "2026-12-30T20:20:48Z",
+"first": {
+"ahead": -0.0189,
+"z": -0.52,
+"spells": 105,
+"fees": 0.0105,
+"paid": -0.0294
+}
+},
+{
+"name": "Oil fell this month, those who sell it",
+"way": "oil comes late",
+"funds": "xle+ewz",
+"rule": "gain(oil, 20) < -0.08",
+"why": "A control: they lose by it, so if they do as well, it is only a rebound",
+"at": "2026-12-30T20:20:48Z",
+"first": {
+"ahead": 0.0223,
+"z": 0.33,
+"spells": 64,
+"fees": 0.0064,
+"paid": 0.0159
+}
+},
+{
+"name": "Gold while gold and safe bonds have both risen",
+"way": "gold and bonds",
+"funds": "gld+gdx",
+"rule": "(gain(gld, 120) > 0) & (gain(ief, 120) > 0)",
+"why": "Falling interest makes it cheap to own what pays nothing, and large funds notice slowly",
+"at": "2026-12-30T20:20:48Z",
+"first": {
+"ahead": -0.0158,
+"z": -0.29,
+"spells": 54,
+"fees": 0.0054,
+"paid": -0.0211
+}
+},
+{
+"name": "Gold while gold has risen and safe bonds fell",
+"way": "gold and bonds",
+"funds": "gld+gdx",
+"rule": "(gain(gld, 120) > 0) & (gain(ief, 120) < 0)",
+"why": "A control: the same strength of gold without the reason",
+"at": "2026-12-30T20:20:48Z",
+"first": {
+"ahead": 0.0349,
+"z": 1.02,
+"spells": 33,
+"fees": 0.0033,
+"paid": 0.0316
+}
+},
+{
+"name": "Options run out this week, funds with many of them",
+"way": "many options",
+"funds": "qqq+smh+xlf+xle",
+"rule": "(expiry > -1) & (expiry < 5)",
+"why": "Those who sold options buy back the shares they had sold short against them",
+"at": "2026-12-30T20:20:48Z",
+"first": {
+"ahead": -0.0326,
+"z": -0.82,
+"spells": 120,
+"fees": 0.012,
+"paid": -0.0446
+}
+},
+{
+"name": "Options run out this week, funds with few of them",
+"way": "many options",
+"funds": "iyt+xlb+ewg+ewu",
+"rule": "(expiry > -1) & (expiry < 5)",
+"why": "A control: hardly anybody has to buy back anything here",
+"at": "2026-12-30T20:20:48Z",
+"first": {
+"ahead": -0.0161,
+"z": -0.43,
+"spells": 120,
+"fees": 0.012,
+"paid": -0.0281
+}
+},
+{
+"name": "Strong sectors on the first day of a month",
+"way": "strong at the start",
+"funds": "xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb",
+"rule": "(day == 1) & (gain(c, 250) > gain(spy, 250))",
+"why": "New money comes in on the first and buys what did well",
+"at": "2026-12-30T20:20:48Z",
+"first": {
+"ahead": 0.0075,
+"z": 0.94,
+"spells": 120,
+"fees": 0.0064,
+"paid": 0.0011
+}
+},
+{
+"name": "Weak sectors on the first day of a month",
+"way": "strong at the start",
+"funds": "xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb",
+"rule": "(day == 1) & (gain(c, 250) < gain(spy, 250))",
+"why": "A control: new money doesn't go there",
+"at": "2026-12-30T20:20:48Z",
+"first": {
+"ahead": 0.0013,
+"z": 0.13,
+"spells": 120,
+"fees": 0.0056,
+"paid": -0.0043
+}
 }
 ]
