@@ -2020,5 +2020,155 @@
 "fees": 0.001,
 "paid": -0.0
 }
+},
+{
+"name": "Large shares after weak last days of a month",
+"way": "weak last week",
+"funds": "spy+dia",
+"rule": "((day == 2) & (gain(c, 3) < 0)) + ((day == 3) & (lag(gain(c, 3), 1) < 0)) + ((day == 4) & (lag(gain(c, 3), 2) < 0)) + ((day == 5) & (lag(gain(c, 3), 3) < 0)) + ((day == 6) & (lag(gain(c, 3), 4) < 0)) + ((day == 7) & (lag(gain(c, 3), 5) < 0)) + ((day == 8) & (lag(gain(c, 3), 6) < 0)) + ((day == 9) & (lag(gain(c, 3), 7) < 0)) + ((day == 10) & (lag(gain(c, 3), 8) < 0)) + ((day == 11) & (lag(gain(c, 3), 9) < 0)) + ((day == 12) & (lag(gain(c, 3), 10) < 0)) + ((day == 13) & (lag(gain(c, 3), 11) < 0)) + ((day == 14) & (lag(gain(c, 3), 12) < 0)) + ((day == 15) & (lag(gain(c, 3), 13) < 0))",
+"why": "Pension funds sell for their payments whatever the price, and the price takes weeks to come back",
+"at": "2026-12-30T11:27:39Z",
+"first": {
+"ahead": 0.0088,
+"z": 0.24,
+"spells": 52,
+"fees": 0.0048,
+"paid": 0.0041
+}
+},
+{
+"name": "Small shares after weak last days of a month",
+"way": "weak last week",
+"funds": "iwm+mdy",
+"rule": "((day == 2) & (gain(c, 3) < 0)) + ((day == 3) & (lag(gain(c, 3), 1) < 0)) + ((day == 4) & (lag(gain(c, 3), 2) < 0)) + ((day == 5) & (lag(gain(c, 3), 3) < 0)) + ((day == 6) & (lag(gain(c, 3), 4) < 0)) + ((day == 7) & (lag(gain(c, 3), 5) < 0)) + ((day == 8) & (lag(gain(c, 3), 6) < 0)) + ((day == 9) & (lag(gain(c, 3), 7) < 0)) + ((day == 10) & (lag(gain(c, 3), 8) < 0)) + ((day == 11) & (lag(gain(c, 3), 9) < 0)) + ((day == 12) & (lag(gain(c, 3), 10) < 0)) + ((day == 13) & (lag(gain(c, 3), 11) < 0)) + ((day == 14) & (lag(gain(c, 3), 12) < 0)) + ((day == 15) & (lag(gain(c, 3), 13) < 0))",
+"why": "A control: the study finds nothing here, because pension funds sell what is easiest to sell",
+"at": "2026-12-30T11:27:39Z",
+"first": {
+"ahead": -0.0031,
+"z": -0.07,
+"spells": 54,
+"fees": 0.0051,
+"paid": -0.0082
+}
+},
+{
+"name": "Large shares after three weak days in the middle of a month",
+"way": "weak last week",
+"funds": "spy+dia",
+"rule": "((day == 12) & (gain(c, 3) < 0)) + ((day == 13) & (lag(gain(c, 3), 1) < 0)) + ((day == 14) & (lag(gain(c, 3), 2) < 0)) + ((day == 15) & (lag(gain(c, 3), 3) < 0)) + ((day == 16) & (lag(gain(c, 3), 4) < 0)) + ((day == 17) & (lag(gain(c, 3), 5) < 0)) + ((day == 18) & (lag(gain(c, 3), 6) < 0)) + ((day == 19) & (lag(gain(c, 3), 7) < 0))",
+"why": "A control: no pensions are paid then, so nothing should come back",
+"at": "2026-12-30T11:27:39Z",
+"first": {
+"ahead": -0.0118,
+"z": -0.46,
+"spells": 48,
+"fees": 0.0047,
+"paid": -0.0165
+}
+},
+{
+"name": "Large shares after very weak last days of a month",
+"way": "weak last week",
+"funds": "spy+dia+qqq",
+"rule": "((day == 2) & (gain(c, 3) < -0.015)) + ((day == 3) & (lag(gain(c, 3), 1) < -0.015)) + ((day == 4) & (lag(gain(c, 3), 2) < -0.015)) + ((day == 5) & (lag(gain(c, 3), 3) < -0.015)) + ((day == 6) & (lag(gain(c, 3), 4) < -0.015)) + ((day == 7) & (lag(gain(c, 3), 5) < -0.015)) + ((day == 8) & (lag(gain(c, 3), 6) < -0.015)) + ((day == 9) & (lag(gain(c, 3), 7) < -0.015)) + ((day == 10) & (lag(gain(c, 3), 8) < -0.015)) + ((day == 11) & (lag(gain(c, 3), 9) < -0.015)) + ((day == 12) & (lag(gain(c, 3), 10) < -0.015)) + ((day == 13) & (lag(gain(c, 3), 11) < -0.015)) + ((day == 14) & (lag(gain(c, 3), 12) < -0.015)) + ((day == 15) & (lag(gain(c, 3), 13) < -0.015))",
+"why": "The harder they had to sell, the more there is to come back",
+"at": "2026-12-30T11:27:39Z",
+"first": {
+"ahead": -0.0075,
+"z": -0.23,
+"spells": 22,
+"fees": 0.0018,
+"paid": -0.0092
+}
+},
+{
+"name": "Large shares after weak last days, second half only",
+"way": "weak last week",
+"funds": "spy+dia",
+"rule": "((day == 8) & (lag(gain(c, 3), 6) < 0)) + ((day == 9) & (lag(gain(c, 3), 7) < 0)) + ((day == 10) & (lag(gain(c, 3), 8) < 0)) + ((day == 11) & (lag(gain(c, 3), 9) < 0)) + ((day == 12) & (lag(gain(c, 3), 10) < 0)) + ((day == 13) & (lag(gain(c, 3), 11) < 0)) + ((day == 14) & (lag(gain(c, 3), 12) < 0)) + ((day == 15) & (lag(gain(c, 3), 13) < 0))",
+"why": "The study finds the way back slow at first, while the funds are still short of cash",
+"at": "2026-12-30T11:27:39Z",
+"first": {
+"ahead": 0.0207,
+"z": 0.74,
+"spells": 52,
+"fees": 0.0048,
+"paid": 0.016
+}
+},
+{
+"name": "Safe bonds after weak last days of a month for bonds",
+"way": "weak last week",
+"funds": "tlt+ief+lqd",
+"rule": "((day == 2) & (gain(c, 3) < 0)) + ((day == 3) & (lag(gain(c, 3), 1) < 0)) + ((day == 4) & (lag(gain(c, 3), 2) < 0)) + ((day == 5) & (lag(gain(c, 3), 3) < 0)) + ((day == 6) & (lag(gain(c, 3), 4) < 0)) + ((day == 7) & (lag(gain(c, 3), 5) < 0)) + ((day == 8) & (lag(gain(c, 3), 6) < 0)) + ((day == 9) & (lag(gain(c, 3), 7) < 0)) + ((day == 10) & (lag(gain(c, 3), 8) < 0)) + ((day == 11) & (lag(gain(c, 3), 9) < 0)) + ((day == 12) & (lag(gain(c, 3), 10) < 0)) + ((day == 13) & (lag(gain(c, 3), 11) < 0)) + ((day == 14) & (lag(gain(c, 3), 12) < 0)) + ((day == 15) & (lag(gain(c, 3), 13) < 0))",
+"why": "The same funds sell bonds for the same payments",
+"at": "2026-12-30T11:27:39Z",
+"first": {
+"ahead": -0.0092,
+"z": -0.68,
+"spells": 57,
+"fees": 0.0041,
+"paid": -0.0133
+}
+},
+{
+"name": "Foreign shares after weak last days of a month here",
+"way": "weak last week",
+"funds": "ewj+ewg+ewu",
+"rule": "((day == 2) & (gain(spy, 3) < 0)) + ((day == 3) & (lag(gain(spy, 3), 1) < 0)) + ((day == 4) & (lag(gain(spy, 3), 2) < 0)) + ((day == 5) & (lag(gain(spy, 3), 3) < 0)) + ((day == 6) & (lag(gain(spy, 3), 4) < 0)) + ((day == 7) & (lag(gain(spy, 3), 5) < 0)) + ((day == 8) & (lag(gain(spy, 3), 6) < 0)) + ((day == 9) & (lag(gain(spy, 3), 7) < 0)) + ((day == 10) & (lag(gain(spy, 3), 8) < 0)) + ((day == 11) & (lag(gain(spy, 3), 9) < 0)) + ((day == 12) & (lag(gain(spy, 3), 10) < 0)) + ((day == 13) & (lag(gain(spy, 3), 11) < 0)) + ((day == 14) & (lag(gain(spy, 3), 12) < 0)) + ((day == 15) & (lag(gain(spy, 3), 13) < 0))",
+"why": "A control: American pension funds sell few of these, so they should gain less",
+"at": "2026-12-30T11:27:39Z",
+"first": {
+"ahead": -0.0137,
+"z": -0.32,
+"spells": 47,
+"fees": 0.0047,
+"paid": -0.0184
+}
+},
+{
+"name": "Large shares after weak last days while fear rose",
+"way": "weak last week",
+"funds": "spy+dia",
+"rule": "((day == 2) & (gain(c, 3) < 0) & (gain(vix, 5) > 0)) + ((day == 3) & (lag(gain(c, 3), 1) < 0) & (lag(gain(vix, 5), 1) > 0)) + ((day == 4) & (lag(gain(c, 3), 2) < 0) & (lag(gain(vix, 5), 2) > 0)) + ((day == 5) & (lag(gain(c, 3), 3) < 0) & (lag(gain(vix, 5), 3) > 0)) + ((day == 6) & (lag(gain(c, 3), 4) < 0) & (lag(gain(vix, 5), 4) > 0)) + ((day == 7) & (lag(gain(c, 3), 5) < 0) & (lag(gain(vix, 5), 5) > 0)) + ((day == 8) & (lag(gain(c, 3), 6) < 0) & (lag(gain(vix, 5), 6) > 0)) + ((day == 9) & (lag(gain(c, 3), 7) < 0) & (lag(gain(vix, 5), 7) > 0)) + ((day == 10) & (lag(gain(c, 3), 8) < 0) & (lag(gain(vix, 5), 8) > 0)) + ((day == 11) & (lag(gain(c, 3), 9) < 0) & (lag(gain(vix, 5), 9) > 0)) + ((day == 12) & (lag(gain(c, 3), 10) < 0) & (lag(gain(vix, 5), 10) > 0)) + ((day == 13) & (lag(gain(c, 3), 11) < 0) & (lag(gain(vix, 5), 11) > 0)) + ((day == 14) & (lag(gain(c, 3), 12) < 0) & (lag(gain(vix, 5), 12) > 0)) + ((day == 15) & (lag(gain(c, 3), 13) < 0) & (lag(gain(vix, 5), 13) > 0))",
+"why": "The study finds it strongest when the last week was nervous, because others won't take the shares then",
+"at": "2026-12-30T11:27:39Z",
+"first": {
+"ahead": -0.0132,
+"z": -0.43,
+"spells": 37,
+"fees": 0.0034,
+"paid": -0.0166
+}
+},
+{
+"name": "Tech far ahead of the rest for half a year, the rest catches up",
+"way": "too big to hold",
+"funds": "iwm+mdy+xli+xlf",
+"rule": "(gain(xlk, 120) > gain(spy, 120) + 0.06) & (gain(xlk, 10) < gain(spy, 10))",
+"why": "Funds at their limit put the money into everything else",
+"at": "2026-12-30T11:27:39Z",
+"first": {
+"ahead": -0.0063,
+"z": -0.27,
+"spells": 43,
+"fees": 0.0043,
+"paid": -0.0106
+}
+},
+{
+"name": "Tech far ahead of the rest for half a year, tech itself",
+"way": "too big to hold",
+"funds": "xlk+qqq",
+"rule": "(gain(xlk, 120) > gain(spy, 120) + 0.06) & (gain(xlk, 10) < gain(spy, 10))",
+"why": "A control: it is being trimmed, so it should do worse than the rest",
+"at": "2026-12-30T11:27:39Z",
+"first": {
+"ahead": -0.0099,
+"z": -0.52,
+"spells": 43,
+"fees": 0.0043,
+"paid": -0.0142
+}
 }
 ]
