@@ -46,3 +46,35 @@ def test_nothing_later_is_known():
     assert np.array_equal(keep(a), keep(b)) and len(keep(a)) > 100
     first = a[a["at"] < pd.Timestamp("2025-09-20", tz="UTC")]
     assert (first.asked == 0).all()
+
+
+def test_the_whole_run_on_a_made_up_exchange(tmp_path, monkeypatch):
+    """From Kalshi's answers to what is published, with fetching replaced."""
+    from lab import heat, later
+    ms, seen = world(5, .5, speakers=30, words=8)
+    g, trades = np.random.default_rng(5), []
+    for m in ms:
+        for left in S.LOOKS:
+            at = S.moment(m["ticker"], left)
+            for hours, side in ((-2, "yes"), (1, "yes"), (2, "no")):
+                trades.append({"ticker": m["ticker"], "created_time": (at + pd.Timedelta(hours=hours)).isoformat(), "taker_outcome_side": side, "yes_price_dollars": f"{float(np.clip(seen[m['ticker']] + g.normal(0, .01), .03, .97)):.2f}", "count_fp": "50.00", "trade_id": f"{m['ticker']}{left}{hours}"})
+    d = pd.DataFrame({"ticker": [m["ticker"] for m in ms], "event_ticker": [m["event_ticker"] for m in ms], "result": [m["result"] for m in ms], "close_time": pd.to_datetime([m["close_time"] for m in ms], utc=True, format="ISO8601")})
+    d.to_parquet(tmp_path / "m.parquet"); later.hours(trades).to_parquet(tmp_path / "h.parquet")
+    asked, out = {}, {}
+
+    def fetch(series, keep, window, start):
+        asked.update(series=series, kept=sum(keep(m) for m in ms), window=window(ms[0]))
+        return tmp_path / "m.parquet", tmp_path / "h.parquet", ms
+    monkeypatch.setattr(later, "fetch", fetch)
+    monkeypatch.setattr(heat, "get", lambda url: '{"series": [{"ticker": "KXMENTION00X"}, {"ticker": "KXOTHER"}]}')
+    monkeypatch.setattr(S.bills, "rates", lambda: {str(x.date()): 4.0 for x in pd.date_range("2025-01-01", "2026-12-31", freq="ME")})
+    monkeypatch.setattr(B, "tried", lambda id: 20)
+    monkeypatch.setattr(S, "publish", lambda id, name, labels, note, test: out.update(test(None), id=id, labels=labels))
+    S.main()
+    assert asked["series"] == ["KXMENTION00X"] and asked["kept"] == len(ms) and asked["window"][0] < asked["window"][1]
+    assert out["id"] == "saidbefore" and out["bets"] > 100 and out["ahead"] > .02 and set(out["levels"]) == {"0", "1"}
+
+
+def test_a_code_that_only_looks_like_a_date_is_left_out():
+    m = {"ticker": "KXMVEMENTIONSSINGLE-13ACA05B348-4F10C2F95E2", "open_time": "2025-09-01T00:00:00Z", "close_time": "2025-10-01T00:00:00Z"}
+    assert not S.usable(m) and S.usable({**m, "ticker": "KXMENTION-25SEP20-A"})

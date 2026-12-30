@@ -111,6 +111,7 @@ def ready(d):
     one = d.series.drop_duplicates()
     d["kind"] = d.series.map(dict(zip(one, subject(one))))
     d["weekday"] = d["at"].dt.day_of_week
+    d["whale"], d["whales"] = .5, 0.0                                                          # until join() says more
     return d
 
 

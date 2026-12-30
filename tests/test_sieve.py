@@ -139,7 +139,7 @@ def test_the_third_place_test_uses_the_mills_own_rule(tmp_path, monkeypatch):
     from lab import thirds
     asks(tmp_path, monkeypatch, 300)
     got = []
-    monkeypatch.setattr(B, "prepare", B.db); monkeypatch.setattr(K, "TABLE", tmp_path / "t.parquet"); monkeypatch.setattr(B, "run", lambda id, name, d, groups: got.append((id, d, groups)))
+    monkeypatch.setattr(B, "prepare", B.db); monkeypatch.setattr(K, "TABLE", tmp_path / "t.parquet"); monkeypatch.setattr(K, "BIG", tmp_path / "big.parquet"); pd.DataFrame({"ticker": ["none"], "at": pd.to_datetime(["2024-01-01"], utc=True), "y": [0.0], "n": [0.0]}).to_parquet(tmp_path / "big.parquet"); monkeypatch.setattr(B, "run", lambda id, name, d, groups: got.append((id, d, groups)))
     thirds.main()
     id, d, groups = got[0]
     assert id == "thirds" and {"at", "closed", "bought", "paid", "won"} <= set(d) and d.won.isin([0, 1]).all() and (d.bought >= d["at"]).all() and sum(len(d[f(d)]) for f in groups.values()) == len(d)

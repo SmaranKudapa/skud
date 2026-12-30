@@ -89,7 +89,7 @@ def highs(d):
 
 def when(ticker):
     m = re.match(r"^[A-Z0-9]+-(\d{2}[A-Z]{3}\d{2})", ticker)
-    return pd.to_datetime(m[1], format="%y%b%d") if m else pd.NaT
+    return pd.to_datetime(m[1], format="%y%b%d", errors="coerce") if m else pd.NaT      # some codes only look like a date
 
 
 def span(text):
