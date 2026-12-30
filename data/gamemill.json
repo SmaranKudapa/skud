@@ -1844,5 +1844,110 @@
 "p": 0.99354,
 "paid": -13.26
 }
+},
+{
+"name": "Outsider a good deal cheaper",
+"way": "percentages",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (draw == 0) & (p < 0.45) & (p > 0.08) & (day1 < -0.02) & (p < 0.87 * (p - day1))",
+"why": "Holders of an outsider see a large part of their money gone and sell what is left",
+"at": "2026-12-30T22:17:25Z",
+"first": {
+"ahead": 1.57,
+"z": 0.37,
+"bets": 145,
+"p": 0.3567,
+"paid": -0.57
+}
+},
+{
+"name": "Favourite down by a few cents",
+"way": "percentages",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (p > 0.55) & (p < 0.9) & (day1 < -0.02) & (day1 > -0.1)",
+"why": "The control: as many cents, but a small part of the price, so nobody panics",
+"at": "2026-12-30T22:17:25Z",
+"first": {
+"ahead": 1.15,
+"z": 0.27,
+"bets": 123,
+"p": 0.39458,
+"paid": -1.28
+}
+},
+{
+"name": "Draw, bought in a hurry",
+"way": "nobody's side",
+"side": "no",
+"rule": "(draw == 1) & (due == 0) & (eager > 0.7) & (p > 0.12) & (p < 0.4)",
+"why": "Few people want a draw, so those who take one meet few offers and pay whatever is asked",
+"at": "2026-12-30T22:17:25Z",
+"first": {
+"ahead": -1.72,
+"z": -0.41,
+"bets": 107,
+"p": 0.66078,
+"paid": -4.01
+}
+},
+{
+"name": "Starts within hours, favourite",
+"way": "hours to go",
+"side": "no",
+"rule": "(game == 1) & (hours > 0) & (hours < 6) & (p > 0.55) & (p < 0.85)",
+"why": "The public comes shortly before the start and comes for the favourite",
+"at": "2026-12-30T22:17:25Z",
+"first": {
+"ahead": 3.91,
+"z": 1.75,
+"bets": 477,
+"p": 0.04012,
+"paid": 1.3
+}
+},
+{
+"name": "Starts late tonight, favourite",
+"way": "hours to go",
+"side": "no",
+"rule": "(game == 1) & (hours > 6) & (hours < 13) & (p > 0.55) & (p < 0.85)",
+"why": "The control: the public isn't there yet, so the price is made by people who compare",
+"at": "2026-12-30T22:17:25Z",
+"first": {
+"ahead": 2.13,
+"z": 0.96,
+"bets": 469,
+"p": 0.16962,
+"paid": -0.5
+}
+},
+{
+"name": "Starts within hours, bought",
+"way": "hours to go",
+"side": "no",
+"rule": "(game == 1) & (hours > 0) & (hours < 6) & (eager > 0.6) & (p > 0.3) & (p < 0.7)",
+"why": "Whoever buys just before the start wants a ticket for the evening and not a good price",
+"at": "2026-12-30T22:17:25Z",
+"first": {
+"ahead": 2.49,
+"z": 1.35,
+"bets": 704,
+"p": 0.08775,
+"paid": -0.18
+}
+},
+{
+"name": "Starts late tonight, bought",
+"way": "hours to go",
+"side": "no",
+"rule": "(game == 1) & (hours > 6) & (hours < 13) & (eager > 0.6) & (p > 0.3) & (p < 0.7)",
+"why": "The control: early buyers could still wait, so they should be paying less for their hurry",
+"at": "2026-12-30T22:17:25Z",
+"first": {
+"ahead": -1.71,
+"z": -0.9,
+"bets": 661,
+"p": 0.81514,
+"paid": -4.4
+}
 }
 ]
