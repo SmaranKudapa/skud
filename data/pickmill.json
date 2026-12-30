@@ -1181,5 +1181,37 @@
 "fees": 0.0025,
 "paid": -0.0243
 }
+},
+{
+"name": "Calmest, countries, repair 1",
+"way": "calm",
+"funds": "kinds",
+"best": "3",
+"hold": "21",
+"rule": "rank(-spread(r, 120)) + rank(-spread((h - l) / c, 120) / mean((h - l) / c, 120))",
+"why": "The same for countries. Changed: other funds, mixed with another",
+"from": "Calmest, countries",
+"steps": [
+"Other funds",
+"Mixed with another"
+],
+"at": "2026-12-30T02:18:58Z",
+"first": {
+"ahead": 0.0676,
+"z": 2.29,
+"p": 0.01099,
+"fees": 0.0023,
+"paid": 0.0653
+},
+"sorted": true,
+"exam": {
+"ahead": 0.0213,
+"z": 0.97,
+"p": 0.16712,
+"fees": 0.0029,
+"paid": 0.0184,
+"need": 0.01,
+"ok": false
+}
 }
 ]
