@@ -1175,5 +1175,69 @@
 "fees": 2.17,
 "paid": -4.6
 }
+},
+{
+"name": "Away team, soccer",
+"way": "home",
+"side": "yes",
+"rule": "(soccer == 1) & (draw == 0) & (home == 0) & (p > 0.15) & (p < 0.8)",
+"why": "Fans bet on their own ground, and there are more fans of the home team in every stadium",
+"at": "2026-12-30T22:16:52Z",
+"first": {
+"ahead": -1.96,
+"z": -10.21,
+"bets": 57005,
+"p": 1.0,
+"fees": 1.91,
+"paid": -3.86
+}
+},
+{
+"name": "Home team, soccer",
+"way": "home",
+"side": "yes",
+"rule": "(soccer == 1) & (draw == 0) & (home == 1) & (p > 0.15) & (p < 0.8)",
+"why": "The control: if both lose the same, place is priced correctly",
+"at": "2026-12-30T22:16:53Z",
+"first": {
+"ahead": -2.37,
+"z": -12.01,
+"bets": 63884,
+"p": 1.0,
+"fees": 2.12,
+"paid": -4.48
+}
+},
+{
+"name": "Away favourite, soccer",
+"way": "home",
+"side": "yes",
+"rule": "(soccer == 1) & (draw == 0) & (home == 0) & (p > 0.5) & (p < 0.85)",
+"why": "A better team that has to travel is doubted more than it deserves",
+"at": "2026-12-30T22:16:53Z",
+"first": {
+"ahead": -1.56,
+"z": -2.13,
+"bets": 4099,
+"p": 0.9834,
+"fees": 2.14,
+"paid": -3.7
+}
+},
+{
+"name": "Ordinary draw, top leagues",
+"way": "draws",
+"side": "yes",
+"rule": "(soccer == 1) & (draw == 1) & (tier == 1) & (p > 0.22) & (p < 0.3)",
+"why": "Neither equals nor a big favourite, so nobody even thinks of the draw",
+"at": "2026-12-30T22:16:53Z",
+"first": {
+"ahead": -1.67,
+"z": -5.64,
+"bets": 23244,
+"p": 1.0,
+"fees": 1.88,
+"paid": -3.55
+}
 }
 ]
