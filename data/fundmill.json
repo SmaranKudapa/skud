@@ -1870,5 +1870,155 @@
 "fees": 0.0103,
 "paid": -0.0438
 }
+},
+{
+"name": "Sectors suddenly move as one, safe bonds",
+"way": "moves as one",
+"funds": "tlt+ief",
+"rule": "wild(spy, 20) / (wild(xle, 20) + wild(xlf, 20) + wild(xlk, 20) + wild(xlv, 20) + wild(xlp, 20) + wild(xlu, 20) + wild(xly, 20) + wild(xli, 20) + wild(xlb, 20)) > 1.08 * wild(spy, 60) / (wild(xle, 60) + wild(xlf, 60) + wild(xlk, 60) + wild(xlv, 60) + wild(xlp, 60) + wild(xlu, 60) + wild(xly, 60) + wild(xli, 60) + wild(xlb, 60))",
+"why": "Everything is sold for the same cash, and it goes into safe bonds over days, not at once",
+"at": "2026-12-30T04:18:28Z",
+"first": {
+"ahead": -0.0296,
+"z": -2.78,
+"spells": 43,
+"fees": 0.0043,
+"paid": -0.0339
+}
+},
+{
+"name": "Sectors suddenly move as one, shares",
+"way": "moves as one",
+"funds": "spy+qqq+iwm+mdy",
+"rule": "wild(spy, 20) / (wild(xle, 20) + wild(xlf, 20) + wild(xlk, 20) + wild(xlv, 20) + wild(xlp, 20) + wild(xlu, 20) + wild(xly, 20) + wild(xli, 20) + wild(xlb, 20)) > 1.08 * wild(spy, 60) / (wild(xle, 60) + wild(xlf, 60) + wild(xlk, 60) + wild(xlv, 60) + wild(xlp, 60) + wild(xlu, 60) + wild(xly, 60) + wild(xli, 60) + wild(xlb, 60))",
+"why": "A control: if the study is right, this should come out behind",
+"at": "2026-12-30T04:18:28Z",
+"first": {
+"ahead": -0.0315,
+"z": -1.11,
+"spells": 43,
+"fees": 0.0043,
+"paid": -0.0358
+}
+},
+{
+"name": "Sectors suddenly move as one while shares rise",
+"way": "moves as one",
+"funds": "spy+qqq+iwm+mdy",
+"rule": "(wild(spy, 20) / (wild(xle, 20) + wild(xlf, 20) + wild(xlk, 20) + wild(xlv, 20) + wild(xlp, 20) + wild(xlu, 20) + wild(xly, 20) + wild(xli, 20) + wild(xlb, 20)) > 1.08 * wild(spy, 60) / (wild(xle, 60) + wild(xlf, 60) + wild(xlk, 60) + wild(xlv, 60) + wild(xlp, 60) + wild(xlu, 60) + wild(xly, 60) + wild(xli, 60) + wild(xlb, 60))) & (gain(spy, 20) > 0.02)",
+"why": "After a scare people buy back everything at once, and those who wait for proof come weeks later",
+"at": "2026-12-30T04:18:28Z",
+"first": {
+"ahead": -0.008,
+"z": -1.18,
+"spells": 28,
+"fees": 0.0028,
+"paid": -0.0108
+}
+},
+{
+"name": "Sectors go their own ways again",
+"way": "moves as one",
+"funds": "spy+qqq+iwm+mdy",
+"rule": "(wild(spy, 20) / (wild(xle, 20) + wild(xlf, 20) + wild(xlk, 20) + wild(xlv, 20) + wild(xlp, 20) + wild(xlu, 20) + wild(xly, 20) + wild(xli, 20) + wild(xlb, 20)) < 0.94 * wild(spy, 60) / (wild(xle, 60) + wild(xlf, 60) + wild(xlk, 60) + wild(xlv, 60) + wild(xlp, 60) + wild(xlu, 60) + wild(xly, 60) + wild(xli, 60) + wild(xlb, 60))) & (wild(spy, 20) < wild(spy, 60))",
+"why": "The scare is over when companies are judged one by one, and careful funds are slow to believe it",
+"at": "2026-12-30T04:18:28Z",
+"first": {
+"ahead": 0.0074,
+"z": 0.27,
+"spells": 81,
+"fees": 0.0081,
+"paid": -0.0007
+}
+},
+{
+"name": "Country funds sold during American hours",
+"way": "wrong hours",
+"funds": "ewj+ewh+ewy+ewa+ewg+ewu",
+"rule": "mean(c / o - 1, 10) < -0.003",
+"why": "Whoever sells Japan at noon in New York knows nothing new about Japan",
+"at": "2026-12-30T04:18:28Z",
+"first": {
+"ahead": -0.037,
+"z": -0.84,
+"spells": 155,
+"fees": 0.0081,
+"paid": -0.0452
+}
+},
+{
+"name": "Country funds sold during their own hours",
+"way": "wrong hours",
+"funds": "ewj+ewh+ewy+ewa+ewg+ewu",
+"rule": "mean(o / lag(c, 1) - 1, 10) < -0.003",
+"why": "A control: here those who know the country sold, so this should do worse",
+"at": "2026-12-30T04:18:28Z",
+"first": {
+"ahead": 0.0294,
+"z": 0.71,
+"spells": 186,
+"fees": 0.0101,
+"paid": 0.0192
+}
+},
+{
+"name": "Country funds liked at home, sold here",
+"way": "wrong hours",
+"funds": "ewj+ewh+ewy+ewa+ewg+ewu",
+"rule": "(mean(c / o - 1, 20) < -0.0015) & (mean(o / lag(c, 1) - 1, 20) > 0.0015)",
+"why": "Two crowds disagree, and the one at home knows more",
+"at": "2026-12-30T04:18:28Z",
+"first": {
+"ahead": -0.0116,
+"z": -0.69,
+"spells": 129,
+"fees": 0.0053,
+"paid": -0.0169
+}
+},
+{
+"name": "Small companies once the new lists are in force",
+"way": "new lists",
+"funds": "iwm",
+"rule": "(month == 7) & (date < 16)",
+"why": "Those who traded ahead of the funds have closed their bets, and with them the weight on small companies is gone",
+"at": "2026-12-30T04:18:28Z",
+"first": {
+"ahead": -0.0023,
+"z": -0.16,
+"spells": 10,
+"fees": 0.001,
+"paid": -0.0033
+}
+},
+{
+"name": "Small companies before the new lists",
+"way": "new lists",
+"funds": "iwm",
+"rule": "(month == 6) & (date > 7) & (date < 23)",
+"why": "A control: traders sell what the funds will have to sell, so this should come out behind",
+"at": "2026-12-30T04:18:28Z",
+"first": {
+"ahead": -0.0078,
+"z": -0.58,
+"spells": 10,
+"fees": 0.001,
+"paid": -0.0088
+}
+},
+{
+"name": "Big companies once the new lists are in force",
+"way": "new lists",
+"funds": "spy+dia",
+"rule": "(month == 7) & (date < 16)",
+"why": "A control: if they do as well, the lists aren't the reason",
+"at": "2026-12-30T04:18:28Z",
+"first": {
+"ahead": 0.001,
+"z": 0.1,
+"spells": 10,
+"fees": 0.001,
+"paid": -0.0
+}
 }
 ]
