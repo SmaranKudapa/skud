@@ -78,7 +78,7 @@ def closer(book):
     for x in s:
         tens.setdefault(min(int(x["ours"] * 10), 9), []).append(x)
     bins = [[round(sum(x["ours"] for x in v) / len(v), 3), round(sum(x["yes"] for x in v) / len(v), 3), len(v)] for _, v in sorted(tens.items())] if len(s) >= FEW else None      # for the track record (track.py)
-    return {"said": len(book.get("said", [])), "done": len(s), "ours": miss("ours"), "price": miss("price"), "bins": bins}
+    return {"said": len(book.get("said", [])), "done": len(s), "ours": miss("ours"), "price": miss("price"), **({"bins": bins} if bins else {})}
 
 
 def totals(book):

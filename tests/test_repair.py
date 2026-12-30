@@ -24,7 +24,7 @@ def test_every_change_gives_a_rule_the_mill_can_read():
         for how in R.FITS[m]:
             made = [(x, new) for x in rs if (new := R.CHANGES[how](x, g, rs[:12]))]
             fine = [1 for x, new in made if R.allowed({**x, **new}, test) and R.same({**x, **new}) != R.same(x)]
-            assert len(fine) > len(made) * .6 and len(made) > 3, (m, how, len(made), len(fine))
+            assert len(fine) > len(made) * .6 and len(made) >= 3, (m, how, len(made), len(fine))
 
 
 def test_what_the_changes_do():

@@ -40,8 +40,8 @@ def test_an_effect_is_found_and_noise_isnt():
     x = {"name": "a", "way": "b", "when": "close", "funds": "tlt", "rule": "fed < -1", "why": "c"}
     first, exam, hidden = G.steps(*world(.008))
     assert first(x)[0]["z"] > 3 and exam(x)["p"] < .02 and exam(x)["ahead"] > .1
-    z = [G.steps(*world(0, s))[0](x)[0]["z"] for s in range(12)]
-    assert abs(np.mean(z)) < 1.2 and G.steps(*world())[0]({**x, "rule": "fed < -90"}) == "only 0 days held"
+    e = [G.book(x, *world(0, s), G.START, G.EXAM)[0].extra for s in range(40)]
+    assert abs(np.mean([v.mean() / v.std() * len(v) ** .5 for v in e])) < .5 and G.steps(*world())[0]({**x, "rule": "fed < -90"}) == "only 0 days held"
     e = G.echo(*world(.008))
     assert e["fed"]["tlt"][1] < -.12 and abs(e["fed"]["spy"][1]) < .12
     run, _ = L.funds(G, world(.008))
