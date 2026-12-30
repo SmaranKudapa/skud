@@ -887,5 +887,117 @@
 "fees": 0.0057,
 "paid": -0.0286
 }
+},
+{
+"name": "Rose early in the month, then flat",
+"way": "how the path bends",
+"best": "8",
+"hold": "10",
+"rule": "mean(c, 20) / (c + lag(c, 19))",
+"why": "People draw the last stretch of a chart further and overpay for a line that bends upwards",
+"at": "2026-12-30T00:18:57Z",
+"first": {
+"ahead": -0.0076,
+"z": -0.86,
+"p": 0.80419,
+"fees": 0.022,
+"paid": -0.0296
+}
+},
+{
+"name": "Rose early in the quarter, then flat",
+"way": "how the path bends",
+"best": "8",
+"hold": "21",
+"rule": "mean(c, 60) / (c + lag(c, 59))",
+"why": "The same over the stretch most charts show",
+"at": "2026-12-30T00:18:57Z",
+"first": {
+"ahead": -0.0103,
+"z": -1.07,
+"p": 0.85704,
+"fees": 0.0093,
+"paid": -0.0196
+}
+},
+{
+"name": "Rose early in the year, then flat",
+"way": "how the path bends",
+"best": "8",
+"hold": "21",
+"rule": "mean(c, 250) / (c + lag(c, 249))",
+"why": "The same over a year",
+"at": "2026-12-30T00:18:58Z",
+"first": {
+"ahead": -0.0199,
+"z": -1.79,
+"p": 0.96302,
+"fees": 0.0047,
+"paid": -0.0245
+}
+},
+{
+"name": "Looks like a bad bet, but rising",
+"way": "as a gamble",
+"best": "8",
+"hold": "21",
+"rule": "min(rank(2.25 * mean(power(max(m - r, 0 * r), 0.88), 250) - mean(power(max(r - m, 0 * r), 0.88), 250)), rank(total(r - m, 60)))",
+"why": "Still shunned for its past while it has begun to do well",
+"at": "2026-12-30T00:18:59Z",
+"first": {
+"ahead": -0.0008,
+"z": -0.06,
+"p": 0.52539,
+"fees": 0.0049,
+"paid": -0.0056
+}
+},
+{
+"name": "Swings about the same every day",
+"way": "steady habits",
+"best": "8",
+"hold": "21",
+"rule": "-spread(abs(r), 120) / mean(abs(r), 120)",
+"why": "Nobody can say how dangerous an unsteady industry is, so those with strong opinions set its price too high",
+"at": "2026-12-30T00:19:00Z",
+"first": {
+"ahead": -0.0014,
+"z": -0.16,
+"p": 0.56271,
+"fees": 0.004,
+"paid": -0.0054
+}
+},
+{
+"name": "Its own swings about the same every day",
+"way": "steady habits",
+"best": "8",
+"hold": "21",
+"rule": "-spread(abs(r - m), 250) / mean(abs(r - m), 250)",
+"why": "The same without the market's share, over a year",
+"at": "2026-12-30T00:19:03Z",
+"first": {
+"ahead": -0.0165,
+"z": -1.94,
+"p": 0.97367,
+"fees": 0.0028,
+"paid": -0.0192
+}
+},
+{
+"name": "Tied to the rest only when all fall",
+"way": "falls together",
+"best": "8",
+"hold": "21",
+"rule": "corr(min(r, 0 * r), min(m, 0 * m), 250) - corr(max(r, 0 * r), max(m, 0 * m), 250)",
+"why": "It spreads the risk until the day that matters, and careful owners want to be paid for that",
+"at": "2026-12-30T00:19:13Z",
+"first": {
+"ahead": 0.0069,
+"z": 0.64,
+"p": 0.26102,
+"fees": 0.0026,
+"paid": 0.0043
+}
 }
 ]
