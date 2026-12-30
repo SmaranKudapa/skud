@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T06:07:07Z",
+ "at": "2026-12-30T06:14:41Z",
  "rule": "rank(rank(total(r - m, 250)) - rank(lag(total(r - m, 250), 250))) * less(0 * r, total(m, 250)) + rank(-spread(r, 120)) * (1 - less(0 * r, total(m, 250)))",
  "again": {
   "ahead": 0.0494,
@@ -106,7 +106,6 @@
    "beats spy": false
   },
   "stretches": {
-   "2000": NaN,
    "2005": -0.0288,
    "2010": 0.0511,
    "2015": -0.0262,
