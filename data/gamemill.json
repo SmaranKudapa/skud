@@ -1469,5 +1469,110 @@
 "p": 0.30051,
 "paid": -0.56
 }
+},
+{
+"name": "Soccer favourite, chased",
+"way": "three answers",
+"side": "no",
+"rule": "(soccer == 1) & (game == 1) & (due == 0) & (draw == 0) & (rank == 1) & (eager > 0.6) & (p > 0.35) & (p < 0.8)",
+"why": "Buyers of the better team think of losing and forget the draw, which ends one game in four",
+"at": "2026-12-30T06:21:23Z",
+"first": {
+"ahead": -4.07,
+"z": -1.16,
+"bets": 167,
+"p": 0.87716,
+"paid": -6.7
+}
+},
+{
+"name": "Soccer outsider with three answers",
+"way": "three answers",
+"side": "no",
+"rule": "(soccer == 1) & (game == 1) & (due == 0) & (draw == 0) & (rank > 1) & (p > 0.08) & (p < 0.3)",
+"why": "The outsider has the biggest payout and the loudest fans",
+"at": "2026-12-30T06:21:23Z",
+"first": {
+"ahead": -1.15,
+"z": -0.33,
+"bets": 126,
+"p": 0.63034,
+"paid": -3.21
+}
+},
+{
+"name": "Level game, the side people buy",
+"way": "level games",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (many == 2) & (p > 0.44) & (p < 0.56) & (eager > 0.65) & (size > 500)",
+"why": "Where neither side is better, people buy the one they like, and liking is no reason",
+"at": "2026-12-30T06:21:23Z",
+"first": {
+"ahead": -3.48,
+"z": -1.85,
+"bets": 697,
+"p": 0.96816,
+"paid": -6.19
+}
+},
+{
+"name": "Level game, the side people sell",
+"way": "level games",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (many == 2) & (p > 0.44) & (p < 0.56) & (eager < 0.5) & (size > 200)",
+"why": "The same game seen from the other side: sold because the other name is better known",
+"at": "2026-12-30T06:21:23Z",
+"first": {
+"ahead": 2.13,
+"z": 0.46,
+"bets": 115,
+"p": 0.3236,
+"paid": -0.61
+}
+},
+{
+"name": "Level game, moved to level today",
+"way": "level games",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (many == 2) & (p > 0.4) & (p < 0.56) & (day1 < -0.01)",
+"why": "Yesterday's favourite is level now, and those who bought it yesterday sell in disappointment",
+"at": "2026-12-30T06:21:23Z",
+"first": {
+"ahead": -13.4,
+"z": -3.14,
+"bets": 105,
+"p": 0.99915,
+"paid": -16.13
+}
+},
+{
+"name": "Days early, soccer outsider",
+"way": "a week in advance",
+"side": "yes",
+"rule": "(soccer == 1) & (game == 1) & (due > 0) & (due < 8) & (draw == 0) & (p > 0.1) & (p < 0.35)",
+"why": "Only fans tie up money for days, and fans buy the big club, so the small one is left cheap",
+"at": "2026-12-30T06:21:23Z",
+"first": {
+"ahead": -3.53,
+"z": -0.85,
+"bets": 104,
+"p": 0.80197,
+"paid": -5.78
+}
+},
+{
+"name": "Baseball, a level game in a series",
+"way": "level games",
+"side": "yes",
+"rule": "(mlb == 1) & (game == 1) & (due == 0) & (p > 0.42) & (p < 0.5) & (rest < 1.5) & (won == 0)",
+"why": "Beaten yesterday, slightly behind today: people remember the score and not how even the teams are",
+"at": "2026-12-30T06:21:23Z",
+"first": {
+"ahead": 1.31,
+"z": 0.49,
+"bets": 369,
+"p": 0.31168,
+"paid": -1.43
+}
 }
 ]
