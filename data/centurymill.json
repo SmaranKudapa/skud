@@ -1183,5 +1183,69 @@
 "yearly": 0.1458,
 "ok": true
 }
+},
+{
+"name": "Newly strong within half a year",
+"way": "fresh strength",
+"best": "8",
+"hold": "21",
+"rule": "rank(total(r - m, 120)) - rank(lag(total(r - m, 240), 120))",
+"why": "If it is youth that matters, a shorter clock should show it too",
+"at": "2026-12-30T06:15:22Z",
+"first": {
+"ahead": -0.0138,
+"z": -1.26,
+"p": 0.89597,
+"fees": 0.0044,
+"paid": -0.0181
+}
+},
+{
+"name": "At a new high after a long time below",
+"way": "fresh strength",
+"best": "8",
+"hold": "21",
+"rule": "rank(c / high(c, 60)) - rank(lag(c / high(c, 250), 120))",
+"why": "The first new high after a bad stretch is news, the tenth isn't",
+"at": "2026-12-30T06:15:22Z",
+"first": {
+"ahead": -0.011,
+"z": -1.22,
+"p": 0.88828,
+"fees": 0.007,
+"paid": -0.018
+}
+},
+{
+"name": "Strong now, weakest long ago",
+"way": "fresh strength",
+"best": "8",
+"hold": "21",
+"rule": "rank(total(r - m, 200)) + rank(-lag(low(r - m, 120), 200))",
+"why": "Those who were burnt come back last, and their buying is still ahead",
+"at": "2026-12-30T06:15:23Z",
+"first": {
+"ahead": 0.0228,
+"z": 1.75,
+"p": 0.0399,
+"fees": 0.0028,
+"paid": 0.02
+}
+},
+{
+"name": "Strength losing pace",
+"way": "fresh strength",
+"best": "8",
+"hold": "21",
+"rule": "rank(total(lag(r - m, 60), 190)) - rank(total(r - m, 60))",
+"why": "Control: old strength that has stopped should not be bought",
+"at": "2026-12-30T06:15:23Z",
+"first": {
+"ahead": -0.0133,
+"z": -1.24,
+"p": 0.89187,
+"fees": 0.0056,
+"paid": -0.0189
+}
 }
 ]
