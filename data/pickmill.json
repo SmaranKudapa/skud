@@ -1011,5 +1011,175 @@
 "fees": 0.0045,
 "paid": -0.0106
 }
+},
+{
+"name": "Rose early in the month, then flat, industries",
+"way": "how the path bends",
+"funds": "industries",
+"best": "4",
+"hold": "10",
+"rule": "mean(c, 20) / (c + lag(c, 19))",
+"why": "People draw the last stretch of a chart further and overpay for a line that bends upwards",
+"at": "2026-12-30T00:18:33Z",
+"first": {
+"ahead": -0.0034,
+"z": -0.14,
+"p": 0.55399,
+"fees": 0.0207,
+"paid": -0.0241
+}
+},
+{
+"name": "Rose early in the month, then flat, countries",
+"way": "how the path bends",
+"funds": "countries",
+"best": "4",
+"hold": "10",
+"rule": "mean(c, 20) / (c + lag(c, 19))",
+"why": "The same for countries",
+"at": "2026-12-30T00:18:33Z",
+"first": {
+"ahead": -0.0074,
+"z": -0.41,
+"p": 0.65909,
+"fees": 0.0206,
+"paid": -0.028
+}
+},
+{
+"name": "Rose early in the quarter, then flat, countries",
+"way": "how the path bends",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "mean(c, 60) / (c + lag(c, 59))",
+"why": "The same over the stretch most charts show",
+"at": "2026-12-30T00:18:33Z",
+"first": {
+"ahead": 0.0184,
+"z": 1.01,
+"p": 0.15711,
+"fees": 0.0086,
+"paid": 0.0098
+}
+},
+{
+"name": "Swings about the same every day, industries",
+"way": "steady habits",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "-spread((h - l) / c, 120) / mean((h - l) / c, 120)",
+"why": "Nobody can say how dangerous an unsteady industry is, so those with strong opinions set its price too high",
+"at": "2026-12-30T00:18:33Z",
+"first": {
+"ahead": -0.0019,
+"z": -0.06,
+"p": 0.52523,
+"fees": 0.0031,
+"paid": -0.005
+}
+},
+{
+"name": "Swings about the same every day, countries",
+"way": "steady habits",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "-spread((h - l) / c, 120) / mean((h - l) / c, 120)",
+"why": "The same for countries",
+"at": "2026-12-30T00:18:34Z",
+"first": {
+"ahead": -0.0195,
+"z": -0.83,
+"p": 0.79702,
+"fees": 0.0035,
+"paid": -0.0229
+}
+},
+{
+"name": "Swings about the same every day, kinds",
+"way": "steady habits",
+"funds": "kinds",
+"best": "3",
+"hold": "21",
+"rule": "-spread((h - l) / c, 120) / mean((h - l) / c, 120)",
+"why": "The same for kinds of investment",
+"at": "2026-12-30T00:18:34Z",
+"first": {
+"ahead": 0.0661,
+"z": 1.63,
+"p": 0.05123,
+"fees": 0.0032,
+"paid": 0.0629
+}
+},
+{
+"name": "Looks like a bad bet, but rising, countries",
+"way": "as a gamble",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(2.25 * mean(power(max(m - r, 0 * r), 0.88), 250) - mean(power(max(r - m, 0 * r), 0.88), 250)), rank(total(r - m, 60)))",
+"why": "What looks bad at a glance is shunned, also after it has begun to do well",
+"at": "2026-12-30T00:18:34Z",
+"first": {
+"ahead": -0.007,
+"z": -0.31,
+"p": 0.62125,
+"fees": 0.0052,
+"paid": -0.0121
+}
+},
+{
+"name": "Looks like a bad bet, but rising, industries",
+"way": "as a gamble",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(2.25 * mean(power(max(m - r, 0 * r), 0.88), 250) - mean(power(max(r - m, 0 * r), 0.88), 250)), rank(total(r - m, 60)))",
+"why": "The same for industries",
+"at": "2026-12-30T00:18:34Z",
+"first": {
+"ahead": -0.0066,
+"z": -0.18,
+"p": 0.57181,
+"fees": 0.0047,
+"paid": -0.0114
+}
+},
+{
+"name": "Tied to the rest only when all fall, industries",
+"way": "falls together",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "corr(min(r, 0 * r), min(m, 0 * m), 250) - corr(max(r, 0 * r), max(m, 0 * m), 250)",
+"why": "It spreads the risk until the day that matters, and careful owners want to be paid for that",
+"at": "2026-12-30T00:18:34Z",
+"first": {
+"ahead": 0.0194,
+"z": 0.45,
+"p": 0.32715,
+"fees": 0.0027,
+"paid": 0.0167
+}
+},
+{
+"name": "Tied to the rest only when all fall, countries",
+"way": "falls together",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "corr(min(r, 0 * r), min(m, 0 * m), 250) - corr(max(r, 0 * r), max(m, 0 * m), 250)",
+"why": "The same for countries",
+"at": "2026-12-30T00:18:34Z",
+"first": {
+"ahead": -0.0218,
+"z": -0.96,
+"p": 0.83218,
+"fees": 0.0025,
+"paid": -0.0243
+}
 }
 ]
