@@ -66,3 +66,9 @@ Each on one question: other measuring sticks, words, weather, official numbers, 
 - **Economic numbers a month ahead**: a public study says a Fed forecast beats Kalshi's price 30 days before. It does not. A quarter of its "prices" came from nearly empty order books, where the middle is 50 cents for everything. With real offers the effect is gone. Turned down.
 - **Hostile review** of tonight's code: five faults fixed, among them a weather download that could have lost days without a word. The new followers each ran a round on live questions without a crash or a leaked price.
 - **The century rules, scored again with the straight stick**: nothing changes. Steady strength among 49 industries is real (3.7 to 5.0 standard errors from 1968 to 1999) and faded (0.7 to 1.8 since 2000, one rule 3.1).
+
+## Round three (from 09:05 UTC)
+- **January funds** (`januaryfunds.py`): closest of all stock ideas. 1.66% a January ahead of what the bonds explain in 22 years, and all four hidden Januaries ahead, but only by 0.8% before costs, so it did not pass (11.8% luck, 10% allowed). Followed for real time from today's close on, rules written before it (`januaryfunds_live.py`).
+- **Funds with yesterday's prices** (`stale.py`): passed everything up to 2022, failed the hidden years.
+- **Film scores**: how far they move in the last week is being measured on old versions of Wikipedia.
+- **Nothing in time, on Kalshi's own past** (`bythen_past.py`): rules written, questions being listed.

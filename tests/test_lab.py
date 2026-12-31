@@ -1747,3 +1747,16 @@ def test_a_test_written_for_later_months_waits_for_its_day(tmp_path, monkeypatch
     assert [x["id"] for x in line.waiting(tmp_path)[0]] == ["now"]
     monkeypatch.setattr(line, "LATER", {"soon": "2020-01-01"})
     assert [x["id"] for x in line.waiting(tmp_path)[0]] == ["now", "soon"]
+
+
+def test_new_januaries_are_counted_only_when_they_are_over(monkeypatch):
+    from lab import januaryfunds_live as V
+    close, bond, spy, cash = closed_funds(.03)
+    monkeypatch.setattr(V, "BEGIN", 2017)
+    monkeypatch.setattr(V.J, "SEALED", 2017)
+    cut = lambda d: (close[:d], bond[:d], cash)
+    assert V.count(*cut("2017-01-31"))["januaries"] == [] and "ok" not in V.count(*cut("2017-01-31"))
+    one = V.count(*cut("2017-02-03"))["januaries"]
+    assert [x["year"] for x in one] == [2017] and one[0]["as good"] < .2
+    five = V.count(*cut("2021-12-31"))
+    assert five["januaries"][0] == one[0] | {"as good": five["januaries"][0]["as good"]} and five["ok"] and five["luck"] <= .10

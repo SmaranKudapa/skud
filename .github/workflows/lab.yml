@@ -1,7 +1,7 @@
 name: lab
 on:
   workflow_dispatch:
-    inputs: {what: {default: insiders, type: choice, options: [insiders, attention, gas, crops, surprise, bettors, wording, december, dropped, spinoffs, auctions, monthend, storms, moon, fear, congress, breakout, opening, double, curve, expiry, dips, buybacks, dividends, teams, worldquant, themes, bets, sure, house, jumps, heat, rain, airports, inflation, charts, mortgages, words, rain_again, airports_again, mortgages_again, pump, quakes, ships, screened, polls, rain_more, wet_month, patient, peak, wallets, seventeen, fame, survivors, inplay, longer, insurance, instant, doors]}}
+    inputs: {what: {default: insiders, type: choice, options: [insiders, attention, gas, crops, surprise, bettors, wording, december, dropped, spinoffs, auctions, monthend, storms, moon, fear, congress, breakout, opening, double, curve, expiry, dips, buybacks, dividends, teams, worldquant, themes, bets, sure, house, jumps, heat, rain, airports, inflation, charts, mortgages, words, rain_again, airports_again, mortgages_again, pump, quakes, ships, screened, polls, rain_more, wet_month, patient, peak, wallets, seventeen, fame, survivors, inplay, longer, insurance, instant, doors, januaryfunds_live]}}
 permissions: {contents: write}
 concurrency: {group: 'lab-${{ github.ref_name }}-${{ inputs.what }}'}
 jobs:
@@ -38,7 +38,9 @@ jobs:
       - uses: actions/cache/restore@v4
         if: contains('doors bets sure house jumps heat rain airports inflation charts mortgages words rain_again airports_again mortgages_again pump polls rain_more wet_month patient', inputs.what)
         with: {path: cache-lab, key: "lab-bets-any", restore-keys: lab-bets-}
-      - {name: Experiment, run: 'python -m lab.${{ inputs.what }} && (test ${{ inputs.what }} = doors || test ${{ inputs.what }} = bets || lab/save.sh ${{ inputs.what }})'}
+      # Counts new Januaries of the closed-end bond funds. Started from outside on 2 February every year.
+      - {name: New Januaries, if: inputs.what == 'januaryfunds_live', run: 'python -m lab.januaryfunds_live && pc/put.sh "New Januaries" data/januaryfunds-live.json'}
+      - {name: Experiment, if: inputs.what != 'januaryfunds_live', run: 'python -m lab.${{ inputs.what }} && (test ${{ inputs.what }} = doors || test ${{ inputs.what }} = bets || lab/save.sh ${{ inputs.what }})'}
       # GitHub keeps 10 GB and throws out the oldest. The shared archive is big and has its own copy, so it is not saved again with every experiment.
       - if: always() && inputs.what != 'bets'
         run: rm -f cache-lab/bets-*.parquet
