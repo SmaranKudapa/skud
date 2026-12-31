@@ -1,0 +1,120 @@
+{
+ "id": "farshares",
+ "name": "The end of the month in Japan and Europe",
+ "labels": [
+  "Japan and Europe",
+  "Japan",
+  "Europe",
+  "America's rule quiet or opposite",
+  "Bonds' last three days, all months"
+ ],
+ "note": "What the one that did worse then made in four days, compared with usual",
+ "at": "2026-12-31T12:05:40Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.0024288273074612367
+  },
+  {
+   "check": "luck",
+   "ok": true,
+   "got": 1.345032971570678e-05,
+   "z": 3.979221074266853,
+   "need": 0.05
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 3
+  }
+ ],
+ "stats": {
+  "yearly": 0.027074509955482107,
+  "sharpe": 0.6795830170621409,
+  "worst_drop": -0.12994095902001446
+ },
+ "spy": {
+  "yearly": 0.09551367220913987,
+  "sharpe": 0.5949408425433388,
+  "worst_drop": -0.5456553593385381
+ },
+ "levels": {
+  "all": {
+   "n": 460,
+   "ahead": 0.004428827307461237
+  },
+  "japan": {
+   "n": 266,
+   "ahead": 0.0038482906849726423
+  },
+  "europe": {
+   "n": 194,
+   "ahead": 0.00522482082077034
+  },
+  "own": {
+   "n": 153,
+   "ahead": 0.003062009887853769
+  },
+  "bonds": {
+   "n": 676,
+   "ahead": 0.0002126652439996344
+  }
+ },
+ "unit": "trades",
+ "from": "1990-07-02",
+ "sealed": {
+  "checks": [
+   {
+    "check": "costs",
+    "ok": true,
+    "got": 0.0016571415186596179
+   },
+   {
+    "check": "luck",
+    "ok": false,
+    "got": 0.1391811201901878,
+    "z": 1.6709307726666622,
+    "need": 0.1
+   },
+   {
+    "check": "eras",
+    "ok": true,
+    "got": 3
+   }
+  ],
+  "stats": {
+   "yearly": 0.015044028282523936,
+   "sharpe": 0.5775342750425829,
+   "worst_drop": -0.026328032662428114
+  },
+  "spy": {
+   "yearly": 0.20286589837069569,
+   "sharpe": 1.312397436087169,
+   "worst_drop": -0.19518935027055184
+  },
+  "levels": {
+   "all": {
+    "n": 54,
+    "ahead": 0.002657141518659618
+   },
+   "japan": {
+    "n": 28,
+    "ahead": 0.0027691494565779606
+   },
+   "europe": {
+    "n": 26,
+    "ahead": 0.0025365175855167877
+   },
+   "own": {
+    "n": 29,
+    "ahead": 0.0005316741764004663
+   },
+   "bonds": {
+    "n": 90,
+    "ahead": -0.00010829432976060008
+   }
+  },
+  "ok": false
+ }
+}
