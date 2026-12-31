@@ -4697,5 +4697,200 @@
 "z": -0.73,
 "fees": 0.0117
 }
+},
+{
+"name": "Rose with its kind, or fell against it",
+"way": "against its kind",
+"hold": 20,
+"formula": "(rank(total(r, 20)) - 0.5) * (0.5 - rank(abs(total(r, 20) - (total(m, 20) + (cov(r - m, ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 20) + cov(r - m, ((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), ((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 20)))) / (abs(total(r, 20)) + abs(total(m, 20) + (cov(r - m, ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 20) + cov(r - m, ((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), ((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 20))))))",
+"why": "What stands out is overdone, and what looks like all its relatives is noticed too late",
+"at": "2026-12-31T04:21:26Z",
+"first": {
+"ahead": -0.0021,
+"z": -0.05,
+"fees": 0.0116
+}
+},
+{
+"name": "Fell while its kind did not",
+"way": "against its kind",
+"hold": 20,
+"formula": "min(rank(-total(r, 20)), rank(abs(total(r, 20) - (total(m, 20) + (cov(r - m, ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 20) + cov(r - m, ((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), ((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 20)))) / (abs(total(r, 20)) + abs(total(m, 20) + (cov(r - m, ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 20) + cov(r - m, ((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), ((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 20))))))",
+"why": "A fall that stands out frightens people into selling too low",
+"at": "2026-12-31T04:21:26Z",
+"first": {
+"ahead": 0.0059,
+"z": 0.15,
+"fees": 0.0114
+}
+},
+{
+"name": "Rose together with its kind",
+"way": "against its kind",
+"hold": 20,
+"formula": "min(rank(total(r, 20)), rank(-abs(total(r, 20) - (total(m, 20) + (cov(r - m, ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 20) + cov(r - m, ((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), ((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 20)))) / (abs(total(r, 20)) + abs(total(m, 20) + (cov(r - m, ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 20) + cov(r - m, ((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), ((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 20))))))",
+"why": "A rise that looks like everybody else's goes unnoticed, so buyers come late",
+"at": "2026-12-31T04:21:26Z",
+"first": {
+"ahead": -0.0411,
+"z": -1.34,
+"fees": 0.0116
+}
+},
+{
+"name": "Rose with the market, or fell against it",
+"way": "against its kind",
+"hold": 20,
+"formula": "(rank(total(r, 20)) - 0.5) * (0.5 - rank(abs(total(r, 20) - (total(m, 20))) / (abs(total(r, 20)) + abs(total(m, 20)))))",
+"why": "A control: the study finds nothing when the whole market stands in for the relatives",
+"at": "2026-12-31T04:21:26Z",
+"first": {
+"ahead": 0.0176,
+"z": 0.31,
+"fees": 0.0113
+}
+},
+{
+"name": "Its kind rose this month, it hasn't yet",
+"way": "its kind",
+"hold": 20,
+"formula": "rank((cov(r - m, ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 20) + cov(r - m, ((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), ((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 20))) - rank(total(r - m, 20))",
+"why": "Whoever follows one company learns late what its relatives already show",
+"at": "2026-12-31T04:21:26Z",
+"first": {
+"ahead": 0.056,
+"z": 0.98,
+"fees": 0.0114
+}
+},
+{
+"name": "Its kind has led for months",
+"way": "its kind",
+"hold": 20,
+"formula": "(cov(r - m, ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) * total(lag(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 20), 100) + cov(r - m, ((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), ((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 100) * total(lag(((lag(rank(mean(v * c, 60)), 1) - 0.5) * r - alone((lag(rank(mean(v * c, 60)), 1) - 0.5) * r)), 20), 100))",
+"why": "Money moves into a whole kind of stock over many months, because large funds can't do it at once",
+"at": "2026-12-31T04:21:26Z",
+"first": {
+"ahead": -0.1086,
+"z": -1.42,
+"fees": 0.0055
+}
+},
+{
+"name": "Moves with the wild ones, calm itself",
+"way": "guilt by association",
+"hold": 20,
+"formula": "min(rank(corr(r - m, ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 120)), rank(-spread(r - m, 120)))",
+"why": "Funds that cut risk throw out what moves with the wild ones, whether it is dangerous or not",
+"at": "2026-12-31T04:21:26Z",
+"first": {
+"ahead": -0.0159,
+"z": -0.39,
+"fees": 0.0048
+}
+},
+{
+"name": "Moves with the tame ones, wild itself",
+"way": "guilt by association",
+"hold": 20,
+"formula": "min(rank(-corr(r - m, ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 120)), rank(spread(r - m, 120)))",
+"why": "A control: it passes as safe and isn't, so its owners are paid too little",
+"at": "2026-12-31T04:21:26Z",
+"first": {
+"ahead": 0.0047,
+"z": 0.07,
+"fees": 0.0046
+}
+},
+{
+"name": "Back at its old low, and it held",
+"way": "a floor that holds",
+"hold": 20,
+"formula": "-abs(log(low(l, 20) / lag(low(l, 100), 20))) / spread(r, 60)",
+"why": "A patient buyer stands at one price, and those who sold to them are gone by the time it rises",
+"at": "2026-12-31T04:21:26Z",
+"first": {
+"ahead": -0.0287,
+"z": -0.72,
+"fees": 0.0105
+}
+},
+{
+"name": "Back at its old high, and turned away",
+"way": "a floor that holds",
+"hold": 20,
+"formula": "-abs(log(high(h, 20) / lag(high(h, 100), 20))) / spread(r, 60)",
+"why": "A control: a patient seller stands there and isn't done",
+"at": "2026-12-31T04:21:26Z",
+"first": {
+"ahead": 0.0185,
+"z": 0.7,
+"fees": 0.0115
+}
+},
+{
+"name": "Came back from each day's low",
+"way": "buyers within the day",
+"hold": 10,
+"formula": "total(min(o, c) - l, 20) / total(h - l, 20)",
+"why": "Whoever sells in a hurry meets a buyer who is willing to wait, and that buyer often comes for days",
+"at": "2026-12-31T04:21:26Z",
+"first": {
+"ahead": -0.01,
+"z": -0.36,
+"fees": 0.0182
+}
+},
+{
+"name": "Came back from each day's low in a bad month",
+"way": "buyers within the day",
+"hold": 10,
+"formula": "min(rank(total(min(o, c) - l, 20) / total(h - l, 20)), rank(-total(r - m, 20) / spread(r - m, 60)))",
+"why": "The same where people are really selling in a hurry",
+"at": "2026-12-31T04:21:26Z",
+"first": {
+"ahead": 0.0129,
+"z": 0.34,
+"fees": 0.0198
+}
+},
+{
+"name": "Pushed back from each day's high in a bad month",
+"way": "buyers within the day",
+"hold": 10,
+"formula": "min(rank(total(h - max(o, c), 20) / total(h - l, 20)), rank(-total(r - m, 20) / spread(r - m, 60)))",
+"why": "A control: here every rise meets a seller, so less should come back",
+"at": "2026-12-31T04:21:26Z",
+"first": {
+"ahead": 0.0045,
+"z": 0.13,
+"fees": 0.0195
+}
+},
+{
+"name": "Its price moves the day before the crowd comes",
+"way": "who knows first",
+"hold": 20,
+"formula": "corr(lag(abs(r - m), 1), v / adv(40), 180) - corr(abs(r - m), lag(v / adv(40), 1), 180)",
+"why": "Somebody there knows more than the rest, and the rest want to be paid for trading against them",
+"at": "2026-12-31T04:21:26Z",
+"first": {
+"ahead": 0.0329,
+"z": 0.86,
+"fees": 0.0044
+}
+},
+{
+"name": "Traded just as much when all fall as when all rise",
+"way": "fair-weather friends",
+"hold": 20,
+"formula": "-abs(corr(v / adv(40), m, 180))",
+"why": "Owners who only come in good times leave together, and these stocks don't have them",
+"at": "2026-12-31T04:21:26Z",
+"first": {
+"ahead": -0.0043,
+"z": -0.22,
+"fees": 0.0094
+}
 }
 ]
