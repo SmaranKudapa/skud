@@ -295,3 +295,19 @@ A good month is about to leave the year's figure | the year's figure | spy+qqq+i
 # New: change of style, named in mill.txt, for funds that follow trends
 Ahead for the year since this month | change of style | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (gain(c, 250) > 0.02) & (lag(gain(c, 250), 21) < 0) | Funds that follow trends must buy now, and large ones need weeks
 Behind for the year since this month | change of style | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (gain(c, 250) < -0.02) & (lag(gain(c, 250), 21) > 0) | A control: the same funds must sell now
+# 31 December 2026. New directions: dollar squeeze, new bonds, thrown out, twins, everybody away
+# Dollar squeeze. Obstfeld and Zhou, The Global Dollar Cycle (Brookings, 2022, summary only): a rising dollar goes with money leaving poorer countries. It says nothing about shares afterwards. The dollar fund began in 2007, so there are fewer years
+The dollar has jumped and turns, poorer countries | dollar squeeze | eem+ewz+ewy+fxi | (lag(gain(uup, 60), 10) > 0.03) & (gain(uup, 10) < 0) | Whoever owed dollars had to sell shares to get them, and that is over
+The dollar has jumped and goes on, poorer countries | dollar squeeze | eem+ewz+ewy+fxi | (lag(gain(uup, 60), 10) > 0.03) & (gain(uup, 10) > 0) | A control: they are still selling
+The dollar has jumped and turns, US shares | dollar squeeze | spy+mdy | (lag(gain(uup, 60), 10) > 0.03) & (gain(uup, 10) < 0) | A control: few here owe a currency that isn't their own
+# New bonds. Reuters and Morningstar (press only): companies sell unusually many new bonds right after Labor Day, and older ones are sold to make room. One search found no study of returns
+Company bonds once the September flood is over | new bonds | lqd+hyg | (month == 9) & (day > 12) | Old bonds were sold cheaply to make room for new ones, and that is over
+Company bonds during the September flood | new bonds | lqd+hyg | (month == 9) & (day < 11) | A control: they are being sold to make room, so this should come out behind
+Government bonds once the September flood is over | new bonds | ief | (month == 9) & (day > 12) | A control: if they do as well, it is about interest rates and not about room
+# Favourites thrown out, named in mill.txt
+Favourites of half a year, thrown out this week | favourites thrown out | ewj+ewg+ewu+ewh+ewy+ewa+ewz+fxi+smh+xbi+xhb+xrt+kre+iyt+gdx | (lag(gain(c, 120), 5) > lag(gain(spy, 120), 5) + 0.1) & (gain(c, 5) < gain(spy, 5) - 0.04) | Funds that borrow must cut what they all own at the same time, whatever it is worth
+Nobody's favourites, thrown out this week | favourites thrown out | ewj+ewg+ewu+ewh+ewy+ewa+ewz+fxi+smh+xbi+xhb+xrt+kre+iyt+gdx | (lag(gain(c, 120), 5) < lag(gain(spy, 120), 5) - 0.1) & (gain(c, 5) < gain(spy, 5) - 0.04) | A control: few funds own these on borrowed money
+# Twins. No study, only a reason. Two funds that hold nearly the same should not drift apart for long
+The old index behind its twin | twins | dia | gain(dia, 20) < gain(spy, 20) - 0.015 | Whoever sold one of the two in a hurry paid for it, and slow money puts them back together
+The old index ahead of its twin | twins | dia | gain(dia, 20) > gain(spy, 20) + 0.015 | A control: here the other one is cheap, so this should come out behind
+Britain behind the rest of the rich world | twins | ewu | gain(ewu, 20) < gain(efa, 20) - 0.02 | It holds much the same kind of large companies, so the gap is mostly somebody leaving
