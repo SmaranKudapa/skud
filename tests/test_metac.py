@@ -232,3 +232,19 @@ def test_loading_results_keeps_what_belongs_to_the_code():
     if here:                                                                                      # `git restore` takes away what the data branch doesn't have
         line = next(x for x in (root / "load.sh").read_text().splitlines() if x.startswith("git restore -- "))
         assert set(here) <= set(line.split())
+
+
+@pytest.mark.parametrize("title,told", [("Will the Senate pass the bill before March 1, 2027?", True), ("Will Kash Patel resign between January 25, 2027 and April 1, 2027?", True), ("Will OpenAI release a new model by 15 February 2027?", True), ("Will Iran and the US sign a deal in 2027?", True),
+                                        ("Will Bitcoin close above $90,000 by March 1, 2027?", False), ("Will the unemployment rate be higher than 4.5% in February 2027?", False), ("Who will be named before May 2027?", True), ("Will Arsenal win the league in 2027?", False),
+                                        ("Will Keir Starmer remain prime minister until May 1, 2027?", False), ("Will it rain?", False)])
+def test_only_questions_with_a_deadline_get_its_table(title, told):
+    q = {**YES, "title": title, "rules": "By 1 March 2027."}
+    assert T.intime(q) is told and (T.INTIME in T.asked(q, datetime(2027, 1, 25, tzinfo=timezone.utc))) is told
+    assert not T.intime({**NUM, "title": title}) and not T.intime({**MANY, "title": title})
+
+
+def test_the_table_says_what_was_measured():
+    left = lambda s: f"{100 * (1 - .75 ** s):.0f}% for the"
+    assert all(x in T.INTIME for x in (left(1 / 2), left(1 / 3), left(1 / 10)))
+    pull = lambda p: 100 / (1 + (1 - p) / p * 2.718281828 ** .35)
+    assert all(f"{100 * p:.0f}% to {pull(p):.0f}%" in T.INTIME for p in (.5, .3, .1)) and len(T.INTIME.split()) < 260
