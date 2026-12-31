@@ -1760,3 +1760,31 @@ def test_new_januaries_are_counted_only_when_they_are_over(monkeypatch):
     assert [x["year"] for x in one] == [2017] and one[0]["as good"] < .2
     five = V.count(*cut("2021-12-31"))
     assert five["januaries"][0] == one[0] | {"as good": five["januaries"][0]["as good"]} and five["ok"] and five["luck"] <= .10
+
+
+def test_the_end_of_the_month_before_2003():
+    from lab import monthend_old as O
+    days = pd.bdate_range("1986-01-02", "2004-12-31")
+    g = np.random.default_rng(3)
+    r = pd.DataFrame(g.normal(0, .008, (len(days), 2)), days, ["spy", "tlt"])
+    close = 100 * (1 + r).cumprod()
+    none = O.experiment(close)
+    push = O.M.holding(close)["all"]
+    good = O.experiment(100 * (1 + r + .004 * push).cumprod())
+    luck = lambda x: x["checks"][1]
+    assert luck(none)["got"] > .05 and luck(good)["ok"] and good["levels"]["all"]["n"] == good["levels"]["early"]["n"] + good["levels"]["late"]["n"] > 60
+    later = close.copy(); later.loc["2003-01-01":] *= g.uniform(.5, 2, later.loc["2003-01-01":].shape)
+    assert O.experiment(later) == none
+    x = O.recount(100 * (1 + pd.DataFrame(g.normal(.0003, .008, (6000, 2)), pd.bdate_range("2004-01-01", periods=6000), ["spy", "tlt"])).cumprod(), {"2020-01-31": 4.0})
+    assert x["with"] > x["without"]
+
+
+def test_the_map_counts_ideas_about_days_too(tmp_path):
+    import json
+    from lab import signal_map as G
+    (tmp_path / "site").mkdir()
+    row = lambda i, z, p, hid=None: {"id": i, "name": i, "checks": [{"check": "luck", "got": p, **({"z": z} if z else {})}], "sealed": hid and {"checks": [{"check": "luck", "got": hid}]}}
+    (tmp_path / "site/lab.json").write_text(json.dumps([row(f"a{k}", .5 + k / 9, .3) for k in range(15)] + [row(f"d{k}", None, .001, .5) for k in range(15)] + [row("d_again", None, .001)]))
+    k = {x["name"]: x for x in G.look(tmp_path)}
+    assert k["Picking companies, by hand"]["n"] == 15 and k["Days to hold a fund, by hand"]["n"] == 15 and k["Days to hold a fund, by hand"]["up"] == 15
+    assert k["Days to hold a fund, by hand"]["again"]["then"] == 0 and abs(G.score(.0228) - 2) < .01

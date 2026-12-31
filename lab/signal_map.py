@@ -10,11 +10,14 @@ this foretells later years as well as anything does.
   stop     True if there are at least 100 tests and `left` is under a quarter of one idea. Then nobody writes more of the kind, unless a new idea uses a source of data that no earlier one used
   believed the kind's best tests, after pulling every score towards its kind's average by that much. Nothing is ever judged by it. It says where to look, and what to expect
 Repeats, repairs and second looks are left out, or one lucky idea would count many times. Rules much alike still make a kind look narrower or wider than it is, so small differences mean nothing.
+Corrected on 31 December 2026, some hours after the first version: ideas about when to hold a fund save p and no score, so the first map left them out and called all stock ideas luck. They are a kind of their own now, scored from p. Many of
+them were judged with a luck check that was too kind on wild days (clock.py), which explains about two of nine winners, not nine.
 Written on 31 December 2026, `left` and `stop` added the same day. Writes site/signal.json."""
 import json
 import math
 from datetime import datetime, timezone
 from pathlib import Path
+from statistics import NormalDist
 from statistics import NormalDist
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,6 +29,15 @@ FEW, ENOUGH, HOPE = 15, 100, .25
 def rare(got, luck):
     """How often luck alone would give at least this many, if it gives `luck` on average (Poisson)."""
     return 1 - sum(math.exp(-luck) * luck ** k / math.factorial(k) for k in range(got))
+
+
+def luck_of(x):
+    return next((c for c in x.get("checks") or [] if c["check"] == "luck"), None)
+
+
+def score(p):
+    """The standard errors that go with a chance of luck, at most 4 either way."""
+    return max(-4.0, min(4.0, NormalDist().inv_cdf(1 - min(max(p, 1e-9), 1 - 1e-9))))
 
 
 def lone(x):
@@ -65,12 +77,16 @@ def look(root=ROOT):
         T = [(x["first"]["z"], x["name"], (x.get("exam") or {}).get("z") if not (x.get("exam") or {}).get("why") else None) for x in read(f"data/{f}.json") if lone(x)]
         if len(T) >= FEW:
             out.append(kind(name, lab, T))
-    for f, name, lab in (("site/lab.json", "Stock ideas tested by hand", "stocks"), ("site/questions.json", "Betting ideas tested by hand", "bets")):
+    days = {x["id"] for x in read("site/lab.json") if luck_of(x) and (luck_of(x).get("z") is None or x["id"] == "januaryfunds")}      # ideas about WHEN to hold a fund save p and no z
+    for f, name, lab, of in (("site/lab.json", "Picking companies, by hand", "stocks", lambda i: i not in days), ("site/lab.json", "Days to hold a fund, by hand", "stocks", lambda i: i in days),
+                             ("site/questions.json", "Betting ideas tested by hand", "bets", lambda i: True)):
         T = []
         for x in read(f):
-            z = next((c.get("z") for c in x["checks"] if c["check"] == "luck"), None)
-            if z and not x["id"].endswith("_again") and x["id"] not in ("house", "patient"):      # those two posted offers instead of taking them, which loses in a way of its own
-                T.append((z, x["name"], None))
+            c = luck_of(x)
+            if c and of(x["id"]) and not x["id"].endswith(("_again", "_old")) and x["id"] not in ("house", "patient"):      # those two posted offers instead of taking them, which loses in a way of its own
+                z, later = c.get("z") if x["id"] not in days else score(c["got"]), luck_of(x.get("sealed") or {})
+                if z:
+                    T.append((z, x["name"], score(later["got"]) if later and lab == "stocks" else None))
         if len(T) >= FEW:
             out.append(kind(name, lab, T))
     return sorted(out, key=lambda k: (["winners", "luck", "losers"].index(k["says"]), -k["up"] / k["luck"]))

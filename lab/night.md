@@ -72,3 +72,4 @@ Each on one question: other measuring sticks, words, weather, official numbers, 
 - **Funds with yesterday's prices** (`stale.py`): passed everything up to 2022, failed the hidden years.
 - **Film scores**: how far they move in the last week is being measured on old versions of Wikipedia.
 - **Nothing in time, on Kalshi's own past** (`bythen_past.py`): rules written, questions being listed.
+- **A mistake of mine, corrected**: the map of signal had left out all stock ideas about WHEN to hold a fund, and I called stock ideas pure luck. They are the kind with most winners: 10 of 23 above 2 standard errors (luck: one half). Picking companies stays pure luck. But the best eight fell from 3.3 standard errors on known years to 0.5 on hidden ones. What is left is small. The month-end trade held up best, and is now asked of 1987 to 2002, years nobody here has touched (`monthend_old.py`).
