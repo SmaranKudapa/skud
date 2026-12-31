@@ -1,0 +1,64 @@
+{
+ "id": "earnings",
+ "name": "Will the company beat the estimate?",
+ "labels": [
+  "Bet that it beats",
+  "Bet that it doesn't"
+ ],
+ "note": "Average gain on a question that pays $1, after fees",
+ "at": "2026-12-31T12:32:07Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.08443160745371586,
+   "buys": 298
+  },
+  {
+   "check": "luck",
+   "ok": true,
+   "got": 0.01894708869950707,
+   "z": 2.0759975520574923,
+   "need": 0.05
+  },
+  {
+   "check": "cash",
+   "ok": true,
+   "got": 22.975109006712902,
+   "need": 0.037043000000000006
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 3
+  }
+ ],
+ "bets": 298,
+ "won": 0.4261744966442953,
+ "paid": 0.3595158728748322,
+ "ahead": 0.05403929837473469,
+ "per_dollar": 0.145214155032953,
+ "line": [],
+ "kind": "bets",
+ "unit": "bets",
+ "rules": "fresh",
+ "from": "2025-12-01",
+ "sealed": null,
+ "follow": {
+  "began": "2026-12-31T12:32:07.650061+00:00",
+  "until": "2027-12-31",
+  "bets": 0,
+  "money": 1.0,
+  "need": 50.0
+ },
+ "levels": {
+  "0": {
+   "n": 207,
+   "ahead": 0.048097444308096614
+  },
+  "1": {
+   "n": 91,
+   "ahead": 0.06755538399884545
+  }
+ }
+}
