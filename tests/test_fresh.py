@@ -142,3 +142,12 @@ def test_good_news_that_comes_early_fools_nobody():
         high += any(len(e := F.evidence(F.ripe(d[d.closed <= end], end, old), days)) and e.money.max() >= F.PROOF for end in looks)
         naive += any(F.evidence(d[d.closed <= end], 1).money.max() >= F.PROOF for end in looks)
     assert high <= 3 and naive > 30                                                          # measured: 0 of 100, and 49 without the waiting
+
+
+def test_months_that_related_ideas_have_opened_ask_for_more():
+    d = made(np.random.default_rng(2), 600, .07)
+    usual, worn = F.prove(d), F.prove(d, need=F.PROOF * 2)
+    assert usual["ok"] and 50 <= usual["money"] < worn["money"] and worn["money"] >= 100 and worn["bets"] >= usual["bets"]
+    early, end = made(np.random.default_rng(4), 400, .15, T0 - pd.Timedelta(days=400)), T0 + pd.Timedelta(days=400)
+    x = F.verdict(early, lambda: (made(np.random.default_rng(5), 150), end), RATES, today=T0 + pd.Timedelta(days=401), need=100)
+    assert x["follow"]["need"] == 100

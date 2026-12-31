@@ -11,6 +11,20 @@ One or more rounds a day, up to four hand-made ideas a day in all of them togeth
 - A kind marked `stop` in `site/signal.json` gets no new lines at all, unless they use a source of data that no earlier line used.
 - Put the time you save into reading further: one idea looked into properly beats twenty lines.
 
+## 0b. What is used up (since 31 December 2026)
+`python -m lab.ledger SPY TLT 2023-2026` says which ideas have seen a fund, country or kind of data in which years, `python -m lab.ledger free` what is still untouched, `python -m lab.ledger check lab/<name>.py` whether your docstring claims years that others have opened. Ask before you choose the data, not after.
+
+| Use next | Worn out |
+|---|---|
+| The US market as a whole, daily, 1926 to 2002 (French, free, no key): rules about days | SPY and TLT since 2023 for month-ends: 3 ideas have opened it |
+| Old mutual funds, 1980 to 2002 (Tiingo): `VFINX`, `VWESX`, `VUSTX`, `NAESX`. Only month-ends have used them | Ten broad funds since 2023 for trend and rebound: 16 strategies |
+| Fidelity's funds of single industries, 1981 or 1985 to 2002 (Tiingo) | 49 industries since 2000 for strength: 10 rules, one attack, one breaker |
+| Europe, Japan, the rest of Asia, daily since July 1990 (French, free, no key) | 1,000 companies, 2017 to 2020, by price and volume: over 400 formulas |
+
+When a fund's prices begin: Tiingo's public list of tickers (`supported_tickers.zip`, no key). Its first day doesn't say that every day after it is there, so count them first. Untouched by us doesn't mean untouched by the studies you read: say which years they used.
+
+**The bar in worn years**, for tests written from now on: 1 + half the number of related ideas that opened them, and the bar is divided by that. With 8 looks 5% becomes 1% (`late=ledger.bar(8)`). A worthless idea that leans on the best of eight earlier ones passes 5% in 14 of 100 cases, not 5. An idea that holds much the same thing on the same days as one already opened there can prove nothing in those years: ask other years, funds or countries, or follow it.
+
 ## 1. Listen to the coach
 - `site/labs.json` on the `data` branch, part `stocks`: which kinds of idea came closest, and where to look next. Start with its first two kinds. Leave them only for clearly better evidence.
 - `site/lab.json`: every experiment with its results. `lab/ideas-stocks.md`: ideas waiting, turned down, and lessons. Never bring back a turned-down idea without new evidence.
@@ -57,7 +71,7 @@ An idea needs **a study or a firm's own paper** with names and years, and **a re
 - Picks from the 1,000 most traded companies: the shape of `lab/tugofwar.py`, with `lab/ranked.py`. Events: `lab/december.py`. One fund on certain days: `lab/auctions.py`.
 - Every rule in the docstring before it runs. Numbers from the study, not from trying. Show the opposite group too: if both ends win, it was the market.
 - Add a test to `tests/test_lab.py` that changes the future and checks that the past doesn't move.
-- Add the idea to its kind in `lab/families.json` and to `lab/queue-stocks.txt`, and commit all of it together. GitHub runs it, up to eight ideas at the same time.
+- Add the idea to its kind in `lab/families.json`, to `lab/queue-stocks.txt` and as one line to `lab/ledger.json` (again when its hidden years are opened), and commit all of it together. GitHub runs it, up to eight ideas at the same time.
 - At most four new ideas a day. The luck bar rises with every one: `ranked.run` uses it by itself, and with the other two shapes pass it on (`need=ranked.bar(id)` to `clock.judge`, `bar=ranked.bar(id)` to `insiders.experiment`).
 
 ## 5. Afterwards

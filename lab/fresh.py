@@ -65,10 +65,10 @@ def ripe(d, end, early):
     return d[last < cut]
 
 
-def prove(d, days=1):
+def prove(d, days=1, need=PROOF):
     """Has it ever been enough? The first round counts, as if somebody had looked after every one."""
     e = evidence(d, days)
-    hit = np.flatnonzero((e.money >= PROOF) & (e.n >= LEAST) & (e.ahead > 0))
+    hit = np.flatnonzero((e.money >= need) & (e.n >= LEAST) & (e.ahead > 0))
     if not len(e):
         return {"ok": False, "bets": 0, "money": 1.0, "costs": 0.0}
     x = e.iloc[hit[0] if len(hit) else -1]
@@ -82,7 +82,7 @@ def sort(early, rates):
     return res
 
 
-def verdict(early, later, rates, before=None, today=None):
+def verdict(early, later, rates, before=None, today=None, need=PROOF):
     """early: bets of the research months. later(): bets of all months never tried, and the moment up to which they were looked for. before: what was published last time."""
     today = today or pd.Timestamp.now(tz="UTC")
     before = before or {}
@@ -91,19 +91,20 @@ def verdict(early, later, rates, before=None, today=None):
         return res | ({"follow": before["follow"]} if before.get("follow") else {})
     began = pd.Timestamp(before["follow"]["began"]) if before.get("follow") else today
     d, end = later()
-    p = prove(ripe(d, end, early), waits(early)[0])
+    p = prove(ripe(d, end, early), waits(early)[0], need)
     until = began + pd.DateOffset(months=MONTHS)
-    res["follow"] = {"began": began.isoformat(), "until": str(until.date()), "bets": p["bets"], "money": p["money"], "need": PROOF}
+    res["follow"] = {"began": began.isoformat(), "until": str(until.date()), "bets": p["bets"], "money": p["money"], "need": need}
     if p["ok"] or today >= until:
-        res["sealed"] = {"checks": [{"check": "costs", "ok": p["costs"] > 0, "got": p["costs"], "buys": p["bets"]}, {"check": "luck", "ok": p["money"] >= PROOF and p["bets"] >= LEAST, "got": min(1.0, 1 / max(p["money"], 1e-9)), "need": 1 / PROOF}],
+        res["sealed"] = {"checks": [{"check": "costs", "ok": p["costs"] > 0, "got": p["costs"], "buys": p["bets"]}, {"check": "luck", "ok": p["money"] >= need and p["bets"] >= LEAST, "got": min(1.0, 1 / max(p["money"], 1e-9)), "need": 1 / need}],
                          "bets": p["bets"], "ok": p["ok"]}
     return res
 
 
-def run(id, name, early, later, labels, groups, note="Average gain on a question that pays $1, after fees", since=None, split=B.SPLIT):
+def run(id, name, early, later, labels, groups, note="Average gain on a question that pays $1, after fees", since=None, split=B.SPLIT, related=0):
     """Like bets.run. early: filled bets, of which only those before `split` are used. later: a function that gives (filled bets, the moment up to which they were looked for), and it is called only after step 1 is passed.
     split: July 2025 for everything that is in the archive. For questions too young for that, a day written into the test beforehand, chosen by counting questions and never by how they ended.
-    groups: row filters to show, one for each label, research months only. since: for a changed idea, the first day it may use."""
+    groups: row filters to show, one for each label, research months only. since: for a changed idea, the first day it may use.
+    related: how many related ideas had opened the same months when the test was written (lab/ledger.py). The money must then reach 50 x (1 + related / 2)."""
     file = ROOT / "data" / f"lab-{id}.json"
     before = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
     early, start = early[early["at"] < split], max(split, pd.Timestamp(since, tz="UTC")) if since else split
@@ -111,7 +112,7 @@ def run(id, name, early, later, labels, groups, note="Average gain on a question
     def new():
         d, end = later()
         return d[d["at"] >= start], end
-    res = {"id": id, "name": name, "labels": labels, "note": note, "at": now(), **verdict(early, new, bills.rates(), before), "levels": {str(k): B.level(early[g(early)]) for k, g in enumerate(groups)}}
+    res = {"id": id, "name": name, "labels": labels, "note": note, "at": now(), **verdict(early, new, bills.rates(), before, need=PROOF * (1 + related / 2)), "levels": {str(k): B.level(early[g(early)]) for k, g in enumerate(groups)}}
     file.write_text(json.dumps(res, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in res.items() if k != "line"}, indent=1))
 
