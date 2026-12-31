@@ -19,6 +19,7 @@ Also shown  Stocks and bonds apart, the median, without the five best months, wi
 python -m lab.monthend_doubt        no key needed
 """
 import io
+import sys
 import urllib.request
 import zipfile
 
@@ -34,10 +35,10 @@ SHIFTS = (0, *range(5, 17))
 
 def par(y0, y1, days, years):
     """Gain of a bond bought at par with yield y0 (in %), `days` later at yield y1. Half-yearly coupons."""
-    c, y, left = y0 / 100, y1 / 100, years - days / 365.25
+    c, y = y0 / 100, y1 / 100
     n, f = 2 * years, (1 + y / 2) ** (2 * days / 365.25)
     clean = c / y * (1 - (1 + y / 2) ** -n) + (1 + y / 2) ** -n
-    return clean * f - 1 if left > 0 else np.nan
+    return clean * f - 1
 
 
 def bond(yields, days):
@@ -88,8 +89,10 @@ def questions(w):
     return {"plain": t(now), "other": t(now.fillna(0) - later(range(5, 17))), "middle": t(now.fillna(0) - later(range(12, 17))), "signal": t(now - calendar)}
 
 
-def read():
-    get = lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=120).read()
+def read(folder=None):
+    """folder: where ff.zip, DGS20.csv and DGS30.csv lie already, for machines whose Python FRED doesn't answer."""
+    web = lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "skud research script"}), timeout=120).read()
+    get = (lambda u: open(f"{folder}/{'ff.zip' if 'french' in u else u.split('id=')[1][:5] + '.csv'}", "rb").read()) if folder else web
     text = zipfile.ZipFile(io.BytesIO(get(FRENCH)))
     lines = [q.split(",") for q in text.read(text.namelist()[0]).decode("latin1").splitlines() if q[:8].isdigit() and "19620101" <= q[:8] <= "20221231"]
     stocks = pd.Series([(float(q[1]) + float(q[4])) / 100 for q in lines], pd.to_datetime([q[0].strip() for q in lines]))
@@ -98,14 +101,14 @@ def read():
 
 
 def main():
-    r = read()
+    r = read(*sys.argv[1:2])
     w = windows(r)
     show = lambda q: f"{100 * q[0]:+.2f}% (t {q[1]:.1f}, {q[2]})"
     for a, b in STRETCHES:
         k = w[a:b]
         print(f"::notice::DOUBT {a} to {b}", {n: show(q) for n, q in questions(k).items()}, "| stocks bought", show(t(k[0][k.side == 1 - 1])), "| bonds bought", show(t(k[0][k.side == 1])), "| median", f"{100 * k[0].median():+.2f}%",
               "| without the five best", show(t(k[0].dropna().sort_values()[:-5])), "| later", {s: round(100 * float(k[s].mean()), 2) for s in SHIFTS[1:]})
-    print("::notice::DOUBT without October 1987", show(t(w["1987":"2002"][0].drop(w["1987-10"].index))), "| five years", {f"{y}": show(t(w[str(y):str(y + 4)][0])) for y in range(1963, 2023, 5)})
+    print("::notice::DOUBT without October 1987", show(t(w["1987":"2002"][0].drop(w.loc["1987-10"].index))), "| five years", {f"{y}": show(t(w[str(y):str(y + 4)][0])) for y in range(1963, 2023, 5)})
 
 
 if __name__ == "__main__":
