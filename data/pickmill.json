@@ -2029,5 +2029,175 @@
 "fees": 0.0075,
 "paid": -0.0451
 }
+},
+{
+"name": "Rose with the rest, or fell against it, industries",
+"way": "against its kind",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "(rank(total(r, 20)) - 0.5) * (0.5 - rank(abs(total(r, 20) - (total(m, 20))) / (abs(total(r, 20)) + abs(total(m, 20)))))",
+"why": "What stands out is overdone, and what looks like all the others is noticed too late",
+"at": "2026-12-31T04:19:24Z",
+"first": {
+"ahead": -0.0176,
+"z": -0.66,
+"p": 0.74653,
+"fees": 0.0087,
+"paid": -0.0263
+}
+},
+{
+"name": "Rose with the rest, or fell against it, countries",
+"way": "against its kind",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "(rank(total(r, 20)) - 0.5) * (0.5 - rank(abs(total(r, 20) - (total(m, 20))) / (abs(total(r, 20)) + abs(total(m, 20)))))",
+"why": "The same for countries",
+"at": "2026-12-31T04:19:24Z",
+"first": {
+"ahead": 0.0084,
+"z": 0.53,
+"p": 0.29662,
+"fees": 0.0088,
+"paid": -0.0004
+}
+},
+{
+"name": "Fell while the rest did not, industries",
+"way": "against its kind",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(-total(r, 20)), rank(abs(total(r, 20) - (total(m, 20))) / (abs(total(r, 20)) + abs(total(m, 20)))))",
+"why": "A fall that stands out frightens people into selling too low",
+"at": "2026-12-31T04:19:24Z",
+"first": {
+"ahead": -0.014,
+"z": -0.46,
+"p": 0.67696,
+"fees": 0.0086,
+"paid": -0.0226
+}
+},
+{
+"name": "Fell while the rest did not, countries",
+"way": "against its kind",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(-total(r, 20)), rank(abs(total(r, 20) - (total(m, 20))) / (abs(total(r, 20)) + abs(total(m, 20)))))",
+"why": "The same for countries",
+"at": "2026-12-31T04:19:24Z",
+"first": {
+"ahead": 0.0128,
+"z": 0.69,
+"p": 0.24542,
+"fees": 0.0089,
+"paid": 0.0039
+}
+},
+{
+"name": "Moves with the wild ones, calm itself, industries",
+"way": "guilt by association",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(corr(r - m, ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 120)), rank(-spread(r - m, 120)))",
+"why": "Whoever cuts risk throws out what moves with the wild ones, dangerous or not",
+"at": "2026-12-31T04:19:25Z",
+"first": {
+"ahead": -0.007,
+"z": -0.3,
+"p": 0.61688,
+"fees": 0.0019,
+"paid": -0.0089
+}
+},
+{
+"name": "Moves with the wild ones, calm itself, countries",
+"way": "guilt by association",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(corr(r - m, ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 120)), rank(-spread(r - m, 120)))",
+"why": "The same for countries",
+"at": "2026-12-31T04:19:25Z",
+"first": {
+"ahead": 0.0082,
+"z": 0.43,
+"p": 0.33472,
+"fees": 0.0022,
+"paid": 0.006
+}
+},
+{
+"name": "Back at its old low, and it held, industries",
+"way": "a floor that holds",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "-abs(log(low(l, 20) / lag(low(l, 100), 20))) / spread(r, 60)",
+"why": "A patient buyer stands at one price, and the sellers run out",
+"at": "2026-12-31T04:19:25Z",
+"first": {
+"ahead": -0.0347,
+"z": -1.3,
+"p": 0.90333,
+"fees": 0.0058,
+"paid": -0.0404
+}
+},
+{
+"name": "Back at its old low, and it held, countries",
+"way": "a floor that holds",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "-abs(log(low(l, 20) / lag(low(l, 100), 20))) / spread(r, 60)",
+"why": "The same for countries",
+"at": "2026-12-31T04:19:25Z",
+"first": {
+"ahead": -0.001,
+"z": -0.05,
+"p": 0.51848,
+"fees": 0.0055,
+"paid": -0.0065
+}
+},
+{
+"name": "Came back from each day's low, industries",
+"way": "buyers within the day",
+"funds": "industries",
+"best": "4",
+"hold": "10",
+"rule": "total(min(o, c) - l, 20) / total(h - l, 20)",
+"why": "Whoever sells in a hurry meets a buyer who is willing to wait",
+"at": "2026-12-31T04:19:25Z",
+"first": {
+"ahead": -0.0241,
+"z": -1.03,
+"p": 0.84852,
+"fees": 0.0123,
+"paid": -0.0364
+}
+},
+{
+"name": "Came back from each day's low, countries",
+"way": "buyers within the day",
+"funds": "countries",
+"best": "4",
+"hold": "10",
+"rule": "total(min(o, c) - l, 20) / total(h - l, 20)",
+"why": "The same for countries",
+"at": "2026-12-31T04:19:25Z",
+"first": {
+"ahead": 0.0002,
+"z": 0.01,
+"p": 0.49648,
+"fees": 0.0109,
+"paid": -0.0107
+}
 }
 ]
