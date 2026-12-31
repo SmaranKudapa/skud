@@ -1859,5 +1859,138 @@
 "fees": 0.0038,
 "paid": -0.0109
 }
+},
+{
+"name": "Just joined several lists at once",
+"way": "lists that look back",
+"best": "8",
+"hold": "21",
+"rule": "(power(rank(total(lag(r - m, 20), 180)), 5) + power(rank(-spread(r, 120)), 5) + power(rank(c / high(c, 200)), 5) + power(rank(c / mean(c, 200)), 5)) - lag((power(rank(total(lag(r - m, 20), 180)), 5) + power(rank(-spread(r, 120)), 5) + power(rank(c / high(c, 200)), 5) + power(rank(c / mean(c, 200)), 5)), 21)",
+"why": "Whoever goes by strength, calm or highs must buy it now",
+"at": "2026-12-31T04:36:38Z",
+"first": {
+"ahead": 0.0133,
+"z": 1.61,
+"p": 0.05356,
+"fees": 0.0094,
+"paid": 0.0039
+}
+},
+{
+"name": "On several lists for a month already",
+"way": "lists that look back",
+"best": "8",
+"hold": "21",
+"rule": "low((power(rank(total(lag(r - m, 20), 180)), 5) + power(rank(-spread(r, 120)), 5) + power(rank(c / high(c, 200)), 5) + power(rank(c / mean(c, 200)), 5)), 21)",
+"why": "A control: whoever follows the lists has bought by now",
+"at": "2026-12-31T04:36:40Z",
+"first": {
+"ahead": 0.032,
+"z": 3.14,
+"p": 0.00084,
+"fees": 0.0025,
+"paid": 0.0294
+},
+"twin": "Steady climbers"
+},
+{
+"name": "Strong, and its bad month a year ago drops out",
+"way": "lists that look back",
+"best": "8",
+"hold": "21",
+"rule": "min(rank(total(lag(r - m, 1), 229)), rank(-lag(total(r - m, 21), 229)))",
+"why": "Its gain over a year jumps by itself, without any news",
+"at": "2026-12-31T04:36:40Z",
+"first": {
+"ahead": 0.0121,
+"z": 1.24,
+"p": 0.10764,
+"fees": 0.0083,
+"paid": 0.0038
+}
+},
+{
+"name": "Strong, and its good month a year ago drops out",
+"way": "lists that look back",
+"best": "8",
+"hold": "21",
+"rule": "min(rank(total(lag(r - m, 1), 229)), rank(lag(total(r - m, 21), 229)))",
+"why": "A control: its gain over a year shrinks by itself",
+"at": "2026-12-31T04:36:40Z",
+"first": {
+"ahead": 0.022,
+"z": 2.4,
+"p": 0.00815,
+"fees": 0.0071,
+"paid": 0.0149
+},
+"sorted": true,
+"exam": {
+"ahead": 0.0534,
+"z": 6.12,
+"p": 0.0,
+"fees": 0.007,
+"paid": 0.0464,
+"need": 0.00909,
+"ok": true
+},
+"hidden": {
+"ahead": 0.0184,
+"z": 1.1,
+"p": 0.13595,
+"fees": 0.0073,
+"paid": 0.011,
+"spy": true,
+"yearly": 0.1182,
+"ok": false
+}
+},
+{
+"name": "Became wild a quarter ago, the same since",
+"way": "changed its kind",
+"best": "8",
+"hold": "21",
+"rule": "min(rank(lag(rank(spread(r, 60)), 60) - lag(rank(spread(r, 60)), 120)), rank(-abs(rank(spread(r, 60)) - lag(rank(spread(r, 60)), 60))))",
+"why": "Those who want calm have thrown it out, and are done",
+"at": "2026-12-31T04:36:42Z",
+"first": {
+"ahead": -0.0258,
+"z": -2.95,
+"p": 0.99839,
+"fees": 0.0077,
+"paid": -0.0335
+}
+},
+{
+"name": "Favourites that fell, after favourites were thrown out",
+"way": "favourites thrown out",
+"best": "8",
+"hold": "10",
+"rule": "less(low(total(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 5) / spread(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 100), 10), 0 - 3.5) * min(rank(total(lag(r - m, 10), 120)), rank(-total(r - m, 5))) + (1 - less(low(total(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 5) / spread(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 100), 10), 0 - 3.5)) * (0.5 + (0 - abs(rank(total(lag(r - m, 10), 120)) - 0.5)))",
+"why": "Those who borrowed must cut what they all own at the same time",
+"at": "2026-12-31T04:36:44Z",
+"first": {
+"ahead": -0.0096,
+"z": -1.32,
+"p": 0.9058,
+"fees": 0.0154,
+"paid": -0.025
+}
+},
+{
+"name": "Favourites that fell, while nobody throws them out",
+"way": "favourites thrown out",
+"best": "8",
+"hold": "10",
+"rule": "(1 - less(low(total(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 5) / spread(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 100), 10), 0 - 3.5)) * min(rank(total(lag(r - m, 10), 120)), rank(-total(r - m, 5))) + less(low(total(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 5) / spread(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 100), 10), 0 - 3.5) * (0.5 + (0 - abs(rank(total(lag(r - m, 10), 120)) - 0.5)))",
+"why": "A control: here it fell for reasons of its own",
+"at": "2026-12-31T04:36:47Z",
+"first": {
+"ahead": -0.0065,
+"z": -0.85,
+"p": 0.80247,
+"fees": 0.0178,
+"paid": -0.0243
+}
 }
 ]
