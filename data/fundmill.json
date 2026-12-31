@@ -2861,5 +2861,170 @@
 "fees": 0.0025,
 "paid": -0.0285
 }
+},
+{
+"name": "Shops rose this month, the whole market",
+"way": "some industries first",
+"funds": "spy+mdy+iwm",
+"rule": "gain(xly, 21) > 0.04",
+"why": "Those who trade the whole market don't read about single industries",
+"at": "2026-12-31T04:31:48Z",
+"first": {
+"ahead": 0.0072,
+"z": 0.23,
+"spells": 119,
+"fees": 0.0119,
+"paid": -0.0047
+}
+},
+{
+"name": "Property rose this month, the whole market",
+"way": "some industries first",
+"funds": "spy+mdy+iwm",
+"rule": "gain(vnq, 21) > 0.04",
+"why": "The same",
+"at": "2026-12-31T04:31:48Z",
+"first": {
+"ahead": 0.0015,
+"z": 0.05,
+"spells": 131,
+"fees": 0.0131,
+"paid": -0.0116
+}
+},
+{
+"name": "Oil companies fell this month, the whole market",
+"way": "some industries first",
+"funds": "spy+mdy+iwm",
+"rule": "gain(xle, 21) < -0.04",
+"why": "Cheap fuel helps everybody else, and it takes a month until that is seen",
+"at": "2026-12-31T04:31:48Z",
+"first": {
+"ahead": 0.0368,
+"z": 0.75,
+"spells": 95,
+"fees": 0.0095,
+"paid": 0.0273
+}
+},
+{
+"name": "Makers of food and soap rose this month, the whole market",
+"way": "some industries first",
+"funds": "spy+mdy+iwm",
+"rule": "gain(xlp, 21) > 0.03",
+"why": "A control: people buy soap in good times and bad, so it should say nothing",
+"at": "2026-12-31T04:31:48Z",
+"first": {
+"ahead": -0.024,
+"z": -0.87,
+"spells": 116,
+"fees": 0.0116,
+"paid": -0.0356
+}
+},
+{
+"name": "Property in the last three days of a month",
+"way": "property at month-end",
+"funds": "vnq",
+"rule": "left < 3",
+"why": "Large funds bring their mix back to plan at the end of a month and must trade then",
+"at": "2026-12-31T04:31:48Z",
+"first": {
+"ahead": 0.048,
+"z": 1.37,
+"spells": 99,
+"fees": 0.0099,
+"paid": 0.0381
+}
+},
+{
+"name": "Property in the last three days of a quarter",
+"way": "property at month-end",
+"funds": "vnq",
+"rule": "(left < 3) & (quarter == 3)",
+"why": "Most of them do it once a quarter",
+"at": "2026-12-31T04:31:48Z",
+"first": {
+"ahead": -0.0007,
+"z": -0.03,
+"spells": 33,
+"fees": 0.0033,
+"paid": -0.0039
+}
+},
+{
+"name": "Property on three days in the middle of a month",
+"way": "property at month-end",
+"funds": "vnq",
+"rule": "(day > 8) & (day < 12)",
+"why": "A control: nobody has to trade then",
+"at": "2026-12-31T04:31:48Z",
+"first": {
+"ahead": -0.0242,
+"z": -0.54,
+"spells": 99,
+"fees": 0.0099,
+"paid": -0.0341
+}
+},
+{
+"name": "A bad month is about to leave the year's figure",
+"way": "the year's figure",
+"funds": "spy+qqq+iwm+mdy+efa+eem",
+"rule": "(lag(gain(c, 21), 229) < -0.05) & (gain(c, 229) > 0)",
+"why": "The figure will soon look better without any news, and savers buy what looks good",
+"at": "2026-12-31T04:31:48Z",
+"first": {
+"ahead": 0.0015,
+"z": 0.1,
+"spells": 73,
+"fees": 0.0047,
+"paid": -0.0032
+}
+},
+{
+"name": "A good month is about to leave the year's figure",
+"way": "the year's figure",
+"funds": "spy+qqq+iwm+mdy+efa+eem",
+"rule": "(lag(gain(c, 21), 229) > 0.05) & (gain(c, 229) > 0)",
+"why": "A control: the figure is about to look worse",
+"at": "2026-12-31T04:31:48Z",
+"first": {
+"ahead": -0.0223,
+"z": -1.1,
+"spells": 136,
+"fees": 0.0089,
+"paid": -0.0312
+}
+},
+{
+"name": "Ahead for the year since this month",
+"way": "change of style",
+"funds": "xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb",
+"rule": "(gain(c, 250) > 0.02) & (lag(gain(c, 250), 21) < 0)",
+"why": "Funds that follow trends must buy now, and large ones need weeks",
+"at": "2026-12-31T04:31:48Z",
+"first": {
+"ahead": -0.0007,
+"z": -0.12,
+"spells": 79,
+"fees": 0.0016,
+"paid": -0.0023
+}
+},
+{
+"name": "Behind for the year since this month",
+"way": "change of style",
+"funds": "xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb",
+"rule": "(gain(c, 250) < -0.02) & (lag(gain(c, 250), 21) > 0)",
+"why": "A control: the same funds must sell now",
+"at": "2026-12-31T04:31:48Z",
+"first": {
+"ahead": -0.0023,
+"z": -0.36,
+"spells": 85,
+"fees": 0.0014,
+"paid": -0.0037
+}
 }
 ]
