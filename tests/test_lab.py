@@ -1867,3 +1867,76 @@ def test_swapping_into_bonds_at_the_end_of_a_month():
     late = close.copy(); late.loc["2023-01-02":] *= g.uniform(.5, 2, late.loc["2023-01-02":].shape)
     assert S.experiment(*parts(late), {})["checks"] == S.experiment(*parts(close), {})["checks"]
     assert np.allclose(S.money(close[:"2010-06-23"], days[0], pd.Timestamp("2010-05-31"))[0], S.money(close, days[0], pd.Timestamp("2010-05-31"))[0])
+
+
+def far_funds(push=0.0, seed=4):
+    """Made-up gains for every fund of abroad.py. push: what the loser of each holders' pair gains a day on the last four days of a month, given to the fund that isn't shared."""
+    from lab import abroad as A
+    days = pd.bdate_range("1986-01-02", "2026-12-30")
+    g = np.random.default_rng(seed)
+    world = g.normal(.0002, .006, len(days))
+    gain = pd.DataFrame({f: world + g.normal(0, .006, len(days)) for f in A.FUNDS}, days)
+    gain.loc[:"1994-05-03", "veiex"] = np.nan
+    if push:
+        month = days.to_period("M")
+        last = [i for i in range(len(days) - 1) if month[i] != month[i + 1]]
+        for own, other in {"veurx": "vfinx", "vpacx": "vfinx", "veiex": "vfinx", "fresx": "vfinx", "naesx": "vfinx", "vwehx": "vfitx", "vipsx": "vfitx"}.items():
+            v = (1 + gain[[own, other]].fillna(0)).cumprod().to_numpy()
+            for a, b in zip(last, last[1:]):
+                x = v[b - 5] / v[a]
+                gain.iloc[b - 3:b + 1, gain.columns.get_loc(own)] -= np.sign(x[0] - x[1]) * push
+    return gain
+
+
+def test_the_end_of_the_month_in_other_places(capsys):
+    from lab import abroad as A
+    none, good = A.experiment(far_funds(), .0022), A.experiment(far_funds(.0016), .0022)
+    assert not none["checks"][1]["ok"] and none["sealed"] is None
+    assert all(c["ok"] for c in good["checks"]) and good["sealed"]["ok"] and good["sealed"]["months"] < 60 and abs(good["kinds"]["sectors"]) < 3 < good["kinds"]["abroad"]
+    assert len(good["levels"]) == 8 and {c["check"] for c in good["checks"]} <= {"costs", "luck", "eras"} and good["checks"][1].get("z") is None
+    assert A.experiment(far_funds(.0016), .0022, {"seen": 1})["sealed"] == {"seen": 1}                  # never opened twice
+
+
+def test_other_places_know_no_future_and_hold_the_last_four_days():
+    from lab import abroad as A
+    gain, pair, a, z = far_funds(), ("veurx", "vfinx"), A.START, A.C.SEALED
+    late = gain.copy(); late.loc["2023-01-02":] *= -3
+    first = lambda x: {k: v for k, v in x.items() if k != "sealed"}
+    assert first(A.experiment(late, .0022, {})) == first(A.experiment(gain, .0022, {}))
+    # a day inside the four changes the gain, the one before it neither the gain nor the choice, and the size of the stake is known at the choice
+    old, when = A.cases(gain, pair, a, z)
+    m = int(np.flatnonzero((when >= "2010-06-01") & (when <= "2010-06-30"))[0])
+    e = gain.index.get_loc(when[m])
+    def bump(back):
+        x = gain.copy(); x.iloc[e - back, x.columns.get_loc("veurx")] += .001
+        return A.cases(x, pair, a, z)[0]
+    for back, moves in ((4, False), (3, True), (0, True), (-1, False)):
+        new = bump(back)
+        assert (abs(abs(new["any"][m, 0] - old["any"][m, 0]) * 2 > .02) == moves) and new["stake"][m, 0] == old["stake"][m, 0]
+    assert bump(5)["stake"][m, 0] != old["stake"][m, 0]
+    # a hole in the prices takes the month out, and only that one
+    x = gain.copy(); x.iloc[e - 10, x.columns.get_loc("veurx")] = np.nan
+    new = A.cases(x, pair, a, z)[0]["any"][:, 0]
+    assert np.isnan(new[m]) and np.isfinite(new[m - 1]) and np.isfinite(new[m + 1]) and np.isnan(A.cases(gain, ("veiex", "vfinx"), a, z)[0]["any"][when < "1994-10-01", 0]).all()
+
+
+def test_interest_of_old_funds_in_other_places_is_told_from_payouts_that_lower_the_value():
+    from lab import abroad as A
+    days = pd.bdate_range("1987-01-02", "2003-12-31")
+    g = np.random.default_rng(9)
+    pays = A.O.left(days) == 0
+    move = g.normal(0, .003, len(days))
+    def raw(drop, size=.005):
+        value = pd.Series(10 * np.cumprod(1 + move - drop * size * pays), days)
+        return pd.DataFrame({"close": value, "divCash": size * pays * value.shift().fillna(10), "splitFactor": 1.0}, days)
+    assert abs(A.falls(raw(0))) < .2 and abs(A.falls(raw(1)) - 1) < .2
+    kept, spread = A.owner(raw(1), False), A.owner(raw(0), True)
+    assert abs(kept[pays].mean() - kept[~pays].mean()) < .001 and abs(spread[pays].mean() - spread[~pays].mean()) < .001
+    split = raw(0).assign(divCash=0.0); split.loc[days[500]:, "close"] /= 2; split.loc[days[500], "splitFactor"] = 2
+    assert A.owner(split, False).abs().max() < .02
+    high = raw(0, .012)                                                                            # an ordinary month of a fund that pays 14% a year
+    x = A.owner(high, True)[days >= "1988-01-01"]; q = pays[days >= "1988-01-01"]
+    assert abs(x[q].mean() - x[~q].mean()) < .001
+    hole = {"vfinx": raw(0), "vustx": raw(0).drop(days[300])}
+    t = A.table(hole)
+    assert t.vustx.isna().sum() == 3 and t.vfinx.isna().sum() == 1                                      # the first day, the hole and the day after it
