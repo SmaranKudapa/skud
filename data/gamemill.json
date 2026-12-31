@@ -2114,5 +2114,34 @@
 "p": 0.82277,
 "paid": -4.4
 }
+},
+{
+"name": "Against the winner, Friday to Sunday, repair 1",
+"way": "last win overpaid",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (weekday > 3) & (won == 1) & (p > 0.55) & (p < 0.9) & (hours > 0)",
+"why": "Must not be the opposite of the weekdays. Changed: one condition more",
+"from": "Against the winner, Friday to Sunday",
+"steps": [
+"One condition more"
+],
+"at": "2026-12-31T09:26:03Z",
+"first": {
+"ahead": 7.79,
+"z": 2.58,
+"bets": 267,
+"p": 0.0049,
+"paid": 5.18
+},
+"sorted": true,
+"exam": {
+"ahead": -3.69,
+"z": -1.15,
+"bets": 172,
+"p": 0.8753,
+"paid": -6.25,
+"need": 0.01,
+"ok": false
+}
 }
 ]
