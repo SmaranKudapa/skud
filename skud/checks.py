@@ -2,9 +2,10 @@
 
 On the research years:
   costs    still makes money at double trading costs, and with penny fees on a small account, with at least 100 buys
-  luck     beats its random control by a margin that grows with every strategy ever tried: p <= 1 / attempts, from 5% down to 0.01%. The control only draws names the strategy could have bought itself
+  luck     beats its random control by a margin that grows with every strategy ever tried: p <= 1 / attempts, from 5% down to one in a million. The control only draws names the strategy could have bought itself
            and beats holding its own average mix all the time, after costs, by 1.64 standard errors: a steady taste for calm or strong names is not a decision
-           An idea about certain days must also beat itself: the same rule 5 to 16 trading days later in the month, where nobody must trade, at p <= 1%
+           An idea about certain days must also beat itself: the same rule 5 to 16 trading days later in the month, where nobody must trade, and its own usual mix held at
+           the end of every month, both at p <= 1%
   spy      with interest on its idle money, earns more than just holding SPY for no more risk, or makes a half-and-half mix with SPY clearly steadier than SPY alone
   eras     ahead of its random control's average in at least 3 of 4 equal stretches
   exit     if it sells early, that must beat the same strategy without it: better return for its risk, and more money or a smaller worst drop
@@ -28,7 +29,7 @@ ORDER = ["costs", "luck", "spy", "eras", "exit", "nudge", "sealed"]
 RESEARCH = 6
 DRAWS = 300
 CHOICES = 1.64
-LATER, SHUFFLES, DAYS_NEED = range(5, 17), 20000, 0.01
+LATER, REASON = range(5, 17), 0.01
 
 
 def tail(z):
@@ -36,7 +37,8 @@ def tail(z):
 
 
 def bar(attempts):
-    return max(1e-4, min(0.05, 1 / max(1, attempts)))
+    """It stopped falling at 0.01%, which 10,000 ideas would have reached. Lowered on 31 December 2026 at 7,993, so no result was ever judged by the old floor and VERSION stays."""
+    return max(1e-6, min(0.05, 1 / max(1, attempts)))
 
 
 def sealed_bar(looks):
@@ -61,23 +63,25 @@ def choices(x, held, R):
     return float(d.mean() / d.std() * math.sqrt(len(d))) if d.std() > 0 else 0.0
 
 
-def right_days(s, m, seed):
-    """Do the days matter, or does the rule work on any day of the month? Each month its real gain, over what the same names usually make, is compared with
-    the same rule decided and held 5 to 16 trading days later, one of these picked at random for each month. Returns (p, average gain, average on other days)."""
+def right_days(s, m):
+    """Is it the reason that pays? Each month's real gain, over what the same names usually make, is held against two controls that lack the reason:
+      days    the same rule decided and held 5 to 16 trading days later, the average of the twelve, where nobody must trade
+      names   the strategy's own usual mix held over the last days of every month, which asks if knowing WHO is behind adds anything to the time of the month
+    Both are plain paired tests, month against month. (Picking one of the twelve at random for each month, as lab/monthend.py does, is too kind: the twelve overlap, so the
+    picks swing less than a month really does.) Returns {control: p}, the average gain, and what the two controls made."""
     from .days import openings
     R = m.control - m.control.mean(0)
     n, at = s["hold"], openings(m.prices.index, s["filter"]["n"])
     at = at[at + max(LATER) + E.DELAY + n <= len(R)]
     if len(at) < 24:
-        return 1.0, 0.0, 0.0
-    rows = []
-    for late in (0, *LATER):
-        W = _weights(s, m, late=late)
-        rows.append([float((W[a + late] * R[a + late + E.DELAY:a + late + E.DELAY + n]).sum()) for a in at])      # what is picked is held unchanged
-    g = np.array(rows).T
-    pick = np.random.default_rng(seed).integers(1, g.shape[1], (SHUFFLES, len(g)))
-    fake = g[np.arange(len(g)), pick].sum(1)
-    return float((1 + (fake >= g[:, 0].sum()).sum()) / (1 + SHUFFLES)), float(g[:, 0].mean()), float(g[:, 1:].mean())
+        return {"days": 1.0, "names": 1.0}, 0.0, [0.0, 0.0]
+    made = lambda a: R[a + E.DELAY:a + E.DELAY + n].sum(0)                 # what each name made in that window. What is picked is held unchanged
+    then = lambda late: _weights(s, m, late=late)[at + late]
+    W = then(0)
+    real, usual = np.array([w @ made(a) for w, a in zip(W, at)]), np.array([W.mean(0) @ made(a) for a in at])
+    other = np.mean([[w @ made(a + late) for w, a in zip(then(late), at)] for late in LATER], 0)
+    p = lambda d: tail(float(d.mean() / d.std(ddof=1) * math.sqrt(len(d)))) if d.std() > 0 else 1.0
+    return {"days": p(real - other), "names": p(real - usual)}, float(real.mean()), [float(other.mean()), float(usual.mean())]
 
 
 def beats_spy(x, spy, cash=None):
@@ -132,8 +136,8 @@ def research(s, m, attempts, seed):
     own = choices(x, held, m.control)
     more, there = {}, True
     if dated(s):
-        q, then, other = right_days(s, m, seed)
-        more, there = {"days": q, "then": then, "other": other}, q <= DAYS_NEED
+        q, then, other = right_days(s, m)
+        more, there = {**q, "then": then, "other": other}, max(q.values()) <= REASON
     if not step("luck", p <= bar(attempts) and own >= CHOICES and there, p, bar(attempts), "luck" if z >= 0.5 else "no signal", z=z, mood=mood, own=own, **more):
         return res
     ok, said = beats_spy(full, m.yardstick(), m.cash)

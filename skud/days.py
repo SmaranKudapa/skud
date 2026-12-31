@@ -20,7 +20,7 @@ def closed(a, b):
 def left(days):
     """Trading days still to come in the month after each day. 0 on the last one. From the calendar alone, so it is known in advance."""
     d = days.values.astype("M8[D]")
-    return np.busday_count(d + 1, (d.astype("M8[M]") + 1).astype("M8[D]"), holidays=closed(days[0].year, days[-1].year + 1))
+    return np.busday_count(d + np.timedelta64(1, "D"), (d.astype("M8[M]") + np.timedelta64(1, "M")).astype("M8[D]"), holidays=closed(days.min().year, days.max().year + 1))
 
 
 def openings(days, n):

@@ -6,7 +6,7 @@ BUY = {"momentum": "Buying the biggest risers", "smooth": "Buying names that cli
        "cross": "Buying names that have started to pull ahead", "consistent": "Buying names that rise on most days",
        "seasonal": "Buying names that did well this time last year", "reversal": "Buying the biggest fallers", "oversold": "Buying sudden, sharp dips",
        "bands": "Buying names far below their usual price", "pullback": "Buying long-run winners after a dip", "calm": "Buying the calmest names",
-       "beta": "Buying names that barely follow the market"}
+       "beta": "Buying names that barely follow the market", "laggard": "Buying what fell behind before the month ends"}
 WHEN = {"costs": "fees eat the profit", "too few trades": "it trades too rarely to judge", "luck": "the profit looks like luck",
         "falling market": "it loses in falling markets", "wild market": "it struggles in jumpy markets", "one good spell": "all the profit came from one good spell",
         "worse than SPY": "just holding SPY does better", "useless exit": "selling early doesn’t help", "fragile": "a tiny change breaks it", "faded": "it stops working on paper"}

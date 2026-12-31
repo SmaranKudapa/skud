@@ -36,7 +36,7 @@ def at_home(now):
 
 def go(event, last, now, broke, computer):
     """Whether to run the agents now. Started by hand: always. By the clock or by new code: only if a run is owed, because every run tests
-    another 200 ideas, and that makes the luck bar stricter for all."""
+    more ideas, and that makes the luck bar stricter for all."""
     return event == "workflow_dispatch" or (owed(last, now, broke) and (computer or not at_home(now)))
 
 
