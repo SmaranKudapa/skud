@@ -10,7 +10,7 @@ for try in 1 2 3 4 5; do
   if [ -f .git/skud-state ] && [ "$theirs_now" != "$(cat .git/skud-state)" ]; then echo "Another run has saved its results in the meantime. This one is dropped."; exit 3; fi
   # Everything that isn't written by the five agents saves itself, maybe while this runs, so it is taken as it is on the branch. Files kept with the code stay.
   ours='/(state|attempts|sealed|paper|teams|activity|lessons|errors|health|bills|data|crowd)[-.]'
-  code=$(git ls-tree --name-only HEAD data/ site/)
+  code=$(sed -n 's/^git restore -- //p' load.sh | tr ' ' '\n')      # the same short list as in load.sh
   for f in $(ls -d data/* site/*.json | grep -vE "$ours" | grep -vxF "$code"); do rm -f "$f"; done
   for f in $(git ls-tree --name-only FETCH_HEAD data/ site/ | grep -E '^data/|\.json$' | grep -vE "$ours" | grep -vxF "$code"); do git show "FETCH_HEAD:$f" > "$f"; done
   git add -f data site
