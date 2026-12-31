@@ -7,7 +7,8 @@ concurrency: {group: 'lab-${{ github.ref_name }}-${{ inputs.what }}'}
 jobs:
   lab:
     runs-on: ubuntu-latest
-    continue-on-error: true      # a broken experiment is news for whoever wrote it, not a fault in Skud
+    # A broken experiment is news for whoever wrote it, not a fault in Skud. The two that count new months and Januaries are part of Skud: nobody would see that one is missing.
+    continue-on-error: ${{ inputs.what != 'monthend_live' && inputs.what != 'januaryfunds_live' }}
     timeout-minutes: 350
     env:
       ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}

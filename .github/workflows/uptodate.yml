@@ -1,0 +1,23 @@
+name: up to date
+# Is every result on the data branch still being updated? The list is in skud/uptodate.py. A step that is skipped or does nothing says all is well, so nobody would notice. If this fails, the owner hears of it like of any failed run.
+on:
+  schedule: [{cron: "12 15 * * *"}, {cron: "44 21 * * *"}]     # twice, because GitHub skips some
+  workflow_dispatch:
+permissions: {contents: read, actions: write}
+concurrency: {group: uptodate}
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: {GH_TOKEN: "${{ github.token }}"}
+    steps:
+      - uses: actions/checkout@v5
+        with: {ref: main}
+      - run: ./load.sh
+      - run: python3 -m skud.uptodate
+      # GitHub switches timers off in a public repo where nothing has happened for 60 days, and a workflow that is off can't be started from outside either. Whatever a person has switched off stays off.
+      - if: always()
+        run: |
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows?per_page=100" --jq '.workflows[] | select(.state == "active" or .state == "disabled_inactivity") | .id'); do
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/$id/enable" || echo "::warning::Workflow $id couldn't be kept switched on"
+          done

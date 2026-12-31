@@ -169,5 +169,11 @@ def load(box):
 
 
 def save(book, box, **more):
-    BOOK.write_bytes(box.encrypt(json.dumps(book).encode()))
+    text = json.dumps(book).encode()
+    try:
+        same = BOOK.exists() and box.decrypt(BOOK.read_bytes()) == text
+    except InvalidToken:
+        same = False
+    if not same:                                    # locking the same book again gives other letters, so git would keep one more copy of nothing new
+        BOOK.write_bytes(box.encrypt(text))
     SHOWN.write_text(json.dumps(page(book, **more), separators=(",", ":")))
