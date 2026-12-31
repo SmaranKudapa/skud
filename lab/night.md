@@ -44,3 +44,15 @@ It was crooked. 120 blind strategies for each list, ranked by made-up noise. Luc
 
 ## Twelve researchers at once (from 06:56 UTC)
 Each on one question: other measuring sticks, words, weather, official numbers, culture, politics and deadlines, stocks with long histories, how to do research, bugs (the new year first), the forecasting bot, competitions, and the prediction league.
+
+## What the researchers brought (round one)
+- **Other judges** (auditor): retests let 3 to 5% of worthless ideas through instead of 0.3%, the live proof was fooled by open bets, timing rules in wild markets passed 3 to 11 times too often at 1%. All straightened for tests from now on. The one betting idea that counted as passed, what they said last time, is back to waiting.
+- **How to do research** (method): new betting ideas are judged only on months they have never seen (`lab/fresh.py`). In simulations that finds 2 to 3 working ideas in 100 instead of 1 and lets no more useless ones through. Four kinds of rules are marked as searched out.
+- **Bugs**: ten, five of them would have struck in the first days of January. All fixed.
+- **Weather**: a mix of five weather models misses tomorrow's high by 1.52 degrees, the one we use by 1.75. Kalshi's price is probably still better than both. `degrees.py` measures it, `degrees_price.py` decides in April whether temperature bets go on.
+- **Words**: Kalshi stopped asking about sports announcers and Trump. A new test on questions from 4 January 2027 on (`words_2027.py`).
+- **Deadlines**: yes was too dear on Polymarket a week after opening, until mid 2025. Since then only on the first day, which was not the question asked beforehand. Followed live (`bythen_live.py`).
+- **Films**: followed live from 4 January (`films_live.py`), 100 films needed.
+- **Official numbers**: too few settling days for a test before the end of 2028 (`totals.py`).
+- **Stocks**: published ideas look like luck in large companies since 2006, the same as our own 770 tests. One test is worth running: funds of tax-free bonds in January (`januaryfunds.py`).
+- **Forecasting bot**: smooth curves, a warning list of what other bots lost on, one retry.

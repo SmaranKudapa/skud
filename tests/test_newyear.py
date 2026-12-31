@@ -144,10 +144,10 @@ def test_fair_bets_that_win_early_and_lose_late_are_no_proof():
         bets = [(date(2027, 1, 1) + timedelta(days=d), g.random() < .3, g.randint(1, 30)) for d in range(60) for _ in range(3)]
         for today in range(5, 95, 5):
             t = date(2027, 1, 1) + timedelta(days=today)
-            seen = max(seen, proof((str(d), .3, None if t < d + timedelta(days=n if yes else 30) else int(yes)) for d, yes, n in bets if d <= t))
+            seen = max(seen, proof((str(d), str(d + timedelta(days=n if yes else 30)), .3, None if t < d + timedelta(days=n if yes else 30) else int(yes)) for d, yes, n in bets if d <= t))
         fooled += seen >= SURE
     assert fooled <= 4, fooled
-    assert proof([("2027-01-01", .5, 1), ("2027-01-02", .5, None), ("2027-01-03", .5, 1)]) == 1.25 == proof([("2027-01-01", .5, 1), ("2026-10-02", .5, None)]) and proof([]) == 1
+    assert proof([("2027-01-01", "2027-01-01", .5, 1), ("2027-01-02", "9999", .5, None)]) < 1 < proof([("2027-01-01", "2027-01-01", .5, 1)]) == 1.25 and proof([]) == 1      # what is staked on an open bet is gone until its answer is known
 
 
 def test_a_question_is_never_bet_on_twice_when_the_other_ledger_is_older():

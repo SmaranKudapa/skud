@@ -732,7 +732,7 @@ def test_live_bets_use_offers_on_the_table_and_settle_once(monkeypatch):
     assert got["answer"] == "46°F to 47°F" and got["side"] == "yes" and got["paid"] == .37
     assert live.best(a, {"46°F to 47°F": .37, "48°F to 49°F": .58, "50°F or higher": .05}) is None
     assert live.slug("nyc", pd.Timestamp("2026-12-26")) == "highest-temperature-in-nyc-on-december-26-2026" and heat.span("37°F or below") == (-np.inf, 37)
-    book = [{"city": "nyc", "day": "2026-12-26", **got}, {"city": "miami", "day": "2026-12-26", "answer": None}]
+    book = [{"city": "nyc", "day": "2026-12-26", "written": "2026-12-25T20:38:00Z", **got}, {"city": "miami", "day": "2026-12-26", "answer": None}]
     e = {"markets": [{"groupItemTitle": "46°F to 47°F", "closed": False, "outcomePrices": '["0.9", "0.1"]'}]}
     monkeypatch.setattr(live, "event", lambda c, d: e)
     live.settle(book)

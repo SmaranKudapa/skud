@@ -302,19 +302,29 @@ def daily(c, W, y, delay=2):
     held[delay:] = W[:-delay]
     fee = np.abs(np.diff(held, axis=0, prepend=0)).sum(1) * E.COST
     live = np.isfinite(R) & np.isfinite(like)
-    return pd.DataFrame({"own": np.nansum(held * np.nan_to_num(R), 1), "fee": fee, "lead": (held * np.where(live, np.nan_to_num(R) - np.nan_to_num(like), 0)).sum(1), "in": held.sum(1)}, c.index)
+    return pd.DataFrame({"own": np.nansum(held * np.nan_to_num(R), 1), "fee": fee, "lead": (held * np.where(live, np.nan_to_num(R) - np.nan_to_num(like), 0)).sum(1), "in": held.sum(1),
+                         "market": np.nan_to_num(np.nanmean(np.where(live, R, np.nan), 1))}, c.index)
 
 
 def join(parts):
     """Years overlap by a few days, while the old year's last picks run out."""
     d = pd.concat(parts)
-    return d.groupby(d.index).sum()
+    by = d.groupby(d.index)
+    return by.sum().assign(market=by.market.mean()) if "market" in d else by.sum()
+
+
+def clean(d):
+    """The daily lead before costs, without what it owes to moving more or less with the market than the stocks it is compared with. Those are only as jumpy, not as tied to the
+    market: a blind taste for names that move with it passed at 1% in 13% of cases on made-up prices (31 December 2026)."""
+    if "market" not in d or len(d) < 250 or not d.market.var() > 0:
+        return d.lead
+    return d.lead - float(np.cov(d.lead, d.market)[0, 1] / d.market.var()) * d.market
 
 
 def judge(d, spy, cash, p):
     idle = bills.daily(cash, d.index)
     x = (d.own - d.fee + idle * np.maximum(1 - d["in"], 0)).to_numpy()
-    lead = (d.lead - d.fee).to_numpy()
+    lead = (clean(d) - d.fee).to_numpy()
     s = spy.reindex(d.index).fillna(0).to_numpy()
     z = float(lead.mean() / lead.std() * math.sqrt(len(lead)))
     ok, said = checks.beats_spy(x, s, idle)

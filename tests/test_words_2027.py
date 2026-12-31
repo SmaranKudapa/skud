@@ -141,7 +141,7 @@ def test_the_curve_is_learned_from_living_kinds_only(tmp_path, monkeypatch, caps
     assert got["gone"] == ["KXEARNINGSMENTION07X"] and set(got["curve"]) == set(FLAT) and got["curve"]["companies far"]["price"][1] > 1.5 and "Word" not in capsys.readouterr().out
 
 
-def test_words_of_one_speech_share_a_stake():
-    bet = lambda d, k: {"arm": "price", "ticker": f"KXAMENTION-27JAN12-{k}", "written": f"2027-01-{d}T17:00:00Z", "paid": .5, "won": 1, "gain": .48}
-    one = W.totals({"bets": [bet("05", k) for k in range(6)]})["ideas"][1]["proof"]
-    assert W.totals({"bets": [bet(f"{5 + k:02d}", k) for k in range(6)]})["ideas"][1]["proof"] == one
+def test_words_of_one_speech_are_no_proof_by_themselves():
+    """Six words of one speech, bought on six days and all said, are one lucky event: at even money that can never do more than double the doubter's money."""
+    bet = lambda d, k: {"arm": "price", "ticker": f"KXAMENTION-27JAN12-{k}", "written": f"2027-01-{d}T17:00:00Z", "settled": "2027-01-12", "paid": .5, "won": 1, "gain": .48}
+    assert 1 < W.totals({"bets": [bet(f"{5 + k:02d}", k) for k in range(6)]})["ideas"][1]["proof"] < 2

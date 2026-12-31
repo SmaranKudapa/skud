@@ -26,7 +26,7 @@ from cryptography.fernet import InvalidToken
 from skud.store import ROOT, now
 
 from . import bets as B
-from .proof import SURE, proof
+from .proof import OPEN, SURE, proof
 
 BOOK, SHOWN = ROOT / "data" / "stakes.bin", ROOT / "site" / "stakes.json"
 NAMES = {"weather": "Weather", "forecaster": "Forecaster", "careful": "Careful", "full": "Full send", "favourite": "Favourites", "monkey": "Monkey"}
@@ -146,8 +146,8 @@ def page(book, passed=0, tested=0, closer=None):
             subject[b["idea"]].append((b["n"] * b["won"] - b["cost"], b["won"], b["ticker"]))
         lives.append({k: x[k] for k in ("id", "how", "n", "start", "ended", "why")} | {"name": NAMES[x["how"]], "value": round(worth(x)) if enough else None, "curve": [[d, round(v)] for d, v in x["curve"]] if enough else [],
                      "open": len(ahead), "in": round(sum(b["cost"] for b in ahead)), "done": len(done), "won": sum(b["won"] for b in done) if enough else None})
-    every = [(b["day"], b["cost"] / b["n"], b["won"]) for x in book["lives"] if x["how"] == "full" for b in x["bets"]]
-    rows, sure = [r for r in every if r[2] is not None], proof(every)
+    full = [b for x in book["lives"] if x["how"] == "full" for b in x["bets"]]
+    rows, sure = [b for b in full if b["won"] is not None], proof((b["day"], b.get("settled") or OPEN, b["cost"] / b["n"], b["won"]) for b in full)
     return {"at": now(), "start": START, "out": OUT, "lives": lives, "subjects": sorted([[SUBJECTS[k], len(v), sum(w for _, w, _ in v), round(sum(g for g, _, _ in v))] for k, v in subject.items() if len(v) >= FEW and len({t for _, _, t in v}) >= FEW], key=lambda s: -s[1]),
             "ready": [["An idea has passed every check", f"{passed} of {tested} tested", passed > 0], ["200 different bets settled", f"{len(rows)} so far", len(rows) >= 200],
                       ["Not luck any more", "Too early" if len(rows) < 20 else f"{sure:g} times a doubter's money, {SURE} is enough", len(rows) >= 200 and sure >= SURE],

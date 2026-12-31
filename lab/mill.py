@@ -88,7 +88,8 @@ def daily(f, years, first, last):
             a, b = ranked.span(t["close"].index, y)
             parts.append(Q.daily(t["close"], ranked.layers(score(f["formula"], t), a, b, f["hold"]), y))
     d = Q.join(parts)
-    return d[(d.index >= first) & (d.index < last)]
+    d = d[(d.index >= first) & (d.index < last)]
+    return d.assign(lead=Q.clean(d))
 
 
 def seen(d):

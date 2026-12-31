@@ -44,9 +44,12 @@ def luck(pos, r, rows, seed=0):
     n = min(len(k) for k in rows.values())
     P, R = np.array([pos[k[:n]] for k in rows.values()]), np.array([r[k[:n]] for k in rows.values()])
     M = P @ (R - R.mean()).T                                                                # M[a, b]: year a's signal on year b's prices
-    g, size = np.random.default_rng(seed), len(M)
-    real = np.trace(M)
-    fake = np.array([M[g.permutation(size), np.arange(size)].sum() for _ in range(SHUFFLES)])
+    A, B, size = P - P.mean(0), R - R.mean(0), len(M)
+    own, swing, g, at = A @ B.T, A ** 2 @ (B ** 2).T, np.random.default_rng(seed), np.arange(size)
+    # Every mix is measured by its own swing. Without that, blind signals that are on in wild weeks passed 4 times too often (31 December 2026).
+    real = np.trace(own) / math.sqrt(max(np.trace(swing), 1e-30))
+    mixes = (g.permutation(size) for _ in range(SHUFFLES))
+    fake = np.array([own[k, at].sum() / math.sqrt(max(swing[k, at].sum(), 1e-30)) for k in mixes])
     return float((1 + (fake >= real - 1e-12).sum()) / (1 + SHUFFLES)), np.diag(M) - M.mean(0)
 
 

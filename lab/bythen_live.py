@@ -34,7 +34,7 @@ from datetime import datetime, timedelta, timezone
 from skud.store import ROOT, now
 
 from . import ask as A, bets as B, club, heat, live
-from .proof import proof
+from .proof import OPEN, proof
 
 LEDGER, SHOWN = ROOT / "data" / "bythen.bin", ROOT / "site" / "bythen.json"
 START, DAY, FEW, FULL = datetime(2027, 1, 1, tzinfo=timezone.utc), timedelta(days=1), 5, 520
@@ -176,7 +176,7 @@ def totals(bets, t):
         few = len(done) < FEW
         out.append({"id": f"bythen-{a}", "name": name, "bets": len(mine), "done": len(done), "late": len(due) - len(done), "annulled": sum(b["won"] == .5 for b in done), "needed": FULL,
                     "won": None if few else sum(b["won"] == 1 for b in done), "gain": None if few else round(sum(b["gain"] for b in done) / len(done), 4),
-                    "proof": None if few else proof((b["ends"][:10], b["paid"] + B.fee(b["paid"]), b["won"]) for b in done)})
+                    "proof": None if few else proof((b["written"][:10], (b.get("settled") or OPEN)[:10], b["paid"] + B.fee(b["paid"]), b.get("won")) for b in mine)})
     return {"at": now(), "since": f"{START:%Y-%m-%d}", "ideas": out}
 
 

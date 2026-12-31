@@ -1,14 +1,13 @@
 """For ideas about WHEN to hold a fund, such as the week after a debt auction.
 
-Is it luck? The same days in the market, moved. For things that happen every month, each spell is moved on its own by a few days at random.
-For things that come and go, all of them are moved together by the same random stretch, so that clusters stay clusters.
+Is it luck? Whether the days held did better than the others, measured against how much such days swing.
 """
 import numpy as np
 import pandas as pd
 
 from skud import bills, checks, engine as E
 
-COST, SEALED, TRIES = 0.001, pd.Timestamp("2023-01-01"), 20000
+COST, SEALED = 0.001, pd.Timestamp("2023-01-01")
 
 
 def spells(pos):
@@ -20,22 +19,15 @@ def spells(pos):
     return np.array(out, int).reshape(-1, 3)
 
 
-def luck(pos, x, reach=None, seed=0):
-    """p of the gain. x: returns less each fund's own average. reach: how far single spells may move, or None to move all together."""
-    gain, n = float((pos * x).sum()), len(x)
-    if reach is None:
-        fake = np.array([float((np.roll(pos, k, axis=0) * x).sum()) for k in range(125, n - 125)])
-    else:
-        s, g = spells(pos), np.random.default_rng(seed)
-        total = np.vstack([np.zeros(x.shape[1]), np.cumsum(x, 0)])
-        low, high = np.maximum(-s[:, 0], -reach), np.minimum(n - s[:, 1], reach)
-        move = g.integers(low, high + 1, (TRIES, len(s)))
-        fake = (total[s[:, 1] + move, s[:, 2]] - total[s[:, 0] + move, s[:, 2]]).sum(1)
-    return float((1 + (fake >= gain - 1e-12).sum()) / (1 + len(fake)))
+def luck(pos, x):
+    """p of the gain, from every day's (position less its average) x (return less its average) and how much that swings.
+    Until 31 December 2026 the same days were moved to other times instead. Blind rules that hold in wild weeks or on busy days (a Fed day swings twice as much as its neighbours) passed 6 to 11 times too often that way."""
+    d = ((pos - pos.mean(0)) * (x - x.mean(0))).sum(1)
+    return float(checks.tail(d.mean() / d.std() * np.sqrt(len(d)))) if d.std() > 0 else 1.0
 
 
 def judge(pos, close, spy, start, reach=None, opened=None, cost=COST, cash=None, late=.05, need=.01):
-    """pos: 1 on the days whose return is earned. close: the funds' prices. spy: closes. cash: rates from skud.bills, paid on idle money.
+    """pos: 1 on the days whose return is earned. close: the funds' prices. spy: closes. cash: rates from skud.bills, paid on idle money. reach isn't used any more.
     late: how small p must be in the hidden years. need: the same for the research years. New experiments pass ranked.bar(id)."""
     days = close.dropna().index.intersection(spy.index)
     days = days[days >= start]
@@ -46,7 +38,7 @@ def judge(pos, close, spy, start, reach=None, opened=None, cost=COST, cash=None,
         x = b - b.mean(0)
         gain, fee = (a * x).sum(1), np.abs(np.diff(a, axis=0, prepend=0)).sum(1) * cost
         idle = None if cash is None else bills.daily(cash, days[keep])
-        own, q = (a * b).sum(1) - fee, luck(a, x, reach)
+        own, q = (a * b).sum(1) - fee, luck(a, x)
         own = own if idle is None else own + idle * np.maximum(1 - a.sum(1), 0)
         ok, said = checks.beats_spy(own, m, idle)
         two, good = E.stats(own - fee)["yearly"], int(sum(k.mean() > 0 for k in np.array_split(gain, 4)))

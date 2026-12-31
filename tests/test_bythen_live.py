@@ -39,7 +39,7 @@ def test_one_vote_a_storyline_and_only_at_its_moment(monkeypatch):
 
 
 def test_nothing_counts_before_its_deadline(monkeypatch):
-    b = [{"arm": "day", "place": "kalshi", "id": str(k), "group": str(k), "words": [], "ends": "2027-02-01T00:00:00+00:00", "paid": .5} for k in range(7)]
+    b = [{"arm": "day", "place": "kalshi", "id": str(k), "group": str(k), "words": [], "ends": "2027-02-01T00:00:00+00:00", "written": "2027-01-05T17:00:00Z", "paid": .5} for k in range(7)]
     b += [{**b[0], "id": "early", "ends": "2027-06-01T00:00:00+00:00"}]
     monkeypatch.setattr(L.club, "result", lambda i: {"0": "yes", "early": "yes", "6": None}.get(i, "no"))
     L.settle(b)
