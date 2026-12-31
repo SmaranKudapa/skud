@@ -1,0 +1,65 @@
+{
+ "id": "monthend_old",
+ "name": "The end of the month, before 2003",
+ "labels": [
+  "1987 to 2002",
+  "Up to 1996",
+  "From 1997"
+ ],
+ "note": "What the one that did worse then made in four days, compared with usual",
+ "at": "2026-12-31T10:03:58Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.00867283855274259
+  },
+  {
+   "check": "luck",
+   "ok": true,
+   "got": 0.00014999250037498125,
+   "need": 0.05
+  },
+  {
+   "check": "spy",
+   "ok": false,
+   "got": 0.022371723809079924,
+   "need": 0.10894569107163155,
+   "how": null,
+   "mix_drop": -0.21469325404274064,
+   "spy_drop": -0.4750501983993962
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 4
+  }
+ ],
+ "stats": {
+  "yearly": 0.022371723809079924,
+  "sharpe": 0.42755052288151196,
+  "worst_drop": -0.13679026307162911
+ },
+ "spy": {
+  "yearly": 0.10894569107163155,
+  "sharpe": 0.6692470302226603,
+  "worst_drop": -0.4750501983993962
+ },
+ "unit": "months",
+ "from": "1987-01-02",
+ "sealed": null,
+ "levels": {
+  "all": {
+   "n": 108,
+   "ahead": 0.004045693365354684
+  },
+  "early": {
+   "n": 55,
+   "ahead": 0.0024664690470751907
+  },
+  "late": {
+   "n": 53,
+   "ahead": 0.005750395020048306
+  }
+ }
+}
