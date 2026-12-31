@@ -140,11 +140,11 @@ def question(m, e):
             "same_words": L.alike(L.words(slug), L.words(title)), "new": ends >= NEW}
 
 
-def listed(line, a, b):
+def listed(line, a, b, limit=100):
     """The questions of all events that began from a to b, closed or not."""
     out = []
     for closed in ("true", "false"):
-        q = [("limit", 100), ("closed", closed), ("start_date_min", f"{a:%Y-%m-%dT%H:%M:%SZ}"), ("start_date_max", f"{b:%Y-%m-%dT%H:%M:%SZ}"), *(("exclude_tag_id", x) for x in SKIP)]
+        q = [("limit", limit), ("closed", closed), ("start_date_min", f"{a:%Y-%m-%dT%H:%M:%SZ}"), ("start_date_max", f"{b:%Y-%m-%dT%H:%M:%SZ}"), *(("exclude_tag_id", x) for x in SKIP)]
         cursor = None
         while True:
             got = line.get(f"{GAMMA}/events/keyset?{urlencode(q + ([('after_cursor', cursor)] if cursor else []))}")
@@ -153,6 +153,21 @@ def listed(line, a, b):
             if not cursor:
                 break
     return out
+
+
+def piece(line, a, b, parts):
+    """The same, kept in a file. The list sometimes breaks down over a large page, then it is asked for in smaller ones. If that fails too, the run ends: nothing may be missing unseen."""
+    f = parts / f"{a:%Y-%m-%d}.pkl"
+    if not f.exists():
+        for limit in (100, 25, 5):
+            try:
+                pd.to_pickle(listed(line, a, b, limit), f)
+                break
+            except urllib.error.HTTPError as e:
+                print("list from", f.stem, "error", e.code, "with pages of", limit, flush=True)
+                if limit == 5:
+                    raise
+    return pd.read_pickle(f)
 
 
 def looks(d):
@@ -296,8 +311,10 @@ def main(folder, stop_new, stop_seen):
     f = folder / "questions.parquet"
     if not f.exists():
         ends = pd.date_range("2024-07-01", "2026-11-24", freq="4D", tz="UTC")
+        parts = folder / "list"
+        parts.mkdir(exist_ok=True)
         with ThreadPoolExecutor(6) as pool:
-            got = [r for part in pool.map(lambda a: listed(line, a, a + 4 * DAY), ends) for r in part]
+            got = [r for part in pool.map(lambda a: piece(line, a, a + 4 * DAY, parts), ends) for r in part]
         pd.DataFrame(got).drop_duplicates("ticker").to_parquet(f)
     q = pd.read_parquet(f)
     d = looks(q)
@@ -305,13 +322,17 @@ def main(folder, stop_new, stop_seen):
     out = []
     for new, stop in ((True, until(stop_new)), (False, until(stop_seen))):
         part = dict(list(d[d.new == new].groupby("event")))
-        names, done, failed, taken = order(part), 0, 0, []
+        names, done, failed, kept = order(part), 0, 0, folder / f"looks-{'new' if new else 'seen'}"         # what was fetched, without answers: a broken run goes on where it stopped
+        kept.mkdir(exist_ok=True)
 
         def one(e):
+            if (kept / f"{e}.parquet").exists():
+                return True
             if time.time() > stop:
                 return None
             try:
-                return pd.concat([priced(line, x) for _, x in part[e].groupby("ticker")])
+                pd.concat([priced(line, x) for _, x in part[e].groupby("ticker")]).drop(columns="won").to_parquet(kept / f"{e}.parquet")
+                return True
             except Refused:
                 raise
             except Exception as x:                                                                       # one event's trouble must not stop the others
@@ -325,11 +346,9 @@ def main(folder, stop_new, stop_seen):
                     failed += 1
                     continue
                 done += 1
-                taken.append(r)
                 if done % 200 == 0:
                     print(done, "of", len(names), "events", line.asked, "requests", f"{pd.Timestamp.now(tz='UTC'):%H:%M}", flush=True)
-        got = pd.concat(taken, ignore_index=True)
-        got.drop(columns="won").to_parquet(folder / f"looks-{'new' if new else 'seen'}.parquet")
+        got = pd.concat([pd.read_parquet(x) for x in sorted(kept.glob("*.parquet"))], ignore_index=True).merge(q[["ticker", "won"]], on="ticker")
         print("new" if new else "seen", done, "of", len(names), "events taken,", failed, "failed,", got.ticker.nunique(), "questions,", int(got[got.given_up].ticker.nunique()), "given up", flush=True)
         out.append(got)
     show(pd.concat(out, ignore_index=True))
