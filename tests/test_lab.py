@@ -1941,3 +1941,32 @@ def test_interest_of_old_funds_in_other_places_is_told_from_payouts_that_lower_t
     hole = {"vfinx": raw(0), "vustx": raw(0).drop(days[300])}
     t = A.table(hole)
     assert t.vustx.isna().sum() == 3 and t.vfinx.isna().sum() == 1                                      # the first day, the hole and the day after it
+
+
+def test_the_low_after_noon_knows_only_the_morning(monkeypatch):
+    from lab import colder as C
+    H, D, g = C.HOUR, C.DAY, np.random.default_rng(3)
+    # a station in New York: reports every hour, bulletins four times a day
+    t = pd.date_range("2025-08-01", "2026-03-10", freq="h") - 9 * pd.Timedelta(minutes=1); temp = 50 + 6 * np.sin((t.hour - 14) / 24 * 2 * np.pi) + np.repeat(g.normal(0, 5, len(t) // 12 + 1), 12)[:len(t)]
+    obs = pd.DataFrame({"temp": np.round(temp), "six": np.nan}, t); runs = pd.date_range("2025-08-01 01:00", "2026-03-09 19:00", freq="6h")
+    mos = pd.DataFrame([(r, f, float(np.interp((f - t[0]) / H, np.arange(len(t)), temp) + g.normal(0, 2))) for r in runs for f in pd.date_range((r + 5 * H).floor("3h"), periods=9, freq="3h")], columns=["ran", "for", "temp"])
+    days = pd.date_range("2025-08-01", "2026-03-10"); cli = pd.Series([obs.temp[(obs.index >= d + 5 * H) & (obs.index < d + 29 * H)].min() for d in days], days)
+    a = C.daily(obs, mos, cli, -5); day = pd.Timestamp("2026-02-20"); look = day + 19 * H; crowd = lambda x: pd.concat([x] * 4).sort_index()
+    # nothing after the look may move that day's forecast, and nothing reported since the day before may move its errors
+    o, m, c = obs.copy(), mos.copy(), cli.copy(); o.loc[o.index >= look, "temp"] = 99; m.loc[m.ran > day + 17.5 * H, "temp"] = 99; c[c.index >= day - D] = 99
+    b = C.daily(o, m, c, -5); assert (a.loc[day, ["morning", "says"]] == b.loc[day, ["morning", "says"]]).all() and b.evening[day] == 99
+    x, y = C.errors(a, crowd(a), day), C.errors(b, crowd(b), day); assert all(np.array_equal(i, j) for i, j in zip(x, y)) and len(x[1]) >= C.LEAST and C.errors(a, crowd(a), a.index[20]) is None
+    o = obs.copy(); o.loc[(o.index >= day + 5 * H) & (o.index < look), "temp"] = 20; assert C.daily(o, mos, cli, -5).morning[day] == 20
+    # a six-hour low counts if it lies in the day, and a garbled one never does
+    for at, low, seen in ((11, -3, True), (11, -40, False), (6, -3, False)):
+        o = obs.copy(); base = a.morning[day]; o.loc[day + at * H - pd.Timedelta(minutes=9), "six"] = base + low; assert (C.daily(o, mos, cli, -5).morning[day] == base + low) == seen
+    # the chances of all answers add up to one, a warm evening leaves the morning alone, a cold one doesn't
+    off = (np.array([0.0, 0, -1]), g.normal(0, 2, 300)); parts = [(-np.inf, 27), (28, 29), (30, 31), (32, np.inf)]
+    assert abs(sum(C.chance(l, h, 31, 30, off) for l, h in parts) - 1) < 1e-9 and all(C.chance(l, h, 31, 30, off) >= 0 for l, h in parts)
+    assert C.chance(30, 31, 31, 50, off) > .999 and C.chance(30, 31, 31, 20, off) < .01 and C.matters(31, 50, off) < .001 < .99 < C.matters(31, 20, off)
+    # reading the pages
+    r = C.reports("station,valid,tmpf,metar\nNYC,2026-01-12 17:51,39.00,KNYC 121751Z AUTO 20007KT 10SM CLR 04/M09 RMK AO2 SLP199 T00391089 10044 21006 58022 $\nNYC,2026-01-12 18:51,M,KNYC 121851Z AUTO 20007KT RMK AO2\n")
+    assert len(r) == 1 and r.temp.iloc[0] == 39 and abs(r.six.iloc[0] - 30.92) < 1e-9
+    r = C.bulletins("runtime,ftime,tmp\n2026-01-12 13:00:00+00:00,2026-01-12 21:00:00+00:00,41\n"); assert r["ran"].iloc[0] == pd.Timestamp("2026-01-12 13:00") and r.temp.iloc[0] == 41
+    assert C.official(['{"results": [{"valid": "2026-01-12", "low": 30}, {"valid": "2026-01-13", "low": "M"}]}']).to_dict() == {pd.Timestamp("2026-01-12"): 30.0}
+    assert len(C.CITY) == 20 and C.CITY["KXLOWTNYC"] == ("KNYC", -5) and C.START >= pd.Timestamp("2026-01-29", tz="UTC")

@@ -1,6 +1,6 @@
 # Ideas for prediction markets
 
-Last round: 2026-12-31, the tenth of the day. No test and no mill lines. Album sales by the week were counted and turned down: too few albums, and the trade paper with its own count forbids programs. No new forecast: all twelve of today's questions had been answered
+Last round: 2026-12-31, the eleventh of the day. One test written and put in line, `colder.py`: the day's low isn't over at noon. No mill lines. No new forecast: all twelve of today's questions had been answered
 
 ## Waiting, best first
 - **Inflation abroad, from what drops out of the year.** (31 December 2026, counted and measured, not built.) Kalshi has 128 kinds of question about foreign numbers. Some 88 of them have been asked only once, so there is no past to test. About 25 inflation questions end in the next month.
@@ -134,6 +134,9 @@ Last round: 2026-12-31, the tenth of the day. No test and no mill lines. Album s
 - **Posting offers and waiting.** `patient.py` lost 9 cents a bet on 9,409 offers, `house.py` 4 cents. Our offers are only taken when the price is about to go through them.
 
 ## Learned
+- 2026-12-31, eleventh round: `colder.py` is written and in line, no result yet. Kalshi's day runs from midnight to midnight in standard time, so a cold evening can still beat the morning's low. Measured without a price in four cities, October 2025 to March 2026: it did by 2 degrees or more on 26% of 723 days, and the forecast made that morning mostly knew. Our daily report agrees with 3,994 of 3,994 past answers.
+  Expected: a few cents a bet if people take the day for finished, nothing if those who bet on lows know the rule, which is likelier for a temperature question (four tests of the day-ahead kind lost). Named and not chosen: evening highs the same way (we think highs are mostly over by late afternoon, not measured) and Polymarket's new questions (our judge reads Kalshi only).
+- 2026-12-31, eleventh round: Check on weather alone whether a forecast is honest before any price is read. The first draft of `colder.py` said 88% in New York where 65% came true. Learning the evening's error from days like the one in question, in all cities together, mended most of it (six cities, 470 city-days from 29 January to 31 July 2026: said 87%, came 82%; said 71%, came 70%; said 28%, came 27%). New York and Chicago stay a little too sure, on few days. It was changed once and then left alone.
 - 2026-12-31: The audit of `saidbefore_again.py` (`words_audit.py`, totals only). 800 of 38,056 questions had been dropped because they ended early, and they came true as often as the others (46% and 47%). Repaired, the history rule is 3.4 cents ahead on 4,287 bets, the price rule 2.6 on 4,545. Company calls, the only large kind left: 6.9 cents on 308 bets from 145 calls (2.9 standard errors), price alone 5.9 (2.3). Trump: 1.6 (0.8). Same months as before, so this proves nothing new. It says where to look.
 - 2026-12-31, tenth round: Read a site's terms as well as its robots.txt, and before opening its data. HITS allows robots in the one and forbids collecting its charts in the other. The terms decide.
 - 2026-12-31, ninth round: A fact can be strong and still be no bet. Streams in the week that is counted cut the miss about Billboard's ranks by a quarter, one of the clearest outside facts measured here so far, and 13 songs in three weeks could be bet on. Kalshi's `volume_fp` counts contracts, not people: a range with 200 traded may have had seven trades, all on one night. Count trades around the moment of the bet.
