@@ -2,8 +2,10 @@
  "agents": {
   "coach": {
    "at": "2026-12-31T01:20:30Z",
+   "doing": "Reviewing results",
    "last": "When selling early doesn\u2019t help, removing the sell-early rule helped 75% of the time",
-   "state": "idle"
+   "since": "2026-12-31T07:54:02Z",
+   "state": "working"
   },
   "judge": {
    "at": "2026-12-31T07:47:49Z",
@@ -21,29 +23,75 @@
    "state": "idle"
   },
   "trader": {
-   "at": "2026-12-31T01:20:03Z",
-   "doing": "Paper trading",
-   "last": "933 on paper and the team, 18 started",
-   "since": "2026-12-31T07:47:49Z",
-   "state": "working"
+   "at": "2026-12-31T07:54:02Z",
+   "last": "936 on paper and the team, 30 started",
+   "state": "idle"
   }
  },
  "format": 2,
  "gone": {
+  "0983e88582": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
+  "12d19b5c42": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
   "1431617787": {
    "at": "2026-12-22",
+   "why": "too weak"
+  },
+  "21dd656710": {
+   "at": "2026-12-30",
    "why": "too weak"
   },
   "247aaae7dd": {
    "at": "2026-12-23",
    "why": "made room"
   },
+  "262763fb56": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
   "28b61464cd": {
    "at": "2026-12-22",
    "why": "too weak"
   },
+  "29488bb57a": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
+  "2a4f676a3a": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
+  "37ab14ccc8": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
+  "44403489b4": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
+  "48fbb434a4": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
+  "492953a2ec": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
+  "50ead4a586": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
   "53da3997e3": {
    "at": "2026-12-22",
+   "why": "too weak"
+  },
+  "57c28dd2df": {
+   "at": "2026-12-30",
    "why": "too weak"
   },
   "645705bcfb": {
@@ -54,6 +102,22 @@
    "at": "2026-12-22",
    "why": "too weak"
   },
+  "699da1853b": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
+  "7b8f0c5310": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
+  "7dfeea8235": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
+  "7eb07980a8": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
   "7feb65e5fe": {
    "at": "2026-12-22",
    "why": "too weak"
@@ -61,6 +125,10 @@
   "817b9a8999": {
    "at": "2026-12-24",
    "why": "made room"
+  },
+  "888e970bf1": {
+   "at": "2026-12-30",
+   "why": "too weak"
   },
   "89aea28dd4": {
    "at": "2026-12-22",
@@ -74,6 +142,30 @@
    "at": "2026-12-22",
    "why": "too weak"
   },
+  "99cf1534fd": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
+  "a0ab7f65eb": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
+  "a9144d789f": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
+  "af889a2581": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
+  "b1b35d84ee": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
+  "b8b2aed0ca": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
   "c494b7ae4c": {
    "at": "2026-12-22",
    "why": "too weak"
@@ -81,6 +173,10 @@
   "c7bdbee528": {
    "at": "2026-12-22",
    "why": "too weak"
+  },
+  "cba9068d2a": {
+   "at": "2026-12-30",
+   "why": "made room"
   },
   "d4b427c31f": {
    "at": "2026-12-22",
@@ -90,8 +186,20 @@
    "at": "2026-12-22",
    "why": "too weak"
   },
+  "e585c9afcc": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
   "f08b5fb1bf": {
    "at": "2026-12-22",
+   "why": "too weak"
+  },
+  "f4019365e9": {
+   "at": "2026-12-30",
+   "why": "too weak"
+  },
+  "fa9af0268b": {
+   "at": "2026-12-30",
    "why": "too weak"
   }
  },
@@ -267,6 +375,13 @@
    "start": "2026-12-28",
    "state": "live"
   },
+  "035f0a2f3b": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "037fd7bdb7": {
    "core": false,
    "health": "new",
@@ -281,6 +396,13 @@
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
+   "state": "live"
+  },
+  "03cc15214a": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
    "state": "live"
   },
   "03f4dbad75": {
@@ -523,15 +645,14 @@
    "start": "2026-12-28",
    "state": "live"
   },
-  "09655cc9ea": {
+  "090e7f2c3c": {
    "core": false,
-   "health": "new",
    "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
+   "since": "2026-12-30",
+   "start": "2026-12-30",
    "state": "live"
   },
-  "0983e88582": {
+  "09655cc9ea": {
    "core": false,
    "health": "new",
    "returns": 0,
@@ -579,6 +700,13 @@
    "start": "2026-12-29",
    "state": "live"
   },
+  "0b5aacec27": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "0bb0a740db": {
    "core": false,
    "health": "new",
@@ -612,7 +740,7 @@
    "state": "live"
   },
   "0d870643d0": {
-   "core": true,
+   "core": false,
    "health": "new",
    "returns": 0,
    "since": "2026-12-28",
@@ -805,14 +933,6 @@
    "state": "live"
   },
   "12bbe6f060": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
-   "state": "live"
-  },
-  "12d19b5c42": {
    "core": false,
    "health": "new",
    "returns": 0,
@@ -1133,7 +1253,7 @@
    "state": "live"
   },
   "1ef039c69e": {
-   "core": true,
+   "core": false,
    "health": "new",
    "returns": 0,
    "since": "2026-12-28",
@@ -1172,6 +1292,13 @@
    "start": "2026-12-28",
    "state": "live"
   },
+  "20fcea871d": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "2137337086": {
    "core": false,
    "health": "new",
@@ -1189,14 +1316,6 @@
    "state": "live"
   },
   "215111a3f2": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
-   "state": "live"
-  },
-  "21dd656710": {
    "core": false,
    "health": "new",
    "returns": 0,
@@ -1266,6 +1385,13 @@
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
+   "state": "live"
+  },
+  "23880c8e6e": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
    "state": "live"
   },
   "23a39509c8": {
@@ -1340,12 +1466,11 @@
    "start": "2026-12-28",
    "state": "live"
   },
-  "262763fb56": {
+  "25c3e16b4a": {
    "core": false,
-   "health": "new",
    "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
+   "since": "2026-12-30",
+   "start": "2026-12-30",
    "state": "live"
   },
   "26787c69e0": {
@@ -1428,14 +1553,6 @@
    "start": "2026-12-30",
    "state": "live"
   },
-  "29488bb57a": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
-   "state": "live"
-  },
   "297d27b658": {
    "core": false,
    "health": "new",
@@ -1461,14 +1578,6 @@
    "state": "live"
   },
   "2a27bf55d2": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
-   "state": "live"
-  },
-  "2a4f676a3a": {
    "core": false,
    "health": "new",
    "returns": 0,
@@ -1652,6 +1761,27 @@
    "start": "2026-12-29",
    "state": "live"
   },
+  "30cd62476e": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
+  "31362f1fa4": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
+  "3146da0187": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "3149e98bf2": {
    "core": false,
    "health": "new",
@@ -1738,6 +1868,13 @@
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
+   "state": "live"
+  },
+  "32d2098c30": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
    "state": "live"
   },
   "3351465d65": {
@@ -1844,14 +1981,6 @@
    "start": "2026-12-28",
    "state": "live"
   },
-  "37ab14ccc8": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
-   "state": "live"
-  },
   "37acd32e3c": {
    "core": false,
    "health": "new",
@@ -1914,6 +2043,13 @@
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
+   "state": "live"
+  },
+  "394759a37e": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
    "state": "live"
   },
   "3966862dec": {
@@ -2204,14 +2340,6 @@
    "start": "2026-12-28",
    "state": "live"
   },
-  "44403489b4": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
-   "state": "live"
-  },
   "44574d7216": {
    "core": false,
    "health": "new",
@@ -2332,6 +2460,13 @@
    "start": "2026-12-28",
    "state": "live"
   },
+  "4867ec3647": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "48a11a0a87": {
    "core": false,
    "health": "new",
@@ -2348,23 +2483,7 @@
    "start": "2026-12-28",
    "state": "live"
   },
-  "48fbb434a4": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
-   "state": "live"
-  },
   "4903d675f1": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
-   "state": "live"
-  },
-  "492953a2ec": {
    "core": false,
    "health": "new",
    "returns": 0,
@@ -2580,14 +2699,6 @@
    "start": "2026-12-28",
    "state": "live"
   },
-  "50ead4a586": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
-   "state": "live"
-  },
   "511c563fc0": {
    "core": false,
    "health": "new",
@@ -2725,14 +2836,6 @@
    "state": "live"
   },
   "56117d12f6": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
-   "state": "live"
-  },
-  "57c28dd2df": {
    "core": false,
    "health": "new",
    "returns": 0,
@@ -3204,6 +3307,13 @@
    "start": "2026-12-28",
    "state": "live"
   },
+  "65c1d48b9a": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "65e10bc5aa": {
    "core": false,
    "health": "new",
@@ -3346,14 +3456,6 @@
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
-   "state": "live"
-  },
-  "699da1853b": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-30",
-   "start": "2026-12-30",
    "state": "live"
   },
   "69addfaa39": {
@@ -3700,6 +3802,13 @@
    "start": "2026-12-29",
    "state": "live"
   },
+  "76fc651026": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "77079adb8c": {
    "core": false,
    "health": "new",
@@ -3725,7 +3834,7 @@
    "state": "live"
   },
   "78016babbf": {
-   "core": false,
+   "core": true,
    "health": "new",
    "returns": 0,
    "since": "2026-12-28",
@@ -3844,12 +3953,11 @@
    "start": "2026-12-28",
    "state": "live"
   },
-  "7b8f0c5310": {
+  "7b88beabef": {
    "core": false,
-   "health": "new",
    "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
+   "since": "2026-12-30",
+   "start": "2026-12-30",
    "state": "live"
   },
   "7bf376e804": {
@@ -3874,6 +3982,13 @@
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
+   "state": "live"
+  },
+  "7cc115a34f": {
+   "core": true,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
    "state": "live"
   },
   "7cffdbd0df": {
@@ -3932,14 +4047,6 @@
    "start": "2026-12-28",
    "state": "live"
   },
-  "7dfeea8235": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-29",
-   "start": "2026-12-29",
-   "state": "live"
-  },
   "7e02593f45": {
    "core": false,
    "health": "new",
@@ -3954,14 +4061,6 @@
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
-   "state": "live"
-  },
-  "7eb07980a8": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-29",
-   "start": "2026-12-29",
    "state": "live"
   },
   "7f3fb1ac39": {
@@ -3981,7 +4080,7 @@
    "state": "live"
   },
   "7f7c28aa51": {
-   "core": true,
+   "core": false,
    "health": "new",
    "returns": 0,
    "since": "2026-12-28",
@@ -4245,7 +4344,7 @@
    "state": "live"
   },
   "8851f11b2d": {
-   "core": false,
+   "core": true,
    "health": "new",
    "returns": 0,
    "since": "2026-12-28",
@@ -4260,7 +4359,7 @@
    "start": "2026-12-28",
    "state": "live"
   },
-  "888e970bf1": {
+  "88c3984674": {
    "core": false,
    "health": "new",
    "returns": 0,
@@ -4268,12 +4367,11 @@
    "start": "2026-12-28",
    "state": "live"
   },
-  "88c3984674": {
+  "88c60052a1": {
    "core": false,
-   "health": "new",
    "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
+   "since": "2026-12-30",
+   "start": "2026-12-30",
    "state": "live"
   },
   "88e2703415": {
@@ -4548,6 +4646,13 @@
    "start": "2026-12-28",
    "state": "live"
   },
+  "921bfe8bab": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "9223dea63f": {
    "core": false,
    "health": "new",
@@ -4701,14 +4806,6 @@
    "start": "2026-12-28",
    "state": "live"
   },
-  "99cf1534fd": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
-   "state": "live"
-  },
   "99e1519831": {
    "core": false,
    "health": "new",
@@ -4782,7 +4879,7 @@
    "state": "live"
   },
   "9c5c3e40d0": {
-   "core": false,
+   "core": true,
    "health": "new",
    "returns": 0,
    "since": "2026-12-28",
@@ -4853,14 +4950,6 @@
    "start": "2026-12-28",
    "state": "live"
   },
-  "a0ab7f65eb": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
-   "state": "live"
-  },
   "a0bc8944f9": {
    "core": false,
    "health": "new",
@@ -4883,6 +4972,13 @@
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
+   "state": "live"
+  },
+  "a191b165e9": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
    "state": "live"
   },
   "a19466b437": {
@@ -5093,14 +5189,6 @@
    "start": "2026-12-28",
    "state": "live"
   },
-  "a9144d789f": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
-   "state": "live"
-  },
   "a94795f004": {
    "core": false,
    "health": "new",
@@ -5229,6 +5317,13 @@
    "start": "2026-12-30",
    "state": "live"
   },
+  "abfea3f291": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "ac51761b2b": {
    "core": true,
    "health": "new",
@@ -5317,6 +5412,13 @@
    "start": "2026-12-28",
    "state": "live"
   },
+  "af1ea76046": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "af40573058": {
    "core": false,
    "health": "new",
@@ -5342,14 +5444,6 @@
    "state": "live"
   },
   "af7d4d46c8": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
-   "state": "live"
-  },
-  "af889a2581": {
    "core": false,
    "health": "new",
    "returns": 0,
@@ -5427,14 +5521,6 @@
    "returns": 0,
    "since": "2026-12-23",
    "start": "2026-12-23",
-   "state": "live"
-  },
-  "b1b35d84ee": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
    "state": "live"
   },
   "b1f374cdff": {
@@ -5669,14 +5755,6 @@
    "start": "2026-12-28",
    "state": "live"
   },
-  "b8b2aed0ca": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
-   "state": "live"
-  },
   "b8b40ad2fd": {
    "core": false,
    "health": "new",
@@ -5821,6 +5899,13 @@
    "start": "2026-12-28",
    "state": "live"
   },
+  "c100987107": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "c10586690b": {
    "core": false,
    "health": "new",
@@ -5867,6 +5952,13 @@
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
+   "state": "live"
+  },
+  "c2785eb703": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
    "state": "live"
   },
   "c290c88364": {
@@ -6195,14 +6287,6 @@
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
-   "state": "live"
-  },
-  "cba9068d2a": {
-   "core": true,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-24",
-   "start": "2026-12-24",
    "state": "live"
   },
   "cbc68356fe": {
@@ -6542,6 +6626,13 @@
    "start": "2026-12-28",
    "state": "live"
   },
+  "d8ee54ecd8": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "d8f5df7561": {
    "core": false,
    "health": "new",
@@ -6718,6 +6809,13 @@
    "start": "2026-12-28",
    "state": "live"
   },
+  "df9cacb54e": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "dfcdf35f79": {
    "core": false,
    "health": "new",
@@ -6860,14 +6958,6 @@
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
-   "state": "live"
-  },
-  "e585c9afcc": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-29",
-   "start": "2026-12-29",
    "state": "live"
   },
   "e5a64fabf0": {
@@ -7158,6 +7248,13 @@
    "start": "2026-12-28",
    "state": "live"
   },
+  "ee941d9b25": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "eeb684168a": {
    "core": false,
    "health": "new",
@@ -7246,6 +7343,13 @@
    "start": "2026-12-28",
    "state": "live"
   },
+  "f1c5b9e9e3": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "f1d56493cd": {
    "core": false,
    "health": "new",
@@ -7268,6 +7372,13 @@
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
+   "state": "live"
+  },
+  "f23d0d5a92": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
    "state": "live"
   },
   "f2541e0c90": {
@@ -7326,6 +7437,13 @@
    "start": "2026-12-29",
    "state": "live"
   },
+  "f383feb27c": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "f38f74e996": {
    "core": false,
    "health": "new",
@@ -7343,14 +7461,6 @@
    "state": "live"
   },
   "f3cdf784d4": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
-   "state": "live"
-  },
-  "f4019365e9": {
    "core": false,
    "health": "new",
    "returns": 0,
@@ -7494,14 +7604,6 @@
    "start": "2026-12-28",
    "state": "live"
   },
-  "fa9af0268b": {
-   "core": false,
-   "health": "new",
-   "returns": 0,
-   "since": "2026-12-28",
-   "start": "2026-12-28",
-   "state": "live"
-  },
   "faf2329ab8": {
    "core": false,
    "health": "new",
@@ -7604,7 +7706,6 @@
   "008a6a651f": "2aab7c96d0",
   "0133e39c91": "d30bc69c21",
   "0154ef89e0": "07f772259a",
-  "017d6b1670": "21dd656710",
   "01bedd54c7": "2d66997ada",
   "01c95672c9": "65e10bc5aa",
   "01d39f473c": "61c9827e7c",
@@ -7620,7 +7721,6 @@
   "0392b5ca58": "f285c0381f",
   "0399bf19b0": "26787c69e0",
   "03bb4d505c": "c42b06f3b4",
-  "03cc15214a": "48fbb434a4",
   "04082e191a": "3938e1cad2",
   "04a894c396": "eb9edaf627",
   "05129a9f21": "a2bb66ef1c",
@@ -7643,6 +7743,7 @@
   "099b7d0afe": "0d870643d0",
   "099ff27ac1": "de012468c9",
   "0a542bf33b": "f9deb93e01",
+  "0a677e5e88": "ab0543bd2d",
   "0a900ffd92": "a9f08f9215",
   "0b03e36802": "44574d7216",
   "0b2720c116": "32267b55f5",
@@ -7657,6 +7758,7 @@
   "0e347bef6a": "4cec39a811",
   "0e7f62d64a": "10511f327c",
   "0e9f9c26de": "1b56971940",
+  "0f24435a7e": "6bb06390f1",
   "0f4e578b47": "543989676d",
   "0f66e7a0c1": "2442aef979",
   "0f72d99a01": "3db17b73a0",
@@ -7684,6 +7786,7 @@
   "127d50bd82": "8d525499b0",
   "1292c1a14e": "4d4802653c",
   "12bd5fba6f": "9f19833f90",
+  "131c49f4cd": "234bdbef5b",
   "131df33467": "b6fa1a383b",
   "1327dc533d": "e0d2e08b50",
   "134ffec615": "07f772259a",
@@ -7703,6 +7806,7 @@
   "16ce355509": "4607b8eb2e",
   "16fc8c4389": "4026c9ceac",
   "17301b0900": "1b5ff68fb2",
+  "1765c0e7f3": "4607b8eb2e",
   "176ca10fc5": "a84cd9f112",
   "17b487a6e1": "a494637aa8",
   "17d25882bc": "24b9cb580a",
@@ -7735,9 +7839,11 @@
   "1def91e746": "8e69cfd72c",
   "1df7169734": "ed6cb47d11",
   "1dfd186322": "da9fe8d2f1",
+  "1e2fdf1e90": "a330ecabdc",
   "1e311e7556": "dfcdf35f79",
   "1e675328d8": "f9deb93e01",
   "1eb2d85f38": "702c375d76",
+  "1ecc7b6062": "33eb81b27c",
   "1f08c5666d": "7cffdbd0df",
   "1f8cd0979d": "33eb81b27c",
   "200931440c": "c273782ea6",
@@ -7756,17 +7862,20 @@
   "2309caea72": "1b5ff68fb2",
   "2353d752ee": "b67d1e2dfb",
   "2389c46ae4": "ed6cb47d11",
+  "23df1c3bee": "34075d3c67",
   "23e0f6dc6e": "e90ed77fea",
   "24211f1eab": "c3f1b83969",
   "2461bc5757": "1d2f3cd4b6",
   "248264c2b5": "33d1868670",
   "24da61326f": "5255ed1104",
   "24fbb33cc8": "d30bc69c21",
+  "2528b9c50f": "e7293c519a",
   "25339cfb8d": "ee05104334",
   "25349d97fa": "32267b55f5",
   "257b835a2a": "d30bc69c21",
   "257f318a56": "b7b1f1fee4",
   "261dfdbb15": "5e0e0b9e7b",
+  "262d57dac9": "d27f57b2ed",
   "2635a9b3ec": "7d75ce8fac",
   "264d94bd7d": "0ed1e6a411",
   "266c35eb6d": "7cffdbd0df",
@@ -7823,7 +7932,6 @@
   "2fc3befca6": "744de3160e",
   "30a6c36082": "a1c5770f94",
   "30a8ba3981": "61c9827e7c",
-  "30cd62476e": "888e970bf1",
   "30f9c21a20": "2aab7c96d0",
   "3169fbce7f": "fa6618d233",
   "3180d1c561": "a97e61f702",
@@ -7917,6 +8025,7 @@
   "4651a26a1a": "40aa1a4caf",
   "4694cae5f3": "744de3160e",
   "46b74096b2": "8477cbe6f8",
+  "46c91e3653": "0597932247",
   "4707220a65": "1b5ff68fb2",
   "4707c74775": "7f7c28aa51",
   "47152a633f": "939908e7b5",
@@ -7939,6 +8048,7 @@
   "49fd72df50": "667b6d04d6",
   "4a12175fcd": "d2da429eb8",
   "4a32a64942": "748ebc1dae",
+  "4a7e28f313": "df06115e81",
   "4abc545670": "a1c5770f94",
   "4ae00f84e9": "a839d84d04",
   "4baa4463ed": "7d75ce8fac",
@@ -7971,7 +8081,6 @@
   "519be35aa6": "4ba8f61b55",
   "519f9824c5": "e3cbe0e37f",
   "51fc7e76ad": "6e094c7d4d",
-  "525569ef70": "37ab14ccc8",
   "5283f33ae8": "33eb81b27c",
   "5294beb082": "22548f7b16",
   "53208720dc": "89d2e1fee4",
@@ -7998,6 +8107,7 @@
   "59afef0f51": "215111a3f2",
   "5a9cffc65c": "deffe13d5e",
   "5afa767e09": "bd1da2a628",
+  "5b3d8bcc69": "49bb9c6164",
   "5b51c19ecf": "98427ef537",
   "5b79e6c25e": "bd1da2a628",
   "5bb8349cf5": "06c2cf2e91",
@@ -8138,6 +8248,7 @@
   "7ceeac941f": "939908e7b5",
   "7d4a914dc5": "2d6ec8c3bf",
   "7d5d3f4174": "61c9827e7c",
+  "7d77163948": "3b88b85440",
   "7e388a550f": "7f3fb1ac39",
   "7e4ab5352f": "8477cbe6f8",
   "7e8e1aaeba": "388208f1bf",
@@ -8155,6 +8266,7 @@
   "82a7d36207": "33eb81b27c",
   "82b86738af": "b369f85481",
   "8311261883": "4d3b813071",
+  "8354040712": "7f3fb1ac39",
   "83e0284701": "0d870643d0",
   "8462f56617": "789893224b",
   "846cb94843": "8021c01bde",
@@ -8222,6 +8334,7 @@
   "91654d9769": "5c5271ec80",
   "9179b83ddb": "33eb81b27c",
   "92384b7bf3": "c42b06f3b4",
+  "9239d8b8da": "ce014d62ec",
   "9298b6b71c": "deffe13d5e",
   "92d91b83b1": "1358fdb54a",
   "932e3f3969": "789893224b",
@@ -8230,6 +8343,7 @@
   "93a44973af": "ab0543bd2d",
   "94132886c8": "1b5ff68fb2",
   "941375b2f6": "4f7e0ad8ca",
+  "941c05ccd2": "5df85bc975",
   "942691a232": "66bdbc1f26",
   "946513cf14": "ee05104334",
   "9469070921": "09655cc9ea",
@@ -8240,6 +8354,7 @@
   "9609c20a61": "33eb81b27c",
   "960ffa46d1": "a2bb66ef1c",
   "96554d5852": "58cea55d13",
+  "966d6eb387": "7a8d127692",
   "96b0718c1d": "45366bf53b",
   "971a9ddc66": "07da386d26",
   "973f8e13d8": "45b3809c83",
@@ -8319,6 +8434,7 @@
   "a7d092bcb6": "8477cbe6f8",
   "a7d874dabc": "a1c5770f94",
   "a7f0d0d857": "744de3160e",
+  "a893823c2e": "2c6607fc3a",
   "a8e91c2edd": "9f19833f90",
   "a932eabe9e": "5e0e0b9e7b",
   "a9954c6f57": "141ebe31b2",
@@ -8340,6 +8456,7 @@
   "af64771476": "d2da429eb8",
   "af7974da21": "ddfa7d93c7",
   "afb7310896": "58152b09de",
+  "b0253b3ba2": "45366bf53b",
   "b0263d2a9e": "c48299017d",
   "b05e4a62ca": "f2a9dcdcf4",
   "b069305826": "80016aa154",
@@ -8407,6 +8524,7 @@
   "bdb497834a": "17ac73adee",
   "bdc0b65c00": "8d4148b97c",
   "bdc87cdab3": "b369f85481",
+  "bdff99a453": "e7293c519a",
   "be04447b80": "2aab7c96d0",
   "be0d39d331": "7b386afaea",
   "be251b03ae": "6e094c7d4d",
@@ -8424,6 +8542,7 @@
   "c02d96c043": "4cd95212ed",
   "c0349708ef": "2aab7c96d0",
   "c038305447": "8eeb982ca0",
+  "c03979f5b0": "09655cc9ea",
   "c04f1ff42c": "a2c34de142",
   "c07ee82827": "a51bbdcf51",
   "c10e35bc2b": "f9deb93e01",
@@ -8473,6 +8592,7 @@
   "cc6d1568d2": "ed6cb47d11",
   "ccd495cc6b": "b105c7302b",
   "ccd8db9a29": "e7abd20f8e",
+  "cd5750f470": "bd65d11d48",
   "cd7d1ca976": "3db17b73a0",
   "cdaf537dbb": "11195568d0",
   "cdd6b81a63": "c4c598e1ef",
@@ -8513,10 +8633,12 @@
   "d62c18f0ac": "33eb81b27c",
   "d64b534bde": "26787c69e0",
   "d6520f8caf": "f2a9dcdcf4",
+  "d66ebfd387": "11195568d0",
   "d670a4b1d2": "744de3160e",
   "d676d6255a": "8851f11b2d",
   "d6808885fc": "09655cc9ea",
   "d71d5a053b": "9bbe18db46",
+  "d722a152a2": "197f6d5862",
   "d73f775836": "9bbe18db46",
   "d7438f5f02": "4b8bdd412a",
   "d757a12b37": "5e0e0b9e7b",
@@ -8524,6 +8646,7 @@
   "d7d9bafb23": "a97e61f702",
   "d82784e343": "f285c0381f",
   "d8317ca008": "04fedd626a",
+  "d85784d4c5": "4236476094",
   "d87c18a213": "744de3160e",
   "d8be302940": "33eb81b27c",
   "d8c198152f": "61c9827e7c",
@@ -8615,7 +8738,6 @@
   "ef2dc8c4bf": "4f7e0ad8ca",
   "ef379a4a9f": "5c5271ec80",
   "ef37a27d5b": "61c9827e7c",
-  "ef676aebb1": "492953a2ec",
   "ef8425acce": "17ac73adee",
   "efce8010d9": "b38745a4c7",
   "effd8a30c0": "3606d44aff",
@@ -8634,6 +8756,7 @@
   "f1ed3c3e16": "40dc29bb4f",
   "f21375b0e7": "1bca77c160",
   "f22ce4fa17": "c369ae23f0",
+  "f272fe6318": "d4083cdfde",
   "f27b2dedc8": "4ef3c6a0a8",
   "f2abe75c3f": "b11848ccb9",
   "f2cae24f4d": "1dfe984705",
@@ -8651,6 +8774,7 @@
   "f6662283e2": "c3f1b83969",
   "f69e16d0e4": "a84cd9f112",
   "f6f748253d": "8657829d89",
+  "f720b91353": "3db17b73a0",
   "f75161a795": "d104065ca4",
   "f77099b64d": "789893224b",
   "f800192b26": "7f7c28aa51",
