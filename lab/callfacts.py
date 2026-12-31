@@ -1,6 +1,6 @@
 """Which facts from outside would tell better whether a word is said on a company's call? Transcripts of old calls only: no price, no answer of Kalshi's.
 
-Written down on 31 December 2026, 11:20 UTC, before any of it was run. It decides one thing only: whether words_old.py (a follower beside words_2027.py) is worth building, and with which fact.
+Written down on 31 December 2026, about 11:06 UTC, before any of it was run. It decides one thing only: whether words_old.py (a follower beside words_2027.py) is worth building, and with which fact.
 
 Data          kurry/sp500_earnings_transcripts on Hugging Face (MIT by its card, where it was collected isn't said), 685 companies, to May 2025. Only counts are kept, never text.
 Words         What Kalshi asked about, by company, from the word list published with arXiv 2611.41813 (MIT). A word listed for more than three companies counts as asked of every Kalshi company in the set. "(3+ times)" needs that many.
