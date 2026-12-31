@@ -1,0 +1,76 @@
+"""Where is there anything to find? Looks at all tests of a kind at once, instead of one at a time. Standard library only.   python -m lab.signal_map
+
+Every test gives a score: how many standard errors it was from nothing. If a whole kind of idea is worthless, its scores spread like luck, with a spread of 1. What is above that is real difference between ideas. So the spread of
+hundreds of FAILED tests says whether it is worth writing more of them, long before one passes. It is empirical Bayes, as in Chen and Dim, "High-throughput asset pricing" (arXiv 2311.10685), who find that looking family by family like
+this foretells later years as well as anything does.
+  real     the spread left once luck is taken out: sqrt(spread squared - 1)
+  keep     how much of a score to believe: 1 - 1 / spread squared. A score of 2 in a kind that keeps nothing is worth nothing
+  says     "winners" if far more tests than luck allows were above 2 (less than 1% likely by luck), "losers" if only below -2, else "luck". Losers are of little use: the other side of a loss mostly goes to costs
+  believed the kind's best tests, after pulling every score towards its kind's average by that much. Nothing is ever judged by it. It says where to look, and what to expect
+Repeats, repairs and second looks are left out, or one lucky idea would count many times. Rules much alike still make a kind look narrower or wider than it is, so small differences mean nothing.
+Written on 31 December 2026. Writes site/signal.json."""
+import json
+import math
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MILLS = [("mill", "Formulas for single companies", "stocks"), ("fundmill", "When to hold a fund", "stocks"), ("pickmill", "Which funds to hold", "stocks"), ("centurymill", "49 industries since 1926", "stocks"),
+         ("signalmill", "Funds that follow Kalshi", "stocks"), ("askmill", "Kinds of question", "bets"), ("gamemill", "Games", "bets"), ("oddsmill", "Bookmakers' odds", "bets")]
+FEW = 15
+
+
+def rare(got, luck):
+    """How often luck alone would give at least this many, if it gives `luck` on average (Poisson)."""
+    return 1 - sum(math.exp(-luck) * luck ** k / math.factorial(k) for k in range(got))
+
+
+def lone(x):
+    return not any(x.get(k) for k in ("twin", "copy", "from")) and isinstance((x.get("first") or {}).get("z"), (int, float))
+
+
+def kind(name, lab, tests):
+    """tests: [(score, name, later score or None)]"""
+    z = [t[0] for t in tests]
+    n, mean = len(z), sum(z) / len(z)
+    var = sum((v - mean) ** 2 for v in z) / (n - 1)
+    keep = max(0.0, 1 - 1 / var) if var > 0 else 0.0
+    if (var - 1) / math.sqrt(2 / n) < 1.64:                           # not clearly wider than luck
+        keep = 0.0
+    best = sorted(((mean + keep * (v - mean), v, what) for v, what, _ in tests), reverse=True)[:3]
+    again = [(v, later) for v, _, later in tests if later is not None]
+    up, down, luck = sum(v > 2 for v in z), sum(v < -2 for v in z), .0228 * n
+    says = "winners" if up and rare(up, luck) < .01 else "losers" if down and rare(down, luck) < .01 else "luck"
+    return {"name": name, "lab": lab, "says": says, "n": n, "mean": round(mean, 2), "spread": round(math.sqrt(var), 2), "real": round(math.sqrt(max(0, var - 1)), 2) if keep else 0, "keep": round(keep, 2),
+            "up": up, "down": down, "luck": round(luck, 1), "scores": sorted(round(max(-6, min(6, v)), 1) for v in z),
+            "best": [{"name": w, "score": round(v, 2), "believed": round(b, 2)} for b, v, w in best],
+            "again": {"n": len(again), "first": round(sum(a for a, _ in again) / len(again), 2), "then": round(sum(b for _, b in again) / len(again), 2)} if again else None}
+
+
+def look(root=ROOT):
+    read = lambda f: json.loads((root / f).read_text(encoding="utf-8")) if (root / f).exists() else []
+    out = []
+    for f, name, lab in MILLS:
+        T = [(x["first"]["z"], x["name"], (x.get("exam") or {}).get("z") if not (x.get("exam") or {}).get("why") else None) for x in read(f"data/{f}.json") if lone(x)]
+        if len(T) >= FEW:
+            out.append(kind(name, lab, T))
+    for f, name, lab in (("site/lab.json", "Stock ideas tested by hand", "stocks"), ("site/questions.json", "Betting ideas tested by hand", "bets")):
+        T = []
+        for x in read(f):
+            z = next((c.get("z") for c in x["checks"] if c["check"] == "luck"), None)
+            if z and not x["id"].endswith("_again") and x["id"] not in ("house", "patient"):      # those two posted offers instead of taking them, which loses in a way of its own
+                T.append((z, x["name"], None))
+        if len(T) >= FEW:
+            out.append(kind(name, lab, T))
+    return sorted(out, key=lambda k: (["winners", "luck", "losers"].index(k["says"]), -k["up"] / k["luck"]))
+
+
+def main():
+    k = look()
+    (ROOT / "site" / "signal.json").write_text(json.dumps({"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "kinds": k}), encoding="utf-8")
+    for x in k:
+        print(f"{x['name']:32} {x['says']:8} {x['n']:4} tests  mean {x['mean']:5}  spread {x['spread']:4}  real {x['real']:4}  above 2: {x['up']} (luck {x['luck']})  below -2: {x['down']}  later {x['again']}")
+
+
+if __name__ == "__main__":
+    main()

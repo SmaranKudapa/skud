@@ -71,13 +71,33 @@ def test_random_control_swaps_only_within_a_type():
     np.testing.assert_allclose(null, E.sharpe(R[:, 0]), rtol=1e-3)
 
 
+def test_being_on_a_good_list_or_having_a_steady_taste_is_not_skill():
+    """The ten broad funds do better than all others. Holding any of them blindly must not look like skill, and neither must always holding the best."""
+    g, names = np.random.default_rng(3), market.WIDE
+    r = .0002 + .008 * g.standard_normal((1500, len(names)))
+    r[:, [n in market.POOLS["funds"] for n in names]] += .001
+    kind = {s: i for i, k in enumerate(market.KINDS) for s in k}
+    m = market.Market(pd.DataFrame(100 * np.cumprod(1 + r, 0), pd.bdate_range("2010-01-04", periods=1500), names), "x", "2030-01-01", [kind[n] for n in names])
+    W = np.zeros(m.returns.shape)
+    for t in range(1500):
+        W[t, [names.index(k) for k in g.choice(["SPY", "QQQ", "IWM", "DIA", "XLF", "XLE", "XLV"], 2, replace=False)]] = .5
+    x, held, turn = E.daily(W, m.returns, 0)
+    old, new = (checks._versus_random(x, held, turn * 0, m.control, 1, k)[0] for k in (m.groups, checks.listed({**EASY, "pool": "funds"}, m)))
+    assert old > 2.5 and abs(new) < 2 and new < old - 1.5
+    assert checks.listed({**EASY, "pool": "all"}, m) is m.groups
+    H = np.zeros(m.returns.shape)
+    H[:, names.index("QQQ")] = 1
+    assert abs(checks.choices(m.returns[:, names.index("QQQ")], H, m.returns)) < 1e-6
+
+
 def test_format_refuses_anything_unexpected():
     for bad in ({**EASY, "code": "import os"}, {**EASY, "top": 500}, {**EASY, "hold": 1.5}, {**EASY, "signal": {**EASY["signal"], "kind": "eval"}}):
         with pytest.raises(ValueError):
             check(bad)
 
 
-def test_paper_day_by_day_matches_the_engine(tmp_path):
+def test_paper_day_by_day_matches_the_engine(tmp_path, monkeypatch):
+    monkeypatch.setattr(A.real, "cost", lambda *a: E.COST)      # what practice orders really cost changes daily
     m = market.synthetic(9001, days=2000, edge_bps=8)
     st, first = planted(tmp_path, m), 1900
     for n in range(first, 1960):

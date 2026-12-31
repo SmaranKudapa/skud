@@ -535,9 +535,10 @@ def coach(st, m):
                             if c in at:
                                 W[t, at[c]] = w
                 a = days.index(rows[0]["day"])
-                p = E.names_only(W[a:], q.control[a:], q.groups, 2000, seed_of(i))
+                kinds = checks.listed(by[i]["spec"], q)
+                p = E.names_only(W[a:], q.control[a:], kinds, 2000, seed_of(i))
                 if bar < p <= PROOF:                         # close enough to be worth the many draws a strict bar needs
-                    p = E.names_only(W[a:], q.control[a:], q.groups, int(10 / bar), seed_of(i) + 1, bar)
+                    p = E.names_only(W[a:], q.control[a:], kinds, int(10 / bar), seed_of(i) + 1, bar)
                 if p <= bar and small_account(rows, by[i]).sum() > max(0, sum(r["spy"] or 0 for r in rows[1:])):
                     s["proved"] = True
                     said.append(f"{by[i]['name']} proved itself on paper")

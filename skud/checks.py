@@ -2,7 +2,8 @@
 
 On the research years:
   costs    still makes money at double trading costs, and with penny fees on a small account, with at least 100 buys
-  luck     beats its random control by a margin that grows with every strategy ever tried: p <= 1 / attempts, from 5% down to 0.01%
+  luck     beats its random control by a margin that grows with every strategy ever tried: p <= 1 / attempts, from 5% down to 0.01%. The control only draws names the strategy could have bought itself
+           and beats holding its own average mix all the time, after costs, by 1.64 standard errors: a steady taste for calm or strong names is not a decision
   spy      with interest on its idle money, earns more than just holding SPY for no more risk, or makes a half-and-half mix with SPY clearly steadier than SPY alone
   eras     ahead of its random control's average in at least 3 of 4 equal stretches
   exit     if it sells early, that must beat the same strategy without it: better return for its risk, and more money or a smaller worst drop
@@ -19,12 +20,14 @@ import math
 import numpy as np
 
 from . import engine as E, team as T
+from .market import POOLS
 from .strategy import copy, neighbours, on, weights
 
-VERSION = "checks-4"          # 4: idle money earns what short government bills pay
+VERSION = "checks-5"          # 5: the luck check compares with the strategy's own list, and with its own average mix. lab/ruler.py found the old one crooked: 28% of blind strategies on the list of ten funds passed at 5%
 ORDER = ["costs", "luck", "spy", "eras", "exit", "nudge", "sealed"]
 RESEARCH = 6
 DRAWS = 300
+CHOICES = 1.64
 
 
 def tail(z):
@@ -43,6 +46,21 @@ def _versus_random(x, held, turn, R, seed, groups):
     null, base = E.shuffled(held, turn, R, DRAWS, seed, groups=groups)
     z = float((E.sharpe(x) - null.mean()) / null.std()) if null.std() > 0 else 0.0
     return z, tail(z), base
+
+
+def listed(s, m):
+    """The kinds random picks stay within, split again into what the strategy may buy and what it may not. Our lists were made with hindsight, so being good compared with all other funds is no skill."""
+    pool = s.get("pool", "all")
+    if pool not in POOLS or hasattr(m, "tables"):
+        return m.groups
+    inside = np.array([c in POOLS[pool] for c in m.prices.columns])
+    return np.asarray(m.groups) * 2 + inside if inside.sum() > s["top"] else m.groups                 # made-up markets don't have these names
+
+
+def choices(x, held, R):
+    """Standard errors ahead of holding its own average mix all the time. x: daily result after costs. Only decisions count."""
+    d = x - (held.mean(0) * R).sum(1)
+    return float(d.mean() / d.std() * math.sqrt(len(d))) if d.std() > 0 else 0.0
 
 
 def beats_spy(x, spy, cash=None):
@@ -92,9 +110,10 @@ def research(s, m, attempts, seed):
     worst = min(two, small)
     if not step("costs", worst > 0 and n >= 100, worst, 0.0, "too few trades" if n < 100 else "costs" if gross > 0 else "no signal", buys=n, small=small):
         return res
-    z, p, base = _versus_random(x, held, turn, m.control, seed, m.groups)
+    z, p, base = _versus_random(x, held, turn, m.control, seed, listed(s, m))
     parts, mood = eras(x, m, base)
-    if not step("luck", p <= bar(attempts), p, bar(attempts), "luck" if z >= 0.5 else "no signal", z=z, mood=mood):
+    own = choices(x, held, m.control)
+    if not step("luck", p <= bar(attempts) and own >= CHOICES, p, bar(attempts), "luck" if z >= 0.5 else "no signal", z=z, mood=mood, own=own):
         return res
     ok, said = beats_spy(full, m.yardstick(), m.cash)
     if not step("spy", ok, said.pop("got"), said.pop("need"), "worse than SPY", **said):
@@ -147,7 +166,7 @@ def sealed(s, m, seed, looks=0):
     W, a = weights(s, m), int(m.prices.index.searchsorted(m.sealed_from))
     x, held, turn = E.daily(W, m.returns)
     two = E.stats(E.daily(W, m.returns, 2 * E.COST)[0][a:])["yearly"]
-    z, p, _ = _versus_random(x[a:], held[a:], turn[a:], m.control[a:], seed, m.groups)
+    z, p, _ = _versus_random(x[a:], held[a:], turn[a:], m.control[a:], seed, listed(s, m))
     full = x + E.idle(held, m.cash)
     better, said = beats_spy(full[a:], m.yardstick()[a:], m.cash[a:])
     return {"check": "sealed", "ok": bool(p <= sealed_bar(looks) and two > 0 and better), "spy": said, "got": p, "need": sealed_bar(looks), "z": z, "stats": E.stats(full[a:])}

@@ -19,3 +19,24 @@ The first-step scores of every mill were compared with what pure luck would give
 
 ## Do the strategies that pass keep working?
 No. 26 had their sealed years opened: 3.6 standard errors better than luck before, -0.3 after. The 26 are much alike, so this counts as a handful of looks, not 26. And strategies made at random look too good to the luck check, most of all those that choose among ten broad funds. So the check itself is on trial: `lab/ruler.py`.
+
+**Result: a map on the page "Learning", made again after every test (`lab/signal_map.py`), and new marching orders for the researchers.** Winners beyond luck exist in two places: betting ideas that use facts from outside (7 of 23 more than 2 standard errors ahead) and industries since 1926. Everything built from stock prices alone is dice.
+
+## Do many weak habits of the crowd add up?
+No. One model with 25 signs from the price page, learned and tried five times on months before 2025, was no better than the price itself. Not worth a test, so none was used up.
+
+## The verdict on the luck check
+It was crooked. 120 blind strategies for each list, ranked by made-up noise. Luck alone should let 5% through.
+
+| List | Got through before | With the new stick |
+|---|---|---|
+| Ten broad funds | 28% | 8% |
+| Sectors | 18% | 6% |
+| Asset classes | 13% | 10% |
+| Countries | 4% | 5% |
+| Industries | 2% | 5% |
+| All, all funds, stocks | 3 to 8% | the same |
+
+- Cause: a strategy that could only buy ten hand-picked funds was compared with all funds. We picked that list knowing how well SPY and QQQ would do, and it was credited with our hindsight.
+- Second finding: 669 of Skud's own random strategies, early years against later ones. A good early score said little about the later years (rank correlation 0.13), and once a steady mix is taken out, the best tenth of the early years was BEHIND later. The decisions themselves have earned nothing, only the taste for certain names.
+- By the rules fixed beforehand both changes were due: random picks now come from the strategy's own list, and a strategy must beat always holding its own average mix (`checks-5`). Everything ever tried is tested again with it. The number on paper will shrink.

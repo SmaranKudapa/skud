@@ -29,7 +29,7 @@ jobs:
     needs: [due, tests]
     if: ${{ !cancelled() && needs.due.outputs.go == 'yes' && needs.tests.result != 'failure' }}      # new code alone doesn't start the agents, see skud/due.py
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 170
     env:
       ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
       ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}

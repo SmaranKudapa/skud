@@ -1,6 +1,6 @@
 # How new prediction market ideas are found
 
-One or more rounds a day, up to four hand-made ideas a day in all of them together (`git log --since=yesterday -- lab/queue.txt` shows how many there were). Write them together, test them together, push once. A round with no idea good enough to test is a fine round.
+One or more rounds a day, up to eight hand-made ideas a day that use facts from outside, four otherwise, in all of them together (`git log --since=yesterday -- lab/queue.txt` shows how many there were). Write them together, test them together, push once. A round with no idea good enough to test is a fine round.
 
 ## 0. Forecasts first, every day
 `site/ask.json` on the `data` branch holds up to twelve questions, drawn by lot, without prices. Answer them before anything else (`lab/ask.py` says why).
@@ -10,6 +10,12 @@ One or more rounds a day, up to four hand-made ideas a day in all of them togeth
 - **Then argue against yourself.** Write a first answer. As a critic, make the best case that it is wrong and give your own number. Settle on one, or on the middle if neither wins. The best program of the Metaculus summer tournament 2026 worked like this. Don't move an answer without a reason from the rules, the base rate or a fact.
 - At most one search a question, two if it is close. No answer is better than a guess about something that couldn't be looked up.
 - `git fetch origin data && git restore --source origin/data -- data/forecasts.json site/ask.json` (the first file may not exist yet), then `python -m lab.ask write < answers.json`, then `pc/put.sh "Forecasts" data/forecasts.json`. This touches neither `main` nor the website. The first answer stands and is never changed.
+
+## 0b. Where there is something to find (since 31 December 2026, goes before everything below)
+`site/signal.json` (`lab/signal_map.py`) looks at all tests of a kind at once, winners and losers together.
+- **Ideas with facts from outside are where the winners are.** 7 of 23 betting ideas tested by hand were more than 2 standard errors ahead, where luck gives one in two such lists. Nearly all knew something about the world: rain, airport passengers, mortgage rates, what a speaker said before.
+- **Rules from price, time, amount and subject alone only find what loses.** The question and game mills have more losers than luck allows, and no more winners. All those signs together in one model, learned from 2021 on and tried on the next half-year each time, came out no closer to the truth than the price itself, and 1 cent a bet ahead at best (1.2 standard errors).
+- So the mills get at most 5 new lines a round each, and only with a really new reason. The larger numbers in 1b no longer hold. The time goes into ONE idea with outside facts, taken as far as a counted number of cases, a check of our data against past answers, and `power.py`.
 
 ## 1. Look at what is known
 - `site/labs.json` on the `data` branch, part `bets`: the coach says which kinds of idea came closest and where to look next. Start with its first two kinds. Leave them only for clearly better evidence.
