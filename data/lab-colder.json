@@ -1,0 +1,57 @@
+{
+ "id": "colder",
+ "name": "The low isn't over at noon",
+ "labels": [
+  "Bet on yes",
+  "Bet on no"
+ ],
+ "note": "Average gain on a question that pays $1, after fees",
+ "at": "2026-12-31T12:25:46Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": false,
+   "got": -0.03559076664912462,
+   "buys": 495
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.3107344632768362,
+   "z": 0.5014450301736944,
+   "need": 0.05
+  },
+  {
+   "check": "cash",
+   "ok": true,
+   "got": 9.541069979327816,
+   "need": 0.03617670731707317
+  },
+  {
+   "check": "eras",
+   "ok": false,
+   "got": 2
+  }
+ ],
+ "bets": 495,
+ "won": 0.3515151515151515,
+ "paid": 0.33141414141414144,
+ "ahead": 0.008954507070707066,
+ "per_dollar": 0.02613991775158306,
+ "line": [],
+ "kind": "bets",
+ "unit": "bets",
+ "rules": "fresh",
+ "from": "2026-01-29",
+ "sealed": null,
+ "levels": {
+  "0": {
+   "n": 136,
+   "ahead": -0.0071461544117647135
+  },
+  "1": {
+   "n": 359,
+   "ahead": 0.015053922005571022
+  }
+ }
+}
