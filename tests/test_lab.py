@@ -1517,3 +1517,24 @@ def test_a_forecast_has_to_beat_a_bolder_price_too():
     d = pd.DataFrame(rows); a, b = degrees.adds(d), degrees.adds(d, "rule")
     assert a["luck"] < .001 and b["luck"] >= .4 and a["n"] == 1200 and a["days"] == 60
     x = degrees.bought(d); assert 0 < len(x) <= 1200 and (x.edge >= .03).all() and (x.paid.between(.05, .95)).all()
+def test_totals_know_only_the_days_before(monkeypatch, capsys):
+    from lab import totals as T
+    g = np.random.default_rng(3); r = pd.Series(np.where(g.random(9862) < .3, g.exponential(.3, 9862), 0), pd.date_range("2001-01-01", periods=9862)); month = pd.Timestamp("2027-10-01") - pd.DateOffset(years=1)
+    for day in T.LOOKS:
+        t, later_on = T.possible(r, month, day), r.copy(); later_on[later_on.index >= month + (day - 1) * T.DAY] = 9
+        assert len(t) == 75 and np.allclose(t, T.possible(later_on, month, day)) and t.min() >= r[month:month + (day - 2) * T.DAY].sum() - 1e-9
+    assert len(T.possible(r, month, 5, 15)) == 45
+    parts = [T.chance(t, -np.inf, 2), T.chance(t, 2, 4), T.chance(t, 4, np.inf)]; assert abs(sum(parts) - 1) < 1e-9 and min(parts) >= 0
+    assert T.kind_of("KXRAINNYCM") == ("rain", "NYC") and T.kind_of("KXDETSNOWM") == ("snow", "DET") and T.kind_of("KXHDDORD") == ("degrees", "ORD") and T.kind_of("KXCDDORD") == ("cooling", "ORD") and T.kind_of("KXRAINNYCW")[0] is None
+    assert T.month_of("KXHDDORD-01JAN27-31JAN27-L1025") == T.month_of("KXDETSNOWM-27JAN-2") == pd.Timestamp("2027-01-01") and pd.isna(T.month_of("KXHDDORD-01JAN27-15JAN27-L1025"))
+    assert T.lines({"strike_type": "less", "cap_strike": 5}) == (-np.inf, 4.999) and T.lines({"strike_type": "between", "floor_strike": 1, "cap_strike": 2}) == (.999, 2) and not T.yes(5, -np.inf, 4.999) and T.yes(1, .999, 2) and T.lines({"strike_type": "greater"}) is None
+    # airport weeks: nothing after Wednesday may move the chance
+    days = pd.date_range("2021-01-01", "2027-02-07"); s = pd.Series(2.5e6 + 2e5 * g.random(len(days)), days); m = [{"ticker": "KXTSAW-27FEB07-A2.6", "event_ticker": "E", "strike_type": "greater", "floor_strike": 2.6e6, "result": "yes"}]
+    x = s.copy(); x["2027-02-04":] = 9e6; assert T.weekly(m, s)[0].chance[0] == T.weekly(m, x)[0].chance[0]
+    # of three looks the first filled bet counts, and before it is ready nobody hears how it went
+    at = pd.to_datetime(["2027-01-05 17:00", "2027-01-10 17:00"], utc=True)
+    monkeypatch.setattr(T.B, "choose", lambda c, t: t); monkeypatch.setattr(T.B, "fill", lambda c, t, w: t.assign(closed=pd.Timestamp("2027-02-01", tz="UTC"), won=1.0))
+    d = T.first_bets(None, pd.DataFrame({"ticker": ["a", "b"], "event": "E", "at": at[::-1]})); assert list(d.ticker) == ["b"] and not T.ready(d)
+    nights = pd.DataFrame({"closed": pd.date_range("2027-01-01", periods=600, tz="UTC")}); assert T.ready(nights) and not T.ready(nights.iloc[:599]) and not T.ready(nights.assign(closed=at[0]))
+    monkeypatch.setattr(T.heat, "get", lambda u: '{"series": []}'); monkeypatch.setattr(T, "bets_of", lambda *a: d); monkeypatch.setattr(T, "publish", lambda *a: 1 / 0); monkeypatch.setattr(T, "WEEKS", pd.Timestamp("2099-01-01"))
+    T.main(); out = capsys.readouterr().out; assert "WAITING 1 of 600" in out and "won" not in out
