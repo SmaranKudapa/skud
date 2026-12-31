@@ -55,13 +55,13 @@ def reports(text):
     d = pd.read_csv(io.StringIO(text), na_values=["M"], low_memory=False)
     six = d.metar.astype(str).str.extract(r"RMK.*?\s2([01])(\d{3})(?=\s|$)")
     low = pd.to_numeric(six[1]) / 10 * np.where(six[0] == "1", -1, 1)
-    out = pd.DataFrame({"t": pd.to_datetime(d.valid), "temp": pd.to_numeric(d.tmpf, errors="coerce"), "six": low * 1.8 + 32})
+    out = pd.DataFrame({"t": pd.to_datetime(d.valid, format="ISO8601"), "temp": pd.to_numeric(d.tmpf, errors="coerce"), "six": low * 1.8 + 32})
     return out.dropna(subset=["temp", "six"], how="all").drop_duplicates("t").set_index("t").sort_index()
 
 
 def bulletins(text):
     d = pd.read_csv(io.StringIO(text), low_memory=False)[["runtime", "ftime", "tmp"]]
-    at = lambda x: pd.to_datetime(x, utc=True).dt.tz_localize(None)
+    at = lambda x: pd.to_datetime(x, utc=True, format="ISO8601").dt.tz_localize(None)
     return pd.DataFrame({"ran": at(d.runtime), "for": at(d.ftime), "temp": pd.to_numeric(d.tmp, errors="coerce")}).dropna()
 
 

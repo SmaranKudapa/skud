@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-python@v6
         with: {python-version: "3.13", cache: pip}
       - run: pip install -q -r requirements.txt pyarrow duckdb cryptography
-      - if: contains('instant doors', inputs.what)
+      - if: contains(fromJSON('["instant", "doors"]'), inputs.what)
         run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q transformers
       - run: python -m pytest -q tests/test_lab.py tests/test_lives.py tests/test_mill.py tests/test_stakes.py tests/test_climb.py tests/test_replay.py
       - uses: actions/cache/restore@v4
@@ -33,17 +33,17 @@ jobs:
         if: inputs.what == 'teams'
         with: {path: cache, key: "history-${{ github.run_id }}", restore-keys: history-}
       - uses: actions/cache/restore@v4
-        if: contains('worldquant themes', inputs.what)
+        if: contains(fromJSON('["worldquant", "themes"]'), inputs.what)
         with: {path: cache-big, key: "list-${{ github.run_id }}", restore-keys: list-}
       - uses: actions/cache/restore@v4
-        if: contains('doors bets sure house jumps heat rain airports inflation charts mortgages words rain_again airports_again mortgages_again pump polls rain_more wet_month patient', inputs.what)
+        if: contains(fromJSON('["doors", "bets", "sure", "house", "jumps", "heat", "rain", "airports", "inflation", "charts", "mortgages", "words", "rain_again", "airports_again", "mortgages_again", "pump", "polls", "rain_more", "wet_month", "patient"]'), inputs.what)
         with: {path: cache-lab, key: "lab-bets-any", restore-keys: lab-bets-}
       # Counts new Januaries of the closed-end bond funds. Started from outside on 2 February every year.
       - {name: New Januaries, if: inputs.what == 'januaryfunds_live', run: 'python -m lab.januaryfunds_live && pc/put.sh "New Januaries" site/januaryfunds-live.json'}
       # The end of the month, counted on new months only. Started from outside on the 3rd of every month.
       - {name: New months, if: inputs.what == 'monthend_live', run: 'python -m lab.monthend_live && pc/put.sh "New months" site/monthend-live.json'}
       - {name: Shake, if: inputs.what == 'monthend_shake', run: python -m lab.monthend_shake}
-      - {name: Experiment, if: "!contains('januaryfunds_live monthend_live monthend_shake', inputs.what)", run: 'python -m lab.${{ inputs.what }} && (test ${{ inputs.what }} = doors || test ${{ inputs.what }} = bets || lab/save.sh ${{ inputs.what }})'}
+      - {name: Experiment, if: "inputs.what != 'januaryfunds_live' && inputs.what != 'monthend_live' && inputs.what != 'monthend_shake'", run: 'python -m lab.${{ inputs.what }} && (test ${{ inputs.what }} = doors || test ${{ inputs.what }} = bets || lab/save.sh ${{ inputs.what }})'}
       # GitHub keeps 10 GB and throws out the oldest. The shared archive is big and has its own copy, so it is not saved again with every experiment.
       - if: always() && inputs.what != 'bets'
         run: rm -f cache-lab/bets-*.parquet
@@ -51,5 +51,5 @@ jobs:
         if: always()
         with: {path: cache-lab, key: "lab-${{ inputs.what }}-${{ github.run_id }}"}
       - uses: actions/cache/save@v4
-        if: always() && contains('worldquant themes', inputs.what)
+        if: always() && contains(fromJSON('["worldquant", "themes"]'), inputs.what)
         with: {path: cache-big, key: "list-${{ github.run_id }}"}

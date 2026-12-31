@@ -22,7 +22,7 @@ jobs:
       - run: ./load.sh
       - uses: actions/setup-python@v6
         with: {python-version: "3.13", cache: pip}
-      - run: pip install -q -r requirements.txt
+      - run: pip install -q -r requirements.txt pyarrow duckdb cryptography
       - uses: actions/cache/restore@v4
         with: {path: cache, key: "history-${{ github.run_id }}", restore-keys: history-}
       - run: |

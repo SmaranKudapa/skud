@@ -90,7 +90,7 @@ def test_a_second_look_stands_on_its_own(monkeypatch):
 
 def test_a_list_picked_with_hindsight_is_no_skill_of_the_team(monkeypatch):
     names = [f"N{i}" for i in range(40)]
-    monkeypatch.setitem(market.POOLS, "picked", names[:10])
+    monkeypatch.setitem(market.LISTS, "picked", names[:10])
     g, days, now_, before = np.random.default_rng(7), pd.bdate_range("2010-01-01", periods=1600), [], []
     monkeypatch.setattr(team, "weights", lambda s, m: s["W"])
     for _ in range(12):

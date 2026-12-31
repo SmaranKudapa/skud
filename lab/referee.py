@@ -212,13 +212,13 @@ def team_judge(g, truth, k):
             skill = np.maximum(skill, np.vstack([np.zeros((1, 40)), s["W"][:-1]]) > 0)
         r += .0015 * skill
     m = market.Market(pd.DataFrame(100 * np.cumprod(1 + r, 0), pd.bdate_range("2010-01-01", periods=T), names), "x", "2090-01-01")
-    old, pool = team.weights, market.POOLS.get("picked")
-    team.weights, market.POOLS["picked"] = lambda s, m: s["W"], names[:10]
+    old, pool = team.weights, market.LISTS.get("picked")
+    team.weights, market.LISTS["picked"] = lambda s, m: s["W"], names[:10]
     try:
         _, a, _, ahead = team.walk(specs, m, whole=True)
     finally:
         team.weights = old
-        market.POOLS.pop("picked") if pool is None else market.POOLS.update(picked=pool)
+        market.LISTS.pop("picked") if pool is None else market.LISTS.update(picked=pool)
     x = ahead[a:]
     return tail(float(x.mean() / x.std() * math.sqrt(len(x)))) if x.std() > 0 else 1.0
 
