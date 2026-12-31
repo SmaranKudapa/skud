@@ -2386,5 +2386,175 @@
 "fees": 0.0067,
 "paid": 0.0508
 }
+},
+{
+"name": "Just joined several lists at once, industries",
+"way": "lists that look back",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "(power(rank(total(lag(r - m, 20), 180)), 3) + power(rank(-spread(r, 120)), 3) + power(rank(c / high(c, 200)), 3) + power(rank(c / mean(c, 200)), 3)) - lag((power(rank(total(lag(r - m, 20), 180)), 3) + power(rank(-spread(r, 120)), 3) + power(rank(c / high(c, 200)), 3) + power(rank(c / mean(c, 200)), 3)), 21)",
+"why": "Funds that follow strength, calm or highs must all buy it now, and large ones need weeks",
+"at": "2026-12-31T04:36:29Z",
+"first": {
+"ahead": -0.0229,
+"z": -0.78,
+"p": 0.7821,
+"fees": 0.0088,
+"paid": -0.0317
+}
+},
+{
+"name": "Just joined several lists at once, countries",
+"way": "lists that look back",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "(power(rank(total(lag(r - m, 20), 180)), 3) + power(rank(-spread(r, 120)), 3) + power(rank(c / high(c, 200)), 3) + power(rank(c / mean(c, 200)), 3)) - lag((power(rank(total(lag(r - m, 20), 180)), 3) + power(rank(-spread(r, 120)), 3) + power(rank(c / high(c, 200)), 3) + power(rank(c / mean(c, 200)), 3)), 21)",
+"why": "The same for countries",
+"at": "2026-12-31T04:36:29Z",
+"first": {
+"ahead": -0.0262,
+"z": -1.55,
+"p": 0.93894,
+"fees": 0.009,
+"paid": -0.0352
+}
+},
+{
+"name": "Strong, and its bad month a year ago drops out, industries",
+"way": "lists that look back",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(total(lag(r - m, 1), 229)), rank(-lag(total(r - m, 21), 229)))",
+"why": "Its gain over a year jumps by itself, and funds that go by that number must buy",
+"at": "2026-12-31T04:36:29Z",
+"first": {
+"ahead": -0.0394,
+"z": -1.3,
+"p": 0.90368,
+"fees": 0.0074,
+"paid": -0.0468
+}
+},
+{
+"name": "Strong, and its bad month a year ago drops out, countries",
+"way": "lists that look back",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(total(lag(r - m, 1), 229)), rank(-lag(total(r - m, 21), 229)))",
+"why": "The same for countries",
+"at": "2026-12-31T04:36:29Z",
+"first": {
+"ahead": -0.0206,
+"z": -1.08,
+"p": 0.86066,
+"fees": 0.0078,
+"paid": -0.0283
+}
+},
+{
+"name": "Strong, and its good month a year ago drops out, industries",
+"way": "lists that look back",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(total(lag(r - m, 1), 229)), rank(lag(total(r - m, 21), 229)))",
+"why": "A control: its gain over a year shrinks by itself, so the same funds sell",
+"at": "2026-12-31T04:36:29Z",
+"first": {
+"ahead": 0.0069,
+"z": 0.22,
+"p": 0.41117,
+"fees": 0.0067,
+"paid": 0.0003
+}
+},
+{
+"name": "Became wild a quarter ago, the same since, industries",
+"way": "changed its kind",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(lag(rank(spread(r, 60)), 60) - lag(rank(spread(r, 60)), 120)), rank(-abs(rank(spread(r, 60)) - lag(rank(spread(r, 60)), 60))))",
+"why": "Funds that promise calm have had to throw it out, and are done",
+"at": "2026-12-31T04:36:30Z",
+"first": {
+"ahead": -0.0016,
+"z": -0.07,
+"p": 0.52678,
+"fees": 0.0062,
+"paid": -0.0078
+}
+},
+{
+"name": "Became wild a quarter ago, the same since, countries",
+"way": "changed its kind",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(lag(rank(spread(r, 60)), 60) - lag(rank(spread(r, 60)), 120)), rank(-abs(rank(spread(r, 60)) - lag(rank(spread(r, 60)), 60))))",
+"why": "The same for countries",
+"at": "2026-12-31T04:36:30Z",
+"first": {
+"ahead": -0.0239,
+"z": -1.43,
+"p": 0.92395,
+"fees": 0.0063,
+"paid": -0.0302
+}
+},
+{
+"name": "Became wild just now, industries",
+"way": "changed its kind",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "rank(spread(r, 60)) - lag(rank(spread(r, 60)), 60)",
+"why": "A control: they are still selling",
+"at": "2026-12-31T04:36:30Z",
+"first": {
+"ahead": -0.0155,
+"z": -0.55,
+"p": 0.70978,
+"fees": 0.0056,
+"paid": -0.0211
+}
+},
+{
+"name": "Favourites that fell, after favourites were thrown out, industries",
+"way": "favourites thrown out",
+"funds": "industries",
+"best": "4",
+"hold": "10",
+"rule": "less(low(total(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 5) / spread(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 100), 10), 0 - 3.5) * min(rank(total(lag(r - m, 10), 120)), rank(-total(r - m, 5))) + (1 - less(low(total(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 5) / spread(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 100), 10), 0 - 3.5)) * (0.5 + (0 - abs(rank(total(lag(r - m, 10), 120)) - 0.5)))",
+"why": "Funds that borrow must cut what they all own at the same time",
+"at": "2026-12-31T04:36:30Z",
+"first": {
+"ahead": -0.0033,
+"z": -0.13,
+"p": 0.55364,
+"fees": 0.0146,
+"paid": -0.0179
+}
+},
+{
+"name": "Favourites that fell, after favourites were thrown out, countries",
+"way": "favourites thrown out",
+"funds": "countries",
+"best": "4",
+"hold": "10",
+"rule": "less(low(total(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 5) / spread(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 100), 10), 0 - 3.5) * min(rank(total(lag(r - m, 10), 120)), rank(-total(r - m, 5))) + (1 - less(low(total(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 5) / spread(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 100), 10), 0 - 3.5)) * (0.5 + (0 - abs(rank(total(lag(r - m, 10), 120)) - 0.5)))",
+"why": "The same for countries",
+"at": "2026-12-31T04:36:30Z",
+"first": {
+"ahead": -0.0043,
+"z": -0.26,
+"p": 0.60422,
+"fees": 0.0143,
+"paid": -0.0185
+}
 }
 ]
