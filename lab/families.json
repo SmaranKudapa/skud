@@ -11,7 +11,7 @@
   "Learned from competitions": []
  },
  "bets": {
-  "Numbers that are nearly decided": ["airports", "airports_again", "screened", "wet_month", "mortgages", "mortgages_again", "inflation"],
+  "Numbers that are nearly decided": ["airports", "airports_again", "screened", "wet_month", "mortgages", "mortgages_again", "inflation", "totals"],
   "A better forecast than the crowd's": ["heat", "rain", "rain_again", "rain_more", "peak", "quakes", "aishares"],
   "Habits of the crowd": ["house", "sure", "jumps", "patient", "words", "habits", "mentions", "favourites", "thirds", "thirds_again", "saidbefore", "saidbefore_again", "reviews"],
   "Things that keep their direction": ["pump", "charts", "polls", "ships"],
