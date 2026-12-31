@@ -128,3 +128,17 @@ def test_a_kind_is_only_given_up_on_much_evidence():
     g = np.random.default_rng(10)
     of = lambda n, spread: G.kind("x", "bets", [(float(z), str(i), None) for i, z in enumerate(g.normal(0, spread, n))])
     assert of(400, 1.0)["stop"] and not of(40, 1.0)["stop"] and not of(120, 1.9)["stop"]
+
+
+def test_good_news_that_comes_early_fools_nobody():
+    """Fair prices, but "yes" is known after two days and "no" only after twenty. Looked at every week, with only the settled bets in hand, as our data has them."""
+    g, high, naive = np.random.default_rng(11), 0, 0
+    late = lambda d: d.assign(closed=d["bought"] + pd.to_timedelta(np.where(d.won == 1, 2, 20), unit="D"))
+    old = late(made(g, 300, start=T0 - pd.Timedelta(days=400)))
+    days = F.waits(old)[0]
+    for _ in range(100):
+        d = late(made(g, 1500))
+        looks = [T0 + pd.Timedelta(days=int(k)) for k in range(30, 300, 30)]
+        high += any(len(e := F.evidence(F.ripe(d[d.closed <= end], end, old), days)) and e.money.max() >= F.PROOF for end in looks)
+        naive += any(F.evidence(d[d.closed <= end], 1).money.max() >= F.PROOF for end in looks)
+    assert high <= 3 and naive > 30                                                          # measured: 0 of 100, and 49 without the waiting
