@@ -3515,5 +3515,35 @@
 "p": 0.64985,
 "paid": -3.37
 }
+},
+{
+"name": "Fallen with a lot of money, repair 2",
+"way": "fade the fall",
+"side": "no",
+"rule": "(day1 < -0.08) & (size > 1000) & (p > 0.15) & (p < 0.85) & (p < 0.6)",
+"why": "If rises go too far, falls may too. Changed: turned round, one condition more",
+"from": "Fallen with a lot of money",
+"steps": [
+"Turned round",
+"One condition more"
+],
+"at": "2026-12-31T22:27:56Z",
+"first": {
+"ahead": 6.07,
+"z": 2.5,
+"bets": 364,
+"p": 0.00618,
+"paid": 3.57
+},
+"sorted": true,
+"exam": {
+"ahead": 2.14,
+"z": 0.77,
+"bets": 311,
+"p": 0.22,
+"paid": -0.32,
+"need": 0.01,
+"ok": false
+}
 }
 ]
