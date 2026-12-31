@@ -334,13 +334,13 @@ def test_the_month_end_is_judged_against_other_times_of_the_month():
             gap = r[t - 15:t, 0].sum() - r[t - 15:t, 1].sum()
             r[t, int(gap > 0)] += .0015 * (abs(gap) > .02)
         c = pd.DataFrame(np.cumprod(1 + r, 0), days, ["spy", "tlt"])
-        p.append(monthend.fair_luck(c, "2003-01-02", clock.SEALED, 2000)[0])
+        p.append(monthend.fair_luck(c, "2003-01-02", clock.SEALED)[0])
         q.append(clock.judge(monthend.holding(c)["all"], c, c["spy"], "2003-01-02", 8)["checks"][1]["got"])
     assert .3 < np.mean(p) < .7 and np.mean(q) < .2                                              # the first check was fooled by this, the new one isn't
     end = days.to_series().groupby(days.to_period("M")).rank(ascending=False).to_numpy() <= 4
     h = monthend.holding(c)["all"].to_numpy()
     c2 = pd.DataFrame(np.cumprod(1 + r + .004 * h * end[:, None], 0), days, ["spy", "tlt"])
-    assert monthend.fair_luck(c2, "2003-01-02", clock.SEALED, 2000)[0] < .01
+    assert monthend.fair_luck(c2, "2003-01-02", clock.SEALED)[0] < .01
 
 
 def test_the_watch_list_is_written_before_and_never_rewritten():
@@ -1867,3 +1867,31 @@ def test_swapping_into_bonds_at_the_end_of_a_month():
     late = close.copy(); late.loc["2023-01-02":] *= g.uniform(.5, 2, late.loc["2023-01-02":].shape)
     assert S.experiment(*parts(late), {})["checks"] == S.experiment(*parts(close), {})["checks"]
     assert np.allclose(S.money(close[:"2010-06-23"], days[0], pd.Timestamp("2010-05-31"))[0], S.money(close, days[0], pd.Timestamp("2010-05-31"))[0])
+
+
+def test_overlapping_other_times_no_longer_make_the_end_of_the_month_look_lucky():
+    g, old, new = np.random.default_rng(4), [], []
+    for _ in range(600):
+        x = np.c_[np.zeros(190), g.standard_t(4, (190, 25)).cumsum(1)]                              # nothing there. Windows of four days, as in fair_luck
+        made = np.stack([x[:, 5 + s] - x[:, 1 + s] for s in (0, *range(5, 17))], 1)
+        old.append(monthend.drawn(made, 1000)); new.append(monthend.straight(made))
+    assert np.mean(np.array(old) <= .01) > .02 and np.mean(np.array(new) <= .01) < .02 and .035 < np.mean(np.array(new) <= .05) < .065
+    made[:, 0] += .8
+    assert monthend.straight(made) < .01
+
+
+def test_the_attack_on_the_month_end_buys_what_the_follower_buys_and_knows_no_future():
+    from lab import monthend_doubt as D, monthend_live as V
+    days = pd.bdate_range("2025-01-01", "2034-12-29")
+    g = np.random.default_rng(1)
+    r = pd.DataFrame(g.standard_t(4, (len(days), 2)) * .007 + .0002, days, ["spy", "tlt"])
+    w = D.windows(r)
+    mine, live = w[0]["2027":].dropna(), {x["month"]: x["ahead"] + .1 for x in V.trades((1 + r).cumprod())}
+    assert len(mine) > 50 and all(abs(100 * v - live[f"{d:%Y-%m}"]) < .006 for d, v in mine.items())
+    late = r.copy(); late.loc["2031-01-01":] += .01
+    assert D.windows(late)[:"2030-11"].drop(columns=["last4", "usual"]).equals(w[:"2030-11"].drop(columns=["last4", "usual"]))
+    # a bond at par: a year at the same yield earns that yield, and a rise of 1 point costs what a 20-year bond loses
+    assert abs(D.par(5.0, 5.0, 365.25, 20) - (1.025 ** 2 - 1)) < 1e-9 and -.13 < D.par(5.0, 6.0, 1, 20) < -.11
+    y = pd.Series([5.0, np.nan, 5.0], days[:3])
+    b = D.bond({20: y}, days[:3])
+    assert b.iloc[1] == 0 and b.iloc[2] > 0

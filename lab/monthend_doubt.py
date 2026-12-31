@@ -16,7 +16,10 @@ Read as     A stretch holds if questions 1, 3 and 4 all have t of 1.65 or more. 
             1997 and destroys nothing by itself.
 Also shown  Stocks and bonds apart, the median, without the five best months, without October 1987, stretches of five years.
 
-python -m lab.monthend_doubt        no key needed
+Result, added afterwards (31 December 2026). 2003 to 2022 holds: 0.78% (t 4.2), 0.54% above the calendar (t 2.9). 1987 to 2002 does not by the reading above: 0.46% (t 2.0), but only 0.21% above the calendar (t 0.9). 1962 to 1986: 0.12% (t 0.9).
+            Looked at later, so weaker: all of it comes from buying STOCKS that fell behind (2003 to 2022: 1.82%, against -0.29% in other months). Bonds that fell behind made no more than bonds make at every month's end, in all three stretches.
+
+python -m lab.monthend_doubt        no key needed. With a folder that holds ff.zip, DGS20.csv and DGS30.csv it reads those instead
 """
 import io
 import sys
