@@ -3035,5 +3035,170 @@
 "p": 0.51152,
 "paid": -2.5
 }
+},
+{
+"name": "Well below an even share",
+"way": "an even share",
+"side": "no",
+"rule": "(many > 3) & (many < 12) & (weather + sport == 0) & (total > 0.85) & (total < 1.2) & (p < 0.6 / many) & (p > 0.04)",
+"why": "Whoever doesn't know gives every answer some chance, so the unlikely ones are pulled up",
+"at": "2026-12-31T04:34:04Z",
+"first": {
+"ahead": 0.96,
+"z": 0.92,
+"bets": 790,
+"p": 0.17868,
+"paid": -0.64
+}
+},
+{
+"name": "Well above an even share",
+"way": "an even share",
+"side": "yes",
+"rule": "(many > 3) & (many < 12) & (weather + sport == 0) & (total > 0.85) & (total < 1.2) & (p > 1.7 / many) & (p < 0.92)",
+"why": "The same pull holds the likely one down",
+"at": "2026-12-31T04:34:04Z",
+"first": {
+"ahead": -1.73,
+"z": -1.25,
+"bets": 1126,
+"p": 0.89435,
+"paid": -4.25
+}
+},
+{
+"name": "Close to an even share",
+"way": "an even share",
+"side": "no",
+"rule": "(many > 3) & (many < 12) & (weather + sport == 0) & (total > 0.85) & (total < 1.2) & (p > 0.8 / many) & (p < 1.25 / many)",
+"why": "The control: here the pull has nothing to do, so no should only pay the costs",
+"at": "2026-12-31T04:34:04Z",
+"first": {
+"ahead": 1.87,
+"z": 1.13,
+"bets": 652,
+"p": 0.12837,
+"paid": -0.37
+}
+},
+{
+"name": "Far above an even share, weather",
+"way": "an even share",
+"side": "yes",
+"rule": "(many > 3) & (many < 12) & (weather == 1) & (total > 0.85) & (total < 1.2) & (p > 2.5 / many) & (p < 0.92)",
+"why": "The control with a forecast for every range: nobody has to start from an even share there",
+"at": "2026-12-31T04:34:04Z",
+"first": {
+"ahead": -15.83,
+"z": -3.92,
+"bets": 121,
+"p": 0.99996,
+"paid": -18.21
+}
+},
+{
+"name": "Below an even share, little money",
+"way": "an even share",
+"side": "no",
+"rule": "(many > 3) & (many < 12) & (weather + sport == 0) & (total > 0.85) & (total < 1.2) & (p < 0.6 / many) & (p > 0.04) & (size < 300)",
+"why": "Those who know the numbers don't come for a few dollars, so the pull towards equal should be strongest here",
+"at": "2026-12-31T04:34:04Z",
+"first": {
+"ahead": 3.03,
+"z": 1.88,
+"bets": 347,
+"p": 0.02987,
+"paid": 1.4
+}
+},
+{
+"name": "Below an even share, real money",
+"way": "an even share",
+"side": "no",
+"rule": "(many > 3) & (many < 12) & (weather + sport == 0) & (total > 0.85) & (total < 1.2) & (p < 0.6 / many) & (p > 0.04) & (size > 600)",
+"why": "The control: somebody with money at stake has done the sum",
+"at": "2026-12-31T04:34:04Z",
+"first": {
+"ahead": -0.06,
+"z": -0.05,
+"bets": 455,
+"p": 0.51857,
+"paid": -1.62
+}
+},
+{
+"name": "Hardly traded, a yes or no question",
+"way": "leaning to yes",
+"side": "no",
+"rule": "(many == 1) & (sport == 0) & (size > 10) & (size < 100) & (p > 0.3) & (p < 0.7)",
+"why": "The last price is where somebody hopeful bought, and nobody has come to disagree",
+"at": "2026-12-31T04:34:04Z",
+"first": {
+"ahead": -1.41,
+"z": -0.51,
+"bets": 289,
+"p": 0.69354,
+"paid": -4.02
+}
+},
+{
+"name": "Much traded, a yes or no question",
+"way": "leaning to yes",
+"side": "no",
+"rule": "(many == 1) & (sport == 0) & (size > 1000) & (p > 0.3) & (p < 0.7)",
+"why": "The control: with real money about, hope has been sold to",
+"at": "2026-12-31T04:34:04Z",
+"first": {
+"ahead": -1.07,
+"z": -0.4,
+"bets": 275,
+"p": 0.65362,
+"paid": -3.68
+}
+},
+{
+"name": "A crowd in the first days",
+"way": "the first crowd",
+"side": "no",
+"rule": "(age > 0.5) & (age < 4) & (size > 2000) & (sport + weather == 0) & (p > 0.15) & (p < 0.75)",
+"why": "A question that is new and loud was put up because of a headline, and the headline is what people buy",
+"at": "2026-12-31T04:34:04Z",
+"first": {
+"ahead": -1.59,
+"z": -1.28,
+"bets": 1403,
+"p": 0.89941,
+"paid": -4.12
+}
+},
+{
+"name": "Nobody in the first days",
+"way": "the first crowd",
+"side": "no",
+"rule": "(age > 0.5) & (age < 4) & (size > 20) & (size < 200) & (sport + weather == 0) & (p > 0.15) & (p < 0.75)",
+"why": "The control: just as new, but without a crowd",
+"at": "2026-12-31T04:34:04Z",
+"first": {
+"ahead": -1.88,
+"z": -1.12,
+"bets": 731,
+"p": 0.86865,
+"paid": -4.32
+}
+},
+{
+"name": "Second week, still loud",
+"way": "the first crowd",
+"side": "no",
+"rule": "(age > 7) & (age < 15) & (size > 1000) & (sport + weather == 0) & (p > 0.15) & (p < 0.75)",
+"why": "If only the headline makes a new question dear, a week later the loud ones should cost what they are worth",
+"at": "2026-12-31T04:34:04Z",
+"first": {
+"ahead": -3.69,
+"z": -1.02,
+"bets": 160,
+"p": 0.84519,
+"paid": -6.17
+}
 }
 ]
