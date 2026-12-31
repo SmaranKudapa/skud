@@ -47,6 +47,13 @@ def test_nothing_counts_before_its_deadline(monkeypatch):
     assert (r["bets"], r["done"], r["late"], r["won"]) == (8, 6, 1, 5) and b[-1]["won"] == 0 and r["gain"] == pytest.approx(5 / 6 - .5 - .07 * .25, abs=1e-4)
 
 
+def test_a_late_answer_holds_up_the_doubters_money():
+    b = [{"arm": "day", "ends": f"2027-01-{k + 10}T00:00:00+00:00", "paid": .5, "won": 1, "gain": .48} for k in range(8)]
+    all_in = L.totals(b, NOW)["ideas"][0]["proof"]
+    b[0].pop("won")
+    assert all_in > 1 and L.totals(b, NOW)["ideas"][0]["proof"] == 1
+
+
 def test_annulled_on_polymarket(monkeypatch):
     say = {"closed": True, "outcomePrices": '["0.5","0.5"]'}
     monkeypatch.setattr(L.heat, "get", lambda u: json.dumps(say))

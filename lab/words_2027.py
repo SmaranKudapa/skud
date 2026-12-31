@@ -18,7 +18,7 @@ Verdict           Regress (said or not, minus the chance by price) on (chance by
 When it is read   Three times: after the first 150, 300 and 450 speeches by date, all settled. "Yes" if the slope is 4.08, 2.88 or 2.36 standard errors above 0. That is a 1% chance of a false yes for all three together. At 300 with less than 0.5: "no", and it ends.
                   At 450 without a yes: "not shown". On 31 December 2027 the last reading is made with what there is, at 2.36. A question unsettled 21 days after its date is left out for good. Nothing but counts is shown between readings.
                   With the strength of the published history a day ahead (0.18 standard errors per root speech) it says yes by 300 speeches 59% of the time and by 450 93%, with half of that 9% and 33%.
-Money             At the same look, both chances bet on paper where 20 questions are on offer at a price that leaves 3 cents after fees, 5 to 95 cents, one bet a question. Shown with each reading. Only if the memory has its yes does its money get a verdict, at the last
+Money             At the same look, both chances bet on paper where the last trade was already too cheap after fees and 20 questions are on offer at a price that leaves 3 cents after fees, 5 to 95 cents, one bet a question. Shown with each reading. Only if the memory has its yes does its money get a verdict, at the last
                   reading or at 450 speeches: ahead by 1.64 standard errors, by speeches and by days. A yes without money means: true, but not worth its price.
 Private           As in words_live.py: single questions and prices stay encrypted, only totals are shown.
 

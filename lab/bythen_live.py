@@ -13,7 +13,7 @@ Against it  Those are middle prices, not offers, and a new question's offers lie
             Kalshi's "no" at 90 to 98 cents lost 3 cents a contract (pondletter.com, November 2026), so dear answers are left alone.
 Outside     How often similar settled questions came true was tried as a second opinion. It added nothing to the price (0.3 standard errors), so it isn't used.
 
-Questions   Kalshi: subjects of ask.py, and only questions that end early if it happens. Polymarket: all, at least $1,000 traded. The title must name a date with "by", "before" or "in", and nothing about numbers, prices, winners, elections or words said
+Questions   Kalshi: subjects of ask.py, and only questions that end early if it happens, at least 1,000 contracts traded. Polymarket: all, at least $1,000 traded. The title must name a date with "by", "before" or "in", and nothing about numbers, prices, winners, elections or words said
             (on the public table 96% of such titles mean no if nothing happens).
 Moments     Once a day. "day": 24 to 60 hours after opening. "week": 7 to 9 days after. At least 7 days must be left.
 Price       The middle between both sides' best offers is 20 to 80 cents for yes, and the gap between them at most 6 cents. Paid is what 20 questions of "no" would really cost from the offers on the table, at most 5 cents above the middle.
@@ -176,7 +176,7 @@ def totals(bets, t):
         few = len(done) < FEW
         out.append({"id": f"bythen-{a}", "name": name, "bets": len(mine), "done": len(done), "late": len(due) - len(done), "annulled": sum(b["won"] == .5 for b in done), "needed": FULL,
                     "won": None if few else sum(b["won"] == 1 for b in done), "gain": None if few else round(sum(b["gain"] for b in done) / len(done), 4),
-                    "proof": None if few else proof((b["ends"][:10], b["paid"] + B.fee(b["paid"]), b["won"]) for b in done)})
+                    "proof": None if few else proof((b["ends"][:10], b["paid"] + B.fee(b["paid"]), b.get("won")) for b in due)})                                # a late one holds the count up, as everywhere (proof.py)
     return {"at": now(), "since": f"{START:%Y-%m-%d}", "ideas": out}
 
 
@@ -190,7 +190,7 @@ def main(t=None):
                 found = list({q["id"]: q for q in get()}.values())
                 new = look(found, bets, t)
             except Exception as e:                                                             # one market's trouble must not stop the other
-                print(name, type(e).__name__)
+                print(f"::warning::{name} could not be read for bythen_live: {type(e).__name__}")
                 continue
             bets += new
             print(name, len(found), "questions with a fitting title,", len(new), "new bets")
