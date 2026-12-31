@@ -4,6 +4,7 @@ On the research years:
   costs    still makes money at double trading costs, and with penny fees on a small account, with at least 100 buys
   luck     beats its random control by a margin that grows with every strategy ever tried: p <= 1 / attempts, from 5% down to 0.01%. The control only draws names the strategy could have bought itself
            and beats holding its own average mix all the time, after costs, by 1.64 standard errors: a steady taste for calm or strong names is not a decision
+           An idea about certain days must also beat itself: the same rule 5 to 16 trading days later in the month, where nobody must trade, at p <= 1%
   spy      with interest on its idle money, earns more than just holding SPY for no more risk, or makes a half-and-half mix with SPY clearly steadier than SPY alone
   eras     ahead of its random control's average in at least 3 of 4 equal stretches
   exit     if it sells early, that must beat the same strategy without it: better return for its risk, and more money or a smaller worst drop
@@ -20,14 +21,14 @@ import math
 import numpy as np
 
 from . import engine as E, team as T
-from .market import POOLS
-from .strategy import copy, neighbours, on, weights
+from .strategy import copy, dated, inside, neighbours, on, weights, _weights
 
 VERSION = "checks-5"          # 5: the luck check compares with the strategy's own list, and with its own average mix. lab/ruler.py found the old one crooked: 28% of blind strategies on the list of ten funds passed at 5%
 ORDER = ["costs", "luck", "spy", "eras", "exit", "nudge", "sealed"]
 RESEARCH = 6
 DRAWS = 300
 CHOICES = 1.64
+LATER, SHUFFLES, DAYS_NEED = range(5, 17), 20000, 0.01
 
 
 def tail(z):
@@ -50,17 +51,33 @@ def _versus_random(x, held, turn, R, seed, groups):
 
 def listed(s, m):
     """The kinds random picks stay within, split again into what the strategy may buy and what it may not. Our lists were made with hindsight, so being good compared with all other funds is no skill."""
-    pool = s.get("pool", "all")
-    if pool not in POOLS or hasattr(m, "tables"):
-        return m.groups
-    inside = np.array([c in POOLS[pool] for c in m.prices.columns])
-    return np.asarray(m.groups) * 2 + inside if inside.sum() > s["top"] else m.groups                 # made-up markets don't have these names
+    has = None if hasattr(m, "tables") else inside(s, m)
+    return m.groups if has is None else np.asarray(m.groups) * 2 + has
 
 
 def choices(x, held, R):
     """Standard errors ahead of holding its own average mix all the time. x: daily result after costs. Only decisions count."""
     d = x - (held.mean(0) * R).sum(1)
     return float(d.mean() / d.std() * math.sqrt(len(d))) if d.std() > 0 else 0.0
+
+
+def right_days(s, m, seed):
+    """Do the days matter, or does the rule work on any day of the month? Each month its real gain, over what the same names usually make, is compared with
+    the same rule decided and held 5 to 16 trading days later, one of these picked at random for each month. Returns (p, average gain, average on other days)."""
+    from .days import openings
+    R = m.control - m.control.mean(0)
+    n, at = s["hold"], openings(m.prices.index, s["filter"]["n"])
+    at = at[at + max(LATER) + E.DELAY + n <= len(R)]
+    if len(at) < 24:
+        return 1.0, 0.0, 0.0
+    rows = []
+    for late in (0, *LATER):
+        W = _weights(s, m, late=late)
+        rows.append([float((W[a + late] * R[a + late + E.DELAY:a + late + E.DELAY + n]).sum()) for a in at])      # what is picked is held unchanged
+    g = np.array(rows).T
+    pick = np.random.default_rng(seed).integers(1, g.shape[1], (SHUFFLES, len(g)))
+    fake = g[np.arange(len(g)), pick].sum(1)
+    return float((1 + (fake >= g[:, 0].sum()).sum()) / (1 + SHUFFLES)), float(g[:, 0].mean()), float(g[:, 1:].mean())
 
 
 def beats_spy(x, spy, cash=None):
@@ -113,7 +130,11 @@ def research(s, m, attempts, seed):
     z, p, base = _versus_random(x, held, turn, m.control, seed, listed(s, m))
     parts, mood = eras(x, m, base)
     own = choices(x, held, m.control)
-    if not step("luck", p <= bar(attempts) and own >= CHOICES, p, bar(attempts), "luck" if z >= 0.5 else "no signal", z=z, mood=mood, own=own):
+    more, there = {}, True
+    if dated(s):
+        q, then, other = right_days(s, m, seed)
+        more, there = {"days": q, "then": then, "other": other}, q <= DAYS_NEED
+    if not step("luck", p <= bar(attempts) and own >= CHOICES and there, p, bar(attempts), "luck" if z >= 0.5 else "no signal", z=z, mood=mood, own=own, **more):
         return res
     ok, said = beats_spy(full, m.yardstick(), m.cash)
     if not step("spy", ok, said.pop("got"), said.pop("need"), "worse than SPY", **said):

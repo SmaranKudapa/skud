@@ -42,6 +42,9 @@ POOLS = {"sectors": ["XLK", "XLF", "XLE", "XLV", "XLI", "XLP", "XLY", "XLU", "XL
          "classes": ["SPY", "IWM", "EFA", "EEM", "VNQ", "TLT", "IEF", "LQD", "GLD", "DBC"], "stocks": STOCKS,
          "funds": ["SPY", "QQQ", "IWM", "DIA", "XLF", "XLE", "XLV", "EEM", "GLD", "TLT"],
          "etfs": [s for s in WIDE if s not in STOCKS]}
+# Two sides of a fixed mix, for ideas about days on which somebody must trade. Random ideas never choose from these.
+SIDES = {"balance": ["SPY", "TLT"], "mixes": ["SPY", "IWM", "EFA", "TLT", "IEF", "LQD"]}
+LISTS = {**POOLS, **SIDES}
 BASKETS = [p for p in POOLS if p != "stocks"]                 # whole baskets of companies, bonds or goods, never one company
 
 
