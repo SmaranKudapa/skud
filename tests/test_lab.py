@@ -2170,7 +2170,7 @@ def test_old_years_blind_planted_and_no_look_ahead():
     pos = O.days_held(got, over + idle)
     # the scores are those of the mill's own luck check
     p, x = pos["Before a holiday"].fillna(0).to_numpy()[:, None], over.to_numpy()[:, None]
-    assert np.isclose(F.checks.tail(O.scores(p, x)[0, 0]), F.luck(p, x))
+    assert np.isclose(F.checks.tail(O.scores(p, x)[0, 0]), F.plain(p, x))
     # nothing held before a day may depend on that day, or on the one before it, because the trade is made a day late
     cut, other = pd.Timestamp("1987-10-19"), over.copy()
     other[other.index >= cut] = np.random.default_rng(9).standard_normal((other.index >= cut).sum()) * .03

@@ -26,9 +26,11 @@ def luck(pos, x):
     return float(checks.tail(d.mean() / d.std() * np.sqrt(len(d)))) if d.std() > 0 else 1.0
 
 
-def judge(pos, close, spy, start, reach=None, opened=None, cost=COST, cash=None, late=.05, need=.01):
+def judge(pos, close, spy, start, reach=None, opened=None, cost=COST, cash=None, late=.05, need=.01, strict=False):
     """pos: 1 on the days whose return is earned. close: the funds' prices. spy: closes. cash: rates from skud.bills, paid on idle money. reach isn't used any more.
-    late: how small p must be in the hidden years. need: the same for the research years. New experiments pass ranked.bar(id)."""
+    late: how small p must be in the hidden years. need: the same for the research years. New experiments pass ranked.bar(id).
+    strict: tests written from the evening of 31 December 2026 on pass True, and are judged by the harder fundmill.luck."""
+    from .fundmill import luck as harder
     days = close.dropna().index.intersection(spy.index)
     days = days[days >= start]
     r, s, p = close.loc[days].pct_change().fillna(0), spy[days].pct_change().fillna(0), pos.reindex(days).fillna(0)
@@ -38,7 +40,7 @@ def judge(pos, close, spy, start, reach=None, opened=None, cost=COST, cash=None,
         x = b - b.mean(0)
         gain, fee = (a * x).sum(1), np.abs(np.diff(a, axis=0, prepend=0)).sum(1) * cost
         idle = None if cash is None else bills.daily(cash, days[keep])
-        own, q = (a * b).sum(1) - fee, luck(a, x)
+        own, q = (a * b).sum(1) - fee, (harder if strict else luck)(a, x)
         own = own if idle is None else own + idle * np.maximum(1 - a.sum(1), 0)
         ok, said = checks.beats_spy(own, m, idle)
         two, good = E.stats(own - fee)["yearly"], int(sum(k.mean() > 0 for k in np.array_split(gain, 4)))
