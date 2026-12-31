@@ -1,0 +1,47 @@
+{
+ "id": "payback",
+ "name": "After the end of the month",
+ "labels": [
+  "The month's winner, eight days"
+ ],
+ "note": "What the one that had done better then made in eight days, compared with usual",
+ "at": "2026-12-31T10:44:50Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": false,
+   "got": -0.0008573308547635979
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.03159842007899605,
+   "need": 0.01
+  },
+  {
+   "check": "eras",
+   "ok": false,
+   "got": 2
+  }
+ ],
+ "stats": {
+  "yearly": 0.04843853975395196,
+  "sharpe": 0.7126973249836814,
+  "worst_drop": -0.15383689980978277
+ },
+ "spy": {
+  "yearly": 0.10214586498134759,
+  "sharpe": 0.6152758516599568,
+  "worst_drop": -0.5525558271787476
+ },
+ "levels": {
+  "all": {
+   "n": 275,
+   "ahead": 0.0011426691452364021
+  }
+ },
+ "z": 0.8612182069561535,
+ "unit": "months",
+ "from": "1987-01-02",
+ "sealed": null
+}
