@@ -136,3 +136,45 @@ def test_a_taste_for_jumpy_names_does_not_prove_itself():
         W[:, g.choice(8, 3, replace=False)] = 1 / 3
         p.append(E.names_only(W, r, np.zeros(40, int), 200, 1))
     assert np.mean(np.array(p) <= .05) <= .10
+
+
+# ---- the attack of the evening of 31 December 2026: each of these fails on the code from before it
+
+def share(judge, kind, many=400):
+    from lab import referee
+    ks = range(kind, kind + many * judge.kinds, judge.kinds)
+    return np.mean([referee.ask((judge, "attack", 0.0, k)) <= .01 for k in ks])
+
+
+@pytest.mark.parametrize("name, kind", [("days_judge", 8), ("seasons_judge", 3), ("events_judge", 2), ("questions_judge", 4), ("paper_judge", 3)])
+def test_the_tricks_that_worked_no_longer_do(name, kind):
+    from lab import referee
+    assert share(getattr(referee, name), kind) <= .0275
+
+
+def test_a_trick_among_many_kinds_is_seen(monkeypatch):
+    """Counted together it would hide: one kind in nine at 9%."""
+    from lab import referee
+    monkeypatch.setattr(fundmill, "luck", fundmill.plain)
+    got = referee.trial("When to hold a fund", referee.days_judge, .01, 3000, "")
+    assert got["mark"] == "crooked" and got["worst"] > .05 and got["through"] / got["blind"] < .03
+
+
+def test_older_tests_keep_their_rules_and_new_ones_use_the_harder_checks():
+    import pathlib, re
+    old = set("""attention auctions buybacks clouds congress crashday crops curve december dips dividends double drift dropped expiry fear fedday gas lastmonth leaders longer monthend moon ranked revolving spinoffs stale storms surprise themes tugofwar wording""".split())
+    asks = re.compile(r"(?:\bclock\.judge|\bC\.judge|\bL\.experiment|\binsiders\.experiment|\bT\.judge|\btiming\.judge|\branked\.run|\bR\.run|\bQ\.judge)\(")
+    for f in pathlib.Path(fundmill.__file__).parent.glob("*.py"):
+        text = f.read_text(encoding="utf-8")
+        if asks.search(text) and f.stem not in old | {"referee"}:
+            assert "strict=True" in text, f"{f.name} is new: pass strict=True to the judge (lab/referee.py, Attacked)"
+
+
+def test_strict_changes_nothing_unless_asked():
+    g, days = np.random.default_rng(11), pd.bdate_range("2015-01-01", periods=400)
+    done = [(days[s:s + 20], .001 + .01 * g.standard_normal(20), np.zeros(20)) for s in range(0, 380, 5)]
+    from lab import insiders
+    a, b = (next(c["got"] for c in insiders.judge(done, days, np.zeros(400), 0, strict=k)[0]["checks"] if c["check"] == "luck") for k in (False, True))
+    lead, _, n = insiders.portfolio(done, days, 0)
+    x = lead[n > 0]
+    assert np.isclose(a, fundmill.checks.tail(x.mean() / x.std() * len(x) ** .5)) and b > a

@@ -7,7 +7,18 @@ How         Every judge gets made-up worlds in which the truth is known.
 Marks, written down on 31 December 2026 before the first run
   crooked   passes over twice the share of blind ideas that it promises, and by more than chance explains (less than 1 in 1,000)
   asleep    finds under half of the real ones
+  Since the evening of 31 December 2026, stricter: each kind of blind idea of a judge is counted alone as well, by the same two marks. Before, a trick that fooled a judge in 9% of cases was hidden among seven that didn't.
 Then        The page says so and an alarm goes out. Nothing a crooked judge passed counts until it is mended. The marks never change after a result. A judge that gets mended gets a line in lab/night.md or lab/ideas.md.
+Attacked    On the evening of 31 December 2026 somebody tried to fool every judge with worthless ideas of the kind Skud's scouts write, partly on real days since 1926. Seven holes were found. The tricks are now among the blind ideas, and what let them through is mended
+            for everything judged from then on (strict=True where older tests must keep their rules). No verdict was changed.
+Known holes  Worlds that still fool a judge over twice as often as promised. Nothing small mends them, so read a pass with this in mind.
+  bets.judge       bets that wait for weeks on one shared cause: 13% at 1%. It stays as it is, because the older tests have their verdicts from it, and new ideas go through fresh.py, whose rounds hold (0 of 1,000).
+  fresh.py         only if the shared cause lasts longer than a round and the test does not say so with `round`: 16% at 2% if a month hangs together and a round is taken as a week.
+  bots on paper    names that climb quietly and fall off a cliff about once in 400 days: 14% at 1%. A year on paper is too short to see the cliff.
+  which funds      always holding the same three of 17 industries: 2.1% at 1%. A taste for what happened to do well is luck of the whole stretch, not of the days. And leads that wander for months: 7% if as much as 1% of a day's swing is such a drift. Real industries showed 1.3 to 1.6%.
+  formulas         a steady taste for small, cheap or rising companies: 2.4% at 1% on days since 1927, 0.8% on days since 2001.
+  search for bots  attacked on real industries and made-up names, at its loosest bar of 5%: 0.2 to 2.6%, so straight there. But names that fall off a cliff once in six years get through in 2.6% of cases at ANY bar, also at the 1 in 10,000 used now. Mending it means changing
+                   skud/checks.py and its VERSION, which was not done. Its sealed years and the paper exam come after it.
 Not covered  Data that knew the future, rules changed after a look, and ideas tried but not counted. For the first the tests change the future and see whether the past moves, for the others the rules are committed before the result.
 """
 import json
@@ -53,6 +64,22 @@ def when(g, k, r, days):
     return slow > np.quantile(slow, .7)
 
 
+def cliffs(g, n):
+    """A fund that creeps up a little every day and falls hard for five days about once in two years, as one of risky bonds or sold insurance does."""
+    r = .0004 + .002 * g.standard_normal(n)
+    for a in np.flatnonzero(g.random(n) < 1 / 500):
+        r[a:a + 5] -= .02 * g.exponential(1, 5)[:len(r[a:a + 5])]
+    return r
+
+
+def kinds(n):
+    """How many kinds of blind ideas a judge gets, by k. Each is counted alone too."""
+    def mark(judge):
+        judge.kinds = n
+        return judge
+    return mark
+
+
 # ---- each judge: a function that gives, for one world, how sure the judge was (p). truth: 0 for a blind idea, STRONG for a real one
 
 def search_judge(g, truth, k):
@@ -69,11 +96,13 @@ def search_judge(g, truth, k):
     return p if checks.choices(x, held, R) >= checks.CHOICES else 1.0
 
 
+@kinds(9)
 def days_judge(g, truth, k):
     days = pd.bdate_range("2013-01-01", "2022-12-31")
-    r = wild(g, len(days))
-    p = when(g, k % 4, r, days).astype(float)
-    if k % 8 == 7:                                                                           # one busy day a month, like a Fed day
+    k %= 9
+    r = cliffs(g, len(days)) if k == 8 else wild(g, len(days))
+    p = when(g, 3 if k == 8 else k % 4, r, days).astype(float)
+    if k == 7:                                                                           # one busy day a month, like a Fed day
         p = (days.day == 15).astype(float)
         r = np.where(p > 0, 2 * r, r)
     a = p - p.mean()
@@ -81,15 +110,22 @@ def days_judge(g, truth, k):
     return fundmill.luck(p[:, None], (r - r.mean())[:, None])
 
 
+@kinds(4)
 def seasons_judge(g, truth, k):
+    """The last kind: a price that falls for nine years and rises for nine, or the other way round, and a signal that grows more common with time."""
     timing.SHUFFLES = 1000                                                                   # enough for a bar of 1%
     rows, r = {y: np.arange(y * 250 + 100, y * 250 + 190) for y in range(18)}, 2 * wild(g, 4500)
     p = when(g, k % 2 if k % 3 else 3, r, None).astype(float)
+    if k % 4 == 3:
+        t = np.arange(4500)
+        noise = pd.Series(g.standard_normal(4500)).ewm(halflife=8).mean().to_numpy()
+        r = .015 * g.standard_normal(4500) + np.where(t < 2250, -.0015, .0015) * g.choice([-1, 1])
+        p = (noise / noise.std() + np.linspace(-1.2, 1.2, 4500) > .5).astype(float)
     on = np.concatenate(list(rows.values()))
     a = np.zeros(4500)
     a[on] = p[on] - p[on].mean()
     r = r + truth * float((a * r)[on].std()) / math.sqrt(len(on)) / max(a[on].var(), 1e-9) * a
-    return timing.luck(p, r, rows, k)[0]
+    return timing.luck(p, r, rows, k, strict=True)[0]
 
 
 def funds_judge(g, truth, k):
@@ -101,18 +137,26 @@ def funds_judge(g, truth, k):
     return tail(pickmill.seen(pd.DataFrame({"extra": x, "fee": 0.0}))["z"])
 
 
+@kinds(2)
 def formulas_judge(g, truth, k):
-    """Names that move with the market a little more than those they are compared with."""
+    """Names that move with the market a little more than those they are compared with. The second kind remembers: its style goes on for a day or two, as small companies' prices do."""
     n = 1500
     mk = .0004 + wild(g, n)
     lead = g.uniform(-.3, .3) * mk + .004 * g.standard_normal(n)
-    lead += truth * .004 / math.sqrt(n)
+    if k % 2:
+        for t in range(1, n):
+            lead[t] += .2 * lead[t - 1]
+    lead += truth * (.005 if k % 2 else .004) / math.sqrt(n)
     x = worldquant.clean(pd.DataFrame({"lead": lead, "fee": 0.0, "market": mk}))
-    return tail(float(x.mean() / x.std() * math.sqrt(n)))
+    return tail(float(x.mean() / fundmill.swing(x.to_numpy()) * math.sqrt(n)))
 
 
+@kinds(3)
 def events_judge(g, truth, k):
-    """Trades after some event, 20 days each, often several at once and in bunches."""
+    """Trades after some event, 20 days each, often several at once and in bunches. The last kind: takeovers that nearly always close."""
+    if k % 3 == 2:
+        return deals(g, truth)
+    k %= 3
     T, N, L = 1500, 200, 20
     days = pd.bdate_range("2015-01-01", periods=T)
     start = np.sort(g.integers(0, T - L, N) if k % 2 else np.concatenate([g.integers(0, T - L - 5, N // 5)] * 5) + g.integers(0, 5, N))
@@ -122,7 +166,19 @@ def events_judge(g, truth, k):
         i = slice(s, s + L)
         like = .01 * g.standard_normal(L)
         done.append((days[i], like + shared[i] + .017 * g.standard_normal(L) + edge * 1.35, like))
-    return next(c["got"] for c in insiders.judge(done, days, np.zeros(T), 0)[0]["checks"] if c["check"] == "luck")
+    return next(c["got"] for c in insiders.judge(done, days, np.zeros(T), 0, strict=True)[0]["checks"] if c["check"] == "luck")
+
+
+def deals(g, truth):
+    """Sixty takeovers for 63 days each: a small gain nearly every day, and 6 in 100 break and lose a quarter. Worth nothing on average."""
+    T, N, L, off = 1500, 60, 63, .06
+    days, done = pd.bdate_range("2015-01-01", periods=T), []
+    for s in np.sort(g.integers(0, T - L, N)):
+        x = .003 * g.standard_normal(L) + .25 * off / L + truth * .25 * math.sqrt(off / N) / L
+        if g.random() < off:
+            x[g.integers(L)] -= .25
+        done.append((days[s:s + L], x, np.zeros(L)))
+    return next(c["got"] for c in insiders.judge(done, days, np.zeros(T), 0, strict=True)[0]["checks"] if c["check"] == "luck")
 
 
 def made_bets(g, n, truth, k):
@@ -144,8 +200,21 @@ def bets_judge(g, truth, k):
     return B.judge(made_bets(g, 600, truth, k), RATES, k)["checks"][1]["got"]
 
 
+def one_cause(g, n, truth, wait=30):
+    """Fair bets that are open for weeks. All bought in one month hang a little on the same thing, and are settled on different days."""
+    at, paid = np.sort(g.uniform(0, 400, n)), np.round(g.uniform(.2, .8, n), 2)
+    month = (at // wait).astype(int)
+    luck = math.sqrt(.3) * g.standard_normal(month.max() + 1)[month] + math.sqrt(.7) * g.standard_normal(n)
+    edge = truth * math.sqrt((paid * (1 - paid)).mean() / n)
+    if truth:                                                                                # real ones: as slow, but each on its own
+        luck = g.standard_normal(n)
+    bought = pd.Timestamp("2024-01-01", tz="UTC") + pd.to_timedelta(at, unit="D")
+    return pd.DataFrame({"at": bought, "bought": bought, "closed": bought + pd.to_timedelta(wait - at % wait + g.uniform(1, wait, n), unit="D"), "paid": paid, "won": (B.bell(luck) < paid + B.fee(paid) + edge).astype(float)})
+
+
+@kinds(5)
 def questions_judge(g, truth, k):
-    d = made_bets(g, 900, truth, k)
+    d = one_cause(g, 300, truth) if k % 5 == 4 else made_bets(g, 900, truth, k)
     s = askmill.seen(d.assign(gain=d.won - d.paid - B.fee(d.paid)))
     return 1.0 if isinstance(s, str) else tail(s["z"])
 
@@ -183,12 +252,16 @@ def monthend_judge(g, truth, k):
     return monthend.straight(made)
 
 
+@kinds(4)
 def paper_judge(g, truth, k):
-    """A bot on paper that likes jumpy names, or names of one kind."""
+    """A bot on paper that likes jumpy names, or names of one kind. The last kind likes names that move twice as much with a market that rises."""
     kinds = np.repeat([0, 1], 20)
     r = .0004 + .008 * g.standard_normal((250, 1)) + np.tile(np.r_[np.full(8, .03), np.full(12, .01)], 2) * g.standard_normal((250, 40))
     r[:, 20:] += .0005
-    W, own = np.zeros((250, 40)), 20 * (k % 2) + (np.arange(8) if k % 3 else np.arange(20))
+    if k % 4 == 3:
+        whole = .0008 + .009 * g.standard_normal((250, 1))
+        r = .01 * g.standard_normal((250, 40)) + whole * np.r_[np.full(8, 2), np.ones(32)]
+    W, own = np.zeros((250, 40)), 20 * (k % 2 if k % 4 < 3 else 0) + (np.arange(8) if k % 3 or k % 4 == 3 else np.arange(20))
     for t in range(0, 250, 10):
         W[t:t + 10, g.choice(own, 3, replace=False)] = 1 / 3
     held = E.daily(W, r)[1]
@@ -296,9 +369,11 @@ def ask(job):
 
 def trial(name, judge, said, worlds, uses, small=1, each=map):
     n, m = max(worlds // small, 20), max(min(worlds, 300) // small, 20)
-    blind, real = (sum(p <= said for p in each(ask, [(judge, name, truth, k) for k in range(many)])) for truth, many in ((0, n), (STRONG, m)))
-    bent = blind / n > TWICE * said and more_than_luck(blind, n, said) < RARE
-    return {"name": name, "uses": uses, "said": said, "blind": n, "through": int(blind), "real": m, "found": int(real), "mark": "crooked" if bent else "asleep" if real / m < HALF else "straight"}
+    through, found = ([p <= said for p in each(ask, [(judge, name, truth, k) for k in range(many)])] for truth, many in ((0, n), (STRONG, m)))
+    blind, real, many = sum(through), sum(found), getattr(judge, "kinds", 1)
+    apart = [(sum(x), len(x)) for x in (through[i::many] for i in range(many)) if x]
+    bent = any(a / b > TWICE * said and more_than_luck(a, b, said) < RARE for a, b in [(blind, n), *apart])
+    return {"name": name, "uses": uses, "said": said, "blind": n, "through": int(blind), "worst": round(max(a / b for a, b in apart), 4), "real": m, "found": int(real), "mark": "crooked" if bent else "asleep" if real / m < HALF else "straight"}
 
 
 def main(want=""):
@@ -313,7 +388,7 @@ def main(want=""):
             began = time.time()
             x = trial(*j, each=lambda f, jobs: pool.map(f, jobs, chunksize=5))
             out.append(x)
-            print(f"{x['mark']:9}{x['name']:28} blind {x['through']}/{x['blind']} = {x['through'] / x['blind']:.1%} (said {x['said']:.0%})   real {x['found']}/{x['real']} = {x['found'] / x['real']:.0%}   {time.time() - began:.0f}s", flush=True)
+            print(f"{x['mark']:9}{x['name']:28} blind {x['through']}/{x['blind']} = {x['through'] / x['blind']:.1%} (said {x['said']:.0%})   worst kind {x['worst']:.1%}   real {x['found']}/{x['real']} = {x['found'] / x['real']:.0%}   {time.time() - began:.0f}s", flush=True)
     if not want:
         (ROOT / "site" / "referee.json").write_text(json.dumps({"at": now(), "judges": out}, separators=(",", ":")), encoding="utf-8")
     print("::notice::REFEREE " + " | ".join(f"{x['name']}: {x['through']}/{x['blind']} said {x['said']}, found {x['found']}/{x['real']}, {x['mark']}" for x in out))

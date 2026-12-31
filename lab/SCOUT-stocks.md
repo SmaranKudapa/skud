@@ -73,6 +73,7 @@ An idea needs **a study or a firm's own paper** with names and years, and **a re
 - Add a test to `tests/test_lab.py` that changes the future and checks that the past doesn't move.
 - Add the idea to its kind in `lab/families.json`, to `lab/queue-stocks.txt` and as one line to `lab/ledger.json` (again when its hidden years are opened), and commit all of it together. GitHub runs it, up to eight ideas at the same time.
 - At most four new ideas a day. The luck bar rises with every one: `ranked.run` uses it by itself, and with the other two shapes pass it on (`need=ranked.bar(id)` to `clock.judge`, `bar=ranked.bar(id)` to `insiders.experiment`).
+- **Pass `strict=True`** to `ranked.run`, `clock.judge`, `timing.judge` or `insiders.experiment`. Worthless ideas could fool the checks without it (`lab/referee.py`, Attacked). Older tests keep the rules they were judged by, and a test in `tests/test_judges.py` stops new ones that forget.
 
 ## 5. Afterwards
 - Update "Last round:" at the top of `lab/ideas-stocks.md`, and add a dated line under Learned when something was learned.

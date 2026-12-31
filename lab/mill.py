@@ -31,6 +31,7 @@ from skud.store import ROOT, now
 
 from . import ranked, worldquant as Q
 from .ledger import bar
+from .fundmill import swing
 from .sieve import repaired
 
 LIST, KEPT, SHOWN = ROOT / "lab" / "mill.txt", ROOT / "data" / "mill.json", ROOT / "site" / "mill.json"
@@ -94,8 +95,9 @@ def daily(f, years, first, last):
 
 
 def seen(d):
+    """Since the evening of 31 December 2026 with the lead's memory of the last days, for formulas run from then on."""
     x = (d.lead - d.fee).to_numpy()
-    return {"ahead": round(float(x.mean() * 252), 4), "z": round(float(x.mean() / x.std() * np.sqrt(len(x))), 2) if x.std() > 0 else 0.0, "fees": round(float(d.fee.mean() * 252), 4)}
+    return {"ahead": round(float(x.mean() * 252), 4), "z": round(float(x.mean() / swing(x) * np.sqrt(len(x))), 2) if x.std() > 0 else 0.0, "fees": round(float(d.fee.mean() * 252), 4)}
 
 
 YEARS = {}
@@ -139,7 +141,7 @@ def grind(new, kept, books, spy=None, cash=None):
     win = [f for f in go if f["exam"]["ok"]]
     looks = sum("hidden" in k for k in kept)
     for n, (f, d) in enumerate(zip(win, books(win, HIDDEN, pd.Timestamp("2100-01-01")) if win else [])):
-        r = Q.judge(d, spy, cash, bar(looks + n, .01))[0]                                     # the rules of one mill share these years, see sieve.py
+        r = Q.judge(d, spy, cash, bar(looks + n, .01), strict=True)[0]                                     # the rules of one mill share these years, see sieve.py
         f["hidden"] = {"checks": r["checks"], "ok": bool(r["checks"][1]["ok"] and r["checks"][2]["ok"])}
     return kept + new
 
