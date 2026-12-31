@@ -38,3 +38,31 @@
 {"id":"rain SFO 2026-12-31","subject":"rain","chance":0.97,"usual":0.411,"ask":"Rain in SFO on 2026-12-31","at":"2026-12-30T23:34:55Z","before":"3cc5316a7be10e9cb0f8","print":"8897a9dec42552cab24d"}
 {"id":"rain LAX 2026-12-31","subject":"rain","chance":0.955,"usual":0.145,"ask":"Rain in LAX on 2026-12-31","at":"2026-12-30T23:34:55Z","before":"8897a9dec42552cab24d","print":"17dac9ce79af2c829d00"}
 {"id":"rain PDX 2026-12-31","subject":"rain","chance":0.453,"usual":0.667,"ask":"Rain in PDX on 2026-12-31","at":"2026-12-30T23:34:55Z","before":"17dac9ce79af2c829d00","print":"4994bc9bd2d7d6c97a8f"}
+{"id":"heat NY 2027-01-01","subject":"heat","chance":0.103,"usual":0.262,"ask":"Above 47°F in NY on 2027-01-01","over":47,"at":"2026-12-31T22:13:18Z","before":"4994bc9bd2d7d6c97a8f","print":"4103ed6b60333a30324a"}
+{"id":"heat CHI 2027-01-01","subject":"heat","chance":0.639,"usual":0.208,"ask":"Above 44°F in CHI on 2027-01-01","over":44,"at":"2026-12-31T22:13:18Z","before":"4103ed6b60333a30324a","print":"17ed30d6b4eb253fb44c"}
+{"id":"heat MIA 2027-01-01","subject":"heat","chance":0.656,"usual":0.802,"ask":"Above 72°F in MIA on 2027-01-01","over":72,"at":"2026-12-31T22:13:18Z","before":"17ed30d6b4eb253fb44c","print":"273462f1cfaded42589f"}
+{"id":"heat AUS 2027-01-01","subject":"heat","chance":0.034,"usual":0.04,"ask":"Above 83°F in AUS on 2027-01-01","over":83,"at":"2026-12-31T22:13:18Z","before":"273462f1cfaded42589f","print":"5c7c33932da6da55a760"}
+{"id":"heat DEN 2027-01-01","subject":"heat","chance":0.044,"usual":0.159,"ask":"Above 63°F in DEN on 2027-01-01","over":63,"at":"2026-12-31T22:13:18Z","before":"5c7c33932da6da55a760","print":"c7c626bd3362149be9f6"}
+{"id":"heat PHIL 2027-01-01","subject":"heat","chance":0.062,"usual":0.198,"ask":"Above 51°F in PHIL on 2027-01-01","over":51,"at":"2026-12-31T22:13:18Z","before":"c7c626bd3362149be9f6","print":"b8d20eab390d462142c2"}
+{"id":"heat LAX 2027-01-01","subject":"heat","chance":0.686,"usual":0.544,"ask":"Above 64°F in LAX on 2027-01-01","over":64,"at":"2026-12-31T22:13:18Z","before":"b8d20eab390d462142c2","print":"f68e1915050d3fbe8a93"}
+{"id":"heat HOU 2027-01-01","subject":"heat","chance":0.94,"usual":0.339,"ask":"Above 72°F in HOU on 2027-01-01","over":72,"at":"2026-12-31T22:13:18Z","before":"f68e1915050d3fbe8a93","print":"9d3e1a14c1928f889e80"}
+{"id":"rain NYC 2027-01-01","subject":"rain","chance":0.243,"usual":0.405,"ask":"Rain in NYC on 2027-01-01","at":"2026-12-31T22:13:18Z","before":"9d3e1a14c1928f889e80","print":"74623909c8dfa90d4975"}
+{"id":"rain BOS 2027-01-01","subject":"rain","chance":0.054,"usual":0.397,"ask":"Rain in BOS on 2027-01-01","at":"2026-12-31T22:13:18Z","before":"74623909c8dfa90d4975","print":"7cc809950e69897de615"}
+{"id":"rain PHL 2027-01-01","subject":"rain","chance":0.279,"usual":0.389,"ask":"Rain in PHL on 2027-01-01","at":"2026-12-31T22:13:18Z","before":"7cc809950e69897de615","print":"08f4c22f7b983d63d86d"}
+{"id":"rain DCA 2027-01-01","subject":"rain","chance":0.103,"usual":0.333,"ask":"Rain in DCA on 2027-01-01","at":"2026-12-31T22:13:18Z","before":"08f4c22f7b983d63d86d","print":"fe870d3cccc7a92881c7"}
+{"id":"rain ATL 2027-01-01","subject":"rain","chance":0.032,"usual":0.304,"ask":"Rain in ATL on 2027-01-01","at":"2026-12-31T22:13:18Z","before":"fe870d3cccc7a92881c7","print":"023d37be1c670897bdbd"}
+{"id":"rain MIA 2027-01-01","subject":"rain","chance":0.01,"usual":0.252,"ask":"Rain in MIA on 2027-01-01","at":"2026-12-31T22:13:18Z","before":"023d37be1c670897bdbd","print":"9d42be1eea2aaf27c173"}
+{"id":"rain TPA 2027-01-01","subject":"rain","chance":0.03,"usual":0.272,"ask":"Rain in TPA on 2027-01-01","at":"2026-12-31T22:13:18Z","before":"9d42be1eea2aaf27c173","print":"2258d44e5a826f18bc30"}
+{"id":"rain MSY 2027-01-01","subject":"rain","chance":0.04,"usual":0.282,"ask":"Rain in MSY on 2027-01-01","at":"2026-12-31T22:13:18Z","before":"2258d44e5a826f18bc30","print":"3059eb86f1e71ba54bfc"}
+{"id":"rain HOU 2027-01-01","subject":"rain","chance":0.168,"usual":0.258,"ask":"Rain in HOU on 2027-01-01","at":"2026-12-31T22:13:18Z","before":"3059eb86f1e71ba54bfc","print":"a668533c67731d091d4e"}
+{"id":"rain DFW 2027-01-01","subject":"rain","chance":0.028,"usual":0.2,"ask":"Rain in DFW on 2027-01-01","at":"2026-12-31T22:13:18Z","before":"a668533c67731d091d4e","print":"8378ba01a149291d0ce4"}
+{"id":"rain AUS 2027-01-01","subject":"rain","chance":0.191,"usual":0.175,"ask":"Rain in AUS on 2027-01-01","at":"2026-12-31T22:13:18Z","before":"8378ba01a149291d0ce4","print":"4a900511dcbe5cd175ce"}
+{"id":"rain SAT 2027-01-01","subject":"rain","chance":0.11,"usual":0.175,"ask":"Rain in SAT on 2027-01-01","at":"2026-12-31T22:13:18Z","before":"4a900511dcbe5cd175ce","print":"3a57ab9595b7aae71b7d"}
+{"id":"rain ORD 2027-01-01","subject":"rain","chance":0.043,"usual":0.368,"ask":"Rain in ORD on 2027-01-01","at":"2026-12-31T22:13:18Z","before":"3a57ab9595b7aae71b7d","print":"987bda2980253c56ae43"}
+{"id":"rain DTW 2027-01-01","subject":"rain","chance":0.07,"usual":0.476,"ask":"Rain in DTW on 2027-01-01","at":"2026-12-31T22:13:18Z","before":"987bda2980253c56ae43","print":"8aa71e23796c49b13a92"}
+{"id":"rain MSP 2027-01-01","subject":"rain","chance":0.046,"usual":0.32,"ask":"Rain in MSP on 2027-01-01","at":"2026-12-31T22:13:18Z","before":"8aa71e23796c49b13a92","print":"1db90e751fde21e98af9"}
+{"id":"rain DEN 2027-01-01","subject":"rain","chance":0.012,"usual":0.135,"ask":"Rain in DEN on 2027-01-01","at":"2026-12-31T22:13:18Z","before":"1db90e751fde21e98af9","print":"051616b8e5b27c7fd6b7"}
+{"id":"rain SEA 2027-01-01","subject":"rain","chance":0.084,"usual":0.626,"ask":"Rain in SEA on 2027-01-01","at":"2026-12-31T22:13:18Z","before":"051616b8e5b27c7fd6b7","print":"9e7ceb92cf1614fc29c3"}
+{"id":"rain SFO 2027-01-01","subject":"rain","chance":0.625,"usual":0.416,"ask":"Rain in SFO on 2027-01-01","at":"2026-12-31T22:13:18Z","before":"9e7ceb92cf1614fc29c3","print":"dab70b1d6e50a9185e90"}
+{"id":"rain LAX 2027-01-01","subject":"rain","chance":0.956,"usual":0.16,"ask":"Rain in LAX on 2027-01-01","at":"2026-12-31T22:13:18Z","before":"dab70b1d6e50a9185e90","print":"6316e560efdaa4ee8e6d"}
+{"id":"rain PDX 2027-01-01","subject":"rain","chance":0.052,"usual":0.669,"ask":"Rain in PDX on 2027-01-01","at":"2026-12-31T22:13:18Z","before":"6316e560efdaa4ee8e6d","print":"0bc6dbf24fa02b8cc7fd"}
