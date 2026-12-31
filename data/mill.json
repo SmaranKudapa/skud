@@ -5100,5 +5100,200 @@
 "z": -0.32,
 "fees": 0.0102
 }
+},
+{
+"name": "Just joined several lists at once",
+"way": "lists that look back",
+"hold": 20,
+"formula": "(power(rank(total(lag(r - m, 20), 180)), 5) + power(rank(-spread(r, 120)), 5) + power(rank(c / high(c, 200)), 5) + power(rank(c / mean(c, 200)), 5)) - lag((power(rank(total(lag(r - m, 20), 180)), 5) + power(rank(-spread(r, 120)), 5) + power(rank(c / high(c, 200)), 5) + power(rank(c / mean(c, 200)), 5)), 20)",
+"why": "Funds that follow strength, calm or highs must all buy it now, and large ones need weeks",
+"at": "2026-12-31T04:38:13Z",
+"first": {
+"ahead": -0.0271,
+"z": -0.58,
+"fees": 0.012
+}
+},
+{
+"name": "On several lists for a month already",
+"way": "lists that look back",
+"hold": 20,
+"formula": "low((power(rank(total(lag(r - m, 20), 180)), 5) + power(rank(-spread(r, 120)), 5) + power(rank(c / high(c, 200)), 5) + power(rank(c / mean(c, 200)), 5)), 20)",
+"why": "A control: whoever follows the lists has bought by now, so less should be left",
+"at": "2026-12-31T04:38:13Z",
+"first": {
+"ahead": 0.0863,
+"z": 1.2,
+"fees": 0.0053
+}
+},
+{
+"name": "Thrown off several lists, and holding up since",
+"way": "lists that look back",
+"hold": 20,
+"formula": "min(rank(lag((power(rank(total(lag(r - m, 20), 140)), 5) + power(rank(-spread(r, 120)), 5) + power(rank(c / high(c, 160)), 5) + power(rank(c / mean(c, 160)), 5)), 80) - lag((power(rank(total(lag(r - m, 20), 140)), 5) + power(rank(-spread(r, 120)), 5) + power(rank(c / high(c, 160)), 5) + power(rank(c / mean(c, 160)), 5)), 20)), rank(total(r - m, 20)))",
+"why": "Those who had to sell are done, and nobody announced it beforehand as an index does",
+"at": "2026-12-31T04:38:13Z",
+"first": {
+"ahead": -0.0324,
+"z": -0.69,
+"fees": 0.0113
+}
+},
+{
+"name": "Strong, and its bad month a year ago drops out",
+"way": "lists that look back",
+"hold": 20,
+"formula": "min(rank(total(lag(r - m, 1), 229)), rank(-lag(total(r - m, 21), 229)))",
+"why": "Its gain over a year jumps by itself, and funds that go by that number must buy without any news",
+"at": "2026-12-31T04:38:13Z",
+"first": {
+"ahead": 0.0764,
+"z": 1.32,
+"fees": 0.0106
+}
+},
+{
+"name": "Strong, and its good month a year ago drops out",
+"way": "lists that look back",
+"hold": 20,
+"formula": "min(rank(total(lag(r - m, 1), 229)), rank(lag(total(r - m, 21), 229)))",
+"why": "A control: its gain over a year shrinks by itself, so the same funds sell",
+"at": "2026-12-31T04:38:13Z",
+"first": {
+"ahead": 0.0539,
+"z": 0.76,
+"fees": 0.0093
+}
+},
+{
+"name": "Calm, and its wild days half a year ago drop out",
+"way": "lists that look back",
+"hold": 20,
+"formula": "min(rank(-spread(r, 100)), rank(spread(r, 240) / spread(r, 120)))",
+"why": "Lists of calm stocks count a whole year of days, so this one will join them without doing anything",
+"at": "2026-12-31T04:38:13Z",
+"first": {
+"ahead": -0.0144,
+"z": -0.74,
+"fees": 0.0055
+}
+},
+{
+"name": "Became wild a quarter ago, the same since",
+"way": "changed its kind",
+"hold": 20,
+"formula": "min(rank(lag(rank(spread(r, 60)), 60) - lag(rank(spread(r, 60)), 120)), rank(-abs(rank(spread(r, 60)) - lag(rank(spread(r, 60)), 60))))",
+"why": "Funds that promise calm have had to throw it out, and are done",
+"at": "2026-12-31T04:38:13Z",
+"first": {
+"ahead": -0.0195,
+"z": -0.67,
+"fees": 0.01
+}
+},
+{
+"name": "Became wild just now",
+"way": "changed its kind",
+"hold": 20,
+"formula": "rank(spread(r, 60)) - lag(rank(spread(r, 60)), 60)",
+"why": "A control: they are still selling",
+"at": "2026-12-31T04:38:13Z",
+"first": {
+"ahead": -0.072,
+"z": -1.59,
+"fees": 0.0079
+}
+},
+{
+"name": "Became calm a quarter ago, the same since",
+"way": "changed its kind",
+"hold": 20,
+"formula": "min(rank(lag(rank(spread(r, 60)), 120) - lag(rank(spread(r, 60)), 60)), rank(-abs(rank(spread(r, 60)) - lag(rank(spread(r, 60)), 60))))",
+"why": "A control: whoever wanted a calm one has bought it by now",
+"at": "2026-12-31T04:38:13Z",
+"first": {
+"ahead": -0.0292,
+"z": -1.77,
+"fees": 0.0102
+}
+},
+{
+"name": "Favourites that fell, after favourites were thrown out",
+"way": "favourites thrown out",
+"hold": 10,
+"formula": "less(low(total(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 5) / spread(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 100), 10), 0 - 3.5) * min(rank(total(lag(r - m, 10), 120)), rank(-total(r - m, 5))) + (1 - less(low(total(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 5) / spread(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 100), 10), 0 - 3.5)) * (0.5 + (0 - abs(rank(total(lag(r - m, 10), 120)) - 0.5)))",
+"why": "Funds that borrow must cut what they all own at the same time, and that has little to do with the companies",
+"at": "2026-12-31T04:38:13Z",
+"first": {
+"ahead": 0.0305,
+"z": 1.08,
+"fees": 0.0223
+}
+},
+{
+"name": "Favourites that fell, while nobody throws them out",
+"way": "favourites thrown out",
+"hold": 10,
+"formula": "(1 - less(low(total(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 5) / spread(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 100), 10), 0 - 3.5)) * min(rank(total(lag(r - m, 10), 120)), rank(-total(r - m, 5))) + less(low(total(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 5) / spread(((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m) - alone((lag(rank(total(lag(r - m, 10), 120)), 1) - 0.5) * (r - m))), 100), 10), 0 - 3.5) * (0.5 + (0 - abs(rank(total(lag(r - m, 10), 120)) - 0.5)))",
+"why": "A control: here it fell for reasons of its own",
+"at": "2026-12-31T04:38:13Z",
+"first": {
+"ahead": -0.0198,
+"z": -0.47,
+"fees": 0.0221
+}
+},
+{
+"name": "Fell while hardly anybody trades",
+"way": "everybody away",
+"hold": 10,
+"formula": "less(((mean(v, 10) / mean(v, 120)) - alone((mean(v, 10) / mean(v, 120)))), mean(((mean(v, 10) / mean(v, 120)) - alone((mean(v, 10) / mean(v, 120)))), 100)) * rank(-total(r - m, 10) / spread(r - m, 60)) + (1 - less(((mean(v, 10) / mean(v, 120)) - alone((mean(v, 10) / mean(v, 120)))), mean(((mean(v, 10) / mean(v, 120)) - alone((mean(v, 10) / mean(v, 120)))), 100))) * (1 - 2 * abs(rank(-total(r - m, 10) / spread(r - m, 60)) - 0.5))",
+"why": "With the buyers away a few sellers push it far, and that is undone when they are back",
+"at": "2026-12-31T04:38:13Z",
+"first": {
+"ahead": -0.0048,
+"z": -0.18,
+"fees": 0.0238
+}
+},
+{
+"name": "Fell while everybody trades",
+"way": "everybody away",
+"hold": 10,
+"formula": "(1 - less(((mean(v, 10) / mean(v, 120)) - alone((mean(v, 10) / mean(v, 120)))), mean(((mean(v, 10) / mean(v, 120)) - alone((mean(v, 10) / mean(v, 120)))), 100))) * rank(-total(r - m, 10) / spread(r - m, 60)) + less(((mean(v, 10) / mean(v, 120)) - alone((mean(v, 10) / mean(v, 120)))), mean(((mean(v, 10) / mean(v, 120)) - alone((mean(v, 10) / mean(v, 120)))), 100)) * (1 - 2 * abs(rank(-total(r - m, 10) / spread(r - m, 60)) - 0.5))",
+"why": "A control: there were buyers enough, and they didn't want it at the old price",
+"at": "2026-12-31T04:38:13Z",
+"first": {
+"ahead": -0.0108,
+"z": -0.28,
+"fees": 0.0238
+}
+},
+{
+"name": "Easier to trade than before, and hasn't moved",
+"way": "large enough now",
+"hold": 20,
+"formula": "min(rank(rank(mean(v * c, 20)) - rank(mean(v * c, 200))), rank(-abs(total(r - m, 120)) / spread(r - m, 120)))",
+"why": "Large funds may only buy what is traded enough. It has just become so, and they take weeks",
+"at": "2026-12-31T04:38:13Z",
+"first": {
+"ahead": -0.0406,
+"z": -1.69,
+"fees": 0.0104
+}
+},
+{
+"name": "Easier to trade than before because it moved",
+"way": "large enough now",
+"hold": 20,
+"formula": "min(rank(rank(mean(v * c, 20)) - rank(mean(v * c, 200))), rank(abs(total(r - m, 120)) / spread(r - m, 120)))",
+"why": "A control: here people came because of the move, and they have bought already",
+"at": "2026-12-31T04:38:13Z",
+"first": {
+"ahead": -0.0102,
+"z": -0.23,
+"fees": 0.0083
+}
 }
 ]
