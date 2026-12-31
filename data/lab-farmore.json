@@ -1,0 +1,120 @@
+{
+ "id": "farmore",
+ "name": "The end of the month in Australia and Switzerland",
+ "labels": [
+  "Australia and Switzerland",
+  "Australia and neighbours",
+  "Switzerland",
+  "America's rule quiet or opposite",
+  "Bonds' last three days, all months"
+ ],
+ "note": "What the one that did worse then made in four days, compared with usual",
+ "at": "2026-12-31T19:28:03Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.0019510214151057187
+  },
+  {
+   "check": "luck",
+   "ok": true,
+   "got": 3.0433825727341613e-05,
+   "z": 3.597991553265563,
+   "need": 0.05
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 4
+  }
+ ],
+ "stats": {
+  "yearly": 0.025263854497294735,
+  "sharpe": 0.7159192915178156,
+  "worst_drop": -0.13270639081818525
+ },
+ "spy": {
+  "yearly": 0.09641101631071547,
+  "sharpe": 0.580186996554704,
+  "worst_drop": -0.5456553593385383
+ },
+ "levels": {
+  "all": {
+   "n": 387,
+   "ahead": 0.003951021415105719
+  },
+  "australia": {
+   "n": 198,
+   "ahead": 0.003114467939413325
+  },
+  "swiss": {
+   "n": 189,
+   "ahead": 0.0048274107705929895
+  },
+  "own": {
+   "n": 95,
+   "ahead": 0.0033460924760526337
+  },
+  "bonds": {
+   "n": 634,
+   "ahead": 0.0007319995891096648
+  }
+ },
+ "unit": "trades",
+ "from": "1995-01-03",
+ "sealed": {
+  "checks": [
+   {
+    "check": "costs",
+    "ok": true,
+    "got": 0.00383121241700962
+   },
+   {
+    "check": "luck",
+    "ok": true,
+    "got": 0.009529939790469887,
+    "z": 2.5442363176352965,
+    "need": 0.02
+   },
+   {
+    "check": "eras",
+    "ok": true,
+    "got": 3
+   }
+  ],
+  "stats": {
+   "yearly": 0.02336547384324761,
+   "sharpe": 1.4635737343692092,
+   "worst_drop": -0.020933480482220213
+  },
+  "spy": {
+   "yearly": 0.19599635822910555,
+   "sharpe": 1.2917530886365738,
+   "worst_drop": -0.19518935027055184
+  },
+  "levels": {
+   "all": {
+    "n": 41,
+    "ahead": 0.00483121241700962
+   },
+   "australia": {
+    "n": 15,
+    "ahead": 0.005300434570937558
+   },
+   "swiss": {
+    "n": 26,
+    "ahead": 0.00456050732820504
+   },
+   "own": {
+    "n": 21,
+    "ahead": 0.0017653366624647666
+   },
+   "bonds": {
+    "n": 92,
+    "ahead": 0.0014913066682579368
+   }
+  },
+  "ok": true
+ }
+}
