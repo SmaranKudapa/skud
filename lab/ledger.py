@@ -8,7 +8,7 @@ Wear    Simulated for ideas about as alike as ours: day ideas on funds 0 to 0.6 
         differ). A worthless idea that leans on the best of 8 earlier ones (0.6 alike) passes a 5% bar in 14% of cases, on the best of 16 in 18%. Alike 0.8: 19% and 26%. An idea thought of blind still passes in 5%, but nobody can prove he was blind.
 Rule    for tests written from now on, never for old ones:
         1. The bar in hidden time is divided by 1 + half the number of related ideas (same kind, same data, same years) that opened it before. Eight: 5% becomes 1%. In the simulation this keeps a leaning idea at 5% or less
-           (at 0.8 alike 4.9%), also for bars of 10, 2 and 1%.
+           up to 0.6 alike and at 6.6% or less at 0.8. Bars of 10, 2 and 1% behave the same.
         2. An idea that holds much the same thing on the same days as one already opened there has no hidden time left. If the first one scored 2.2 and they are 0.6 alike, a worthless second one passes 5% in a third of cases.
            That is a description. Proof needs time to come, or years, funds or countries nobody used.
 
