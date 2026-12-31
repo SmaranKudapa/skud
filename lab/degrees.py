@@ -73,6 +73,19 @@ def extremes(hours, day, offset):
     return (x.max(), x.min()) if len(x) > 20 else (np.nan, np.nan)
 
 
+def patient(ask, models, wait=time.sleep):
+    """The answer, or None if there is no such run (Open-Meteo says 400). Anything else is trouble and never counts as "no run": it is waited out, and if it stays the whole thing stops, or days would be missing without anybody noticing."""
+    for tries in range(6):
+        try:
+            return ask(models)
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if getattr(e, "code", None) == 400:
+                return None
+            if tries == 5:
+                raise SystemExit(f"Open-Meteo refuses or is down ({getattr(e, 'code', type(e).__name__)}). What is there so far is kept, so the next run goes on from here.")
+        wait(70 * (tries + 1))                                                                  # too many in a minute, or trouble over there
+
+
 def issued(day):
     """What the four models said at 12 UTC the day before `day`, all cities in one request. A model that has no such run is left out."""
     at = lambda i: ",".join(str(p[i]) for p in PLACE.values())
@@ -89,23 +102,37 @@ def issued(day):
                 if v:
                     hi, lo = extremes(pd.Series(v, pd.to_datetime(h["time"]), dtype=float), day, p[4])
                     out.extend([(st, day, "high", m, hi), (st, day, "low", m, lo)])
-    for tries in range(5):
-        try:
-            read(ask(list(RUNS.values())), list(RUNS))
-            return out
-        except urllib.error.HTTPError as e:
-            if e.code == 400:                                                                   # one of them has no such run, so ask one by one
-                break
-            time.sleep(70 * (tries + 1))                                                        # too many in a minute, or trouble over there
-        except (urllib.error.URLError, TimeoutError, ConnectionError):
-            time.sleep(70)
-    for m in RUNS:
-        try:
-            read(ask([RUNS[m]]), [m])
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
-            print("CHECK no run of", m, "for", day.date(), type(e).__name__, flush=True)
+    got = patient(ask, list(RUNS.values()))
+    if got is not None:
+        read(got, list(RUNS))
+        return out
+    for m in RUNS:                                                                              # one of them has no such run, so they are asked one by one
+        got = patient(ask, [RUNS[m]])
+        if got is None:
+            print("CHECK no run of", m, "for", day.date(), flush=True)
+        else:
+            read(got, [m])
         time.sleep(15)
     return out
+
+
+def said_so_far(last):
+    """What the models said for every day up to `last`. Two hours of asking, so it is kept every ten days, and a run that broke off is gone on with."""
+    f, columns = CACHE / "degrees-said.parquet", ["station", "day", "kind", "model", "v"]
+    d = pd.read_parquet(f) if f.exists() else pd.DataFrame(columns=columns)
+    days, new = [x for x in pd.date_range(FIRST, last) if x not in set(pd.to_datetime(d.day))], []
+    try:
+        for x in days:
+            new += issued(x)
+            time.sleep(15)                                                                      # twenty cities count as twenty requests, and 5,000 an hour are free
+            if len(new) >= 1600:
+                d, new = pd.concat([d, pd.DataFrame(new, columns=columns)]) if len(d) else pd.DataFrame(new, columns=columns), []
+                d.to_parquet(f)
+    finally:
+        if new:
+            d = pd.concat([d, pd.DataFrame(new, columns=columns)]) if len(d) else pd.DataFrame(new, columns=columns)
+            d.to_parquet(f)
+    return d[d.day <= last]
 
 
 def bulletin(text):
@@ -125,7 +152,7 @@ def gather(last):
     f = CACHE / f"degrees-{last:%Y%m%d}.parquet"
     if f.exists():
         return pd.read_parquet(f)
-    blend, truth, said = [], [], []
+    blend, truth = [], []
     for st in PLACE:
         for a in pd.date_range("2025-06-01", last, freq="100D"):
             t = heat.get(f"{heat.IEM}/cgi-bin/request/mos.py?station={st}&model=NBS&sts={a:%Y-%m-%d}T00:00Z&ets={min(a + 100 * DAY, last):%Y-%m-%d}T00:00Z&format=csv")
@@ -137,11 +164,8 @@ def gather(last):
             truth += [pd.DataFrame({"station": st, "day": pd.to_datetime(r.valid), "kind": k, "y": pd.to_numeric(r[k], errors="coerce")}) for k in KINDS]
             time.sleep(1)
         print(st, flush=True)
-    for day in pd.date_range(FIRST, last):
-        said += issued(day)
-        time.sleep(15)                                                                          # twenty cities count as twenty requests, and 5,000 an hour are free
     key = ["station", "day", "kind"]
-    s = pd.DataFrame(said, columns=[*key, "model", "v"]).pivot_table(index=key, columns="model", values="v").reindex(columns=list(RUNS)).reset_index()
+    s = said_so_far(last).pivot_table(index=key, columns="model", values="v").reindex(columns=list(RUNS)).reset_index()
     d = pd.concat(blend).drop_duplicates(key, keep="last").merge(pd.concat(truth), on=key, how="left").merge(s, on=key, how="left")
     d.to_parquet(f)
     return d

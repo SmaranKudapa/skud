@@ -1587,3 +1587,30 @@ def test_the_january_test_finds_what_is_there_and_the_hidden_years_do_not_leak()
     assert q["checks"] == r["checks"] and q["levels"] == r["levels"] and q["line"] == r["line"]
     opened = J.experiment(close, bond, spy, cash, .0024, None)["sealed"]
     assert (opened is None) == (not all(c["ok"] for c in r["checks"])) and (opened is None or opened["cases"] == 4)
+
+
+def test_trouble_at_the_weather_archive_is_not_a_missing_model(tmp_path, monkeypatch):
+    """A refusal used to be taken for "this model has no such run", so whole days would have been left out of the test without a word."""
+    import io as _io
+    import urllib.error
+    from lab import degrees
+    asked, broken = [], {"on": pd.Timestamp("2026-04-08")}
+
+    def answer(request, timeout):
+        q = dict(x.split("=") for x in request.full_url.split("?")[1].split("&"))
+        asked.append((q["run"][:10], q["models"]))
+        if q["run"].startswith("2026-04-04") and "icon_global" in q["models"]:
+            raise urllib.error.HTTPError("", 400, "", {}, _io.BytesIO())
+        if pd.Timestamp(q["run"][:10]) + degrees.DAY >= broken["on"]:
+            raise urllib.error.HTTPError("", 429, "", {}, _io.BytesIO())
+        many, times = q["models"].split(","), [f"{t:%Y-%m-%dT%H:%M}" for t in pd.date_range(q["run"][:10] + " 12:00", periods=72, freq="h")]
+        return _io.BytesIO(json.dumps([{"hourly": {"time": times} | {"temperature_2m" + (f"_{m}" if len(many) > 1 else ""): [50.0] * 72 for m in many}} for _ in degrees.PLACE]).encode())
+    monkeypatch.setattr(degrees.urllib.request, "urlopen", answer); monkeypatch.setattr(degrees.time, "sleep", lambda s: None); monkeypatch.setattr(degrees, "CACHE", tmp_path)
+    monkeypatch.setattr(degrees, "patient", lambda ask, models, real=degrees.patient: real(ask, models, lambda s: None))
+    with pytest.raises(SystemExit):
+        degrees.said_so_far(pd.Timestamp("2026-04-12"))
+    broken["on"] = pd.Timestamp("2027-01-01"); before = len(asked)
+    d = degrees.said_so_far(pd.Timestamp("2026-04-12"))
+    assert {a for a, _ in asked[before:]} == {f"2026-04-{x:02d}" for x in range(7, 12)}            # goes on where it stopped
+    n = d.groupby(["day", "model"]).size().unstack()
+    assert len(n) == 10 and n.isna().sum().to_dict() == {"aifs": 0, "gfs": 0, "icon": 1, "ifs": 0} and (n.stack().dropna() == 2 * len(degrees.PLACE)).all()
