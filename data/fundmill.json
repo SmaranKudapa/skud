@@ -3026,5 +3026,170 @@
 "fees": 0.0014,
 "paid": -0.0037
 }
+},
+{
+"name": "The dollar has jumped and turns, poorer countries",
+"way": "dollar squeeze",
+"funds": "eem+ewz+ewy+fxi",
+"rule": "(lag(gain(uup, 60), 10) > 0.03) & (gain(uup, 10) < 0)",
+"why": "Whoever owed dollars had to sell shares to get them, and that is over",
+"at": "2026-12-31T04:37:00Z",
+"first": {
+"ahead": 0.014,
+"z": 0.36,
+"spells": 27,
+"fees": 0.0027,
+"paid": 0.0113
+}
+},
+{
+"name": "The dollar has jumped and goes on, poorer countries",
+"way": "dollar squeeze",
+"funds": "eem+ewz+ewy+fxi",
+"rule": "(lag(gain(uup, 60), 10) > 0.03) & (gain(uup, 10) > 0)",
+"why": "A control: they are still selling",
+"at": "2026-12-31T04:37:01Z",
+"first": {
+"ahead": -0.0316,
+"z": -0.53,
+"spells": 32,
+"fees": 0.0032,
+"paid": -0.0348
+}
+},
+{
+"name": "The dollar has jumped and turns, US shares",
+"way": "dollar squeeze",
+"funds": "spy+mdy",
+"rule": "(lag(gain(uup, 60), 10) > 0.03) & (gain(uup, 10) < 0)",
+"why": "A control: few here owe a currency that isn't their own",
+"at": "2026-12-31T04:37:01Z",
+"first": {
+"ahead": 0.0046,
+"z": 0.19,
+"spells": 27,
+"fees": 0.0027,
+"paid": 0.0019
+}
+},
+{
+"name": "Company bonds once the September flood is over",
+"way": "new bonds",
+"funds": "lqd+hyg",
+"rule": "(month == 9) & (day > 12)",
+"why": "Old bonds were sold cheaply to make room for new ones, and that is over",
+"at": "2026-12-31T04:37:01Z",
+"first": {
+"ahead": -0.0016,
+"z": -0.13,
+"spells": 10,
+"fees": 0.001,
+"paid": -0.0026
+}
+},
+{
+"name": "Company bonds during the September flood",
+"way": "new bonds",
+"funds": "lqd+hyg",
+"rule": "(month == 9) & (day < 11)",
+"why": "A control: they are being sold to make room, so this should come out behind",
+"at": "2026-12-31T04:37:01Z",
+"first": {
+"ahead": -0.0003,
+"z": -0.07,
+"spells": 10,
+"fees": 0.001,
+"paid": -0.0013
+}
+},
+{
+"name": "Government bonds once the September flood is over",
+"way": "new bonds",
+"funds": "ief",
+"rule": "(month == 9) & (day > 12)",
+"why": "A control: if they do as well, it is about interest rates and not about room",
+"at": "2026-12-31T04:37:01Z",
+"first": {
+"ahead": -0.0003,
+"z": -0.07,
+"spells": 10,
+"fees": 0.001,
+"paid": -0.0013
+}
+},
+{
+"name": "Favourites of half a year, thrown out this week",
+"way": "favourites thrown out",
+"funds": "ewj+ewg+ewu+ewh+ewy+ewa+ewz+fxi+smh+xbi+xhb+xrt+kre+iyt+gdx",
+"rule": "(lag(gain(c, 120), 5) > lag(gain(spy, 120), 5) + 0.1) & (gain(c, 5) < gain(spy, 5) - 0.04)",
+"why": "Funds that borrow must cut what they all own at the same time, whatever it is worth",
+"at": "2026-12-31T04:37:01Z",
+"first": {
+"ahead": 0.0087,
+"z": 1.43,
+"spells": 174,
+"fees": 0.0022,
+"paid": 0.0065
+}
+},
+{
+"name": "Nobody's favourites, thrown out this week",
+"way": "favourites thrown out",
+"funds": "ewj+ewg+ewu+ewh+ewy+ewa+ewz+fxi+smh+xbi+xhb+xrt+kre+iyt+gdx",
+"rule": "(lag(gain(c, 120), 5) < lag(gain(spy, 120), 5) - 0.1) & (gain(c, 5) < gain(spy, 5) - 0.04)",
+"why": "A control: few funds own these on borrowed money",
+"at": "2026-12-31T04:37:01Z",
+"first": {
+"ahead": 0.0074,
+"z": 0.67,
+"spells": 125,
+"fees": 0.0014,
+"paid": 0.006
+}
+},
+{
+"name": "The old index behind its twin",
+"way": "twins",
+"funds": "dia",
+"rule": "gain(dia, 20) < gain(spy, 20) - 0.015",
+"why": "Whoever sold one of the two in a hurry paid for it, and slow money puts them back together",
+"at": "2026-12-31T04:37:01Z",
+"first": {
+"ahead": -0.0179,
+"z": -1.14,
+"spells": 51,
+"fees": 0.0051,
+"paid": -0.023
+}
+},
+{
+"name": "The old index ahead of its twin",
+"way": "twins",
+"funds": "dia",
+"rule": "gain(dia, 20) > gain(spy, 20) + 0.015",
+"why": "A control: here the other one is cheap, so this should come out behind",
+"at": "2026-12-31T04:37:01Z",
+"first": {
+"ahead": -0.0341,
+"z": -0.94,
+"spells": 37,
+"fees": 0.0037,
+"paid": -0.0378
+}
+},
+{
+"name": "Britain behind the rest of the rich world",
+"way": "twins",
+"funds": "ewu",
+"rule": "gain(ewu, 20) < gain(efa, 20) - 0.02",
+"why": "It holds much the same kind of large companies, so the gap is mostly somebody leaving",
+"at": "2026-12-31T04:37:01Z",
+"first": {
+"ahead": 0.016,
+"z": 0.53,
+"spells": 82,
+"fees": 0.0082,
+"paid": 0.0078
+}
 }
 ]
