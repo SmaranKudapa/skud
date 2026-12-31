@@ -1538,3 +1538,52 @@ def test_totals_know_only_the_days_before(monkeypatch, capsys):
     nights = pd.DataFrame({"closed": pd.date_range("2027-01-01", periods=600, tz="UTC")}); assert T.ready(nights) and not T.ready(nights.iloc[:599]) and not T.ready(nights.assign(closed=at[0]))
     monkeypatch.setattr(T.heat, "get", lambda u: '{"series": []}'); monkeypatch.setattr(T, "bets_of", lambda *a: d); monkeypatch.setattr(T, "publish", lambda *a: 1 / 0); monkeypatch.setattr(T, "WEEKS", pd.Timestamp("2099-01-01"))
     T.main(); out = capsys.readouterr().out; assert "WAITING 1 of 600" in out and "won" not in out
+def closed_funds(jump, seed=3, wild=1.0):
+    """Made-up closed-end funds: they follow the bonds 1.5 times as much, their discount comes and goes for all of them together. jump: what a January adds."""
+    from lab import januaryfunds as J
+    days, g = pd.bdate_range("2000-01-03", "2026-12-30"), np.random.default_rng(seed)
+    year = wild * np.repeat(np.exp(g.normal(-.1, .45, 27)), 12)[(days.year - 2000) * 12 + days.month - 1]          # some years are wilder
+    bonds, crowd = g.normal(1.5e-4, .0025, len(days)), year * g.standard_t(4, len(days)) / 1.41 * .0052
+    push = np.where(days.month == 1, jump / 21, 0)
+    one = 1.5 * bonds + crowd + push
+    close = pd.DataFrame(12 * np.cumprod(1 + one[:, None] + g.normal(0, .006, (len(days), len(J.FUNDS))), 0), days, J.FUNDS)
+    line = lambda r: pd.Series(100 * np.cumprod(1 + r), days)
+    return close, line(bonds), line(g.normal(4e-4, .011, len(days))), {str(d.date()): 2.0 for d in pd.date_range("1999-12-31", "2026-11-30", freq="ME")}
+
+
+def test_closed_end_funds_are_chosen_from_what_was_known_and_held_in_january_only():
+    from lab import januaryfunds as J
+    close, bond, spy, cash = closed_funds(.02)
+    close.loc["2010-06-01":, "mvf"] = np.nan                                                    # merged away
+    close.loc["2005-01-03":, "nny"] = 50 * np.cumprod(1 + np.random.default_rng(1).normal(0, .03, len(close.loc["2005-01-03":])))      # its name now belongs to somebody else
+    t = close.index.searchsorted(pd.Timestamp("2012-12-31"))
+    names = J.counted(close, t)
+    late = close.copy(); late.iloc[t + 1:] *= np.random.default_rng(2).uniform(.5, 2, late.iloc[t + 1:].shape)
+    assert J.counted(late, t) == names and "mvf" not in names and "nny" not in names and len(names) == 38
+    idle = bills.daily(cash, close.index)
+    a, pa = J.table(close[:"2015-06-30"], bond[:"2015-06-30"], idle[:len(close[:"2015-06-30"])])
+    b, _ = J.table(late, bond, idle)
+    m = b.y <= 2012
+    pd.testing.assert_frame_equal(a[(a.y <= 2012)].reset_index(drop=True), b[m].reset_index(drop=True))
+    assert not ((a.y == 2015) & (a.m == 6)).any()                                              # nobody knows yet that June is over
+    first, last, p = pa[2013]
+    assert (close.index[first], close.index[last]) == (pd.Timestamp("2012-12-31"), pd.Timestamp("2013-01-31")) and np.isclose(p[-1], (close[names].iloc[last] / close[names].iloc[first]).mean())
+
+
+def test_the_january_test_finds_what_is_there_and_the_hidden_years_do_not_leak():
+    from lab import januaryfunds as J
+    close, bond, spy, cash = closed_funds(0)
+    none = J.experiment(close, bond, spy, cash, .0024, {}, bond)
+    close, bond, spy, cash = closed_funds(.03)
+    r = J.experiment(close, bond, spy, cash, .0024, {}, bond)
+    got = lambda x: {c["check"]: c for c in x["checks"]}
+    assert not got(none)["luck"]["ok"] and got(r)["luck"]["ok"] and got(r)["costs"]["ok"] and r["cases"] == 22 and abs(r["tie"] - 1.5) < .3
+    assert abs(r["levels"]["january"]["ahead"] - .03) < .015 and r["levels"]["ordinary"]["ahead"] == 0 and r["sealed"] == {}
+    g, flip = np.random.default_rng(9), [close.copy(), bond.copy(), spy.copy()]
+    for x in flip:
+        k = x.loc["2023-01-02":]
+        x.loc["2023-01-02":] = k * g.uniform(.5, 2, k.shape)
+    q = J.experiment(*flip, cash, .0024, {}, flip[1])
+    assert q["checks"] == r["checks"] and q["levels"] == r["levels"] and q["line"] == r["line"]
+    opened = J.experiment(close, bond, spy, cash, .0024, None)["sealed"]
+    assert (opened is None) == (not all(c["ok"] for c in r["checks"])) and (opened is None or opened["cases"] == 4)
