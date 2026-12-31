@@ -2030,6 +2030,21 @@ def test_the_end_of_the_month_in_japan_and_europe():
     assert len(A.series(b"day,x\n2020-01-02,1.5\n2020-01-03,.\n2020-01-06,2\n", 1)) == 2
 
 
+def test_the_end_of_the_month_in_australia_and_switzerland():
+    from lab import farmore as F, farshares as A
+    swiss = '\ufeff"CubeId";"x"\n"PublishingDate";"2026-12-01 14:30"\n\n"Date";"D0";"Value"\n"2026-06-01";"GDR";"100.5"\n"2026-06-02";"GDR";\n"2026-06-03";"GDR";"101"\n'
+    assert F.snb(swiss.encode()).to_dict() == {pd.Timestamp("2026-06-01"): 100.5, pd.Timestamp("2026-06-03"): 101.0}
+    aussie = "\ufeffF2 YIELDS\nTitle,a,b\nPublication date,29-Dec-2026,29-Dec-2026\nSeries ID,FCMYGBAG5D,FCMYGBAG10D\n20-May-2013,,3.229\n21-May-2013,3.1,\n22-May-2013,3.1,3.272\n,,\n"
+    assert F.rba(aussie.encode()).to_dict() == {pd.Timestamp("2013-05-20"): 3.229, pd.Timestamp("2013-05-22"): 3.272}
+    assert F.LATE == .02
+    g, days = np.random.default_rng(3), pd.bdate_range("1995-01-02", "2026-10-30")
+    raw = lambda: pd.DataFrame(np.c_[g.normal(.0003, .012, len(days)), g.normal(.0001, .003, len(days))], days, ["spy", "tlt"])
+    price, r = lambda x: 100 * (1 + x).cumprod(), {"australia": raw(), "swiss": raw()["1998-01-05":]}
+    pairs, us = {k: price(x) for k, x in r.items()}, price(raw())
+    none, good = F.experiment(pairs, us), F.experiment({k: price(x + .003 * A.held(pairs[k])) for k, x in r.items()}, us)
+    assert not none["checks"][1]["ok"] and none["sealed"] is None and all(c["ok"] for c in good["checks"]) and good["sealed"]["ok"]
+
+
 C_SEALED = pd.Timestamp("2023-01-01")
 
 
