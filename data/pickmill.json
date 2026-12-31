@@ -2199,5 +2199,192 @@
 "fees": 0.0109,
 "paid": -0.0107
 }
+},
+{
+"name": "Just joined the calm ones, industries",
+"way": "change of style",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(-spread(r, 60)), rank(spread(lag(r, 60), 120)))",
+"why": "Funds that only hold calm things may buy it from now on",
+"at": "2026-12-31T04:31:31Z",
+"first": {
+"ahead": 0.0125,
+"z": 0.51,
+"p": 0.30476,
+"fees": 0.0031,
+"paid": 0.0094
+}
+},
+{
+"name": "Just joined the calm ones, countries",
+"way": "change of style",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(-spread(r, 60)), rank(spread(lag(r, 60), 120)))",
+"why": "The same for countries",
+"at": "2026-12-31T04:31:31Z",
+"first": {
+"ahead": 0.0071,
+"z": 0.38,
+"p": 0.35237,
+"fees": 0.0028,
+"paid": 0.0043
+}
+},
+{
+"name": "Strong, and a bad month is about to leave its year, industries",
+"way": "the year's figure",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(total(r - m, 229)), rank(-total(lag(r - m, 229), 21)))",
+"why": "The published gain of a year will soon look better without any news, and savers choose funds by it",
+"at": "2026-12-31T04:31:31Z",
+"first": {
+"ahead": -0.0379,
+"z": -1.25,
+"p": 0.89432,
+"fees": 0.0074,
+"paid": -0.0453
+}
+},
+{
+"name": "Strong, and a bad month is about to leave its year, countries",
+"way": "the year's figure",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(total(r - m, 229)), rank(-total(lag(r - m, 229), 21)))",
+"why": "The same for countries",
+"at": "2026-12-31T04:31:31Z",
+"first": {
+"ahead": -0.0214,
+"z": -1.13,
+"p": 0.87166,
+"fees": 0.0078,
+"paid": -0.0293
+}
+},
+{
+"name": "Strong, and a good month is about to leave its year, countries",
+"way": "the year's figure",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "min(rank(total(r - m, 229)), rank(total(lag(r - m, 229), 21)))",
+"why": "A control: the figure is about to look worse",
+"at": "2026-12-31T04:31:31Z",
+"first": {
+"ahead": 0.001,
+"z": 0.05,
+"p": 0.48157,
+"fees": 0.0065,
+"paid": -0.0055
+}
+},
+{
+"name": "Ahead on days when little sets them apart, industries",
+"way": "quiet days for all",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "total((r - m) * less((abs(r - m) - alone(abs(r - m))), mean((abs(r - m) - alone(abs(r - m))), 60)), 190)",
+"why": "Small steady news goes unnoticed",
+"at": "2026-12-31T04:31:31Z",
+"first": {
+"ahead": -0.0022,
+"z": -0.06,
+"p": 0.52256,
+"fees": 0.0028,
+"paid": -0.005
+}
+},
+{
+"name": "Ahead on days when little sets them apart, countries",
+"way": "quiet days for all",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "total((r - m) * less((abs(r - m) - alone(abs(r - m))), mean((abs(r - m) - alone(abs(r - m))), 60)), 190)",
+"why": "The same for countries",
+"at": "2026-12-31T04:31:32Z",
+"first": {
+"ahead": 0.0181,
+"z": 0.77,
+"p": 0.21966,
+"fees": 0.0027,
+"paid": 0.0154
+}
+},
+{
+"name": "Led whenever all came back from a fall, industries",
+"way": "first back up",
+"funds": "industries",
+"best": "4",
+"hold": "21",
+"rule": "total((r - m) * less(0 * m, total(m, 10)) * (0.002 + abs(min(total(m, 60), 0 * m))), 120) / total(less(0 * m, total(m, 10)) * (0.002 + abs(min(total(m, 60), 0 * m))), 120)",
+"why": "Large funds need weeks to buy, and start with what they want most",
+"at": "2026-12-31T04:31:32Z",
+"first": {
+"ahead": 0.0202,
+"z": 0.6,
+"p": 0.27512,
+"fees": 0.0033,
+"paid": 0.0169
+}
+},
+{
+"name": "Led whenever all came back from a fall, countries",
+"way": "first back up",
+"funds": "countries",
+"best": "4",
+"hold": "21",
+"rule": "total((r - m) * less(0 * m, total(m, 10)) * (0.002 + abs(min(total(m, 60), 0 * m))), 120) / total(less(0 * m, total(m, 10)) * (0.002 + abs(min(total(m, 60), 0 * m))), 120)",
+"why": "The same for countries",
+"at": "2026-12-31T04:31:32Z",
+"first": {
+"ahead": -0.0101,
+"z": -0.41,
+"p": 0.66058,
+"fees": 0.0032,
+"paid": -0.0133
+}
+},
+{
+"name": "Rose along a straight line, kinds",
+"way": "a clear line",
+"funds": "kinds",
+"best": "3",
+"hold": "21",
+"rule": "min(rank(log(c / lag(c, 120))), rank(abs(log(c / lag(c, 120))) / spread(log(c), 120)))",
+"why": "Funds that follow trends hold more of what rises evenly, and large ones need weeks",
+"at": "2026-12-31T04:31:32Z",
+"first": {
+"ahead": 0.0136,
+"z": 0.31,
+"p": 0.37683,
+"fees": 0.0055,
+"paid": 0.008
+}
+},
+{
+"name": "Rose, but by a crooked way, kinds",
+"way": "a clear line",
+"funds": "kinds",
+"best": "3",
+"hold": "21",
+"rule": "min(rank(log(c / lag(c, 120))), rank(-abs(log(c / lag(c, 120))) / spread(log(c), 120)))",
+"why": "A control: it rose too, but such funds hold less of it",
+"at": "2026-12-31T04:31:32Z",
+"first": {
+"ahead": 0.0575,
+"z": 1.45,
+"p": 0.07319,
+"fees": 0.0067,
+"paid": 0.0508
+}
 }
 ]
