@@ -30,6 +30,13 @@ Shown, no verdict           the full pull of .7; slope and pull together; a pull
 What follows  Only if 1 and 2 both help clearly does the bot get the rule. The table goes to the bot if 3 or 4 helps clearly, and only what was confirmed. The bot is not a price: whether it is as hopeful is unknown until `python -m metac.talk learned` can say so.
 Private     Kalshi's prices are kept outside the repo. Only totals are printed.
 
+Result      31 December 2026, read once. 1,225 events in 726 storylines, 24.4% came true (error 1.5).
+              1  +1.66 (.45) log, +.50 (.18) Brier, on 965 with a price: 32.5 cents on average, 25.1% came true. Helps clearly.      2  +17.6 (1.7). Helps clearly, but any sensible price beats a plain rate.
+              3  +19.3 (2.6): the length of the deadline says next to nothing. 19% to 31% in every class of length.                 4  +11.8 (.9): said 21, 16, 12, 8, 4, 2, 1%, came true 23, 17, 11, 8, 5, 2, 0%.
+            By subject 19 to 26% where there are more than 20 storylines, by verb 20 to 30%, errors 2 to 10: no real difference between them.
+            FADING. Split by the year of opening afterwards, which wasn't planned: 2025 +2.82 (.53), priced 32, came true 21%. 2026 -.16 (.80), priced 34, came true 31%. So in the newest year the pull was worth nothing. The bot is told so.
+            Numbers: 27 questions, too few to say anything.
+
 python -m lab.deadlines prepare <work> <questions.jsonl> <series.json> <bets-markets.parquet>     both parts and their prices, no answers of the check part
 python -m lab.deadlines check <work>                                                               fetches the answers and scores
 """
