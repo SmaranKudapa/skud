@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
  
-from lab import (aishares, favourites, clouds, coach, mentions, proof, recorder, revolving, crashday, habits, lastmonth, leaders, neighbours, ranked, tugofwar, airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, later, live, minutes, monthend, moon, mortgages, patient, peak, polls, pump, quakes, screened, ships, wet_month, words, rain,
+from lab import (aishares, favourites, clouds, coach, mentions, proof, recorder, revolving, crashday, habits, lastmonth, leaders, neighbours, ranked, tugofwar, airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, later, live, minutes, degrees, degrees_price, monthend, moon, mortgages, patient, peak, polls, pump, quakes, screened, ships, wet_month, words, rain,
                  opening, spinoffs, storms, surprise, teams, themes, timing as T, watch, wording, worldquant as Q)
 from skud import big, bills, checks, market, strategy, team
 from skud import due
@@ -1460,3 +1460,60 @@ def test_the_map_is_made_and_saved_by_the_queue():
     from pathlib import Path
     text = (Path(__file__).parents[1] / ".github/workflows/queue.yml").read_text()
     assert "lab.signal_map" in text and "site/signal.json" in text
+
+
+def weather_made_up(seed=0, days=150):
+    g, rows = np.random.default_rng(seed), []
+    for st, usual in (("KNYC", 60), ("KMDW", 50), ("KMIA", 80), ("KDEN", 55)):
+        for kind in degrees.KINDS:
+            for d in pd.date_range("2026-04-03", periods=days):
+                true, hard = usual + g.normal(0, 8), g.choice([1.0, 3.0])                       # some days are three times as hard, and the Blend says so
+                rows.append({"station": st, "day": d, "kind": kind, "y": round(true), "nbm": true + 2 + g.normal(0, 1.5 * hard), "doubt": 1.5 * hard, **{m: true - 1 + g.normal(0, 1.5 * hard) for m in degrees.RUNS}})
+    return pd.DataFrame(rows)
+
+
+def test_five_weather_models_learn_only_from_reports_already_out():
+    d, t = weather_made_up(), pd.Timestamp("2026-08-10")
+    f = degrees.forecasts(d, t, t, year=100)
+    w = d.copy(); w.loc[w.day >= t - pd.Timedelta(days=1), "y"] += 30                           # yesterday's report isn't out either at the moment of the decision
+    w.loc[w.day > t, degrees.MODELS + ["doubt"]] = 5
+    h = degrees.forecasts(w, t, t, year=100)
+    assert len(f) == 8 and np.allclose(f.mid, h.mid) and np.allclose(f["size"], h["size"]) and np.allclose(np.stack(f["shape"]), np.stack(h["shape"])) and all(np.array_equal(a, b) for a, b in zip(f.misses, h.misses))
+    w = d.copy(); w.loc[w.day == t - pd.Timedelta(days=2), "y"] += 30
+    assert not np.allclose(f.mid, degrees.forecasts(w, t, t, year=100).mid)
+    a = degrees.closer(degrees.forecasts(d, pd.Timestamp("2026-08-05"), pd.Timestamp("2026-08-28"), year=100))
+    assert degrees.holds(a) and a["high"]["typical miss"]["mix"] < a["high"]["typical miss"]["rule"] and a["low"]["score"]["mix"] > a["low"]["score"]["flat"]
+    r = next(f.itertuples()); p = [degrees.chances(r, a, b) for a, b in ((-np.inf, 58), (59, 60), (61, np.inf))]
+    assert all(abs(sum(x[k] for x in p) - 1) < 1e-6 for k in degrees.NAMES)
+
+
+def test_a_missing_weather_model_is_replaced_and_two_missing_ones_too():
+    d, t = weather_made_up(), pd.Timestamp("2026-08-10"); d.loc[d.day == t, ["aifs", "ifs"]] = np.nan
+    f = degrees.forecasts(d, t, t, year=100); assert len(f) == 8 and f.mid.notna().all()
+    d.loc[d.day == t, "gfs"] = np.nan; assert degrees.forecasts(d, t, t, year=100).empty
+
+
+def test_a_weather_day_is_a_day_in_standard_time():
+    h = pd.Series(np.arange(72.0), pd.date_range("2026-07-01", periods=72, freq="h"))
+    assert degrees.extremes(h, pd.Timestamp("2026-07-02"), -5) == (52, 29) and np.isnan(degrees.extremes(h, pd.Timestamp("2026-07-04"), -5)[0])
+    text = "runtime,ftime,txn,xnd\n2026-07-01 18:00:00+00:00,2026-07-02 00:00:00+00:00,70,1\n2026-07-01 18:00:00+00:00,2026-07-02 12:00:00+00:00,60,2\n2026-07-01 19:00:00+00:00,2026-07-03 00:00:00+00:00,81,3\n2026-07-01 07:00:00+00:00,2026-07-03 00:00:00+00:00,99,3\n"
+    b = degrees.bulletin(text).set_index("kind"); assert b.nbm.to_dict() == {"low": 60, "high": 81} and (b.day == pd.Timestamp("2026-07-02")).all() and b.doubt["high"] == 3
+
+
+def test_prices_of_weather_questions_are_the_last_before_the_decision():
+    c = [{"end_period_ts": 100, "yes_bid": {"close_dollars": "0.30"}, "yes_ask": {"close_dollars": "0.33"}}, {"end_period_ts": 201, "yes_bid": {"close_dollars": "0.90"}, "yes_ask": {"close_dollars": "0.95"}}]
+    assert degrees.quote(c, 200) == (.30, .33) and degrees.quote(c, 99) is None and degrees.quote([{"end_period_ts": 5, "yes_bid": {"close": 1}, "yes_ask": {"close": 4}}], 9) == (.01, .04)
+    g = [("a", -np.inf, 59, (.1, .2), False, ""), ("b", 60, 61, (.5, .6), True, ""), ("c", 62, np.inf, (.3, .4), False, "")]
+    assert degrees.whole(g) == "ok" and degrees.whole(g[:2]) == "unclear" and degrees.whole([g[0], ("b", 61, 61, (.5, .6), True, ""), g[2]]) == "gaps" and degrees.whole([*g[:2], ("c", 62, np.inf, None, False, "")]) == "no price"
+    assert np.allclose(degrees.mixed([.2, .8], [.5, .5], .1), [.2, .8]) and degrees_price.ready(pd.Timestamp("2027-04-02"), {"holds": True}) and degrees_price.ready(pd.Timestamp("2027-04-03"), {"holds": False}) and degrees_price.ready(pd.Timestamp("2027-04-03"), {"holds": True}) is None
+
+
+def test_a_forecast_has_to_beat_a_bolder_price_too():
+    g, rows = np.random.default_rng(3), []
+    for d in pd.date_range("2026-10-06", periods=60):
+        for _ in range(20):
+            p = g.dirichlet([2, 4, 2]); q = g.dirichlet([2, 4, 2]); t = degrees.mixed(p, q, .5); k = g.choice(3, p=t)
+            rows.append({"day": d, "kind": "high", "price": p, "mix": q, "rule": p, "yes": [i == k for i in range(3)], "bid": list(p - .01), "ask": list(p + .01), "closed": str(d + pd.Timedelta(days=2)) + "+00:00"})
+    d = pd.DataFrame(rows); a, b = degrees.adds(d), degrees.adds(d, "rule")
+    assert a["luck"] < .001 and b["luck"] >= .4 and a["n"] == 1200 and a["days"] == 60
+    x = degrees.bought(d); assert 0 < len(x) <= 1200 and (x.edge >= .03).all() and (x.paid.between(.05, .95)).all()
