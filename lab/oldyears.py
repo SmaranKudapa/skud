@@ -26,7 +26,14 @@ Not blind   Some rules come from studies that read these very years: winter, lon
             idea was found, and only 2003 on is a test. Everything is shown without them too.
 No verdict on money. A pass means that a pattern is real, not that it can be bought.
 
-python -m lab.oldyears [file]     file: the library's zip, if it is here already.   count: the rules, reads no price.   power: how often question 1 would say yes if the effects were real, on moved returns only
+Result, added afterwards (31 December 2026). 63 of 65 rules had enough cases.
+            1 Yes: rank correlation 0.34, luck 1.2% (without the known ones 0.34, 3.6%; with Saturdays as days 0.33, 2.4%).   2 Yes: the best seven averaged 2.02 in the new years and 1.78 in the old ones, luck 0.1% (without the known ones: 1.1%).
+            3 12 old scores above 2, where moved returns give 2.2 (luck 0.02%), and 9 below -2. Nine rules survive Benjamini and Hochberg.   4 None. "Before a holiday" came nearest: 5.4, 4.6 and 1.5.
+            Looked at later, so weaker (python -m lab.oldyears later): the nine good ones of the old years averaged 3.2 there and 0.99 in the new years (luck 0.2%), and the nine worst weren't clearly bad any more. As one trade the nine were 0.65% a year ahead from 2003 to 2022
+            and 0.29% after costs, at 1.4 standard errors. The link is firm for 2013 to 2022 (0.43) and not for 2003 to 2012 (0.10). Without the weekday rules it is 0.24, luck 11%.
+            So: some patterns about days are real and last, but they have shrunk to a size that costs eat. A year of following can't show anything: at that size it takes about 25 years.
+
+python -m lab.oldyears [file]     file: the library's zip, if it is here already.   count: the rules, reads no price.   power: how often question 1 would say yes if the effects were real, on moved returns only.   later: the attack
 """
 import json
 import re
@@ -189,6 +196,46 @@ def power(got, over, idle, times=400):
     return out
 
 
+def later(got, over, idle, times=TIMES):
+    """Added AFTER the result was seen, to attack it. Proves nothing by itself."""
+    over = over[over.index < END]
+    pos = days_held(got, over + idle.reindex(over.index))
+    cut = {k: ((pos.index >= a) & (pos.index < b)) for k, (a, b) in (PARTS | {"2003-2012": (NEW, F.EXAM), "2013-2022": (F.EXAM, END)}).items()}
+    P, X = {k: pos[c].fillna(0).to_numpy() for k, c in cut.items()}, {k: over[c].to_numpy() for k, c in cut.items()}
+    ok = np.array([min((np.diff(P[k][:, i], prepend=0) > 0).sum() for k in PARTS) >= FEW for i in range(len(got))])
+    P, names = {k: v[:, ok] for k, v in P.items()}, [x["name"] for x, o in zip(got, ok) if o]
+    z = {k: scores(P[k], X[k][:, None])[:, 0] for k in P}
+    null, out = {k: moved(P[k], X[k], 7, times) for k in ("new", "2003-2012", "2013-2022")}, {}
+    # the other way round: moving the new returns instead of the old ones, and each new decade alone
+    for k in null:
+        out[f"alike, {k} moved"] = [round(float(alike(z["old"], z[k][:, None])[0]), 2), round(often(alike(z["old"], z[k][:, None])[0], alike(z["old"], null[k])), 4)]
+    # chosen by the old years alone, how did they do in the new ones?
+    up = discoveries([F.checks.tail(v) for v in z["old"]])
+    down = discoveries([F.checks.tail(-v) for v in z["old"]])
+    for name, k, sign in (("good ones of old", up, 1), ("bad ones of old", down, -1)):
+        for part in null:
+            got_, luck = sign * z[part][k].mean(), sign * null[part][k].mean(0)
+            out[f"{name}, {part}"] = [int(k.sum()), round(float(sign * got_), 2), round(often(got_, luck), 4)]
+    # is it only a few groups? Without each kind of day in turn
+    text = [x["rule"] for x, o in zip(got, ok) if o]
+    for word in ("weekday", "month", "day", "left", "date", "expiry", "eve|after", "gain|wild|high|mean"):
+        k = np.array([not re.search(rf"\b({word})\b", t) for t in text])
+        out[f"alike without {word}"] = [int(k.sum()), round(float(alike(z["old"][k], z["new"][k][:, None])[0]), 2), round(often(alike(z["old"][k], z["new"][k][:, None])[0], alike(z["old"][k], null["new"][k])), 4)]
+    # rules that hold much the same days counted once: the first of each group stays
+    c, keep = np.abs(np.corrcoef(P["old"].T)), []
+    for i in range(len(names)):
+        if all(c[i, j] < .3 for j in keep):
+            keep.append(i)
+    out["alike, near copies out"] = [len(keep), round(float(alike(z["old"][keep], z["new"][keep][:, None])[0]), 2), round(often(alike(z["old"][keep], z["new"][keep][:, None])[0], alike(z["old"][keep], null["new"][keep])), 4)]
+    # the good ones of old together as one trade, equal parts, in the new years
+    for part in null:
+        p = P[part][:, up].mean(1)
+        lead, fee = p * (X[part] - X[part].mean()), np.abs(np.diff(p, prepend=0)) * F.COST
+        out[f"one trade of the good ones, {part}"] = {"held": round(float(p.mean()), 2), "z": round(float(scores(p[:, None], X[part][:, None])[0, 0]), 2), "ahead": round(float(lead.mean() * 252), 4), "paid": round(float((lead - fee).mean() * 252), 4)}
+    out["each"] = {n: {k: round(float(z[k][i]), 2) for k in z} for i, n in enumerate(names) if up[i] or down[i]}
+    return out
+
+
 def load(file=None, saturdays=False):
     d = L.read(open(file, "rb").read() if file else L.fetch(FILE))
     d = d[d.index < END].dropna()
@@ -203,6 +250,8 @@ def main(args):
         return print("\n".join(f"{'known ' if known(x) else '      '}{x['name']}{f' (and {len(x['names']) - 1} more)' if len(x['names']) > 1 else ''} | {x['rule'][:110]}" for x in got), f"\n{len(got)} rules from {sum(len(x['names']) for x in got)} lines")
     if args[:1] == ["power"]:
         return print(power(got, *load(*args[1:2])))
+    if args[:1] == ["later"]:
+        return print("\n".join(f"{k}: {v}" for k, v in later(got, *load(*args[1:2])).items()))
     said = study(got, *load(*args[:1]))
     six = study(got, *load(*args[:1], saturdays=True))
     said["saturdays"] = {k: six[k] for k in ("days", "all", "unknown")} | {"holds": [r["name"] for r in six["rules"] if r["holds"]]}
