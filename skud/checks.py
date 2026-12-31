@@ -139,9 +139,8 @@ def research(s, m, attempts, seed):
 
 def team(specs, m):
     """The research checks for the team recipe. Luck is judged on the year-by-year walk, where nothing is known in advance."""
-    W, a, leads = T.walk(specs, m)
-    x, ahead = T.lead(W, m)
-    x, ahead, spy = x[a:], ahead[a:], m.yardstick()[a:]
+    W, a, leads, ahead = T.walk(specs, m, whole=True)
+    x, ahead, spy = E.daily(W, m.returns)[0][a:], ahead[a:], m.yardstick()[a:]
     st, c = E.stats(x), []
     held = E.daily(W, m.returns)[1]
     buys, sells = E.orders(held)

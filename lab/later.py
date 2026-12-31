@@ -109,7 +109,7 @@ def verdict(id, name, old, new):
         alone = B.judge(new, rates, 2, need=need)
         res = B.judge(pd.concat([early, new]), rates, need=need)
         luck, fresh = res["checks"][1], alone["checks"][1]["got"]
-        luck["ok"] = bool(luck["ok"] and fresh <= .05 and alone["ahead"] > 0)
+        luck["ok"] = bool(luck["ok"] and fresh <= need and alone["ahead"] > 0)            # until 31 December 2026 5% was enough, which let 1 in 30 worthless ideas through: the old bets were lucky, or nobody would look again
         res |= {"kind": "bets", "unit": "bets", "from": str(early["at"].min())[:10], "levels": {"0": B.level(early), "1": B.level(new)}, "alone": {"bets": len(new), "luck": fresh, "won": alone["won"], "paid": alone["paid"]},
                 "sealed": opened, "line": []}                                                       # a line of so few bets would give single ones away
         if all(k["ok"] for k in res["checks"]) and opened is None:

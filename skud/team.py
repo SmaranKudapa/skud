@@ -22,10 +22,26 @@ MOST, ALIKE, FIRST, NEED = 8, 0.5, 4, 0.01
 SIZES = [200, 400, 800, 1600]
 
 
-def lead(W, m):
-    """Each day's gain over the average of the same kinds of names, after costs. It is zero on average if picking adds nothing."""
+def lead(W, m, kind=None):
+    """Each day's gain over the average of the same kinds of names, after costs. It is zero on average if picking adds nothing.
+    kind: what each name is compared with, if not all of its kind. See usual()."""
     x, held, _ = E.daily(W, m.returns)
-    return x, x - (held * m.kind).sum(1)
+    return x, x - (held * (m.kind if kind is None else kind)).sum(1)
+
+
+def usual(s, m):
+    """For a strategy that may only buy from one of our lists: the average of the names of the same kind ON that list. We picked the lists knowing how
+    their names had done, and compared with all names that hindsight counted as skill: teams of blind strategies passed at 1% in 18% of cases (31 December 2026)."""
+    from .checks import listed
+    groups, out = np.asarray(listed(s, m)), np.zeros_like(m.returns)
+    if np.array_equal(groups, m.groups):
+        return m.kind
+    alive = np.where(np.isfinite(m.prices.pct_change(fill_method=None).to_numpy()), m.returns, np.nan)
+    for q in np.unique(groups):
+        cols = np.flatnonzero(groups == q)
+        n = np.isfinite(alive[:, cols]).sum(1)
+        out[:, cols] = (np.nansum(alive[:, cols], 1) / np.maximum(n, 1))[:, None]
+    return out
 
 
 def pick(leads, upto):
@@ -46,14 +62,21 @@ def together(specs, m):
     return sum(weights(s, m) for s in specs) / len(specs)
 
 
-def walk(specs, m):
-    """Trades the recipe year by year without hindsight. m must be Market.research(). Returns (weights, first day traded, leads)."""
-    leads = np.array([lead(weights(s, m), m)[1] for s in specs], np.float32)
-    W, start, known = np.zeros(m.returns.shape), FIRST * E.YEAR, {}
+def walk(specs, m, whole=False):
+    """Trades the recipe year by year without hindsight. m must be Market.research(). Returns (weights, first day traded, leads), and with `whole`
+    the team's own daily lead, every member compared with its own list."""
+    kinds = {p: usual(s, m) for p, s in {s.get("pool", "all"): s for s in specs}.items()}
+    leads = np.array([lead(weights(s, m), m, kinds[s.get("pool", "all")])[1] for s in specs], np.float32)
+    W, start, known, parts = np.zeros(m.returns.shape), FIRST * E.YEAR, {}, {}
     for a in range(start, len(W), E.YEAR):
         team = pick(leads, a)
         for i in team:
             if i not in known:
                 known[i] = weights(specs[i], m)
-            W[a:a + E.YEAR] += known[i][a:a + E.YEAR] / len(team)
-    return W, start, leads
+            part = parts.setdefault(specs[i].get("pool", "all"), np.zeros(W.shape))
+            part[a:a + E.YEAR] += known[i][a:a + E.YEAR] / len(team)
+    W = sum(parts.values(), W)
+    ahead = E.daily(W, m.returns)[0]
+    for p, part in parts.items():
+        ahead = ahead - (E.daily(part, m.returns)[1] * kinds[p]).sum(1)
+    return (W, start, leads, ahead) if whole else (W, start, leads)

@@ -149,7 +149,7 @@ def steps(d, begin=EXAM, sealed=HIDDEN, pick=picks):
         return seen(pick(x, now_[~now_.event.isin(before.event)]))
 
     def hidden(x):
-        s = later(x, part(sealed, pd.Timestamp("2100-01-01", tz="UTC")), mid)
+        s = later(x, part(sealed, pd.Timestamp("2100-01-01", tz="UTC")), d[d["at"] < sealed])
         return {"why": s, "ok": False} if isinstance(s, str) else {**s, "ok": bool(s["p"] <= .01 and s["paid"] > 0)}
     return first, lambda x: later(x, mid, old), hidden
 

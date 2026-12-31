@@ -33,7 +33,7 @@ from cryptography.fernet import Fernet, InvalidToken
 
 from skud.store import ROOT, now
 
-from .proof import proof
+from .proof import OPEN, proof
 from . import airports, ask as A, bets as B, climb as C, heat, live, mortgages, rain, stakes as S
 from .insiders import CACHE
 
@@ -70,6 +70,11 @@ def when(b):
     return m[0] if m else str(b["key"])
 
 
+def known(b):
+    """The day the answer was known. Older bets have no such note: weather is known on the day it is about, the rest counts as known last."""
+    return min(b.get("settled") or OPEN, when(b) if b["idea"] in ("rain", "heat") else OPEN)
+
+
 def closer(book):
     """Who was closer to what happened, the forecaster or the price: the average squared miss of each. Smaller is better."""
     s = [x for x in book.get("said", []) if x.get("yes") is not None]
@@ -90,7 +95,7 @@ def totals(book):
         n, won = len(done) + base["done"] * (not lost), sum(b["won"] for b in done) + (base["won"] or 0) * (not lost)
         gain = (sum(b["gain"] for b in done) + (base["gain"] or 0) * base["done"]) / n if n else 0
         out.append({"id": id, "name": name, "bets": len(mine) + base["bets"], "done": n, "won": won if n >= FEW else None, "gain": round(gain, 4) if n >= FEW else None,
-                    "proof": proof((when(b), b["paid"] + B.fee(b["paid"]), b["won"]) for b in done) if len(done) >= FEW else None})
+                    "proof": proof((b["written"][:10], known(b), b["paid"] + B.fee(b["paid"]), b.get("won")) for b in mine if b.get("answer")) if len(done) >= FEW else None})
     return {"at": now(), "since": "2026-12-24", "ideas": out, "closer": closer(book)}
 
 
@@ -290,7 +295,7 @@ def settle(book):
         if b.get("won") is None:
             r = result(b["answer"])
             if r in ("yes", "no"):
-                b["won"] = int(r == b["side"])
+                b["won"], b["settled"] = int(r == b["side"]), now()[:10]
                 b["gain"] = round(b["won"] - b["paid"] - B.fee(b["paid"]), 4)
 
 

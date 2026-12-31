@@ -23,7 +23,7 @@ import pandas as pd
 from skud.store import ROOT, now
 
 from . import bets as B, club, heat, later, live, saidbefore as S
-from .proof import proof
+from .proof import OPEN, proof
 
 CURVE, LEDGER, SHOWN = ROOT / "data" / "words-curve.json", ROOT / "data" / "words.bin", ROOT / "site" / "words.json"
 ARMS = {"history": ("What they said last time", S.COLS), "price": ("What they’ll say, from the price alone", ["price"])}
@@ -129,7 +129,7 @@ def settle(book):
         if b.get("won") is None:
             r = club.result(b["ticker"])
             if r in ("yes", "no"):
-                b["won"] = int(r == b["side"])
+                b["won"], b["settled"] = int(r == b["side"]), now()[:10]
                 b["gain"] = round(b["won"] - b["paid"] - B.fee(b["paid"]), 4)
 
 
@@ -139,7 +139,7 @@ def totals(book):
         mine = [b for b in book["bets"] if b["arm"] == a]
         done = [b for b in mine if b.get("won") is not None]
         out.append({"id": f"words-{a}", "name": name, "bets": len(mine), "done": len(done), "won": sum(b["won"] for b in done) if len(done) >= FEW else None, "gain": round(sum(b["gain"] for b in done) / len(done), 4) if len(done) >= FEW else None,
-                    "proof": proof((b["written"][:10], b["paid"] + B.fee(b["paid"]), b["won"]) for b in done) if len(done) >= FEW else None})
+                    "proof": proof((b["written"][:10], b.get("settled") or OPEN, b["paid"] + B.fee(b["paid"]), b.get("won")) for b in mine) if len(done) >= FEW else None})
     return {"at": now(), "since": "2026-12-30", "ideas": out}
 
 
