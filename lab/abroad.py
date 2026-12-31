@@ -1,6 +1,6 @@
 """The end of the month where nobody here has looked: five new kinds of pairs in one test, with four kinds of pairs beside them where nothing should be found.
 
-Written down on 31 December 2026, before any of these funds was looked at on any day. Nothing below may be changed after seeing a result.
+Written down on 31 December 2026, before the end of any month was looked at for any of these pairs. Nothing below may be changed after seeing a result.
 
 Why         monthend.py: whichever of US stocks and long government bonds fell behind is pushed up in the last four days of a month, because pension funds and funds with a fixed mix buy it then. If that is the reason, it must also be seen between OTHER
             things that such funds hold in fixed parts, and not between things that nobody holds in fixed parts.
@@ -29,13 +29,19 @@ To go on    All of these, on 1987 to 2022:
             eras     ahead in 3 of 4 stretches
 Hidden      January 2023 on, opened once and only on a pass: luck (1) at most 10%, and costs.
 Size        A question of its own, with its own answer and no say in the pass: does it pay to stake more when the two are further apart? All months, also those under 2%. Stake: the gap divided by the pair's usual move in 16 days, at most 3, less the average stake
-            of earlier months. Stake times case, averaged as above. "Yes" at 5%. Quarter-ends against other months is only shown. On
-            the US pair, 1987 to 2022, larger gaps did better (3.1 standard errors) and quarter-ends did not (0.49% against 0.66%), which is where this question comes from.
+            of earlier months. Stake times case, averaged as above. "Yes" at 5%. Quarter-ends against other months is only shown.
+            On the US pair, 1987 to 2022, larger gaps did better (3.1 standard errors) and quarter-ends did not (0.49% against 0.66%), which is where this question comes from.
 What follows, fixed now
-            Luck passed, whatever the costs say: "the reason stands". Costs passed too: a follower of the five kinds from 2027 on is worth writing. Luck (1) above 30%: the push is about US shares and US bonds only, and nobody here looks for it elsewhere again. Controls as good as holders: it is "buy what
-            fell", and the reason in monthend.py is doubted. In between: nothing changes.
-Power       Asked beforehand, from days in the MIDDLE of months of French's data for regions and industries: the month number swings 0.7 and there are about 420 months. If these pairs do half as well as the US pair (0.22 of a swing), see lab/ideas-stocks.md for the
-            chance of passing.
+            Luck passed, whatever the costs say: "the reason stands". Costs passed too: a follower of the five kinds from 2027 on is worth writing.
+            Luck (1) above 30%: the push is about US shares and US bonds only, and nobody here looks for it elsewhere again. (Wrong 3 times in 100 if half the push is there, 13 in 100 at a third.) Controls as good as holders: it is "buy what fell", and the reason in
+            monthend.py is doubted. In between: nothing changes.
+Power       Asked beforehand on 200 made-up histories: French's daily returns of regions, industries and small companies in shuffled blocks of 63 days, so real ties between funds but no calendar, and a push given to all five kinds alike. The US pair had 0.22 of a swing.
+                                          nothing there   a third of the US push   half of it   two thirds   all of it
+            luck, all three conditions         1%                 40%                 76%           93%         100%
+            all checks, before the hidden      0%                  5%                 32%           71%          99%
+            and the hidden years               0%                  1%                 11%           33%          69%
+            size question says yes             4%                 24%                 44%           72%          92%
+            So this is a good test of the REASON and a poor one of the money: at half the push a swap gains 0.16% and costs 0.20%. If only some of the kinds are pushed, all chances are smaller.
 Prices      Old bond funds earn interest daily and pay it at the end of a month: spread over the days (owner, below) for VUSTX, VFITX, VWEHX and FNMIX. The test stops if their value falls on the day they pay, because then they are of the other sort. All others:
             value plus payout. Funds of foreign shares held stale values before about 2003. That works against us, not for us: what fell goes on falling for a day, and we skip only one.
 
