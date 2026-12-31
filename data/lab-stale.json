@@ -1,0 +1,136 @@
+{
+ "id": "stale",
+ "name": "Funds with yesterday's prices",
+ "labels": [
+  "Five funds with stale values",
+  "One day later",
+  "Risky bonds",
+  "Risky bonds and some shares",
+  "Bank loans",
+  "Poorer countries",
+  "Tax-free bonds",
+  "The five since 2009",
+  "Funds with a live price since 2009"
+ ],
+ "note": "Gain a year over holding the same funds as much on average, after fees",
+ "at": "2026-12-31T09:18:16Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.057361024439221975
+  },
+  {
+   "check": "luck",
+   "ok": true,
+   "got": 0.0014700657624961149,
+   "need": 0.002380952380952381
+  },
+  {
+   "check": "spy",
+   "ok": true,
+   "got": 0.06022243053638232,
+   "need": 0.07909115883539042,
+   "how": "partner",
+   "mix_drop": -0.37481297724015394,
+   "spy_drop": -0.5520110457214007
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 3
+  }
+ ],
+ "stats": {
+  "yearly": 0.06022243053638232,
+  "sharpe": 1.7349629829239914,
+  "worst_drop": -0.2489545101259446
+ },
+ "spy": {
+  "yearly": 0.07909115883539042,
+  "sharpe": 0.4875467638448644,
+  "worst_drop": -0.5520110457214007
+ },
+ "held": 0.8543597503310005,
+ "sealed": {
+  "checks": [
+   {
+    "check": "costs",
+    "ok": true,
+    "got": 0.060575051369181176
+   },
+   {
+    "check": "luck",
+    "ok": false,
+    "got": 0.3886602836234684,
+    "need": 0.1
+   },
+   {
+    "check": "spy",
+    "ok": false,
+    "got": 0.06418217200097076,
+    "need": 0.19145504731560092,
+    "how": null,
+    "mix_drop": -0.11484384071572251,
+    "spy_drop": -0.18755388287430863
+   },
+   {
+    "check": "eras",
+    "ok": false,
+    "got": 2
+   }
+  ],
+  "stats": {
+   "yearly": 0.06418217200097076,
+   "sharpe": 2.2141866976395677,
+   "worst_drop": -0.04246104624349756
+  },
+  "spy": {
+   "yearly": 0.19145504731560092,
+   "sharpe": 1.2097755678414825,
+   "worst_drop": -0.18755388287430863
+  },
+  "held": 0.8193612774451098,
+  "ok": false
+ },
+ "from": "2002-01-02",
+ "levels": {
+  "main": {
+   "n": 283,
+   "ahead": 0.008686743519869254
+  },
+  "later": {
+   "n": 279,
+   "ahead": 0.006214562106729757
+  },
+  "sphix": {
+   "n": 56,
+   "ahead": 0.014862067320611485
+  },
+  "fagix": {
+   "n": 59,
+   "ahead": 0.011000587677819411
+  },
+  "ffrhx": {
+   "n": 52,
+   "ahead": -0.000468028457695453
+  },
+  "fnmix": {
+   "n": 56,
+   "ahead": 0.011777399916959289
+  },
+  "fhigx": {
+   "n": 60,
+   "ahead": 0.006261691141651557
+  },
+  "since": {
+   "n": 200,
+   "ahead": 0.010532284851719097
+  },
+  "live": {
+   "n": 114,
+   "ahead": 0.0008343546467604059
+  }
+ },
+ "unit": "sales"
+}
