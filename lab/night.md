@@ -61,3 +61,8 @@ Each on one question: other measuring sticks, words, weather, official numbers, 
 - 7,893 strategies. Passed the luck check before: 143. Now: 8. Seven of them pass everything else too, and the hidden years of all seven had been opened already, without a pass.
 - What their decisions are worth compared with always holding their own usual mix: -0.14 standard errors on average after costs, and only 1.4% are above 1.64, where luck alone gives 5%. So moving in and out has earned nothing in 18 years, in any list.
 - Paper trading goes on for 936 of them. That is a record of what they do, not a claim that they are good.
+
+## Round two
+- **Economic numbers a month ahead**: a public study says a Fed forecast beats Kalshi's price 30 days before. It does not. A quarter of its "prices" came from nearly empty order books, where the middle is 50 cents for everything. With real offers the effect is gone. Turned down.
+- **Hostile review** of tonight's code: five faults fixed, among them a weather download that could have lost days without a word. The new followers each ran a round on live questions without a crash or a leaked price.
+- **The century rules, scored again with the straight stick**: nothing changes. Steady strength among 49 industries is real (3.7 to 5.0 standard errors from 1968 to 1999) and faded (0.7 to 1.8 since 2000, one rule 3.1).
