@@ -14,7 +14,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: {ref: main, persist-credentials: false}
-      - run: mkdir -p site && curl -sf "https://raw.githubusercontent.com/${{ github.repository }}/data/site/metac.json?${{ github.run_id }}" -o site/metac.json || rm -f site/metac.json
+      # If the log can't be fetched the job stops: starting an empty one would wipe out everything answered so far.
+      - run: |
+          mkdir -p site && git fetch -q --depth 1 origin data
+          if git cat-file -e FETCH_HEAD:site/metac.json 2> /dev/null; then git show FETCH_HEAD:site/metac.json > site/metac.json; else rm -f site/metac.json; fi
       - if: env.KEY != 'true' && env.WHAT != 'trial'
         run: echo "There is no key for Metaculus yet (secret METACULUS_TOKEN), so there is nothing to do."
       - id: settle

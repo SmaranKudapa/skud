@@ -455,7 +455,8 @@ def trader(st, m):
             k = own_days.index(days[t])
             held, before = (mine[-j]["w"] if len(mine) >= j else {} for j in (2, 3))
             names, earned = q.names(k), dict(zip(q.names(k, earning=True), q.returns[k]))
-            held, before = ({c: w for c, w in x.items() if c in earned} for x in (held, before))
+            was = set(q.names(k - 1, earning=True))              # at New Year the list changes. Who isn't on the new one is sold, and that costs like any sale
+            held, before = {c: w for c, w in held.items() if c in earned}, {c: w for c, w in before.items() if c in was}
             d = [held.get(c, 0) - before.get(c, 0) for c in sorted({*held, *before})]
             r = sum(w * earned[c] for c, w in held.items()) - sum(map(abs, d)) * fee + (max(1 - sum(held.values()), 0) * q.cash[k] if mine else 0)
             row = {"id": i, "day": days[t], "w": {names[j]: round(float(W[k - first, j]), 5) for j in np.flatnonzero(W[k - first])},
