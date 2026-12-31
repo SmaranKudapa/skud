@@ -56,3 +56,8 @@ Each on one question: other measuring sticks, words, weather, official numbers, 
 - **Official numbers**: too few settling days for a test before the end of 2028 (`totals.py`).
 - **Stocks**: published ideas look like luck in large companies since 2006, the same as our own 770 tests. One test is worth running: funds of tax-free bonds in January (`januaryfunds.py`).
 - **Forecasting bot**: smooth curves, a warning list of what other bots lost on, one retry.
+
+## Everything tested again with the straight luck check (07:18 to 07:55 UTC)
+- 7,893 strategies. Passed the luck check before: 143. Now: 8. Seven of them pass everything else too, and the hidden years of all seven had been opened already, without a pass.
+- What their decisions are worth compared with always holding their own usual mix: -0.14 standard errors on average after costs, and only 1.4% are above 1.64, where luck alone gives 5%. So moving in and out has earned nothing in 18 years, in any list.
+- Paper trading goes on for 936 of them. That is a record of what they do, not a claim that they are good.

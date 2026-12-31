@@ -96,7 +96,7 @@ def totals(book):
         n, won = len(done) + base["done"] * (not lost), sum(b["won"] for b in done) + (base["won"] or 0) * (not lost)
         gain = (sum(b["gain"] for b in done) + (base["gain"] or 0) * base["done"]) / n if n else 0
         out.append({"id": id, "name": name, "bets": len(mine) + base["bets"], "done": n, "won": won if n >= FEW else None, "gain": round(gain, 4) if n >= FEW else None,
-                    "proof": proof((b["written"][:10], known(b), b["paid"] + B.fee(b["paid"]), b.get("won")) for b in mine if b.get("answer")) if len(done) >= FEW else None})
+                    "proof": proof(((b.get("written") or when(b))[:10], known(b), b["paid"] + B.fee(b["paid"]), b.get("won")) for b in mine if b.get("answer")) if len(done) >= FEW else None})
     return {"at": now(), "since": "2026-12-24", "ideas": out, "closer": closer(book)}
 
 
