@@ -134,7 +134,10 @@ def payload(q, a):
 
 def send(q, a):
     call("/questions/forecast/", [payload(q, a)])
-    call("/comments/create/", {"text": a["why"][:9000], "parent": None, "included_forecast": True, "is_private": True, "on_post": q["post"]})
+    try:                                                                                         # the forecast stands from here on, so it must get into the log whatever becomes of the reasons
+        call("/comments/create/", {"text": a["why"][:9000], "parent": None, "included_forecast": True, "is_private": True, "on_post": q["post"]})
+    except (RuntimeError, OSError) as e:
+        print(f"::warning::Question {q['post']} was answered, but the reasons weren't taken: {str(e)[:200]}")
 
 
 def settle(book, t, ask=call, most=10):

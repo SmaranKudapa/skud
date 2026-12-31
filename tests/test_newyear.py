@@ -129,3 +129,69 @@ def test_everything_the_store_writes_counts_as_the_runs_own():
 def test_the_log_of_answers_is_never_started_over_by_mistake():
     text = (ROOT / ".github/workflows/metac.yml").read_text()
     assert "raw.githubusercontent" not in text and "FETCH_HEAD:site/metac.json" in text
+
+
+# ---------- bets
+
+def test_fair_bets_that_win_early_and_lose_late_are_no_proof():
+    """'Will it happen within 30 days?' at a fair price. Those that happen are settled at once, the others only at the end."""
+    import random
+    from datetime import date, timedelta
+    from lab.proof import SURE, proof
+    fooled = 0
+    for seed in range(200):
+        g, seen = random.Random(seed), 0
+        bets = [(date(2027, 1, 1) + timedelta(days=d), g.random() < .3, g.randint(1, 30)) for d in range(60) for _ in range(3)]
+        for today in range(5, 95, 5):
+            t = date(2027, 1, 1) + timedelta(days=today)
+            seen = max(seen, proof((str(d), .3, None if t < d + timedelta(days=n if yes else 30) else int(yes)) for d, yes, n in bets if d <= t))
+        fooled += seen >= SURE
+    assert fooled <= 4, fooled
+    assert proof([("2027-01-01", .5, 1), ("2027-01-02", .5, None), ("2027-01-03", .5, 1)]) == 1.25 == proof([("2027-01-01", .5, 1), ("2026-10-02", .5, None)]) and proof([]) == 1
+
+
+def test_a_question_is_never_bet_on_twice_when_the_other_ledger_is_older():
+    from lab import stakes as S
+    b, look = {"lives": []}, lambda t: {"yes": [(.40, 1e6)], "no": [(.62, 1e6)]}
+    S.begin(b, "2027-01-01")
+    for _ in range(2):
+        S.take(b, "rain", "NYC 2027-01-02", {"A": .8, "B": .57}, {"A": .8, "B": .57}, look, "2027-01-01")
+    assert {x["how"]: len(x["bets"]) for x in b["lives"]} == {"weather": 1, "forecaster": 0, "careful": 1, "full": 2, "favourite": 0, "monkey": 1}
+
+
+def test_last_years_airport_page_may_be_missing_in_january(monkeypatch):
+    from datetime import datetime, timezone
+    from urllib.error import HTTPError
+    from lab import club
+    days = pd.date_range("2024-01-01", "2027-01-06")
+    n = pd.Series(2.5e6 + 3e5 * np.sin(np.arange(len(days)) * 2 * np.pi / 7) + np.random.default_rng(0).normal(0, 3e4, len(days)), days)
+    page = lambda s: "".join(f"<td>{d.month}/{d.day}/{d.year}</td><td>{v:,.0f}</td>" for d, v in s.items())
+
+    def get(url, main=n[n.index >= "2026-01-01"]):
+        y = url.rsplit("/", 1)[1]
+        if y == "2026":
+            raise HTTPError(url, 404, "", {}, None)
+        return page(main) if not y.isdigit() else page(n[n.index.year == int(y)])
+    monkeypatch.setattr(club.heat, "get", get)
+    monkeypatch.setattr(club, "questions", lambda s: [{"ticker": "KXTSAW-27JAN10-A2.50", "yes_sub_title": "Above 2,500,000".replace("2,500,000", "2.5 million")}])
+    monkeypatch.setattr(club, "offers", lambda t: {"yes": .5, "no": .5})
+    t = datetime(2027, 1, 7, 18, tzinfo=timezone.utc)
+    (key, make), = club.airports_now(t)
+    assert key == "2027-01-10" and make() is not None
+    monkeypatch.setattr(club.heat, "get", lambda url: get(url, n[n.index >= "2027-01-01"]))
+    (key, make), = club.airports_now(t)
+    assert make() is None                                                                     # days are missing: no bet, and no guess from half the numbers
+
+
+def test_an_answer_whose_reasons_are_refused_still_gets_into_the_log(tmp_path, monkeypatch):
+    from metac import talk as K
+
+    def call(path, body=None):
+        if "comments" in path:
+            raise RuntimeError("Metaculus answered 500")
+        return {}
+    monkeypatch.setattr(K, "call", call); monkeypatch.setattr(K, "SHOWN", tmp_path / "metac.json")
+    (tmp_path / "q.json").write_text(json.dumps([{"id": 6, "post": 8, "title": "Q", "type": "binary", "closes": "2027-02-01T12:00:00Z", "place": "minibench"}]))
+    (tmp_path / "a.json").write_text(json.dumps({"6": {"why": "x" * 50, "chance": .2}}))
+    K.main(["send", str(tmp_path / "q.json"), str(tmp_path / "a.json")])
+    assert [x["id"] for x in json.loads((tmp_path / "metac.json").read_text())["done"]] == [6]

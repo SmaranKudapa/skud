@@ -139,7 +139,7 @@ def totals(book):
         mine = [b for b in book["bets"] if b["arm"] == a]
         done = [b for b in mine if b.get("won") is not None]
         out.append({"id": f"words-{a}", "name": name, "bets": len(mine), "done": len(done), "won": sum(b["won"] for b in done) if len(done) >= FEW else None, "gain": round(sum(b["gain"] for b in done) / len(done), 4) if len(done) >= FEW else None,
-                    "proof": proof((b["written"][:10], b["paid"] + B.fee(b["paid"]), b["won"]) for b in done) if len(done) >= FEW else None})
+                    "proof": proof((b["written"][:10], b["paid"] + B.fee(b["paid"]), b.get("won")) for b in mine) if len(done) >= FEW else None})
     return {"at": now(), "since": "2026-12-30", "ideas": out}
 
 
