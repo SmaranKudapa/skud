@@ -97,7 +97,19 @@ def test_an_idea_is_followed_until_it_is_proven_or_its_year_is_over():
     y = F.verdict(early, lambda: (good, end), RATES, x, today + pd.Timedelta(days=30))
     assert y["sealed"]["ok"] and y["follow"]["began"] == x["follow"]["began"]
     assert not F.verdict(early, lambda: (flat, end), RATES, x, today + pd.Timedelta(days=370))["sealed"]["ok"]
-    assert F.verdict(early, lambda: pytest.fail("asked twice"), RATES, y)["sealed"] == y["sealed"]      # a verdict stands
+    failed = {**y, "sealed": {**y["sealed"], "ok": False}}
+    assert F.verdict(early, lambda: pytest.fail("asked twice"), RATES, failed)["sealed"] == failed["sealed"]      # a verdict stands
+
+
+def test_what_passed_is_followed_and_said_to_have_stopped():
+    g, passed = np.random.default_rng(17), pd.Timestamp("2027-02-01", tz="UTC")
+    early = made(g, 400, .15, T0 - pd.Timedelta(days=400), 350)
+    before = {"sealed": {"ok": True, "at": passed.isoformat(), "checks": []}, "follow": {"began": "2027-01-05T00:00:00+00:00"}}
+    old, end = made(g, 300, .15, passed - pd.Timedelta(days=100), 99), passed + pd.Timedelta(days=300)
+    go = lambda edge, n=300: F.verdict(early, lambda: (pd.concat([old, made(g, n, edge, passed + pd.Timedelta(days=1), 200)]), end), RATES, before, end)
+    good, bad, few = go(.15), go(-.15), go(-.15, 60)
+    assert good["sealed"] == bad["sealed"] == before["sealed"]                               # the verdict stays
+    assert good["after"]["n"] == 300 and not good["stopped"] and bad["stopped"] and not few["stopped"]
 
 
 def test_a_changed_idea_may_only_use_later_days(tmp_path, monkeypatch):
@@ -118,9 +130,10 @@ def test_ideas_on_trial_come_back_every_four_weeks(tmp_path):
     (tmp_path / "lab" / "queue.txt").write_text("a\nb\nc\nd\n")
     (tmp_path / "lab" / "queue-stocks.txt").write_text("")
     old, new = "2026-01-01T00:00:00Z", pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%dT%H:%M:%SZ")
-    for k, x in {"a": {"at": old}, "b": {"at": old, "follow": {}, "sealed": None}, "c": {"at": old, "follow": {"until": "x"}, "sealed": None}, "d": {"at": new, "follow": {"until": "x"}, "sealed": None}}.items():
+    (tmp_path / "lab" / "queue.txt").write_text("a\nb\nc\nd\ne\nf\n")
+    for k, x in {"e": {"at": old, "follow": {"until": "x"}, "sealed": {"ok": True}}, "f": {"at": old, "follow": {"until": "x"}, "sealed": {"ok": False}}, "a": {"at": old}, "b": {"at": old, "follow": {}, "sealed": None}, "c": {"at": old, "follow": {"until": "x"}, "sealed": None}, "d": {"at": new, "follow": {"until": "x"}, "sealed": None}}.items():
         (tmp_path / "data" / f"lab-{k}.json").write_text(json.dumps(x))
-    assert [i["id"] for i in line.waiting(tmp_path)[0]] == ["c"]
+    assert [i["id"] for i in line.waiting(tmp_path)[0]] == ["c", "e"]
 
 
 def test_a_kind_is_only_given_up_on_much_evidence():

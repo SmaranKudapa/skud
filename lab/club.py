@@ -19,6 +19,7 @@ Private    Kalshi lets members use its data for their own trading, not pass it o
 python -m lab.club   safe to run as often as you like
 """
 import base64
+import gzip
 import hashlib
 import io
 import json
@@ -34,7 +35,7 @@ from cryptography.fernet import Fernet, InvalidToken
 
 from skud.store import ROOT, now
 
-from .proof import OPEN, proof
+from .proof import OPEN, behind, proof
 from . import airports, ask as A, bets as B, climb as C, heat, live, mortgages, rain, stakes as S
 from .insiders import CACHE
 
@@ -46,8 +47,18 @@ DAY, HOUR = pd.Timedelta(days=1), pd.Timedelta(hours=1)
 
 # ---- the private ledger
 
+class Box(Fernet):
+    """Packs before it locks. Locked text can't be packed any more, not by git either: a book saved 35 times a day would have filled gigabytes within months. Books from before are still read."""
+    def encrypt(self, data):
+        return super().encrypt(gzip.compress(data, mtime=0))
+
+    def decrypt(self, token, ttl=None):
+        x = super().decrypt(token, ttl)
+        return gzip.decompress(x) if x[:2] == b"\x1f\x8b" else x
+
+
 def box():
-    return Fernet(base64.urlsafe_b64encode(hashlib.sha256(b"skud ledger " + os.environ["TIINGO_KEY"].encode()).digest()))
+    return Box(base64.urlsafe_b64encode(hashlib.sha256(b"skud ledger " + os.environ["TIINGO_KEY"].encode()).digest()))
 
 
 def load(file, shown):
@@ -95,9 +106,10 @@ def totals(book):
         lost = base["gain"] is None and base["done"] > 0                                   # those gains were never shown, so they can't be counted
         n, won = len(done) + base["done"] * (not lost), sum(b["won"] for b in done) + (base["won"] or 0) * (not lost)
         gain = (sum(b["gain"] for b in done) + (base["gain"] or 0) * base["done"]) / n if n else 0
+        rows = [((b.get("written") or when(b))[:10], known(b), b["paid"] + B.fee(b["paid"]), b.get("won")) for b in mine if b.get("answer")]
         out.append({"id": id, "name": name, "bets": len(mine) + base["bets"], "done": n, "won": won if n >= FEW else None, "gain": round(gain, 4) if n >= FEW else None,
-                    "proof": proof(((b.get("written") or when(b))[:10], known(b), b["paid"] + B.fee(b["paid"]), b.get("won")) for b in mine if b.get("answer")) if len(done) >= FEW else None})
-    return {"at": now(), "since": "2026-12-24", "ideas": out, "closer": closer(book)}
+                    "proof": proof(rows) if len(done) >= FEW else None, "behind": behind(rows)})
+    return {"at": now(), "since": "2026-12-24", "ideas": out, "closer": closer(book), "read": book.get("read", {})}
 
 
 # ---- reading Kalshi
@@ -352,6 +364,8 @@ def main(t=None):
                         made += 1
         except Exception as e:
             print(idea, "could not be asked:", type(e).__name__)
+        if tried > trouble:                                                                      # skud/uptodate.py sounds the alarm when this day gets old
+            book.setdefault("read", {})[idea] = day
         print(f"{idea}: looked at {tried}, {made} bets, {trouble} errors", flush=True)
     try:
         C.play(lives, found, table, day)
@@ -362,7 +376,7 @@ def main(t=None):
     SHOWN.write_text(json.dumps(totals(book), separators=(",", ":")))
     S.mark(lives, day)
     done = json.loads((ROOT / "site" / "questions.json").read_text()) if (ROOT / "site" / "questions.json").exists() else []
-    S.save(lives, box(), passed=sum(bool((x.get("sealed") or {}).get("ok")) for x in done), tested=len(done), closer=closer(book))
+    S.save(lives, box(), passed=sum(bool((x.get("sealed") or {}).get("ok")) and not x.get("stopped") for x in done), tested=len(done), closer=closer(book))
     C.save(lives)
     print(SHOWN.read_text(), S.SHOWN.read_text())
 

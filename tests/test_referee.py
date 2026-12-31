@@ -50,7 +50,7 @@ def test_it_calls_for_help(monkeypatch, tmp_path):
 
 def test_paper_exams_for_ever_cost_no_more_than_one():
     text = (R.ROOT / "skud" / "agents.py").read_text(encoding="utf-8")
-    assert 'mine = bar / (s["exam"] * (s["exam"] + 1))' in text and sum(1 / (k * (k + 1)) for k in range(1, 100000)) < 1
+    assert 'mine = bar / (s["sat"] * (s["sat"] + 1))' in text and sum(1 / (k * (k + 1)) for k in range(1, 100000)) < 1
     r, g, bad = {"stats": {"yearly": .1, "worst_drop": -.5}, "sd": .01}, np.random.default_rng(0), 0
     z = (g.standard_normal((2000, 250)).cumsum(1) / np.sqrt(np.arange(1, 251)))[:, A.MIN_DAYS:]
     assert (z < -2.5).any(1).mean() < .07

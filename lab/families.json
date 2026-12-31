@@ -8,13 +8,13 @@
     "Company news": ["surprise", "wording", "instant"],
     "Price patterns": ["breakout", "opening", "inplay", "dips", "double", "curve", "crashday"],
     "Many weak signs together": ["worldquant", "themes", "teams", "lastmonth", "survivors"],
-    "Who trades when": ["tugofwar", "leaders", "stale"],
+    "Who trades when": ["tugofwar", "leaders", "stale", "oldyears"],
     "Learned from competitions": []
   },
   "bets": {
     "Numbers that are nearly decided": ["airports", "airports_again", "screened", "wet_month", "mortgages", "mortgages_again", "inflation", "totals", "weeks", "colder"],
     "A better forecast than the crowd's": ["heat", "rain", "rain_again", "rain_more", "peak", "quakes", "aishares", "degrees_price", "earnings"],
-    "Habits of the crowd": ["house", "sure", "jumps", "patient", "words", "habits", "mentions", "favourites", "thirds", "thirds_again", "saidbefore", "saidbefore_again", "reviews"],
+    "Habits of the crowd": ["house", "sure", "jumps", "patient", "words", "habits", "mentions", "favourites", "thirds", "thirds_again", "saidbefore", "saidbefore_again", "reviews", "deadlines"],
     "Things that keep their direction": ["pump", "charts", "polls", "ships"],
     "Prices that don't fit together": ["neighbours"],
     "Following those who know": ["wallets"],

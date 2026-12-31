@@ -30,6 +30,7 @@ from skud import big, bills
 from skud.store import ROOT, now
 
 from . import ranked, worldquant as Q
+from .ledger import bar
 from .sieve import repaired
 
 LIST, KEPT, SHOWN = ROOT / "lab" / "mill.txt", ROOT / "data" / "mill.json", ROOT / "site" / "mill.json"
@@ -136,8 +137,9 @@ def grind(new, kept, books, spy=None, cash=None):
         p = float(Q.checks.tail(s["z"]))
         f["exam"] = {**s, "p": round(p, 5), "need": round(limit, 5), "ok": bool(p <= limit and (d.lead - 2 * d.fee).mean() > 0)}
     win = [f for f in go if f["exam"]["ok"]]
-    for f, d in zip(win, books(win, HIDDEN, pd.Timestamp("2100-01-01")) if win else []):
-        r = Q.judge(d, spy, cash, .01)[0]
+    looks = sum("hidden" in k for k in kept)
+    for n, (f, d) in enumerate(zip(win, books(win, HIDDEN, pd.Timestamp("2100-01-01")) if win else [])):
+        r = Q.judge(d, spy, cash, bar(looks + n, .01))[0]                                     # the rules of one mill share these years, see sieve.py
         f["hidden"] = {"checks": r["checks"], "ok": bool(r["checks"][1]["ok"] and r["checks"][2]["ok"])}
     return kept + new
 
@@ -147,11 +149,11 @@ def summary(kept):
     ways = {}
     for k in ran:
         ways.setdefault(k["way"], []).append(k)
-    show = lambda k: {"name": k["name"], "way": k["way"], "why": k["why"], "first": k["first"]["ahead"], "exam": (k.get("exam") or {}).get("ahead")}
+    show = lambda k: {"name": k["name"], "way": k["way"], "why": k["why"], "first": k["first"]["ahead"], "exam": (k.get("exam") or {}).get("ahead"), "ok": bool((k.get("hidden") or {}).get("ok"))}
     sorted_ = [k for k in ran if k.get("exam")]
     return {"at": max((k["at"] for k in kept), default=None), "tried": len(ran), "broke": sum("broke" in k for k in kept), "ahead": sum(k["first"]["ahead"] > 0 for k in ran), "sorted": len(sorted_), "twins": sum("twin" in k for k in ran), "passed": sum(k["exam"]["ok"] for k in sorted_),
             "hidden": sum(bool((k.get("hidden") or {}).get("ok")) for k in ran), "before": round(float(np.mean([k["first"]["ahead"] for k in sorted_])), 4) if sorted_ else None, "after": round(float(np.mean([k["exam"]["ahead"] for k in sorted_])), 4) if sorted_ else None,
-            "ways": sorted([[w, len(v), sum(bool(k.get("exam")) for k in v), round(float(np.mean([k["first"]["z"] for k in v])), 2)] for w, v in ways.items()], key=lambda x: -x[3]), "best": [show(k) for k in (sorted(sorted_, key=lambda k: -k["exam"]["z"]) or sorted(ran, key=lambda k: -k["first"]["z"])[:5])[:8]]}
+            "ways": sorted([[w, len(v), sum(bool(k.get("exam")) for k in v), round(float(np.mean([k["first"]["z"] for k in v])), 2)] for w, v in ways.items()], key=lambda x: -x[3]), "best": [show(k) for k in (sorted(sorted_, key=lambda k: (not (k.get("hidden") or {}).get("ok"), -k["exam"]["z"])) or sorted(ran, key=lambda k: -k["first"]["z"])[:5])[:8]]}
 
 
 def main():

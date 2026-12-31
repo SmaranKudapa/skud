@@ -395,7 +395,9 @@ def test_the_bar_for_proof_rises_with_how_many_are_on_paper(tmp_path, monkeypatc
         m, used = market.synthetic(9001, days=2000, edge_bps=8), []
         st = planted(tmp_path / str(crowd), m)
         A.trader(st, cut(m, 1900))
-        st.add("paper", [{"id": f"x{k}", "day": "2000-01-01", "w": {}, "r": 0, "b": 0, "s": 0, "spy": 0} for k in range(crowd)])
+        A.coach(st, cut(m, 1900))                                                    # the day it is put down for the exam
+        assert list(st.state["entered"]) == [sid(EASY)]
+        st.state["entered"] |= {f"x{k}": "2000-01-01" for k in range(crowd)}
         bad_days(st, m, 1900, 60, .01)
         monkeypatch.setattr(A.E, "names_only", lambda W, r, g, n, seed, bar=None: used.append(n) or .001)
         A.coach(st, cut(m, 1960))

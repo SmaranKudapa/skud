@@ -16,10 +16,10 @@ One or more rounds a day, up to four hand-made ideas a day in all of them togeth
 
 | Use next | Worn out |
 |---|---|
-| The US market as a whole, daily, 1926 to 2002 (French, free, no key): rules about days | SPY and TLT since 2023 for month-ends: 3 ideas have opened it |
+| The US market as a whole, daily, 1926 to 2002 (French): only for ideas that are NOT about the calendar or the last days' moves, 63 of those were asked (`oldyears.py`) | SPY and TLT since 2023 for month-ends: 3 ideas have opened it |
 | Old mutual funds, 1980 to 2002 (Tiingo): `VFINX`, `VWESX`, `VUSTX`, `NAESX`. Only month-ends have used them | Ten broad funds since 2023 for trend and rebound: 16 strategies |
 | Fidelity's funds of single industries, 1981 or 1985 to 2002 (Tiingo) | 49 industries since 2000 for strength: 10 rules, one attack, one breaker |
-| Europe, Japan, the rest of Asia, daily since July 1990 (French, free, no key) | 1,000 companies, 2017 to 2020, by price and volume: over 400 formulas |
+| Europe, Japan, the rest of Asia, daily since July 1990 (French, free, no key), but month-ends are used | 1,000 companies, 2017 to 2020, by price and volume: over 400 formulas |
 
 When a fund's prices begin: Tiingo's public list of tickers (`supported_tickers.zip`, no key). Its first day doesn't say that every day after it is there, so count them first. Untouched by us doesn't mean untouched by the studies you read: say which years they used.
 

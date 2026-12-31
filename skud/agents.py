@@ -77,7 +77,8 @@ def history(st, m):
 
 def looks(st, m):
     """Every exam ever sat. The hidden years are the same whatever else changes, so nobody gets a second look."""
-    return {r["id"]: r for r in st.read("sealed") if r["market"].split("-")[0] == m.name.split("-")[0]}
+    stopped = st.state.get("stopped", {})                   # {id: the day it broke on paper}. The verdict on the sealed years stands, but it isn't called good any more
+    return {r["id"]: {**r, "stopped": stopped[r["id"]]} if r["id"] in stopped and r["check"]["ok"] else r for r in st.read("sealed") if r["market"].split("-")[0] == m.name.split("-")[0]}
 
 
 def teams(st, m):
@@ -113,7 +114,8 @@ def paper_log(st):
 
 
 def is_good(i, seen, slots):
-    return bool(i in seen and seen[i]["check"]["ok"]) or bool(slots.get(i, {}).get("proved"))
+    """Passed the sealed years and hasn't broken on paper since, or proved itself on paper. Until 31 December 2026 a sealed pass counted for ever, even on the bench and after it was let go."""
+    return bool(i in seen and seen[i]["check"]["ok"] and not seen[i].get("stopped")) or bool(slots.get(i, {}).get("proved"))
 
 
 # ------------------------------------------------------------------------------------------------ what has been learned
@@ -393,7 +395,7 @@ def trader(st, m):
         if by[i]["island"] != "team" and not is_good(i, seen, slots) and not fit(by[i]):
             gone[i] = {"why": "too weak", "at": today}
             del slots[i]
-        elif by[i]["island"] != "team" and not is_good(i, seen, slots) and not worth(by[i]) and len(log.get(i, [])) >= PROOF_DAYS:      # those already running get their 60 days first
+        elif by[i]["island"] != "team" and not is_good(i, seen, slots) and not worth(by[i]) and i not in st.state.get("entered", {}) and len(log.get(i, [])) >= PROOF_DAYS:      # those already running get their 60 days first
             gone[i] = {"why": "made room", "at": today}
             del slots[i]
         elif s["state"] == "bench" and s.get("why") == "made room":      # from when there were only 20 places
@@ -437,7 +439,7 @@ def trader(st, m):
             twins[i] = same[0]
             continue
         if not same and len(slots) >= MOST:                 # full: whoever has had a fair go and looks weakest makes room for something better
-            old = [j for j in slots if by[j]["island"] != "team" and not is_good(j, seen, slots) and len(log.get(j, [])) >= PROOF_DAYS and _rank(by[j], seen, slots) < _rank(r, seen, slots)]
+            old = [j for j in slots if by[j]["island"] != "team" and not is_good(j, seen, slots) and j not in st.state.get("entered", {}) and len(log.get(j, [])) >= PROOF_DAYS and _rank(by[j], seen, slots) < _rank(r, seen, slots)]
             if not old:
                 continue
             same = [min(old, key=lambda j: _rank(by[j], seen, slots))]
@@ -520,11 +522,21 @@ def autopsy(rows, m):
     return "faded"
 
 
+def enter(st, slots, seen, today):
+    """Who sits the paper exam: {id: the day it was put down for it}. Once a year the core on that day, chosen by its backtests, and only days after that count. Until 31 December 2026 all 937 on paper sat it and
+    shared one bar, so that a bot which truly is ahead by as much as it swings in a year had a chance of 1 in 300 within five years. With twenty new names a year the promise to be wrong is the same and the chance is many times better."""
+    got = st.state.setdefault("entered", {})
+    if not got or (np.datetime64(today) - np.datetime64(max(got.values()))).astype(int) >= 365:
+        got.update({i: today for i, s in slots.items() if s.get("core") and s["state"] == "live" and i not in got and not is_good(i, seen, slots)})
+    return got
+
+
 def coach(st, m):
     past, seen, log = history(st, m), looks(st, m), paper_log(st)
-    bar = PROOF * LIVE / max(LIVE, len(log))                # the more are on paper, the more would look proven by luck, so each one's bar rises with their number
     by, slots, gone, notes, said = {r["id"]: r for r in past + teams(st, m)}, st.state["slots"], st.state["gone"], [], []
     note = lambda i, what: notes.append({"id": i, "name": by[i]["name"], "what": what, "at": now()})
+    entered = enter(st, slots, seen, str(m.prices.index[-1].date()))
+    bar = PROOF * LIVE / max(LIVE, len(entered))            # the more ever sit the paper exam, the more would look proven by luck, so each one's bar rises with their number
     for i in list(slots):
         if i not in by:
             del slots[i]
@@ -536,12 +548,14 @@ def coach(st, m):
             s["health"] = word
             if word == "broken":
                 cause = autopsy(rows[-60:], on(by[i]["spec"], m))
+                st.state.setdefault("stopped", {})[i] = rows[-1]["day"]
                 s.update(state="bench", since=rows[-1]["day"], why=cause, proved=False)
                 st.state["repairs"].append({"id": i, "cause": cause})
                 said.append(f"Benched {by[i]['name']}: {cause}")
                 note(i, f"Benched: {WHEN.get(cause, cause)}. Up to 3 repaired copies are being tested.")
-            elif not is_good(i, seen, slots) and z > 0 and len(rows) // PROOF_DAYS > s.get("exam", 0):
-                s["exam"] = len(rows) // PROOF_DAYS          # an exam every 60 days, not every day: daily exams hand luck too many tries
+            elif i in entered and not is_good(i, seen, slots) and z > 0 and len(rows) // PROOF_DAYS > s.get("exam", 0) and len(late := [r for r in rows if r["day"] > max(entered[i], st.state.get("stopped", {}).get(i, ""))]) >= PROOF_DAYS:
+                s["exam"], s["sat"] = len(rows) // PROOF_DAYS, s.get("sat", 0) + 1      # an exam every 60 days, not every day: daily exams hand luck too many tries
+                rows = late                                  # only days after it was entered count. And whoever broke is judged on the days since: its good days before would prove it again although it has stopped working
                 q = on(by[i]["spec"], m)
                 W, days = np.zeros(q.returns.shape), [str(d.date()) for d in q.prices.index]
                 for r in rows:
@@ -554,10 +568,10 @@ def coach(st, m):
                 a = days.index(rows[0]["day"])
                 kinds = checks.listed(by[i]["spec"], q)
                 p = E.names_only(W[a:], q.control[a:], kinds, 2000, seed_of(i))
-                mine = bar / (s["exam"] * (s["exam"] + 1))   # half the bar for the first exam, a sixth for the second, a twelfth ... Together never more than the bar, however many years a bot sits exams
+                mine = bar / (s["sat"] * (s["sat"] + 1))   # half the bar for the first exam, a sixth for the second, a twelfth ... Together never more than the bar, however many years a bot sits exams
                 if mine < p <= PROOF:                        # close enough to be worth the many draws a strict bar needs
                     p = E.names_only(W[a:], q.control[a:], kinds, min(int(10 / mine), max(400_000, int(1.5 / mine))), seed_of(i) + 1, mine)
-                if p <= mine and small_account(rows, by[i]).sum() > max(0, sum(r["spy"] or 0 for r in rows[1:])):
+                if p <= mine and small_account(rows, by[i]).sum() > max(0, sum(r["spy"] or 0 for r in rows[1:])):      # rows: those since it last broke
                     s["proved"] = True
                     said.append(f"{by[i]['name']} proved itself on paper")
                     note(i, f"Proved itself: {len(rows)} paper days, ahead of SPY and of all but 1 in {round(1 / mine):,} random picks.")
