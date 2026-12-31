@@ -1867,3 +1867,40 @@ def test_swapping_into_bonds_at_the_end_of_a_month():
     late = close.copy(); late.loc["2023-01-02":] *= g.uniform(.5, 2, late.loc["2023-01-02":].shape)
     assert S.experiment(*parts(late), {})["checks"] == S.experiment(*parts(close), {})["checks"]
     assert np.allclose(S.money(close[:"2010-06-23"], days[0], pd.Timestamp("2010-05-31"))[0], S.money(close, days[0], pd.Timestamp("2010-05-31"))[0])
+
+
+def test_earnings_knows_only_what_was_answered(monkeypatch, tmp_path):
+    from lab import earnings as E
+    g, D = np.random.default_rng(3), E.DAY
+    say = "As of market creation, X is estimated to release earnings on December 4, 2026. The Street consensus estimate for X's {} EPS for the relevant quarter is {} as of market creation. If X releases earnings without it, other."
+    e = lambda how, size, **k: {"title": "Will Build-A-Bear (BBW) beat quarterly earnings?", "startDate": "2026-11-25T18:59:05Z", "markets": [{"conditionId": "0x1", "description": say.format(how, size), "closed": True, "closedTime": "2026-12-04 21:00:00+00", "outcomePrices": '["0", "1"]', **k}]}
+    r = E.read(e("GAAP", "$0.43")); assert r["who"] == "BBW" and str(r["at"]) == "2026-12-02 17:00:00+00:00" and r["book"] == 1 and r["loss"] == 0 and abs(np.exp(r["size"]) - .43) < 1e-9 and r["won"] == 0
+    r = E.read(e("non-GAAP", "-$0.02")); assert r["book"] == 0 and r["loss"] == 1 and abs(np.exp(r["size"]) - .02) < 1e-9
+    assert E.read(e("GAAP", "($1.20)"))["loss"] == 1 and np.isnan(E.read(e("GAAP", "$1", closed=False))["won"]) and np.isnan(E.read(e("GAAP", "$1", outcomePrices='["0.5", "0.5"]'))["won"])
+    assert E.read(e("GAAP", "$1") | {"title": "Will Nike (NKE) say tariff?"}) is None and E.read(e("GAAP", "$1") | {"markets": []}) is None
+    # facts: answers that weren't there yet, or came too lately, can't move a chance
+    n = 900; named = pd.Timestamp("2025-10-01", tz="UTC") + pd.to_timedelta(np.sort(g.integers(0, 420, n)), unit="D")
+    d = pd.DataFrame({"ticker": [f"q{i}" for i in range(n)], "who": [f"c{i % 150}" for i in range(n)], "named": named, "at": named - 2 * D + pd.Timedelta(hours=17), "made": named - 9 * D, "size": g.normal(0, 1, n), "loss": g.integers(0, 2, n) * 1., "book": g.integers(0, 2, n) * 1., "closed": named + .9 * D})
+    d["won"] = (g.random(n) < 1 / (1 + np.exp(-1 + d.book))) * 1.
+    a = E.facts(d); cut = pd.Timestamp("2026-07-01", tz="UTC"); x = d.copy(); x.loc[x.closed >= cut, "won"] = 1 - x.won[x.closed >= cut]; b = E.facts(x)
+    early = a["at"] < cut + 28 * D; assert early.sum() > 200 and np.allclose(a.facts[early], b.facts[early]) and not np.allclose(a.facts, b.facts) and a.facts[a.book == 0].mean() > a.facts[a.book == 1].mean() + .1
+    first = a["at"].min(); assert (d.closed < pd.Timestamp(first.strftime("%Y-%m-01"), tz="UTC")).sum() >= E.LEAST
+    two = pd.concat([d.head(1), d.head(1).assign(ticker="again", made=d.made[0] + D), d.head(1).assign(ticker="open", who="z", won=np.nan)]); assert list(E.tidy(two).ticker) == ["q0"]
+    # bets: the price is the last one before, only trades on our side afterwards fill, selling no is buying yes, and what comes later than a day is too late
+    at = pd.Timestamp("2027-01-12 17:00", tz="UTC"); h = lambda k: int((at + pd.Timedelta(hours=k)).timestamp())
+    t = lambda k, side, what, p, size=50: {"timestamp": h(k), "side": side, "outcome": what, "price": p, "size": size}
+    book = {"cheap": [t(-60, "BUY", "Yes", .9), t(-3, "BUY", "Yes", .50), t(2, "SELL", "Yes", .40), t(3, "SELL", "No", .55), t(30, "BUY", "Yes", .1)], "late": [t(-3, "BUY", "Yes", .50), t(26, "BUY", "Yes", .45)], "small": [t(-3, "BUY", "Yes", .50), t(2, "BUY", "Yes", .45, 5)], "fair": [t(-3, "BUY", "Yes", .85), t(1, "BUY", "Yes", .85)]}
+    monkeypatch.setattr(E, "PAUSE", 0); monkeypatch.setattr(E.B, "CACHE", tmp_path)
+
+    def get(url):
+        name = url.split("condition_id=")[1].split("&")[0]
+        return json.dumps({"data": book[name][:2] if "cursor" not in url else book[name][2:], "pagination": {"next_cursor": None if "cursor" in url or len(book[name]) < 3 else "n"}})
+    monkeypatch.setattr(E.heat, "get", get)
+    q = pd.DataFrame({"ticker": list(book), "at": at, "made": at - 9 * D, "closed": at + 2 * D, "won": 1., "facts": .85})
+    got = E.bets(q, tmp_path); assert list(got.ticker) == ["cheap"] and got.side.iloc[0] == "yes" and abs(got.paid.iloc[0] - .45) < 1e-9 and got.won.iloc[0] == 1
+    assert abs(E.mix(.85, .5) - 1 / (1 + (.15 / .85) ** .5)) < 1e-9 and E.bets(q.assign(closed=at - D)).empty
+    # the sort step sees nothing of 2027, and the proof nothing else
+    seen = {}
+    monkeypatch.setattr(E, "questions", lambda last: d.assign(named=d.named + 200 * D, at=d["at"] + 200 * D, made=d.made + 200 * D, closed=d.closed + 200 * D)); monkeypatch.setattr(E, "bets", lambda x: x)
+    monkeypatch.setattr(E.F, "run", lambda id, name, early, later, labels, groups, **k: seen.update(early=early, later=later()[0], **k))
+    E.main(pd.Timestamp("2027-03-01", tz="UTC")); assert len(seen["early"]) > 50 and seen["early"].named.max() < E.SPLIT <= seen["later"]["at"].min() and seen["later"]["at"].max() < pd.Timestamp("2027-02-27", tz="UTC") and seen["split"] == E.SPLIT
