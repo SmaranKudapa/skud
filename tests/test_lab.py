@@ -1587,3 +1587,11 @@ def test_the_january_test_finds_what_is_there_and_the_hidden_years_do_not_leak()
     assert q["checks"] == r["checks"] and q["levels"] == r["levels"] and q["line"] == r["line"]
     opened = J.experiment(close, bond, spy, cash, .0024, None)["sealed"]
     assert (opened is None) == (not all(c["ok"] for c in r["checks"])) and (opened is None or opened["cases"] == 4)
+
+
+def test_power_of_events():
+    from lab import power
+    for held, n, gain, seen in ((5, 200, .005, .23), (5, 500, .005, .85), (20, 200, .01, .57), (20, 500, .005, .23), (63, 200, .02, .75), (63, 500, .01, .38)):     # made-up markets, 40 each
+        assert abs(power.events(n, held, gain, .0025) - seen) < .2
+    assert abs(power.events(80, 20, power.needed(80, 20, .0025), .0025) - 1 / 3) < 1e-6
+    assert power.events(80, 20, .01, .0025) < power.events(80, 20, .01, .01) < power.events(400, 20, .01, .01)

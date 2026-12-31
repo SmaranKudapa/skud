@@ -48,6 +48,7 @@ An idea needs **a study or a firm's own paper** with names and years, and **a re
 - It must survive buying at the NEXT close, 0.05% a side, no betting against stocks, and a $300 account.
 - **Could it pass?** `python -m lab.power stocks <years> <lead a year> <how much the lead swings a year>`. Under one in three, don't test it. Six years of picking from 1,000 stocks can only show leads of about 7% a year or more, and published
   ideas that still work are worth 1 to 3%. So prefer long histories, many separate events, day trades (250 chances a year), or many weak signs in ONE test.
+- **Events:** `python -m lab.power events <cases a year> <days held> <gain a case, before costs>`. Count one case per company in 60 days, and halve what the study found.
 - Count the independent chances. Fewer than about 100 can hardly pass.
 - It must be different from what was tried: say in one line why it isn't an old idea with new numbers.
 
