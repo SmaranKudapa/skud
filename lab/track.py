@@ -18,6 +18,8 @@ import json
 import os
 import random
 import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 import numpy as np
@@ -132,23 +134,27 @@ def moves(today, prices):
         yield f"markets {s.upper()} {today.date()}", make
 
 
-def predict(book, t, prices):
-    today, have, new = pd.Timestamp(t.date()), {x["id"] for x in book}, []
-    todo = [] if t.hour < 22 else [("rain", rains(today)), ("heat", heats(today))] + ([("markets", moves(today, prices))] if (t.hour, t.minute) >= (22, 15) and today.dayofweek < 5 else [])
+def predict(book, t, prices, minutes=15):
+    """A slow source may cost its own predictions but never the others: the quick ones come first, three are asked at a time, and after `minutes` no new one is begun. What was fetched is kept, so the next round gets further."""
+    today, have, new, began = pd.Timestamp(t.date()), {x["id"] for x in book}, [], time.monotonic()
+    todo = [] if t.hour < 22 else ([("markets", moves(today, prices))] if (t.hour, t.minute) >= (22, 15) and today.dayofweek < 5 else []) + [("heat", heats(today)), ("rain", rains(today))]
+
+    def work(job):
+        id, make = job
+        if time.monotonic() - began > minutes * 60:
+            return id, "late"
+        try:
+            return id, make()
+        except Exception as e:                                                                     # one source's trouble mustn't stop the rest
+            print(id, type(e).__name__, flush=True)
+            return id, "trouble"
     for subject, items in todo:
-        bad = 0
-        for id, make in items:
-            if id in have:
-                continue
-            try:
-                x = make()
-            except Exception as e:                                                                 # one source's trouble mustn't stop the rest
-                bad += 1
-                print(id, type(e).__name__, flush=True)
-                continue
-            if x and np.isfinite(x["chance"]) and np.isfinite(x["usual"]) and datetime.now(timezone.utc).date() == t.date():
+        with ThreadPoolExecutor(3) as pool:
+            got = list(pool.map(work, [(i, m) for i, m in items if i not in have]))
+        for id, x in got:
+            if isinstance(x, dict) and np.isfinite(x["chance"]) and np.isfinite(x["usual"]) and datetime.now(timezone.utc).date() == t.date():
                 new.append({"id": id, "subject": subject, **x})
-        print(subject, "new:", sum(x["subject"] == subject for x in new), "trouble:", bad, flush=True)
+        print(subject, "new:", sum(x["subject"] == subject for x in new), "trouble:", sum(x == "trouble" for _, x in got if isinstance(x, str)), "no time left:", sum(x == "late" for _, x in got if isinstance(x, str)), flush=True)
     return new
 
 
