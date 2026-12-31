@@ -7,7 +7,7 @@
   "From 1997"
  ],
  "note": "What the one that did worse then made in four days, compared with usual",
- "at": "2026-12-31T10:14:07Z",
+ "at": "2026-12-31T11:58:59Z",
  "checks": [
   {
    "check": "costs",
@@ -17,8 +17,9 @@
   {
    "check": "luck",
    "ok": true,
-   "got": 0.0005499725013749313,
-   "need": 0.05
+   "got": 0.010159147677737613,
+   "need": 0.05,
+   "first": 0.0005499725013749313
   },
   {
    "check": "spy",
