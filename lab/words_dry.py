@@ -47,13 +47,24 @@ def lists(today, old, start):
 
 
 def rounds(today, old, curve, start, days=45):
-    """The daily round itself, with the date moved on."""
+    """The daily round with the date moved on. The past is worked out once for all days, as nothing in it changes until then (open questions stay open here). The busiest day is then done again by the real round (words_2027.today_rows), and the two must agree."""
+    active = {m["ticker"]: num(m, "last_price_dollars") for m in today if F.counts(m) and num(m, "volume_24h_fp") > 0 and num(m, "last_price_dollars") > 0}
+    every = F.looks([{**m, "result": "no", "close_time": "2028-01-01T00:00:00Z"} for m in today if m["ticker"] in active] + [m for m in old if F.counts(m)])
+    if len(every):
+        every = every[every.ticker.isin(active)]
+        every = every.assign(seen=every.ticker.map(active), day=every["at"].dt.tz_convert(None).dt.normalize())
+        busy = every[(every.day >= pd.Timestamp(start.date())) & (every.asked > 0)].day.value_counts()
+        if len(busy):
+            t = datetime(*busy.index[0].timetuple()[:3], 17, 5, tzinfo=timezone.utc)
+            real, mine = F.today_rows(today, old, t), F.first(every[every.day == busy.index[0]])
+            if list(real.ticker) != list(mine.ticker) or not np.allclose(real[S.COLS[1:]], mine[S.COLS[1:]]):
+                raise SystemExit("the dry run and the real round don't agree")
     had, n, left, calls = set(), collections.Counter(), collections.Counter(), set()
     by = {m["ticker"]: m for m in today}
     for k in range(days):
         t = start + timedelta(days=k)
-        d = F.today_rows([m for m in today if pd.Timestamp(m["open_time"]) < pd.Timestamp(t)], old, t)
-        d = d[~d.ticker.isin(had)].reset_index(drop=True) if len(d) else d
+        d = F.first(every[every.day == pd.Timestamp(t.date())]) if len(every) else every
+        d = d[~d.ticker.isin(had)].reset_index(drop=True).assign(price=lambda x: S.logit(x.seen.to_numpy(float))) if len(d) else d
         if not len(d):
             continue
         ch = F.chances(d, curve)
