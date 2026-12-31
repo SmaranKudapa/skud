@@ -82,3 +82,9 @@ Each on one question: other measuring sticks, words, weather, official numbers, 
 
 ## Second team, eight researchers (from 11:03 UTC)
 Break the month-end trade. The same trade in other places. Other days on which funds must trade. Company calls, ready for January. New betting ideas with outside facts. Every page of the dashboard. A ledger of used-up data. What the stock bots should do now.
+
+## The referee (11:10 to 11:40 UTC)
+Asked by the owner: find out once and for all what is right and what is wrong about luck, and mend it before Skud runs by itself for long.
+- `lab/referee.py` tests fifteen judges (sixteen with real prices) each Sunday and whenever one of them changes, on made-up worlds where the truth is known: worthless ideas made to look tempting, and ideas that work. A judge that is fooled more than twice as often as it promises, or finds fewer than half of what is there, sets off the alarm and turns red on the page.
+- Two leaks were left. A bot on paper sat the same exam every 60 days for ever, each time at the full bar: about 4% false "proved" a round over all bots, up to a fifth in a year. Now all exams of a bot's life share one bar (a half, a sixth, a twelfth of it ...).
+- Bots were benched at 2 standard errors, read daily: 15% of the bots that did exactly as expected, within a year. Now 2.5: 5%.
