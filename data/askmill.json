@@ -3365,5 +3365,155 @@
 "p": 0.99483,
 "paid": -7.5
 }
+},
+{
+"name": "Nearly sure of today's temperature",
+"way": "the last hours",
+"side": "no",
+"rule": "(weather == 1) & (due == 0) & (rank == 1) & (p > 0.75) & (p < 0.95)",
+"why": "Once the other ranges have dropped out people take the one that is left for certain, though an afternoon can still add a degree",
+"at": "2026-12-31T06:50:46Z",
+"first": {
+"ahead": 1.56,
+"z": 0.85,
+"bets": 271,
+"p": 0.19786,
+"paid": 0.0
+}
+},
+{
+"name": "Nearly sure of today's temperature, chased",
+"way": "the last hours",
+"side": "no",
+"rule": "(weather == 1) & (due == 0) & (rank == 1) & (p > 0.7) & (p < 0.95) & (eager > 0.65)",
+"why": "If certainty is what people buy, it is dearest where nearly everybody is a buyer",
+"at": "2026-12-31T06:50:46Z",
+"first": {
+"ahead": 2.36,
+"z": 1.0,
+"bets": 196,
+"p": 0.15949,
+"paid": 0.69
+}
+},
+{
+"name": "Fairly sure of today's temperature",
+"way": "the last hours",
+"side": "no",
+"rule": "(weather == 1) & (due == 0) & (rank == 1) & (p > 0.5) & (p < 0.7)",
+"why": "The control: with a rival still in sight nobody feels certain, so no should only pay the costs",
+"at": "2026-12-31T06:50:46Z",
+"first": {
+"ahead": 2.14,
+"z": 1.23,
+"bets": 639,
+"p": 0.10847,
+"paid": -0.17
+}
+},
+{
+"name": "Today's second temperature, still hoped for",
+"way": "the last hours",
+"side": "yes",
+"rule": "(weather == 1) & (due == 0) & (rank == 2) & (p > 0.05) & (p < 0.3)",
+"why": "The other side of the same mistake: what is paid too much for the first range is missing from the second",
+"at": "2026-12-31T06:50:46Z",
+"first": {
+"ahead": 2.57,
+"z": 1.96,
+"bets": 728,
+"p": 0.02482,
+"paid": 0.89
+}
+},
+{
+"name": "Nearly sure on the last day, prices and coins",
+"way": "the last hours",
+"side": "no",
+"rule": "(market + crypto == 1) & (due == 0) & (rank == 1) & (p > 0.75) & (p < 0.95)",
+"why": "The control with a formula: anybody can work out how far a price may still move by the evening",
+"at": "2026-12-31T06:50:46Z",
+"first": {
+"ahead": 0.03,
+"z": 0.02,
+"bets": 371,
+"p": 0.49169,
+"paid": -1.5
+}
+},
+{
+"name": "Nearly sure on the last day, everything else",
+"way": "the last hours",
+"side": "no",
+"rule": "(weather + sport + market + crypto == 0) & (due == 0) & (rank == 1) & (p > 0.7) & (p < 0.95)",
+"why": "The same certainty without a thermometer or a formula",
+"at": "2026-12-31T06:50:46Z",
+"first": {
+"ahead": -2.77,
+"z": -0.97,
+"bets": 120,
+"p": 0.83496,
+"paid": -4.56
+}
+},
+{
+"name": "Large buyers just before the end",
+"way": "large money late",
+"side": "yes",
+"rule": "(whales > 500) & (whale > 0.75) & (weather + sport == 0) & (due > -1) & (due < 3) & (p > 0.15) & (p < 0.85)",
+"why": "With days or hours to go there is no time left to sell to somebody else, so hundreds of dollars are only risked by people who think they know",
+"at": "2026-12-31T06:50:46Z",
+"first": {
+"ahead": 0.32,
+"z": 0.13,
+"bets": 395,
+"p": 0.44993,
+"paid": -2.13
+}
+},
+{
+"name": "Large sellers just before the end",
+"way": "large money late",
+"side": "no",
+"rule": "(whales > 500) & (whale < 0.25) & (weather + sport == 0) & (due > -1) & (due < 3) & (p > 0.15) & (p < 0.85)",
+"why": "The same for no",
+"at": "2026-12-31T06:50:46Z",
+"first": {
+"ahead": -4.57,
+"z": -2.8,
+"bets": 786,
+"p": 0.99742,
+"paid": -7.03
+}
+},
+{
+"name": "Small buyers only, just before the end",
+"way": "large money late",
+"side": "no",
+"rule": "(whales == 0) & (size > 300) & (eager > 0.6) & (weather + sport == 0) & (due > -1) & (due < 3) & (p > 0.15) & (p < 0.85)",
+"why": "Much is traded at the last moment and nobody has risked hundreds on it, so hurry sets the price and not knowledge",
+"at": "2026-12-31T06:50:46Z",
+"first": {
+"ahead": -1.85,
+"z": -1.17,
+"bets": 829,
+"p": 0.87916,
+"paid": -4.3
+}
+},
+{
+"name": "Small sellers only, just before the end",
+"way": "large money late",
+"side": "yes",
+"rule": "(whales == 0) & (size > 300) & (eager < 0.4) & (weather + sport == 0) & (due > -1) & (due < 3) & (p > 0.15) & (p < 0.85)",
+"why": "The mirror image. If only the lines with large trades earn, it is the size that tells and not the hour",
+"at": "2026-12-31T06:50:46Z",
+"first": {
+"ahead": -0.96,
+"z": -0.38,
+"bets": 323,
+"p": 0.64985,
+"paid": -3.37
+}
 }
 ]
