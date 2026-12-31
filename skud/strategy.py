@@ -6,6 +6,8 @@
    "hold": 21, "top": 5, "size": "equal", "pool": "all"}                               days between picks, names, weighting, what to choose from
 
 blend averages the ranking over half, one and two times n, so nothing hangs on one lucky number.
+One pair of parts only comes together: "laggard" (whoever is behind the others of its list) with the filter "month_end". It is about days on which
+somebody must trade. It decides once a month, on a day known from the calendar, and holds over the month's last n days.
 Timing: a decision made on day t's close is traded at day t+1's close, so it first earns day t+2's return.
 """
 import hashlib
@@ -14,15 +16,18 @@ import json
 import numpy as np
 import pandas as pd
 
-from .market import BASKETS, POOLS, Market
+from . import days
+from .market import BASKETS, LISTS, POOLS, SIDES, Market
 
 COMPANIES = "companies"          # the pool of 1,000, in big.py
 
 GRID = {"momentum": [20, 60, 120, 180, 250], "smooth": [60, 120, 180, 250], "residual": [60, 120, 180, 250], "breakout": [20, 50, 100, 250],
         "above_average": [20, 50, 100, 200], "cross": [40, 100, 200], "consistent": [60, 120, 250], "seasonal": [250],
         "reversal": [2, 3, 5, 10, 20], "oversold": [2, 3, 5, 14], "bands": [10, 20, 50], "pullback": [120, 180, 250],
-        "calm": [20, 60, 120, 250], "beta": [60, 120, 250]}
-FILTERS = {"none": [0], "above_average": [50, 100, 200], "market_above_average": [50, 100, 200], "market_buffer": [200], "calm_market": [20, 60], "month_turn": [4]}
+        "calm": [20, 60, 120, 250], "beta": [60, 120, 250], "laggard": [10, 15, 20]}
+FILTERS = {"none": [0], "above_average": [50, 100, 200], "market_above_average": [50, 100, 200], "market_buffer": [200], "calm_market": [20, 60], "month_turn": [4], "month_end": [3, 4, 5]}
+DAYS = "month_end"               # the filter that marks an idea about days on which somebody must trade
+ANY = [k for k in GRID if k != "laggard"]                # what a random idea is made of. The other parts are only used where a reason was written down
 # Studies find stops help ideas that ride a trend and tend to hurt ideas that buy a fall, so each kind only gets exits that suit it.
 RIDE, FALL = ("momentum", "smooth", "residual", "breakout", "above_average", "cross", "consistent"), ("reversal", "oversold", "bands")
 EXITS = {"none": [0], "drop": [0.08, 0.12, 0.2], "vol": [1.5, 2.0, 3.0], "bounce": [5, 10]}
@@ -70,7 +75,23 @@ KNOWN = [
 ]
 
 
+# Whoever promised to hold a fixed mix must buy what fell behind before the month is over, whatever it costs. lab/monthend.py saw that push from 2003 on.
+# From 1987 to 2002 the days paid too, but knowing who was behind added nothing clear (p 0.14 to 0.6), so this is a lead and not a fact.
+# This is the whole neighbourhood of that one reason: which funds, how far back, how many days, how big a gap. It is short on purpose, and nothing is added after looking at results.
+# Its hidden years were used up by lab/monthend.py, so none of these may ever sit the exam. They can only prove themselves on paper.
+REASONED = [{"signal": {"kind": "laggard", "n": n, "skip": 0, "min": gap, "blend": False}, "filter": {"kind": DAYS, "n": held}, "exit": {"kind": "none", "x": 0},
+             "hold": held, "top": top, "size": "equal", "pool": pool}
+            for pool, top in (("balance", 1), ("mixes", 1), ("mixes", 2)) for n in GRID["laggard"] for held in FILTERS[DAYS] for gap in (0.0, 0.01)]
+
+
+def dated(s):
+    """Is this an idea about certain days?"""
+    return "team" not in s and s["filter"]["kind"] == DAYS
+
+
 def tops(s):
+    if s["pool"] in SIDES:
+        return [1] if s["pool"] == "balance" else [1, 2, 3]
     return MANY if s["pool"] == COMPANIES else TOPS
 
 
@@ -88,7 +109,8 @@ def check(s):
           and set(f) == {"kind", "n"} and f["kind"] in FILTERS and 0 <= f["n"] <= 300 and (f["kind"] == "none" or f["n"] >= 2)
           and set(x) == {"kind", "x"} and x["kind"] in exits_for(g["kind"]) and 0 <= x["x"] <= 30 and (x["kind"] == "none" or x["x"] > 0)
           and (x["kind"] != "drop" or x["x"] < 1) and 1 <= s["hold"] <= 84 and 1 <= s["top"] <= 20 and s["size"] in ("equal", "steady")
-          and (s["pool"] in ("all", COMPANIES) or s["pool"] in POOLS) and (f["kind"] != "month_turn" or s["hold"] == 1))
+          and (g["kind"] == "laggard") == (f["kind"] == DAYS) == (s["pool"] in SIDES) and (f["kind"] != DAYS or (s["hold"] == f["n"] <= 10 and s["top"] in tops(s)))
+          and (s["pool"] in ("all", COMPANIES) or s["pool"] in LISTS) and (f["kind"] != "month_turn" or s["hold"] == 1))
     if not ok or not all(type(v) is int for v in (g["n"], g["skip"], f["n"], s["hold"], s["top"])):
         raise ValueError(f"strategy outside the allowed ranges: {s}")
     return s
@@ -106,6 +128,8 @@ def family(s):
     """Strategies this alike share one look at the sealed years. So does every team: they are all one recipe."""
     if "team" in s:
         return "team"
+    if dated(s):                                            # one reason, one look
+        return DAYS
     return f"{s['signal']['kind']}-{s['signal']['n']}-{s['filter']['kind']}-{s['pool']}"
 
 
@@ -120,17 +144,18 @@ def words(s):
             "above_average": f"names furthest above their {n}-day average",
             "cross": f"names whose {n // 4}-day average is furthest above their {n}-day average", "consistent": f"names that rose on the most days out of {n}",
             "seasonal": "names that did best in the coming weeks last year", "bands": f"names furthest below their usual {n}-day range",
-            "pullback": f"big risers over {n} days that slipped in the last month", "beta": f"names that move least with the rest, over {n} days"}[g["kind"]]
+            "pullback": f"big risers over {n} days that slipped in the last month", "beta": f"names that move least with the rest, over {n} days",
+            "laggard": f"what fell furthest behind the others of its list over {n} days"}[g["kind"]]
     out = f"Buys {what}" + (", averaged over shorter and longer spans" if g["blend"] else "")
-    out += f". Holds up to {s['top']} for {s['hold']} trading day{'s' if s['hold'] > 1 else ''}, then picks again."
+    out += f". Decides once a month and holds up to {s['top']} over its last {s['hold']} trading days." if dated(s) else f". Holds up to {s['top']} for {s['hold']} trading day{'s' if s['hold'] > 1 else ''}, then picks again."
     out += {"all": "", "sectors": " Chooses among US sectors.", "countries": " Chooses among countries.", "funds": " Chooses among ten broad funds.", "etfs": " Chooses among all the funds.", "industries": " Chooses among US industries.", "classes": " Chooses among stocks, bonds, property and gold.",
-            "stocks": " Chooses among single stocks.", COMPANIES: " Chooses among the 1,000 most traded US companies."}[s["pool"]]
-    if g["min"] is not None:
-        out += {"oversold": f" Only when RSI is under {-g['min']:g}.", "above_average": " Only when above it.", "cross": " Only when above it.", "bands": " Only when far below."}.get(g["kind"], " Only if they rose.")
+            "stocks": " Chooses among single stocks.", "balance": " Chooses between US stocks and long government bonds.", "mixes": " Chooses among three stock and three bond funds.", COMPANIES: " Chooses among the 1,000 most traded US companies."}[s["pool"]]
+    if g["min"] is not None and (g["min"] or not dated(s)):
+        out += {"oversold": f" Only when RSI is under {-g['min']:g}.", "above_average": " Only when above it.", "cross": " Only when above it.", "bands": " Only when far below.", "laggard": f" Only when at least {g['min']:.0%} behind their average."}.get(g["kind"], " Only if they rose.")
     out += {"none": "", "above_average": f" Only names above their {f['n']}-day average.",
             "market_above_average": f" Only while the whole group is above its {f['n']}-day average.",
             "market_buffer": f" Stops buying when the whole group falls 3% below its {f['n']}-day average, and starts again 4% above it.",
-            "calm_market": " Only while the market is calmer than usual.", "month_turn": " Only for the four days around the start of a month."}[f["kind"]]
+            "calm_market": " Only while the market is calmer than usual.", "month_turn": " Only for the four days around the start of a month.", DAYS: ""}[f["kind"]]
     out += {"none": "", "drop": f" Sells early after a {x['x']:.0%} fall from the high.", "vol": f" Sells early after a fall {x['x']:g} times what is normal for that name.",
             "bounce": f" Sells early once a name is back above its {x['x']:g}-day average."}[x["kind"]]
     return out + (" Calmer names get more money." if s["size"] == "steady" else "")
@@ -141,8 +166,8 @@ def name(s):
         return f"Team of {len(s['team'])}"
     a = {"momentum": "Risers", "smooth": "Smooth risers", "residual": "Leaders", "reversal": "Fallers", "oversold": "Oversold", "breakout": "Near highs",
          "calm": "Calm names", "above_average": "Trend", "cross": "Crossover", "consistent": "Steady risers", "seasonal": "Season", "bands": "Below bands", "pullback": "Winners on sale",
-         "beta": "Low beta"}[s["signal"]["kind"]]
-    a = {"all": "", "stocks": "", "etfs": "Funds: ", "funds": "Broad funds: "}.get(s["pool"], s["pool"].capitalize() + ": ") + (a.lower() if s["pool"] not in ("all", "stocks") else a)
+         "beta": "Low beta", "laggard": "Left behind"}[s["signal"]["kind"]]
+    a = {"all": "", "stocks": "", "etfs": "Funds: ", "funds": "Broad funds: ", "balance": "Month end, stocks or bonds: ", "mixes": "Month end, six funds: "}.get(s["pool"], s["pool"].capitalize() + ": ") + (a.lower() if s["pool"] not in ("all", "stocks") else a)
     return f"{a} {s['signal']['n']}{'~' if s['signal']['blend'] else ''}, hold {s['hold']}, pick {s['top']}"
 
 
@@ -196,6 +221,21 @@ def _one_score(m, kind, n, skip):
     if kind == "calm":
         return -p.pct_change(fill_method=None).rolling(n).std().to_numpy()
     return p.to_numpy() / _sma(m, n) - 1
+
+
+def inside(s, m):
+    """Which names a strategy may buy. None: all of them. Practice and made-up markets don't have our names, so a list is ignored there."""
+    if s.get("pool") not in LISTS:
+        return None
+    has = np.array([c in LISTS[s["pool"]] for c in m.prices.columns])
+    return has if has.sum() > s["top"] else None
+
+
+def _behind(m, n, has):
+    """How far each name is behind the average of its list over n days."""
+    gain = (m.prices / m.prices.shift(n) - 1).to_numpy()
+    mine = gain if has is None else gain[:, has]
+    return np.where(np.isfinite(mine).all(1), mine.mean(1), np.nan)[:, None] - gain
 
 
 def _score(m, g):
@@ -262,26 +302,28 @@ def recent(s, m, n):
         return sum(recent(t, m, n) for t in s["team"]) / len(s["team"])
     if hasattr(m, "tables"):
         return m.weights(lambda part, start: _weights(s, part, start), Market, max(0, len(m.returns) - n))[-n:]
-    return _weights(s, m, max(0, len(m.prices) - n) // s["hold"] * s["hold"])[-n:]
+    return _weights(s, m, max(0, len(m.prices) - n) // s["hold"] * s["hold"])[-n:]          # ideas about certain days are quick, and always worked out in full
 
 
-def _weights(s, m, start=0):
+def _weights(s, m, start=0, late=0):
+    """late: decide and hold everything that many days later than the calendar says. Only for checking that the days matter."""
     g, f, x = s["signal"], s["filter"], s["exit"]
-    score, raw = _score(m, g)
+    has = inside(s, m)
+    score, raw = _score(m, g) if not dated(s) else [_memo(m, ("behind", g["n"], s["pool"], s["top"]), lambda: _behind(m, g["n"], has))] * 2
     P = m.prices.to_numpy()
     ok = np.isfinite(score) & np.isfinite(raw) & np.isfinite(P)
     if g["min"] is not None:
         ok &= raw > g["min"]
-    if f["kind"] != "none":
+    if f["kind"] not in ("none", DAYS):
         ok &= _allowed(m, f)
-    if s["pool"] not in ("all", COMPANIES):
-        inside = np.array([c in POOLS[s["pool"]] for c in m.prices.columns])
-        if inside.sum() > s["top"]:                         # practice and made-up markets don't have these names, so the pool is ignored there
-            ok &= inside
+    if has is not None:
+        ok &= has
     T, N = P.shape
     W, k, vol = np.zeros((T, N)), min(s["top"], N), _vol(m)
     avg = _sma(m, int(x["x"])) if x["kind"] == "bounce" else None
-    for a in range(start, T, s["hold"]):
+    for a in days.openings(m.prices.index, f["n"]) + late if dated(s) else range(start, T, s["hold"]):
+        if a >= T:
+            continue
         c = np.flatnonzero(ok[a])
         if not len(c):
             continue
@@ -307,7 +349,7 @@ def _weights(s, m, start=0):
 
 def random_spec(g, kinds=None, pools=("all", "stocks", *BASKETS)):
     pick = lambda xs: xs[int(g.integers(len(xs)))]
-    kind, fk = pick(list(kinds or GRID)), pick(list(FILTERS))
+    kind, fk = pick(list(kinds or ANY)), pick([k for k in FILTERS if k != DAYS])
     n, xk = pick(GRID[kind]), pick(exits_for(kind))
     mins = {"momentum": [None, 0.0], "smooth": [None, 0.0], "oversold": [None, -10, -20, -30], "above_average": [None, 0.0], "cross": [None, 0.0], "bands": [1.0, 2.0]}.get(kind, [None])
     pool = pick(list(pools))
@@ -329,6 +371,13 @@ def neighbours(s):
                 out.append((path[0] if path[0] != "signal" else "length", check(t)))
             except ValueError:
                 pass
+    if dated(s):                                            # its number of days sits in two places, which move together
+        for k in (-1, 1):
+            add(("signal", "n"), s["signal"]["n"] + k * max(1, round(s["signal"]["n"] * 0.25)))
+            t = copy(s)
+            t["hold"] = t["filter"]["n"] = s["hold"] + k
+            out.append(("hold", check(t)))
+        return out
     turn = s["filter"]["kind"] == "month_turn"
     for path, v in ((("signal", "n"), 0 if s["signal"]["kind"] == "seasonal" else s["signal"]["n"]), (("filter", "n"), 0 if turn else s["filter"]["n"]),
                     (("hold",), 0 if turn else s["hold"]), (("top",), s["top"])):
@@ -408,6 +457,8 @@ def fix(s, how, g):
 def cross(a, b, g):
     """Signal from one strong strategy, the rest part by part from either."""
     t = copy(a)
+    if dated(a) or dated(b):                                # a reason isn't mixed with something else
+        return check(t)
     for part in ("filter", "exit", "hold", "top", "size", "pool"):
         if g.random() < 0.5:
             t[part] = copy(b[part])
