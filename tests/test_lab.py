@@ -1801,3 +1801,28 @@ def test_a_month_of_interest_paid_on_its_last_day_is_no_gain_at_the_end_of_the_m
     adjusted = pd.Series(value, days).pct_change().fillna(0) + .007 * last
     p = {k: O.experiment(pd.DataFrame({"spy": stocks, "tlt": (1 + x).cumprod()}, days))["checks"][1]["got"] for k, x in (("wrong", adjusted), ("right", O.stale.split(raw)[1]))}
     assert p["wrong"] < .05 < p["right"]
+
+
+def test_new_month_ends_are_counted_only_when_over(monkeypatch):
+    from lab import monthend_live as V, monthend as M
+    days = pd.bdate_range("2026-01-01", "2034-06-30")
+    g = np.random.default_rng(1)
+    r = pd.DataFrame(g.normal(0, .01, (len(days), 2)), days, ["spy", "tlt"])
+    close = 100 * (1 + r).cumprod()
+    assert V.trades(close[:"2027-01-29"]) == [] and all(x["month"] >= "2027-01" for x in V.trades(close))
+    part, full = V.trades(close[:"2028-05-15"]), V.trades(close)
+    assert full[:len(part)] == part and part[-1]["month"] <= "2028-04"
+    good = V.told([{"ahead": x} for x in g.normal(1.2, 1.5, 60)])
+    bad = V.told([{"ahead": x} for x in g.normal(0, 2, 60)])
+    assert good["says"] == "still there" and good["luck"] < .001 and "says" not in V.told(bad["trades"][:20] if "trades" in bad else [])
+    assert np.mean([V.told([{"ahead": x} for x in g.normal(0, 2.3, 60)])["money"] >= 50 for _ in range(300)]) <= .02
+
+
+def test_shaking_the_end_of_the_month_uses_the_same_days_as_the_rule():
+    from lab import monthend as M, monthend_shake as S
+    days = pd.bdate_range("2004-01-01", "2012-12-31")
+    g = np.random.default_rng(2)
+    close = 100 * (1 + pd.DataFrame(g.normal(0, .01, (len(days), 2)), days, ["spy", "tlt"])).cumprod()
+    h = M.holding(close)["all"]
+    x = close.pct_change().fillna(0); x = x - x.mean()
+    assert abs(S.gains(close).sum() - (h * x).to_numpy().sum()) < .03 * abs(S.gains(close)).sum() and abs(len(S.gains(close)) - (h.sum(1) > 0).sum() / 4) <= 2

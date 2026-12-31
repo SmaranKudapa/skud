@@ -1,7 +1,7 @@
 name: lab
 on:
   workflow_dispatch:
-    inputs: {what: {default: insiders, type: choice, options: [insiders, attention, gas, crops, surprise, bettors, wording, december, dropped, spinoffs, auctions, monthend, storms, moon, fear, congress, breakout, opening, double, curve, expiry, dips, buybacks, dividends, teams, worldquant, themes, bets, sure, house, jumps, heat, rain, airports, inflation, charts, mortgages, words, rain_again, airports_again, mortgages_again, pump, quakes, ships, screened, polls, rain_more, wet_month, patient, peak, wallets, seventeen, fame, survivors, inplay, longer, insurance, instant, doors, januaryfunds_live, monthend_old]}}
+    inputs: {what: {default: insiders, type: choice, options: [insiders, attention, gas, crops, surprise, bettors, wording, december, dropped, spinoffs, auctions, monthend, storms, moon, fear, congress, breakout, opening, double, curve, expiry, dips, buybacks, dividends, teams, worldquant, themes, bets, sure, house, jumps, heat, rain, airports, inflation, charts, mortgages, words, rain_again, airports_again, mortgages_again, pump, quakes, ships, screened, polls, rain_more, wet_month, patient, peak, wallets, seventeen, fame, survivors, inplay, longer, insurance, instant, doors, januaryfunds_live, monthend_old, monthend_live, monthend_shake]}}
 permissions: {contents: write}
 concurrency: {group: 'lab-${{ github.ref_name }}-${{ inputs.what }}'}
 jobs:
@@ -40,7 +40,10 @@ jobs:
         with: {path: cache-lab, key: "lab-bets-any", restore-keys: lab-bets-}
       # Counts new Januaries of the closed-end bond funds. Started from outside on 2 February every year.
       - {name: New Januaries, if: inputs.what == 'januaryfunds_live', run: 'python -m lab.januaryfunds_live && pc/put.sh "New Januaries" data/januaryfunds-live.json'}
-      - {name: Experiment, if: inputs.what != 'januaryfunds_live', run: 'python -m lab.${{ inputs.what }} && (test ${{ inputs.what }} = doors || test ${{ inputs.what }} = bets || lab/save.sh ${{ inputs.what }})'}
+      # The end of the month, counted on new months only. Started from outside on the 3rd of every month.
+      - {name: New months, if: inputs.what == 'monthend_live', run: 'python -m lab.monthend_live && pc/put.sh "New months" data/monthend-live.json'}
+      - {name: Shake, if: inputs.what == 'monthend_shake', run: python -m lab.monthend_shake}
+      - {name: Experiment, if: "!contains('januaryfunds_live monthend_live monthend_shake', inputs.what)", run: 'python -m lab.${{ inputs.what }} && (test ${{ inputs.what }} = doors || test ${{ inputs.what }} = bets || lab/save.sh ${{ inputs.what }})'}
       # GitHub keeps 10 GB and throws out the oldest. The shared archive is big and has its own copy, so it is not saved again with every experiment.
       - if: always() && inputs.what != 'bets'
         run: rm -f cache-lab/bets-*.parquet
