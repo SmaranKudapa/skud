@@ -16,6 +16,11 @@ What follows, fixed now
 Also shown  A recount, for reading only: the hidden years of monthend.py with the interest that idle money earns. That test, written on 23 December, paid none, while every test since 24 December does. The verdict given stays as it is.
 Power       Asked beforehand, roughly: 110 months, 0.37% a month (half of what came later), swinging 2.3%: about one chance in two.
 
+Correction, made an hour after the first result, which looked too good (0.40% a month, luck 0.015%). VUSTX earns its interest day by day and pays it out at the end of the month, but the adjusted prices credit the whole month on the day it is paid.
+That is one of the four days this rule holds, so in every month in which it bought bonds it was given a month's interest for four days, about half a percent. The other times it is compared with were not. A fault of the data, not of the rule: now the
+interest is spread over the days in which it was earned, as stale.py did from the start. VFINX is left as it was, because its value really falls when it pays. monthend.py isn't touched by this: TLT pays at the START of a month, outside the days held.
+Nothing else changed. The first result is kept in lab/ideas-stocks.md.
+
 Prices: Tiingo, never saved. Bill rates: US Treasury.
 """
 import os
@@ -25,7 +30,7 @@ import pandas as pd
 
 from skud import bills, checks, engine as E
 
-from . import clock as C, monthend as M, timing as T
+from . import clock as C, monthend as M, stale, timing as T
 from .insiders import publish
 
 FIRST, MIDDLE, END, COST, LIMIT = "1987-01-02", pd.Timestamp("1997-01-01"), pd.Timestamp("2003-01-01"), .001, .05
@@ -47,6 +52,20 @@ def experiment(close):
     return {"checks": c, "stats": E.stats(own), "spy": E.stats(r["spy"].to_numpy()), "unit": "months", "from": str(start.date()), "sealed": None, "levels": {"all": part(start, END), "early": part(start, MIDDLE), "late": part(MIDDLE, END)}}
 
 
+def left(days):
+    """Trading days left in the month."""
+    s = pd.Series(range(len(days)), days).groupby(days.to_period("M"))
+    return (s.transform("size") - s.cumcount() - 1).to_numpy()
+
+
+def fetch(symbol, key):
+    ask = stale.urllib.request.Request(f"https://api.tiingo.com/tiingo/daily/{symbol}/prices?startDate=1986-01-01&columns=date,close,divCash,splitFactor", headers={"Authorization": f"Token {key}"})
+    with stale.urllib.request.urlopen(ask, timeout=120) as f:
+        got = pd.DataFrame(stale.json.load(f))
+    got.index = pd.DatetimeIndex([pd.Timestamp(x[:10]) for x in got.pop("date")])
+    return got.sort_index()
+
+
 def recount(close, cash):
     """The hidden years of monthend.py, with and without interest on idle money. For reading only."""
     r, h = close.pct_change().fillna(0), M.holding(close)["all"]
@@ -59,8 +78,11 @@ def recount(close, cash):
 
 def main():
     key = os.environ["TIINGO_KEY"].strip()
-    old = pd.concat({"spy": T.tiingo("vfinx", key, "1986-01-01"), "tlt": T.tiingo("vustx", key, "1986-01-01")}, axis=1).dropna()
-    print("CHECK from", old.index[0].date(), len(old), "days")
+    raw = fetch("vustx", key)
+    early = raw[raw.index < END]
+    print("::notice::CHECK VUSTX from", early.index[0].date(), "| payouts a year", round((early.divCash > 0).sum() / (len(early) / 252), 1), "| paid in the last four days of a month", round(float((left(early.index) < 4)[early.divCash > 0].mean()), 2),
+          "| average payout", round(float((early.divCash / early.close)[early.divCash > 0].mean()), 4))
+    old = pd.concat({"spy": T.tiingo("vfinx", key, "1986-01-01"), "tlt": (1 + stale.split(raw)[1]).cumprod()}, axis=1).dropna()
     new = pd.concat({k: T.tiingo(k, key, "2002-06-01") for k in ("spy", "tlt")}, axis=1).dropna()
     print("::notice::RECOUNT month end, hidden years:", recount(new, bills.rates()))
     publish("monthend_old", "The end of the month, before 2003", ["1987 to 2002", "Up to 1996", "From 1997"], "What the one that did worse then made in four days, compared with usual", lambda opened: experiment(old))

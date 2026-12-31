@@ -1788,3 +1788,16 @@ def test_the_map_counts_ideas_about_days_too(tmp_path):
     k = {x["name"]: x for x in G.look(tmp_path)}
     assert k["Picking companies, by hand"]["n"] == 15 and k["Days to hold a fund, by hand"]["n"] == 15 and k["Days to hold a fund, by hand"]["up"] == 15
     assert k["Days to hold a fund, by hand"]["again"]["then"] == 0 and abs(G.score(.0228) - 2) < .01
+
+
+def test_a_month_of_interest_paid_on_its_last_day_is_no_gain_at_the_end_of_the_month():
+    from lab import monthend_old as O
+    days = pd.bdate_range("1986-01-02", "2004-12-31")
+    g = np.random.default_rng(8)
+    value = 10 * np.cumprod(1 + g.normal(0, .006, len(days)))
+    last = O.left(days) == 0
+    raw = pd.DataFrame({"close": value, "divCash": np.where(last, .007 * value, 0), "splitFactor": 1.0}, days)
+    stocks = 100 * np.cumprod(1 + g.normal(.0004, .009, len(days)))
+    adjusted = pd.Series(value, days).pct_change().fillna(0) + .007 * last
+    p = {k: O.experiment(pd.DataFrame({"spy": stocks, "tlt": (1 + x).cumprod()}, days))["checks"][1]["got"] for k, x in (("wrong", adjusted), ("right", O.stale.split(raw)[1]))}
+    assert p["wrong"] < .05 < p["right"]
