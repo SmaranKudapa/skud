@@ -18,6 +18,8 @@ Two chances   price    a logistic curve through everything words_2027.py knows (
               examples the two kinds share one, and if that isn't enough, all looks do.
 Verdict       Exactly that of words_2027.py: the slope of (said or not, minus chance "price") on (chance "memory" minus chance "price"), by speeches and by days, read after 150, 300 and 450 calls with limits 4.08, 2.88 and 2.36, so at most a 1% false yes. A yes means: old transcripts know something the price
               and the last answers don't. Money is judged only after a yes.
+Chances       Some 330 to 500 calls a year of the 137 companies in the set can be expected, so the second reading comes in autumn. Tried on the real old calls with a made-up crowd whose price wobbles by 0.5 in log-odds: if it knows the old calls, yes is near certain by 450 calls. If it also knows the last four
+              calls and how often the word fell, 46 to 72% with one or two calls remembered, 24% for words never asked. If the crowd makes no mistakes at all, never.
 Not a retry   It asks something else (do OLD calls add to the memory?), on questions that partly are the same. A yes here is no yes for words_2027.py, and neither may be stopped or changed because of the other.
 If it fails   The version of the set is fixed. If a new word can't be counted because the site is down or has taken the set away, its questions are left out until it can, never guessed.
 Private       As in words_live.py: single questions and prices stay encrypted, only totals are shown.
