@@ -1470,7 +1470,7 @@ def test_totals_know_only_the_days_before(monkeypatch, capsys):
         assert len(t) == 75 and np.allclose(t, T.possible(later_on, month, day)) and t.min() >= r[month:month + (day - 2) * T.DAY].sum() - 1e-9
     assert len(T.possible(r, month, 5, 15)) == 45
     parts = [T.chance(t, -np.inf, 2), T.chance(t, 2, 4), T.chance(t, 4, np.inf)]; assert abs(sum(parts) - 1) < 1e-9 and min(parts) >= 0
-    assert T.kind_of("KXRAINNYCM") == ("rain", "NYC") and T.kind_of("KXDETSNOWM") == ("snow", "DET") and T.kind_of("KXHDDORD") == ("degrees", "ORD") and T.kind_of("KXRAINNYCW")[0] is None
+    assert T.kind_of("KXRAINNYCM") == ("rain", "NYC") and T.kind_of("KXDETSNOWM") == ("snow", "DET") and T.kind_of("KXHDDORD") == ("degrees", "ORD") and T.kind_of("KXCDDORD") == ("cooling", "ORD") and T.kind_of("KXRAINNYCW")[0] is None
     assert T.month_of("KXHDDORD-01JAN27-31JAN27-L1025") == T.month_of("KXDETSNOWM-27JAN-2") == pd.Timestamp("2027-01-01") and pd.isna(T.month_of("KXHDDORD-01JAN27-15JAN27-L1025"))
     assert T.lines({"strike_type": "less", "cap_strike": 5}) == (-np.inf, 4.999) and T.lines({"strike_type": "between", "floor_strike": 1, "cap_strike": 2}) == (.999, 2) and not T.yes(5, -np.inf, 4.999) and T.yes(1, .999, 2) and T.lines({"strike_type": "greater"}) is None
     # airport weeks: nothing after Wednesday may move the chance

@@ -2,7 +2,7 @@
 
 Written down on 31 December 2026, before any of this was run. Nothing below may be changed after seeing a result.
 
-Question            "How much rain, how much snow, how many heating degree days this month?", asked for some forty, thirty and fifteen cities, and "How many airport passengers a day this week?"
+Question            "How much rain, how much snow, how many heating or cooling degree days this month?", asked for some forty, thirty and fifteen cities, and "How many airport passengers a day this week?"
 Research            wet_month.py (6 cents a bet ahead on 82 bets) and airports.py (9 on 114) came closest among all ideas, and each had too few bets. Both are the same idea: what has already been counted, plus
                     what usually comes in the time that is left. People stretch the recent weather into the future (Kahneman and Tversky, 1973).
 Why it might not    The next week can be forecast, and that is left out here. The crowd sees it. So only the first half of a month is used, when most of what is left lies beyond any forecast.
@@ -11,7 +11,7 @@ Questions           Only ones no test here has used. Snow: from February 2026. R
 Data                Daily rain, snow and degree days from the Regional Climate Centers, a trace counting as nothing. The TSA's daily counts. If our numbers agree with fewer than 97% of the settled answers of a kind,
                     the whole test stops without a result.
 Forecast            Months: what fell up to the day before, plus what fell from this day to the end of the month in each earlier year, and in the same stretch a week earlier and a week later. Years since 2001, for degree
-                    days the last 15, because winters have become warmer. At least 40 such stretches. Airports: as in airports.py, with its misses of the last 52 weeks.
+                    days the last 15, because it has become warmer. At least 40 such stretches. Airports: as in airports.py, with its misses of the last 52 weeks.
 Chances             One rule for all: how many of those possible totals lie above the line (or between the lines), smoothed by 0.3 of their spread.
 Bet                 Months: looked at on the 5th, 10th and 15th at 17:00 UTC, and the first of these days that offers a bet is taken. Airports: Thursday, 17:00 UTC. One bet a question, 8 cents too cheap after fees, limit
                     leaving 5, filled within a day.
@@ -34,7 +34,8 @@ from . import airports, bets as B, club, heat, later
 from .insiders import publish
 
 DAY, LOOKS, BETS, NIGHTS, LEAST = pd.Timedelta(days=1), (5, 10, 15), 600, 60, 40
-KIND = {"rain": ("pcpn", r"^KXRAIN([A-Z]{2,5})M$", "2026-12-01"), "snow": ("snow", r"^KX([A-Z]{2,5})SNOWM$", "2026-02-01"), "degrees": ("hdd", r"^KXHDD([A-Z]{3})$", "2027-01-01")}
+KIND = {"rain": ("pcpn", r"^KXRAIN([A-Z]{2,5})M$", "2026-12-01"), "snow": ("snow", r"^KX([A-Z]{2,5})SNOWM$", "2026-02-01"), "degrees": ("hdd", r"^KXHDD([A-Z]{3})$", "2027-01-01"),
+        "cooling": ("cdd", r"^KXCDD([A-Z]{3})$", "2027-01-01")}
 WEEKS = pd.Timestamp("2027-01-02")
 # The official station of a city, for questions that name the city only.
 STATION = {"NYC": "NYC", "CHI": "ORD", "DET": "DTW", "DEN": "DEN", "BOS": "BOS", "PHIL": "PHL", "SEA": "SEA", "SLC": "SLC", "MSP": "MSP", "MKE": "MKE", "MSN": "MSN", "PIT": "PIT", "IND": "IND", "STL": "STL", "DSM": "DSM", "PVD": "PVD",
@@ -113,7 +114,7 @@ def monthly(ms):
         if whole.notna().all():
             agree.setdefault(kind, []).append(yes(whole.sum(), *l) == (m["result"] == "yes"))
         for day in LOOKS:
-            t = possible(r, month, day, 15 if kind == "degrees" else 99)
+            t = possible(r, month, day, 15 if kind in ("degrees", "cooling") else 99)
             if t is not None:
                 rows.append({"ticker": m["ticker"], "event": m["event_ticker"], "at": (month + (day - 1) * DAY + pd.Timedelta(hours=17)).tz_localize("UTC"), "chance": chance(t, *l)})
     return pd.DataFrame(rows, columns=["ticker", "event", "at", "chance"]), agree
@@ -185,7 +186,7 @@ def main():
         print("WAITING", len(d), "of", BETS, "bets, settled on", d.closed.dt.date.nunique() if len(d) else 0, "of", NIGHTS, "different days. Not opened.", flush=True)
         return
     kinds = lambda x: x.ticker.str.split("-").str[0].map(lambda s: kind_of(s)[0] or "airports")
-    groups = {"Rain": "rain", "Snow": "snow", "Degree days": "degrees", "Airports": "airports"}
+    groups = {"Rain": "rain", "Snow": "snow", "Heating degree days": "degrees", "Cooling degree days": "cooling", "Airports": "airports"}
     rates, need = bills.rates(), B.bar(B.tried("totals"))
     publish("totals", "Totals that are partly known, all together", list(groups), "Average gain on a question that pays $1, after fees",
             lambda opened: {**B.judge(d, rates, need=need), "kind": "bets", "unit": "bets", "from": str(d["at"].min())[:10], "levels": {str(k): B.level(d[kinds(d) == g]) for k, g in enumerate(groups.values())}, "sealed": None, "line": []})
