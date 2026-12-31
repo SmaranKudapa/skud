@@ -46,7 +46,7 @@ def notes(text):
     part = lambda head: (re.search(rf"^## {head}.*?\n(.*?)(?=^## |\Z)", text, re.S | re.M) or [0, ""])[1]
     waiting = re.findall(r"^- \*\*(.+?)\.?\*\*", part("Waiting"), re.M)
     learned = re.findall(r"^- (\d{4}-\d\d-\d\d): (.+)$", part("Learned"), re.M)
-    last = re.search(r"^Last round: (\d{4}-\d\d-\d\d)\. (.+)$", text, re.M)
+    last = re.search(r"^Last round: (\d{4}-\d\d-\d\d)\b[^.]*\. (.+)$", text, re.M)
     return {"waiting": waiting, "learned": [{"at": a,  "text": re.sub(r" ?\(`[^`]+`\)", "", t)} for a, t in sorted(learned, key=lambda k: k[0], reverse=True)[:6]], "round": {"at": last[1], "text": last[2]} if last else None}
 
 

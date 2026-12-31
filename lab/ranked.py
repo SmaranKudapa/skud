@@ -46,7 +46,7 @@ def layers(score, first, last, hold, pick=50, best=True):
     return W
 
 
-def experiment(years, spy, cash, make, main, need, opened=None):
+def experiment(years, spy, cash, make, main, need, opened=None, strict=False):
     def whole(tables, keep):
         parts = {}
         for y in filter(keep, tables):
@@ -54,19 +54,19 @@ def experiment(years, spy, cash, make, main, need, opened=None):
                 parts.setdefault(k, []).append(Q.daily(tables[y]["close"], W, y))
         return {k: (lambda d: d[d.index >= pd.Timestamp(min(filter(keep, tables)), 1, 1)])(Q.join(v)) for k, v in parts.items()}
     got = whole({y: {k: v[v.index < SEALED] for k, v in t.items()} for y, t in years.items() if y < SEALED.year}, lambda y: True)
-    res, x, s = Q.judge(got[main], spy, cash, need)
+    res, x, s = Q.judge(got[main], spy, cash, need, strict)
     res["checks"][1]["need"] = need
     line = lambda q: [round(float(k), 4) for k in np.cumprod(1 + q)[np.linspace(0, len(q) - 1, 90).astype(int)]]
     res |= {"levels": {k: {"n": int((d["in"] > 0).sum()), "ahead": float(d.lead.mean() * 252)} for k, d in got.items()}, "unit": "days", "fees": float(got[main].fee.mean() * 252),
             "from": str(got[main].index[0].date()), "line": line(x), "spy_line": line(s), "sealed": opened}
     if all(k["ok"] for k in res["checks"]) and opened is None:
         late = whole(years, lambda y: y >= SEALED.year)[main]
-        r = Q.judge(late[late.index >= SEALED], spy, cash, need)[0]
+        r = Q.judge(late[late.index >= SEALED], spy, cash, need, strict)[0]
         res["sealed"] = {**r, "ok": bool(r["checks"][1]["ok"] and r["checks"][2]["ok"])}
     return res
 
 
-def run(id, name, labels, make):
-    """labels: {level: words}. The first level is the one that is judged."""
+def run(id, name, labels, make, strict=False):
+    """labels: {level: words}. The first level is the one that is judged. strict: tests written from the evening of 31 December 2026 on pass True (worldquant.judge)."""
     years, spy = big.years()
-    publish(id, name, list(labels.values()), "Gain over similar stocks per year, before fees", lambda opened: experiment(years, spy, bills.rates(), make, next(iter(labels)), bar(id), opened))
+    publish(id, name, list(labels.values()), "Gain over similar stocks per year, before fees", lambda opened: experiment(years, spy, bills.rates(), make, next(iter(labels)), bar(id), opened, strict))

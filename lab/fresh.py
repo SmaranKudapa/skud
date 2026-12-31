@@ -14,7 +14,7 @@ Rounds           Bets that hang together must not count as many. All bets made i
                  took in the research months, at least a day. If answers hang together for longer (a drought, one speaker's month, one release for many cities), the test must say so itself with a column `round`, a number that grows with time. It can only make
                  rounds longer. On made-up fair bets where up to 30 share one answer, 50 was reached 0 to 2 times in 100. With rounds of a day it would have been up to 24. So questions that take weeks to settle can hardly be proven in a year.
 Late answers     Our data only holds settled questions, and some settle early because they came true. So bets younger than the longest wait seen in the research months are left out until they are old enough.
-After a pass     It goes on being followed. What has once worked often stops.
+After a pass     It goes on being followed, every four weeks. What has once worked often stops. The verdict stands, but once 100 bets made after it have lost money together, the page says that it has stopped and it no longer counts as an idea that works.
 
 python -m lab.fresh 90 30 12 .35 .08      90 bets in the research months, 30 fresh ones already there, 12 more a month, at 35 cents, if the idea really is worth 8 cents a bet. Says how often it would pass. Under one in three: don't write the test.
 """
@@ -85,10 +85,10 @@ def sort(early, rates):
 def verdict(early, later, rates, before=None, today=None, need=PROOF):
     """early: bets of the research months. later(): bets of all months never tried, and the moment up to which they were looked for. before: what was published last time."""
     today = today or pd.Timestamp.now(tz="UTC")
-    before = before or {}
+    before, won = before or {}, (before or {}).get("sealed") or {}
     res = {**sort(early, rates), "kind": "bets", "unit": "bets", "rules": "fresh", "from": str(early["at"].min())[:10], "sealed": before.get("sealed"), "line": []}
     if before.get("sealed") or not (before.get("follow") or all(c["ok"] for c in res["checks"])):
-        return res | ({"follow": before["follow"]} if before.get("follow") else {})
+        return res | ({"follow": before["follow"]} if before.get("follow") else {}) | (since(won["at"], early, *later()) if won.get("ok") and won.get("at") else {})
     began = pd.Timestamp(before["follow"]["began"]) if before.get("follow") else today
     d, end = later()
     p = prove(ripe(d, end, early), waits(early)[0], need)
@@ -96,8 +96,15 @@ def verdict(early, later, rates, before=None, today=None, need=PROOF):
     res["follow"] = {"began": began.isoformat(), "until": str(until.date()), "bets": p["bets"], "money": p["money"], "need": need}
     if p["ok"] or today >= until:
         res["sealed"] = {"checks": [{"check": "costs", "ok": p["costs"] > 0, "got": p["costs"], "buys": p["bets"]}, {"check": "luck", "ok": p["money"] >= need and p["bets"] >= LEAST, "got": min(1.0, 1 / max(p["money"], 1e-9)), "need": 1 / need}],
-                         "bets": p["bets"], "ok": p["ok"]}
+                         "bets": p["bets"], "ok": p["ok"], "at": today.isoformat()}
     return res
+
+
+def since(passed, early, d, end):
+    """How the bets made after the pass have done, after fees."""
+    d = ripe(d, end, early)
+    after = B.level(d[d["bought"] > pd.Timestamp(passed)])
+    return {"after": after, "stopped": bool(after["n"] >= LEAST and after["ahead"] < 0)}
 
 
 def run(id, name, early, later, labels, groups, note="Average gain on a question that pays $1, after fees", since=None, split=B.SPLIT, related=0):

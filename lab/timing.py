@@ -39,12 +39,22 @@ def seasons(days, first, last):
     return out
 
 
-def luck(pos, r, rows, seed=0):
-    """(p, edge a year of each season). Compares the signal with itself on the wrong years."""
+def level(x):
+    """Each season less what a straight line through the seasons' averages says."""
+    y = np.arange(len(x)) - (len(x) - 1) / 2
+    return x - (y * float(y @ x.mean(1)) / float(y @ y))[:, None]
+
+
+def luck(pos, r, rows, seed=0, strict=False):
+    """(p, edge a year of each season). Compares the signal with itself on the wrong years.
+    strict, for tests written from the evening of 31 December 2026 on: what the signal and the price each did steadily over the years is taken out first. A price that fell for ten years and then rose, and a blind signal
+    that grew more common with time, passed at 1% in 7% of cases without it."""
     n = min(len(k) for k in rows.values())
     P, R = np.array([pos[k[:n]] for k in rows.values()]), np.array([r[k[:n]] for k in rows.values()])
     M = P @ (R - R.mean()).T                                                                # M[a, b]: year a's signal on year b's prices
     A, B, size = P - P.mean(0), R - R.mean(0), len(M)
+    if strict and size > 2:
+        A, B = level(A), level(B)
     own, swing, g, at = A @ B.T, A ** 2 @ (B ** 2).T, np.random.default_rng(seed), np.arange(size)
     # Every mix is measured by its own swing. Without that, blind signals that are on in wild weeks passed 4 times too often (31 December 2026).
     real = np.trace(own) / math.sqrt(max(np.trace(swing), 1e-30))
@@ -53,7 +63,7 @@ def luck(pos, r, rows, seed=0):
     return float((1 + (fake >= real - 1e-12).sum()) / (1 + SHUFFLES)), np.diag(M) - M.mean(0)
 
 
-def judge(known, price, spy, first, last, opened=None, sealed="2023-01-01"):
+def judge(known, price, spy, first, last, opened=None, sealed="2023-01-01", strict=False):
     """known: signal by day. price, spy: closes. Research is every whole season before the hidden years."""
     both = pd.concat([price, spy], axis=1, keys=["p", "s"]).dropna()
     r = both.pct_change().fillna(0)
@@ -68,7 +78,7 @@ def judge(known, price, spy, first, last, opened=None, sealed="2023-01-01"):
         a, b = min(k[0] for k in rows.values()), max(k[-1] for k in rows.values()) + 1
         turn = np.abs(np.diff(pos[a:b], prepend=0))
         own = pos[a:b] * r.p.to_numpy()[a:b] - turn * COST
-        p, by = luck(pos, r.p.to_numpy(), rows)
+        p, by = luck(pos, r.p.to_numpy(), rows, strict=strict)
         ok, said = checks.beats_spy(own, r.s.to_numpy()[a:b])
         two = E.stats(own - turn * COST)["yearly"]
         parts = [float(q.mean()) if len(q) else 0.0 for q in np.array_split(by, 4)]

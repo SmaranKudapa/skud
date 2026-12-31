@@ -78,6 +78,9 @@ Real runs need `ALPACA_KEY_ID` and `ALPACA_SECRET_KEY` as Actions secrets. A Tra
 
 It can also run in the background on a Windows computer, with GitHub as the backup: see [`pc/`](pc). Whichever finishes a run first counts: `save.sh` refuses results that started from an older state.
 
+## Left alone for a long time
+`skud/uptodate.py` looks every day at how old each result on the `data` branch is, whether prices, forecasts, counts and trials in them still move, and how big everything has grown. If something has stopped, the workflow `up to date` fails. Research rounds may only add: `.github/scouts/allowed.py` refuses one that changes an old test, a rule that has run, a judge or a judge's numbers.
+
 ## Built on
 - Fixing the part that failed, rather than starting over: QuantaAlpha (2026).
 - A control group, because self-improving searches often don't beat fixed ones: EverMine (2026).

@@ -126,12 +126,26 @@ def picks(x, d, words=None, names=WORDS):
     return pd.DataFrame({"at": b["at"], "closed": b.closed, "bought": b[f"{x['side']}_bought"], "kind": b.kind, "won": (b.result == x["side"]).astype(float), "paid": paid, "gain": (b.result == x["side"]).astype(float) - paid - B.fee(paid)}).sort_values("at")
 
 
+def together(b):
+    """Standard errors above nothing if all bets bought in one stretch count as one, the stretch as long as nine in ten answers take, as in fresh.py. For bets settled within a day it asks nothing. Bets that wait for weeks can share one cause
+    (a hot month, one speaker), although they are settled on different days: blind ones passed at 1% in 21% of cases without this, 1% with it (evening of 31 December 2026, for rules run from then on). Few stretches make the bell curve too kind, so
+    the figure is shrunk to what the t-distribution allows."""
+    days = int(np.ceil((b.closed - b.bought).quantile(.9) / pd.Timedelta(days=1)))
+    if days <= 1:
+        return np.inf
+    x = b.groupby(((b.bought - pd.Timestamp("2020-01-06", tz="UTC")) // pd.Timedelta(days=days)).to_numpy()).gain.sum().to_numpy()
+    if len(x) < 5 or not x.std() > 0:
+        return 0.0
+    t, n = float(x.mean() / x.std(ddof=1) * np.sqrt(len(x))), len(x) - 1
+    return t * (1 - 1 / (4 * n)) / np.sqrt(1 + t * t / (2 * n))
+
+
 def seen(b):
     """In cents a bet on a question that pays 100."""
     day = b.groupby(b.closed.dt.date).gain.sum()
     if len(b) < FEW or len(day) < DAYS:
         return f"only {len(b)} bets"
-    z = min(float(day.mean() / day.std() * np.sqrt(len(day))), float(b.gain.sum() / np.sqrt((b.paid * (1 - b.paid)).sum())))
+    z = min(float(day.mean() / day.std() * np.sqrt(len(day))), float(b.gain.sum() / np.sqrt((b.paid * (1 - b.paid)).sum())), together(b))
     return {"ahead": round(float(b.gain.mean() * 100), 2), "z": round(z, 2), "bets": len(b), "p": round(float(checks.tail(z)), 5), "paid": round(float((b.gain - B.fee(b.paid) - .01).mean() * 100), 2)}
 
 

@@ -66,3 +66,18 @@ def test_nothing_private_is_shown_and_a_new_key_does_not_lose_the_past(tmp_path,
         b["lives"][0]["bets"].append({"idea": "rain", "key": str(i), "ticker": str(i), "side": "yes", "n": 10, "cost": 4., "fair": .6, "day": "2026-12-27", "won": 1})
     q = S.page(b)
     assert q["lives"][0]["value"] is not None and q["subjects"][0][0] == "Rain" and q["subjects"][0][2] == 5
+
+
+def test_a_locked_book_is_packed_and_not_locked_again_for_nothing(tmp_path, monkeypatch):
+    from lab import club
+    monkeypatch.setenv("TIINGO_KEY", "k"); monkeypatch.setattr(S, "BOOK", tmp_path / "s.bin"); monkeypatch.setattr(S, "SHOWN", tmp_path / "s.json")
+    b, plain = book(), Fernet(club.base64.urlsafe_b64encode(club.hashlib.sha256(b"skud ledger k").digest()))
+    b["lives"][0]["curve"] = [[f"2027-01-{k:02}", 10000.0] for k in range(1, 29)] * 9
+    S.save(b, plain); long = len(S.BOOK.read_bytes())
+    assert S.load(club.box()) == b                                   # a book from before 31 December 2026
+    b["lives"][0]["cash"] = 1.0
+    S.save(b, club.box()); first = S.BOOK.read_bytes()
+    assert len(first) < long / 4 and S.load(club.box()) == b
+    S.save(b, club.box()); assert S.BOOK.read_bytes() == first
+    b["lives"][0]["cash"] = 2.0
+    S.save(b, club.box()); assert S.load(club.box()) == b

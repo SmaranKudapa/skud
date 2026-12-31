@@ -12,7 +12,7 @@ Rules      lab/fundmill.txt, one a line: name | direction | funds, joined by + |
            quarter), eve (1 before a holiday), after (1 after one), expiry (trading days to the third Friday, 0 on it, negative after), light (hours of daylight in New York), dark (1 while days get shorter), vote (0 in years of a presidential election, 1 to 3 after), odd (1 on a Friday the 13th).
 Trade      Decided at a close, bought at the NEXT one, 0.05% each way. Several funds share the money equally. Idle money earns what short government bills pay.
 Judged on  What the days held made more than the same funds make on any day. Always holding scores nothing.
-Step 1     2003 to 2012.   Step 2   2013 to 2022, luck: see luck(), straightened on 31 December 2026.   Step 3   2023 on: 1% luck and the SPY rule.
+Step 1     2003 to 2012.   Step 2   2013 to 2022, luck: see luck(), straightened twice on 31 December 2026.   Step 3   2023 on: 1% luck and the SPY rule.
 At least   9 separate spells in steps 1 and 2 (a rule about one month of the year has ten), 3 in the hidden years, or it isn't judged.
 
 Prices: Tiingo, kept only in the runner's private cache, never saved in the repo. FRED (Cboe, Moody's, US Treasury, EIA). Bill rates: US Treasury.
@@ -114,8 +114,30 @@ def seen(d, spells):
     return {"ahead": round(float(x.mean() * 252), 4), "z": round(float(x.mean() / x.std() * np.sqrt(len(x))), 2) if x.std() > 0 else 0.0, "spells": spells, "fees": round(float(d.fee.mean() * 252), 4), "paid": round(float((d.extra - 2 * d.fee).mean() * 252), 4)}
 
 
+def swing(x, back=5):
+    """How much a day's lead swings, with what it remembers of the last days (Newey and West, 1987). Leads of industries whose prices are partly old go on for a day or two, and counted as fresh days they looked too sure:
+    with a memory of 0.2 a blind lead passed at 1% in 2.9% of cases (31 December 2026)."""
+    e = x - x.mean()
+    return float(np.sqrt(max((e @ e + 2 * sum((1 - k / (back + 1)) * (e[k:] @ e[:-k]) for k in range(1, back + 1))) / len(x), 1e-12 * x.var() + 1e-300)))
+
+
 def luck(p, x):
-    """How likely the gain is by luck: every day's (position less its average) x (return less its average), and how much that swings.
+    """plain(), made harder to fool by an attack on it (evening of 31 December 2026), for rules judged from then on. Two things are new. Days remember the last five (swing()). And one unlucky spell more is
+    taken off: the worst stretch these funds had in all the years, as long as the rule usually holds, five days at most, as far as it goes beyond four times the usual swing (so a fund without cliffs loses little). Without it a blind rule passed at 1% in 9% of cases with a fund that creeps up and now and then falls off a cliff,
+    just because it had missed the falls."""
+    a, e = p - p.mean(0), x - x.mean(0)
+    d, on = (a * e).sum(1), (p.sum(1) > 0).astype(int)
+    if not d.std() > 0:
+        return 1.0
+    long = int(np.clip(round(on.sum() / max((np.diff(on, prepend=0) == 1).sum(), 1)), 1, 5))
+    path = np.cumsum(np.r_[0, (e * p.max(0)).sum(1)])
+    far = path[long:] - path[:-long]
+    unlucky = min(0.0, float(far.min() + 4 * far.std()))
+    return float(checks.tail((d.sum() + unlucky) / swing(d) / np.sqrt(len(d))))
+
+
+def plain(p, x):
+    """The check of 31 December 2026, morning. What was judged with it stands. How likely the gain is by luck: every day's (position less its average) x (return less its average), and how much that swings.
     Until 31 December 2026 the same days were moved about instead. That let blind rules which hold in wild weeks through 6 times too often, and busy days once a month 9 times (measured on made-up prices)."""
     d = ((p - p.mean(0)) * (x - x.mean(0))).sum(1)
     return float(checks.tail(d.mean() / d.std() * np.sqrt(len(d)))) if d.std() > 0 else 1.0
