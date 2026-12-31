@@ -1,9 +1,9 @@
 name: films
 # Paper bets on film scores a week early (lab/films_live.py). Looks once on Mondays after 17:00 UTC, fills for a day. Started from outside at 17:05 and 19:35 on Mondays, 1:05, 9:05 and 16:05 on Tuesdays. Any other time only settles.
 on:
-  workflow_dispatch: {inputs: {what: {type: choice, options: [round, drift], default: round}}}
+  workflow_dispatch: {inputs: {what: {type: choice, options: [round, drift], default: round}, years: {description: "for drift: two years at most, five took over 5 hours", default: "2023 2024"}}}
 permissions: {contents: write}
-concurrency: {group: "films-${{ inputs.what || 'round' }}"}
+concurrency: {group: "films-${{ inputs.what || 'round' }}-${{ inputs.what == 'drift' && inputs.years || '' }}"}
 jobs:
   films:
     runs-on: ubuntu-latest
@@ -18,8 +18,9 @@ jobs:
       - run: pip install -q -r requirements.txt pyarrow duckdb cryptography && mkdir -p cache-lab
       # drift, by hand: how far film scores move in the last week, read from old versions of Wikipedia's articles. No price, no bet.
       - if: inputs.what == 'drift'
+        env: {YEARS: "${{ inputs.years }}"}
         run: |
           set -o pipefail
-          python -u -m lab.film_scores 2022 2026 | tee out.txt && echo "::notice::$(tail -c 3500 out.txt | tr '\n' ' ')"
+          python -u -m lab.film_scores $YEARS | tee out.txt && echo "::notice::$(tail -c 3500 out.txt | tr '\n' ' ')"
       - if: inputs.what != 'drift'
         run: python -u -m lab.films_live && pc/put.sh "Films" data/films.bin site/films.json
