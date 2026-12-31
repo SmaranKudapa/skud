@@ -5,7 +5,7 @@ on:
   schedule: [{cron: "23 9 * * 0"}]
   push:
     branches: [main]
-    paths: [lab/referee.py, .github/workflows/referee.yml, skud/checks.py, skud/engine.py, skud/team.py, lab/bets.py, lab/fresh.py, lab/proof.py, lab/timing.py, lab/clock.py, lab/fundmill.py, lab/pickmill.py, lab/mill.py, lab/worldquant.py, lab/askmill.py, lab/oddsmill.py, lab/insiders.py, lab/films_live.py, lab/monthend.py, lab/monthend_live.py, lab/words_2027.py]
+    paths: [lab/referee.py, .github/workflows/referee.yml, skud/checks.py, skud/engine.py, skud/team.py, lab/bets.py, lab/fresh.py, lab/proof.py, lab/timing.py, lab/clock.py, lab/fundmill.py, lab/pickmill.py, lab/mill.py, lab/worldquant.py, lab/askmill.py, lab/oddsmill.py, lab/insiders.py, lab/films_live.py, lab/monthend.py, lab/monthend_live.py, lab/monthend_world.py, lab/words_2027.py]
 permissions: {contents: write}
 concurrency: {group: referee, cancel-in-progress: true}
 jobs:
