@@ -242,7 +242,8 @@ def near(watch, shown, day, left):
     for s in dips.removeprefix("Holding ").split(", ") if dips.startswith("Holding ") else []:
         out[s] = out.get(s, 0) + .15
     mine = {i: sorted({p["symbol"] for p in watch if p["idea"] == i and p["symbol"] and not p.get("done")}) for i in ("december", "spinoffs")}
-    events = sorted({*sorted(mine["december"], key=lambda s: hashlib.sha256((day[:4] + s).encode()).hexdigest())[:DRAWN], *mine["spinoffs"]})        # hundreds are too many to buy, so twenty are drawn by lot
+    drawn = max((p["decided"][:4] for p in watch if p["idea"] == "december" and p.get("decided")), default=day[:4])      # by the year they were picked in: they are held into January, and the lot must not be drawn again at New Year
+    events = sorted({*sorted(mine["december"], key=lambda s: hashlib.sha256((drawn + s).encode()).hexdigest())[:DRAWN], *mine["spinoffs"]})        # hundreds are too many to buy, so twenty are drawn by lot
     for s in events:
         out[s] = out.get(s, 0) + .30 / len(events)
     calm -= sum(out.values())

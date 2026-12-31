@@ -58,7 +58,9 @@ def choose(got, count=COUNT):
 def pack(tables, f):
     """Plain numbers and text, so it opens whatever is installed."""
     t = tables["close"]
-    np.savez_compressed(f, days=t.index.strftime("%Y-%m-%d").to_numpy("U10"), names=np.array(list(t.columns), "U12"), **{k: v.reindex(t.index).to_numpy(np.float32) for k, v in tables.items()})
+    part = f.with_name(f"part-{f.name}")                                 # a run stopped halfway must not leave half a year behind
+    np.savez_compressed(part, days=t.index.strftime("%Y-%m-%d").to_numpy("U10"), names=np.array(list(t.columns), "U12"), **{k: v.reindex(t.index).to_numpy(np.float32) for k, v in tables.items()})
+    part.replace(f)
 
 
 def unpack(f):
@@ -72,7 +74,8 @@ def year(y, host, headers, last, now=None):
     f, over = CACHE / f"{y}.npz", last > pd.Timestamp(y + 1, 2, 5)
     if over and f.exists():
         return unpack(f)
-    g, end = CACHE / f"names-{y}.json", now or min(last - pd.Timedelta(days=1), pd.Timestamp(y + 1, 1, 31)).strftime("%Y-%m-%d")
+    g, stop = CACHE / f"names-{y}.json", pd.Timestamp(y + 1, 1, 31)
+    end = stop.strftime("%Y-%m-%d") if last > stop else now or (last - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
     if g.exists():
         names = json.loads(g.read_text())
     else:
@@ -94,7 +97,7 @@ def years(last=None, now=None):
     last = last or today()
     host, headers = sign_in(*keys())
     out = {y: year(y, host, headers, last, now) for y in range(FIRST, last.year + 1)}
-    spy = table(pull(host, headers, ["SPY"], "2016-01-01", now or (last - pd.Timedelta(days=1)).strftime("%Y-%m-%d"), f"{last.year}-01-02"), "c")["SPY"]
+    spy = table(pull(host, headers, ["SPY"], "2016-01-01", now or (last - pd.Timedelta(days=1)).strftime("%Y-%m-%d"), f"{last.year - 1}-12-31"), "c")["SPY"]
     return out, spy.pct_change().fillna(0)
 
 
