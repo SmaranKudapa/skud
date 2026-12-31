@@ -133,13 +133,18 @@ def settle(book):
                 b["gain"] = round(b["won"] - b["paid"] - B.fee(b["paid"]), 4)
 
 
+def speech_day(b):
+    """The day of the speech, not of the bet: words of one speech that were bet on three days apart win and lose together, so they must share one stake (31 December 2026, before any bet had settled)."""
+    return str(heat.when(b["ticker"]).date())
+
+
 def totals(book):
     out = []
     for a, (name, _) in ARMS.items():
         mine = [b for b in book["bets"] if b["arm"] == a]
         done = [b for b in mine if b.get("won") is not None]
         out.append({"id": f"words-{a}", "name": name, "bets": len(mine), "done": len(done), "won": sum(b["won"] for b in done) if len(done) >= FEW else None, "gain": round(sum(b["gain"] for b in done) / len(done), 4) if len(done) >= FEW else None,
-                    "proof": proof((b["written"][:10], b["paid"] + B.fee(b["paid"]), b["won"]) for b in done) if len(done) >= FEW else None})
+                    "proof": proof((speech_day(b), b["paid"] + B.fee(b["paid"]), b["won"]) for b in done) if len(done) >= FEW else None})
     return {"at": now(), "since": "2026-12-30", "ideas": out}
 
 
