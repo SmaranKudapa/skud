@@ -2,8 +2,10 @@
  "agents": {
   "coach": {
    "at": "2026-12-30T22:20:27Z",
+   "doing": "Reviewing results",
    "last": "When selling early doesn\u2019t help, removing the sell-early rule helped 75% of the time",
-   "state": "idle"
+   "since": "2026-12-31T01:20:03Z",
+   "state": "working"
   },
   "judge": {
    "at": "2026-12-31T01:19:27Z",
@@ -21,11 +23,9 @@
    "state": "idle"
   },
   "trader": {
-   "at": "2026-12-30T22:20:03Z",
-   "doing": "Paper trading",
-   "last": "915 on paper and the team, 18 started",
-   "since": "2026-12-31T01:19:27Z",
-   "state": "working"
+   "at": "2026-12-31T01:20:03Z",
+   "last": "933 on paper and the team, 18 started",
+   "state": "idle"
   }
  },
  "format": 2,
@@ -956,6 +956,13 @@
    "start": "2026-12-28",
    "state": "live"
   },
+  "1826912b41": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "19750b20a8": {
    "core": false,
    "health": "new",
@@ -1412,6 +1419,13 @@
    "start": "2026-12-28",
    "state": "live"
   },
+  "28c154c3a5": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "29488bb57a": {
    "core": false,
    "health": "new",
@@ -1546,6 +1560,13 @@
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
+   "state": "live"
+  },
+  "2d062b3b82": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
    "state": "live"
   },
   "2d323ef844": {
@@ -1852,6 +1873,13 @@
    "start": "2026-12-28",
    "state": "live"
   },
+  "386f61c7a7": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "388208f1bf": {
    "core": false,
    "health": "new",
@@ -2042,6 +2070,13 @@
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
+   "state": "live"
+  },
+  "4010d6caa2": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
    "state": "live"
   },
   "4026c9ceac": {
@@ -2250,6 +2285,13 @@
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
+   "state": "live"
+  },
+  "468ce9d9ee": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
    "state": "live"
   },
   "479a5fb423": {
@@ -2476,6 +2518,13 @@
    "start": "2026-12-28",
    "state": "live"
   },
+  "4dffa31d2d": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "4e77928205": {
    "core": false,
    "health": "new",
@@ -2604,6 +2653,13 @@
    "start": "2026-12-28",
    "state": "live"
   },
+  "5336b1f368": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "5387d321c2": {
    "core": false,
    "health": "new",
@@ -2626,6 +2682,13 @@
    "returns": 0,
    "since": "2026-12-22",
    "start": "2026-12-22",
+   "state": "live"
+  },
+  "545360b3e0": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
    "state": "live"
   },
   "547c15cce2": {
@@ -3276,6 +3339,13 @@
    "start": "2026-12-28",
    "state": "live"
   },
+  "699da1853b": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "69addfaa39": {
    "core": false,
    "health": "new",
@@ -3474,6 +3544,13 @@
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
+   "state": "live"
+  },
+  "72430c8681": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
    "state": "live"
   },
   "725100f19c": {
@@ -3986,6 +4063,13 @@
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
+   "state": "live"
+  },
+  "82bd35cd63": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
    "state": "live"
   },
   "8308e23b62": {
@@ -5925,6 +6009,13 @@
    "start": "2026-12-28",
    "state": "live"
   },
+  "c576ae27f5": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "c6bf4a017c": {
    "core": false,
    "health": "new",
@@ -6021,6 +6112,13 @@
    "start": "2026-12-23",
    "state": "live"
   },
+  "c8dd22974e": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "c9838245ec": {
    "core": false,
    "health": "new",
@@ -6059,6 +6157,13 @@
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
+   "state": "live"
+  },
+  "cb294c4a93": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
    "state": "live"
   },
   "cb857c2367": {
@@ -6862,6 +6967,13 @@
    "start": "2026-12-28",
    "state": "live"
   },
+  "ea9457132f": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "ea94cca55f": {
    "core": false,
    "health": "new",
@@ -7150,6 +7262,13 @@
    "start": "2026-12-28",
    "state": "live"
   },
+  "f2684a3684": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
+   "state": "live"
+  },
   "f285c0381f": {
    "core": false,
    "health": "new",
@@ -7164,6 +7283,13 @@
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
+   "state": "live"
+  },
+  "f2b6f6ccb2": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-30",
+   "start": "2026-12-30",
    "state": "live"
   },
   "f2da50fe28": {
@@ -7471,10 +7597,12 @@
   "02480b40e8": "61c9827e7c",
   "0287939b00": "181698050a",
   "029aef7407": "f9deb93e01",
+  "02e26d47b9": "7d75ce8fac",
   "02fd1dd6eb": "2ae6e32c16",
   "0392b5ca58": "f285c0381f",
   "0399bf19b0": "26787c69e0",
   "03bb4d505c": "c42b06f3b4",
+  "03cc15214a": "48fbb434a4",
   "04082e191a": "3938e1cad2",
   "04a894c396": "eb9edaf627",
   "05129a9f21": "a2bb66ef1c",
@@ -7510,7 +7638,9 @@
   "0db154c500": "c79255b7b8",
   "0e347bef6a": "4cec39a811",
   "0e7f62d64a": "10511f327c",
+  "0e9f9c26de": "1b56971940",
   "0f4e578b47": "543989676d",
+  "0f66e7a0c1": "2442aef979",
   "0f72d99a01": "3db17b73a0",
   "0fd74d750f": "0ab5eda22e",
   "100ee5bc0f": "0449d6801a",
@@ -7532,6 +7662,7 @@
   "11f1dcf07a": "9223dea63f",
   "11f9a42fa3": "141ebe31b2",
   "123ebade42": "ac51761b2b",
+  "126a1c5321": "33eb81b27c",
   "127d50bd82": "8d525499b0",
   "1292c1a14e": "4d4802653c",
   "12bd5fba6f": "9f19833f90",
@@ -7568,6 +7699,7 @@
   "19c8163d47": "0d870643d0",
   "1a1c467857": "7399cc8d2a",
   "1a3836f10c": "33eb81b27c",
+  "1a3952b85c": "0c67d83b27",
   "1a9a8ed38a": "33eb81b27c",
   "1aabfbbbb4": "1dfe984705",
   "1accd8354d": "6efcb80c3e",
@@ -7604,6 +7736,7 @@
   "225f68924b": "02e747fcee",
   "229aafd53d": "2c05990a67",
   "2309caea72": "1b5ff68fb2",
+  "2353d752ee": "b67d1e2dfb",
   "2389c46ae4": "ed6cb47d11",
   "23e0f6dc6e": "e90ed77fea",
   "24211f1eab": "c3f1b83969",
@@ -7630,6 +7763,7 @@
   "28854a18c5": "7f7c28aa51",
   "2898dfa91d": "22548f7b16",
   "28d047454c": "388208f1bf",
+  "28ef5eb3c0": "1358fdb54a",
   "293417ac14": "fcc42a15b6",
   "294f801e51": "bfeedada0d",
   "299d999170": "826ae97c0f",
@@ -7638,6 +7772,7 @@
   "2a22d28b71": "c46fcc6038",
   "2a2322be5a": "eef3b1f064",
   "2a3c5d40c1": "141ebe31b2",
+  "2a584ce05f": "457ce6be7d",
   "2a732ad64e": "f114d42afb",
   "2adf5c8f09": "9c5c3e40d0",
   "2b0203321d": "e90ed77fea",
@@ -7661,6 +7796,7 @@
   "2e41b08cdb": "c3f1b83969",
   "2e7368ab25": "af00c05a9a",
   "2ed132ba9a": "939908e7b5",
+  "2ee853c844": "df04568ef9",
   "2efd274fbf": "3351465d65",
   "2eff9dc202": "0b53999bf7",
   "2f038b1641": "3b950be23d",
@@ -7680,6 +7816,7 @@
   "32924409ab": "702c375d76",
   "333f75168b": "af00c05a9a",
   "33abcc1b6e": "f285c0381f",
+  "33b018f345": "3db17b73a0",
   "33dd7ac5f2": "33eb81b27c",
   "3491136284": "ad535d2eff",
   "34a9216432": "e3cbe0e37f",
@@ -7697,7 +7834,9 @@
   "3654bf1c19": "2aab7c96d0",
   "366c3dde76": "255de689ec",
   "367c48e521": "11195568d0",
+  "36a500d7cb": "77426cc91d",
   "36a8d0b1f2": "7f7c28aa51",
+  "36bba3b15b": "583c072d42",
   "36e7c68da4": "ed6cb47d11",
   "37a19ee8d0": "33eb81b27c",
   "384bfedb35": "c7e67679b1",
@@ -7744,6 +7883,7 @@
   "421e7bbe6b": "1ed32c29d5",
   "423aee8a4c": "00a950a685",
   "42b22c9a2a": "b6fa1a383b",
+  "433347c383": "638d6bcebf",
   "435a8ca1e8": "b369f85481",
   "438e279c4f": "e3cbe0e37f",
   "43a4b829af": "ab0543bd2d",
@@ -7766,6 +7906,7 @@
   "476cff69f5": "1f01731096",
   "47f1893172": "40dc29bb4f",
   "48232a3ff4": "89405a8c0c",
+  "48617b9fe0": "88e2703415",
   "4877392587": "33eb81b27c",
   "48928676af": "af00c05a9a",
   "489ba1c4d2": "a97e61f702",
@@ -7788,6 +7929,7 @@
   "4cb9814b7d": "7b386afaea",
   "4cf6b01fd5": "ad239a5ca0",
   "4e1fe0cc5a": "c369ae23f0",
+  "4e33b69d84": "1d7cd4c91c",
   "4e7f1fa461": "c3f1b83969",
   "4ecb4a53ce": "33eb81b27c",
   "4ee99a72d4": "cb8982baca",
@@ -7799,6 +7941,7 @@
   "4fd78649ec": "1e78efed1f",
   "4ff407d407": "8e69cfd72c",
   "5010185fd3": "be117f2c33",
+  "501742c0b7": "1683c368cf",
   "5033273c42": "1dfe984705",
   "505c35fa6b": "7bf376e804",
   "50a2ccfd4b": "087bfb6bc8",
@@ -7833,6 +7976,7 @@
   "57d3a361ac": "e0b01027c2",
   "5848e9afd8": "9aa5cd8011",
   "586ac81628": "2aab7c96d0",
+  "58f5aaef18": "8021c01bde",
   "59afef0f51": "215111a3f2",
   "5a9cffc65c": "deffe13d5e",
   "5afa767e09": "bd1da2a628",
@@ -7988,6 +8132,7 @@
   "80dcb08089": "1b5ff68fb2",
   "81773a1b1c": "181698050a",
   "81aa99cc83": "4fcf38d5dd",
+  "821971666e": "d27f57b2ed",
   "823d13a329": "33d1868670",
   "82a7d36207": "33eb81b27c",
   "82b86738af": "b369f85481",
@@ -8029,9 +8174,11 @@
   "8a6cd69bdf": "a1c5770f94",
   "8a8f22a821": "702c375d76",
   "8b53cd78fd": "66169d5214",
+  "8b79cd266d": "f2da50fe28",
   "8bab0ba430": "b7d03c2e7b",
   "8bb27111a2": "a330ecabdc",
   "8bd0427687": "871f358766",
+  "8bfd7db115": "e3ed7feb82",
   "8c71a4cf64": "828d24ce6b",
   "8c7f13b893": "04fedd626a",
   "8cf725c7d9": "388208f1bf",
@@ -8082,6 +8229,7 @@
   "97ad9f4a1b": "1d2f3cd4b6",
   "97cf94761d": "8de115e37c",
   "97d484c31c": "636ea1a990",
+  "97e33d10fa": "de3763489a",
   "986e005381": "f285c0381f",
   "989b757f5e": "7f7c28aa51",
   "98b4a231e6": "b38745a4c7",
@@ -8091,8 +8239,10 @@
   "9966bb0833": "c42b06f3b4",
   "99f0119de4": "828d24ce6b",
   "9a025e332c": "828d24ce6b",
+  "9a445a5fa1": "8b1e455bf3",
   "9a568d5d2d": "01c22cfc7a",
   "9a6405ab41": "fa6618d233",
+  "9a8b6ad9a7": "f4f7e3768e",
   "9aa51f20e5": "33eb81b27c",
   "9ad736043e": "789893224b",
   "9af99da489": "8cf6e5b47e",
@@ -8180,9 +8330,11 @@
   "b0d64c3e8e": "15d9fe7d94",
   "b14df7f05a": "c6c22520f6",
   "b17598f205": "dd69910755",
+  "b19ddff2b0": "dfcdf35f79",
   "b1e9630132": "ed6cb47d11",
   "b1f783d435": "789893224b",
   "b23b91f6b7": "6cb6fc82f1",
+  "b2528b8995": "243ccdffc2",
   "b27a021b3f": "181698050a",
   "b2a179b331": "1d2f3cd4b6",
   "b34e90db84": "c42b06f3b4",
@@ -8218,6 +8370,7 @@
   "ba69a93f89": "7cffdbd0df",
   "baab4ede1c": "8de115e37c",
   "bbf2b6a59e": "e0b01027c2",
+  "bc08a55987": "ec58850d42",
   "bc141e5074": "4026c9ceac",
   "bc1cbed71c": "b67d1e2dfb",
   "bc24871259": "b369f85481",
@@ -8231,6 +8384,7 @@
   "bcd12b3e0d": "767364e867",
   "bcfb067cbd": "3db17b73a0",
   "bd0b717ea4": "ee05104334",
+  "bd26be4991": "6efcb80c3e",
   "bd7c36daa1": "7492b2a7aa",
   "bdb497834a": "17ac73adee",
   "bdc0b65c00": "8d4148b97c",
@@ -8296,12 +8450,14 @@
   "cadd7a51d0": "40dc29bb4f",
   "cb72b96cba": "eec1d420ba",
   "cbc5a4307c": "871f358766",
+  "cc135eb41a": "7ab4be667c",
   "cc66615b1f": "72339ff226",
   "cc6d1568d2": "ed6cb47d11",
   "ccd495cc6b": "b105c7302b",
   "ccd8db9a29": "e7abd20f8e",
   "cd7d1ca976": "3db17b73a0",
   "cdaf537dbb": "11195568d0",
+  "cdd6b81a63": "c4c598e1ef",
   "cdfbbcfbc5": "a2bb66ef1c",
   "ce11fd56a5": "cdc6c84d7b",
   "ce78efd2a4": "33eb81b27c",
@@ -8425,10 +8581,12 @@
   "eb6e875e94": "b926784a4a",
   "ebb1ee8084": "f00e2e174c",
   "ebc393bef9": "ac51761b2b",
+  "ec4a284ea2": "b105c7302b",
   "ed054320d4": "9ad5a31a4c",
   "ed068e000f": "2ae6e32c16",
   "ed34f50482": "35a08417ac",
   "ed86224331": "50ea261725",
+  "ee24a7cc84": "0238b83d96",
   "ee2d186623": "cc12ce9747",
   "ee462a3dc6": "f955cf60b0",
   "eebf399f03": "c42b06f3b4",
@@ -8437,6 +8595,7 @@
   "eef2aa50b5": "89d1ca11ab",
   "ef0ad6e211": "49f6ee1198",
   "ef2dc8c4bf": "4f7e0ad8ca",
+  "ef379a4a9f": "5c5271ec80",
   "ef37a27d5b": "61c9827e7c",
   "ef676aebb1": "492953a2ec",
   "ef8425acce": "17ac73adee",
@@ -8511,6 +8670,7 @@
   "fe9d5f86b0": "67d971cbfc",
   "fe9f324a8f": "1dfe984705",
   "fed65c8ae9": "40dc29bb4f",
+  "fedad27964": "8021c01bde",
   "ff019677a7": "8d4148b97c",
   "ff4177efd3": "83b9feeedf",
   "ff421a47f7": "4d3b813071",
