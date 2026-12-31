@@ -1,6 +1,6 @@
 # Ideas for prediction markets
 
-Last round: 2026-12-31, the eleventh of the day. One test written and put in line, `colder.py`: the day's low isn't over at noon. No mill lines. No new forecast: all twelve of today's questions had been answered
+Last round: 2026-12-31, the twelfth of the day. No test written and no mill lines: drought, disease and space weather were counted and turned down. No new forecast: eleven of today's twelve questions had been answered, and for the last (the price of an Egg McMuffin) no history of the number could be found
 
 ## Waiting, best first
 - **Inflation abroad, from what drops out of the year.** (31 December 2026, counted and measured, not built.) Kalshi has 128 kinds of question about foreign numbers. Some 88 of them have been asked only once, so there is no past to test. About 25 inflation questions end in the next month.
@@ -65,6 +65,8 @@ Last round: 2026-12-31, the eleventh of the day. One test written and put in lin
   Part B needs 6 October 2026 to 31 March 2027 (`degrees.power`: 58% to pass at a weight of 0.15 beside the price, 86% at 0.2, 13% at 0.1). Put `degrees_price` in `queue.txt` on 3 April 2027 if part A held. If it fails, stop betting on temperatures, live too.
 
 ## Turned down
+- **Drought, disease, sea ice, solar storms and city air** (31 December 2026). Kinds of question with an official forecast or a slow official count behind them. Counted, no price or result looked at: 22 of them. Twelve about drought have been asked once each or not at all, ten of them ending between May and September 2027. Flu is there twice, once each, and not as the weekly hospital count we wait for. Measles by the year 5 times, Lake Mead 8, X flares 3 (the last ended in November 2025), solar storms 9 (none since March 2022), city air once.
+  None comes near 100 bets, and most take months to settle. Back on the list only if one is asked every week: drought first, because the Drought Monitor comes out weekly and is free.
 - **How many albums are sold this week** (31 December 2026). `KXALBUMEQUIV` (sales and streams together) and `KXPUREALBUMS` (sales alone) settle on Luminate's numbers on Sunday at 10:00 in New York, for a week that ended on Thursday. So the answer exists for three days while people can still bet. Counted, no price or result looked at: 113 albums since May 2026 for the first, about 20 a month from September to November and 7 in December up to the 20th. For the second 97, mostly the same albums and mostly with little trading.
   The trade paper HITS prints its own count of the week and a midweek one. Its robots.txt allows reading, but its terms forbid collecting its charts, old ones included, with programs or AI without permission. One page was opened before the terms were read, nothing of it was used, and it is closed for us now. Whether its count is out before Sunday wasn't checked. One search found no study that compares such forecasts with prices.
   All steps of one album hang on one number, so it is one bet an album. With 80 research bets and 20 new ones a month, more than there are, it would pass 14% of the time at 8 cents a bet, with 60 and 15 a month 4%. Putting it together with songs on Billboard (see Waiting) makes at most 38 a month, still under the 60 needed there. Back on the list only with a free, allowed count of the week and twice as many albums.
