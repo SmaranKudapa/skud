@@ -1,11 +1,9 @@
 {
  "agents": {
   "coach": {
-   "at": "2026-12-31T07:54:41Z",
-   "doing": "Reviewing results",
+   "at": "2026-12-31T13:21:34Z",
    "last": "When it trades too rarely to judge, being less picky helped 67% of the time",
-   "since": "2026-12-31T13:20:57Z",
-   "state": "working"
+   "state": "idle"
   },
   "judge": {
    "at": "2026-12-31T13:20:11Z",
@@ -205,12 +203,12 @@
  },
  "learning": {
   "learned": [
-   829,
-   0.2473
+   808,
+   0.2475
   ],
   "random": [
-   671,
-   0.1103
+   638,
+   0.1129
   ],
   "random_share": 0.25
  },
@@ -401,6 +399,7 @@
   },
   "039cde7b9e": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-30",
    "start": "2026-12-30",
@@ -977,6 +976,7 @@
   },
   "1409b47d83": {
    "core": true,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-30",
    "start": "2026-12-30",
@@ -4000,6 +4000,7 @@
   },
   "7c211e3372": {
    "core": true,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-30",
    "start": "2026-12-30",
@@ -4431,6 +4432,7 @@
   },
   "89c8fe664f": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-30",
    "start": "2026-12-30",
@@ -4694,6 +4696,7 @@
   },
   "91cf17a6b8": {
    "core": true,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-30",
    "start": "2026-12-30",
@@ -4798,6 +4801,7 @@
   },
   "941891981d": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-30",
    "start": "2026-12-30",
@@ -4837,6 +4841,7 @@
   },
   "97efc3d32c": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-30",
    "start": "2026-12-30",
@@ -5028,6 +5033,7 @@
   },
   "a0dee4f9aa": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-30",
    "start": "2026-12-30",
@@ -5531,6 +5537,7 @@
   },
   "b0134fa768": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-30",
    "start": "2026-12-30",
@@ -5954,6 +5961,7 @@
   },
   "bf87a8cff1": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-30",
    "start": "2026-12-30",
@@ -5993,6 +6001,7 @@
   },
   "c0830b0623": {
    "core": false,
+   "health": "new",
    "returns": 0,
    "since": "2026-12-30",
    "start": "2026-12-30",
