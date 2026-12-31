@@ -77,3 +77,14 @@ Each on one question: other measuring sticks, words, weather, official numbers, 
 - **Shaken** (`monthend_shake.py`, 1987 to 2022): ahead in all seven stretches of five years, with every gap from 0 to 6% (the larger the gap, the larger the gain), with small companies, foreign shares, company bonds and middling bonds in place of the two funds. And the days after give 0.25% and 0.29% back, as a push without news must. `payback.py` asks the hidden years whether that second half can be earned too.
 - **The second half can't be earned** (`payback.py`): the month's winner made only 0.11% more than usual in the eight days after, 275 trades. The hidden years stayed closed.
 - **What they said last time, audited** (`words_audit.py`): the flaw found tonight (questions that ended early were dropped) hardly mattered. Repaired: 4,287 bets, 3.4 cents ahead, 0.01% luck. And on the only kind still asked, company calls, it was 6.9 cents ahead on 308 bets from 145 calls (2.9 standard errors). That is what `words_2027.py` tests from 4 January on.
+- **Year-round version** (`swap.py`): own stocks, step into bonds for the last four days of a month in which bonds fell behind. 11.0% a year against 10.2% from 1987 to 2022 after costs. It missed our strict luck bar (0.74%, 0.22% allowed) and is behind at double costs, so no pass, and the hidden years stay closed.
+- **Weather** (`degrees.py`): five models together miss tomorrow's high by 1.58 degrees instead of 1.82, the low by 1.47 instead of 1.83, on 5,637 settled temperatures. Clear. Whether that is enough to beat Kalshi's price is asked in April.
+
+## Second team, eight researchers (from 11:03 UTC)
+Break the month-end trade. The same trade in other places. Other days on which funds must trade. Company calls, ready for January. New betting ideas with outside facts. Every page of the dashboard. A ledger of used-up data. What the stock bots should do now.
+
+## The referee (11:10 to 11:40 UTC)
+Asked by the owner: find out once and for all what is right and what is wrong about luck, and mend it before Skud runs by itself for long.
+- `lab/referee.py` tests fifteen judges (sixteen with real prices) each Sunday and whenever one of them changes, on made-up worlds where the truth is known: worthless ideas made to look tempting, and ideas that work. A judge that is fooled more than twice as often as it promises, or finds fewer than half of what is there, sets off the alarm and turns red on the page.
+- Two leaks were left. A bot on paper sat the same exam every 60 days for ever, each time at the full bar: about 4% false "proved" a round over all bots, up to a fifth in a year. Now all exams of a bot's life share one bar (a half, a sixth, a twelfth of it ...).
+- Bots were benched at 2 standard errors, read daily: 15% of the bots that did exactly as expected, within a year. Now 2.5: 5%.

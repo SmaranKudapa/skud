@@ -400,7 +400,7 @@ def test_the_bar_for_proof_rises_with_how_many_are_on_paper(tmp_path, monkeypatc
         monkeypatch.setattr(A.E, "names_only", lambda W, r, g, n, seed, bar=None: used.append(n) or .001)
         A.coach(st, cut(m, 1960))
         return used, bool(st.state["slots"][sid(EASY)].get("proved"))
-    assert draws(0) == ([2000], True) and draws(399) == ([2000, 100000], False)
+    assert draws(0) == ([2000], True) and draws(399) == ([2000, 200000], False)
 
 
 def bad_days(st, m, first, n, r):

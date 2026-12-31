@@ -1,0 +1,32 @@
+name: referee
+# Tests every judge in Skud on made-up worlds where the truth is known (lab/referee.py). Each Sunday, and whenever a judge changes. It fails, and so tells the owner, if one is crooked.
+on:
+  workflow_dispatch:
+  schedule: [{cron: "23 9 * * 0"}]
+  push:
+    branches: [main]
+    paths: [lab/referee.py, .github/workflows/referee.yml, skud/checks.py, skud/engine.py, skud/team.py, lab/bets.py, lab/fresh.py, lab/proof.py, lab/timing.py, lab/clock.py, lab/fundmill.py, lab/pickmill.py, lab/mill.py, lab/worldquant.py, lab/askmill.py, lab/oddsmill.py, lab/insiders.py, lab/films_live.py, lab/monthend_live.py, lab/words_2027.py]
+permissions: {contents: write}
+concurrency: {group: referee, cancel-in-progress: true}
+jobs:
+  referee:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      OMP_NUM_THREADS: 1
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./load.sh
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -q -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with: {path: cache, key: "history-${{ github.run_id }}", restore-keys: history-}
+      - run: |
+          set -o pipefail
+          python -u -m lab.referee 2>&1 | tee out.txt || { echo "::error::$(tail -c 700 out.txt | tr '\n' ' ')"; exit 1; }
+      - run: pc/put.sh "Referee" site/referee.json
+      - run: python -m lab.referee alarm

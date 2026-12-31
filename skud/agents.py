@@ -259,7 +259,7 @@ def tester(st, m, workers=2):
         done = [_research(j) for j in jobs]
     st.add("attempts", [{**q, **d, "market": m.name, "version": checks.VERSION, "attempts": total, "round": st.state["round"], "at": now()} for q, d in zip(todo, done)])
     st.state["queue"] = []
-    return f"Tested {len(todo)}, {sum(far(d) == checks.RESEARCH for d in done)} passed"
+    return f"Tested {len(todo):,}, {sum(far(d) == checks.RESEARCH for d in done)} went on to the judge"
 
 
 def judge(st, m):
@@ -478,14 +478,15 @@ def small_account(rows, r=None):
 
 
 def health(rows, r):
-    """How paper is going against a realistic version of the backtest. Returns (word, score, worst drop so far)."""
+    """How paper is going against a realistic version of the backtest. Returns (word, score, worst drop so far).
+    It is read every day, so "broken" asks for 2.5 standard errors: at 2, a bot exactly as good as expected was benched within a year in 15% of cases, now in 5%."""
     x = small_account(rows, r)
     want = r["stats"]["yearly"] / E.YEAR * HAIRCUT
     sd = max(r["sd"], 0.002)
     z = float((x.mean() - want) / (sd / len(x) ** 0.5)) if len(x) else 0.0
     fell = E.stats(x)["worst_drop"] if len(x) else 0.0
     limit = min(-0.05, 1.25 * r["stats"]["worst_drop"])
-    word = "new" if len(x) < MIN_DAYS and fell > limit else "broken" if fell <= limit or z < -2 else "slipping" if z < -1 else "ahead" if z > 1 else "on track"
+    word = "new" if len(x) < MIN_DAYS and fell > limit else "broken" if fell <= limit or z < -2.5 else "slipping" if z < -1 else "ahead" if z > 1 else "on track"
     return word, z, fell
 
 
@@ -538,12 +539,13 @@ def coach(st, m):
                 a = days.index(rows[0]["day"])
                 kinds = checks.listed(by[i]["spec"], q)
                 p = E.names_only(W[a:], q.control[a:], kinds, 2000, seed_of(i))
-                if bar < p <= PROOF:                         # close enough to be worth the many draws a strict bar needs
-                    p = E.names_only(W[a:], q.control[a:], kinds, int(10 / bar), seed_of(i) + 1, bar)
-                if p <= bar and small_account(rows, by[i]).sum() > max(0, sum(r["spy"] or 0 for r in rows[1:])):
+                mine = bar / (s["exam"] * (s["exam"] + 1))   # half the bar for the first exam, a sixth for the second, a twelfth ... Together never more than the bar, however many years a bot sits exams
+                if mine < p <= PROOF:                        # close enough to be worth the many draws a strict bar needs
+                    p = E.names_only(W[a:], q.control[a:], kinds, min(int(10 / mine), max(400_000, int(1.5 / mine))), seed_of(i) + 1, mine)
+                if p <= mine and small_account(rows, by[i]).sum() > max(0, sum(r["spy"] or 0 for r in rows[1:])):
                     s["proved"] = True
                     said.append(f"{by[i]['name']} proved itself on paper")
-                    note(i, f"Proved itself: {len(rows)} paper days, ahead of SPY and of all but 1 in {round(1 / bar):,} random picks.")
+                    note(i, f"Proved itself: {len(rows)} paper days, ahead of SPY and of all but 1 in {round(1 / mine):,} random picks.")
         else:
             x = small_account(since, by[i])
             if len(x) >= BACK_DAYS and x.sum() > 0 and x.mean() >= 0.5 * by[i]["stats"]["yearly"] / E.YEAR:
