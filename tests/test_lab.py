@@ -1614,3 +1614,19 @@ def test_trouble_at_the_weather_archive_is_not_a_missing_model(tmp_path, monkeyp
     assert {a for a, _ in asked[before:]} == {f"2026-04-{x:02d}" for x in range(7, 12)}            # goes on where it stopped
     n = d.groupby(["day", "model"]).size().unstack()
     assert len(n) == 10 and n.isna().sum().to_dict() == {"aifs": 0, "gfs": 0, "icon": 1, "ifs": 0} and (n.stack().dropna() == 2 * len(degrees.PLACE)).all()
+
+
+def test_weather_prices_that_are_just_being_moved_are_still_found(monkeypatch):
+    import urllib.error
+    from lab import degrees
+    asked = []
+
+    def get(url):
+        asked.append("old" if "/historical/" in url else "new")
+        if asked[-1] == "old":
+            raise urllib.error.HTTPError(url, 404, "", {}, None)
+        return json.dumps({"markets": [{"market_ticker": "A", "candlesticks": [1]}]})
+    monkeypatch.setattr(degrees.heat, "get", get)
+    q = [{"ticker": "A", "close_time": "2027-01-10T05:00:00Z"}]
+    assert degrees.candles(q, 0, pd.Timestamp("2027-02-01", tz="UTC")) == {"A": [1]} and asked == ["old", "new"]
+    assert degrees.candles(q, 0, pd.Timestamp("2027-01-01", tz="UTC")) == {"A": [1]} and asked[2:] == ["new"]

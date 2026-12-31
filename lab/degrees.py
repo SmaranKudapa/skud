@@ -285,6 +285,21 @@ def quote(candles, at):
     return tuple(out)
 
 
+def candles(q, at, moved):
+    """{ticker: hourly prices} of one question. Old ones lie at another address, and around the day they are moved one may still be at the first."""
+    span, names = f"start_ts={at - 86400}&end_ts={at}&period_interval=60", [m["ticker"] for m in q]
+    old = lambda: {t: json.loads(heat.get(f"{club.API}/historical/markets/{t}/candlesticks?{span}")).get("candlesticks") or [] for t in names}
+    new = lambda: {x["market_ticker"]: x["candlesticks"] for x in json.loads(heat.get(f"{club.API}/markets/candlesticks?market_tickers={','.join(names)}&{span}"))["markets"]}
+    if pd.Timestamp(q[0]["close_time"]) >= moved:
+        return new()
+    try:
+        return old()
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+        return new()
+
+
 def ladders():
     """Every settled question of the months in question with a full set of prices at 22:00 UTC the day before."""
     moved, out, lost = pd.Timestamp(json.loads(heat.get(f"{club.API}/historical/cutoff"))["trades_created_ts"]), [], {}
@@ -299,11 +314,7 @@ def ladders():
                     events.setdefault(day, []).append(m)
             for day, q in sorted(events.items()):
                 at = int((day - 2 * HOUR).tz_localize("UTC").timestamp())
-                span = f"start_ts={at - 86400}&end_ts={at}&period_interval=60"
-                if pd.Timestamp(q[0]["close_time"]) < moved:
-                    c = {m["ticker"]: json.loads(heat.get(f"{club.API}/historical/markets/{m['ticker']}/candlesticks?{span}")).get("candlesticks") or [] for m in q}
-                else:
-                    c = {x["market_ticker"]: x["candlesticks"] for x in json.loads(heat.get(f"{club.API}/markets/candlesticks?market_tickers={','.join(m['ticker'] for m in q)}&{span}"))["markets"]}
+                c = candles(q, at, moved)
                 time.sleep(.2)
                 got = [(m["ticker"], *heat.span(m["yes_sub_title"]), quote(c.get(m["ticker"], []), at), m["result"] == "yes", m["close_time"]) for m in q]
                 why = whole(got)
