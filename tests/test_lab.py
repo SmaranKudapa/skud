@@ -1736,3 +1736,14 @@ def test_numbers_of_the_week_know_only_what_was_out(monkeypatch, capsys):
     W.main(pd.Timestamp("2027-02-01", tz="UTC")); out = capsys.readouterr().out; assert "WAITING" in out and "2 bets" in out and "won" not in out
     with pytest.raises(ZeroDivisionError):
         W.main(pd.Timestamp("2027-04-10", tz="UTC"))
+
+
+def test_a_test_written_for_later_months_waits_for_its_day(tmp_path, monkeypatch):
+    from lab import line
+    (tmp_path / "lab").mkdir()
+    (tmp_path / "lab/queue-stocks.txt").write_text("")
+    (tmp_path / "lab/queue.txt").write_text("now\nsoon\n")
+    monkeypatch.setattr(line, "LATER", {"soon": "2999-01-01"})
+    assert [x["id"] for x in line.waiting(tmp_path)[0]] == ["now"]
+    monkeypatch.setattr(line, "LATER", {"soon": "2020-01-01"})
+    assert [x["id"] for x in line.waiting(tmp_path)[0]] == ["now", "soon"]

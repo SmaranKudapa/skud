@@ -5,6 +5,9 @@ from datetime import datetime, timedelta, timezone
 from skud.store import ROOT
 
 
+LATER = {"weeks": "2027-04-10"}      # written long before its months were over. It stands in line, and isn't started before this day
+
+
 def due(m, root=ROOT):
     """Has the repair shop (repair.py) looked at this mill in the last five hours? The same as repair.due, without its libraries."""
     f = root / "data" / f"repair-{m}.json"
@@ -43,7 +46,7 @@ def waiting(root=ROOT):
     for lab, f in (("stocks", "queue-stocks.txt"), ("bets", "queue.txt")):
         for x in (root / "lab" / f).read_text(encoding="utf-8").splitlines():
             f_ = root / "data" / f"lab-{x.strip()}.json"
-            if x.strip() and not x.startswith("#") and (not f_.exists() or follow(f_)):
+            if x.strip() and not x.startswith("#") and LATER.get(x.strip(), "") <= f"{datetime.now(timezone.utc):%Y-%m-%d}" and (not f_.exists() or follow(f_)):
                 out.append({"id": x.strip(), "lab": lab})
     f, k = root / "lab" / "mill.txt", root / "data" / "mill.json"
     have = {x["name"] for x in json.loads(k.read_text(encoding="utf-8")) if "broke" not in x} if k.exists() else set()
