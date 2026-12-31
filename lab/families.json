@@ -8,7 +8,7 @@
     "Company news": ["surprise", "wording", "instant"],
     "Price patterns": ["breakout", "opening", "inplay", "dips", "double", "curve", "crashday"],
     "Many weak signs together": ["worldquant", "themes", "teams", "lastmonth", "survivors"],
-    "Who trades when": ["tugofwar", "leaders", "stale"],
+    "Who trades when": ["tugofwar", "leaders", "stale", "oldyears"],
     "Learned from competitions": []
   },
   "bets": {
