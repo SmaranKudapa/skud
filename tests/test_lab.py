@@ -1890,11 +1890,12 @@ def far_funds(push=0.0, seed=4):
 
 def test_the_end_of_the_month_in_other_places(capsys):
     from lab import abroad as A
-    none, good = A.experiment(far_funds(), .0022), A.experiment(far_funds(.0016), .0022)
+    none, good = A.experiment(far_funds()), A.experiment(far_funds(.0016))
     assert not none["checks"][1]["ok"] and none["sealed"] is None
     assert all(c["ok"] for c in good["checks"]) and good["sealed"]["ok"] and good["sealed"]["months"] < 60 and abs(good["kinds"]["sectors"]) < 3 < good["kinds"]["abroad"]
-    assert len(good["levels"]) == 8 and {c["check"] for c in good["checks"]} <= {"costs", "luck", "eras"} and good["checks"][1].get("z") is None
-    assert A.experiment(far_funds(.0016), .0022, {"seen": 1})["sealed"] == {"seen": 1}                  # never opened twice
+    import json
+    assert "NaN" not in json.dumps([none, good]) and len(good["levels"]) == 8 and {c["check"] for c in good["checks"]} <= {"costs", "luck", "eras"} and good["checks"][1].get("z") is None
+    assert A.experiment(far_funds(.0016), {"seen": 1})["sealed"] == {"seen": 1}                  # never opened twice
 
 
 def test_other_places_know_no_future_and_hold_the_last_four_days():
@@ -1902,7 +1903,7 @@ def test_other_places_know_no_future_and_hold_the_last_four_days():
     gain, pair, a, z = far_funds(), ("veurx", "vfinx"), A.START, A.C.SEALED
     late = gain.copy(); late.loc["2023-01-02":] *= -3
     first = lambda x: {k: v for k, v in x.items() if k != "sealed"}
-    assert first(A.experiment(late, .0022, {})) == first(A.experiment(gain, .0022, {}))
+    assert first(A.experiment(late, {})) == first(A.experiment(gain, {}))
     # a day inside the four changes the gain, the one before it neither the gain nor the choice, and the size of the stake is known at the choice
     old, when = A.cases(gain, pair, a, z)
     m = int(np.flatnonzero((when >= "2010-06-01") & (when <= "2010-06-30"))[0])

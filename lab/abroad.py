@@ -21,15 +21,18 @@ A case      Loser less winner over the four days, less what this difference usua
             month. The months are the cases, however many pairs there are.
 To go on    All of these, on 1987 to 2022:
             costs    the plain gain of a swap (same averages, not divided) is above 0.2%, which is four trades of 0.05%. Not doubled as elsewhere, because each case already counts both sides
-            luck     three things, all needed. (1) The month numbers: the worse of a plain test of their average and of the same rule ending at a random other time of the month (as in monthend.py), at most the lab's shared bar (ranked.py). (2) The same with
-                     the known trade taken out: from each case we take what US shares less long bonds did in those days, times how much the pair usually moves with them (250 days before). At most 5%. (3) The holders' number less the controls' in the
-                     same months. At most 10%
+            luck     three things, all needed. The lead is the average of the month numbers less the average of the same rule moved 5 to 16 trading days later. (1) The lead: the worse of a plain test (its swing counted by months) and of the rule ending at a random other time of
+                     the month (as in monthend.py), at most 5%. (2) The lead with the known trade taken out: from each case we take what US shares less long bonds did in those days, times how much the pair usually moves with
+                     them (250 days before). At most 5%. (3) The holders' lead less the controls' in the same months. At most 10%
+                     Why compared: in French's data small companies, property and the Pacific go on falling for some days after they fell, at any time of the month. Against zero, the test would lean 1 standard error the wrong way with nothing there. 5% and not the lab's shared bar, as in monthend_old.py: one fixed rule, asked once, of pairs that had no part in finding it, and
+                     all three must hold together.
             eras     ahead in 3 of 4 stretches
 Hidden      January 2023 on, opened once and only on a pass: luck (1) at most 10%, and costs.
 Size        A question of its own, with its own answer and no say in the pass: does it pay to stake more when the two are further apart? All months, also those under 2%. Stake: the gap divided by the pair's usual move in 16 days, at most 3, less the average stake
-            of earlier months. Stake times case, averaged as above. "Yes" at 5%. Quarter-ends against other months is only shown: on the US pair, 1987 to 2022, they were no better (0.49% against 0.66%), while larger gaps were (that is where this question comes from).
+            of earlier months. Stake times case, averaged as above. "Yes" at 5%. Quarter-ends against other months is only shown. On
+            the US pair, 1987 to 2022, larger gaps did better (3.1 standard errors) and quarter-ends did not (0.49% against 0.66%), which is where this question comes from.
 What follows, fixed now
-            A pass: the reason stands, and a follower of the five kinds from 2027 on is worth writing. Luck (1) above 30%: the push is about US shares and US bonds only, and nobody here looks for it elsewhere again. Controls as good as holders: it is "buy what
+            Luck passed, whatever the costs say: "the reason stands". Costs passed too: a follower of the five kinds from 2027 on is worth writing. Luck (1) above 30%: the push is about US shares and US bonds only, and nobody here looks for it elsewhere again. Controls as good as holders: it is "buy what
             fell", and the reason in monthend.py is doubted. In between: nothing changes.
 Power       Asked beforehand, from days in the MIDDLE of months of French's data for regions and industries: the month number swings 0.7 and there are about 420 months. If these pairs do half as well as the US pair (0.22 of a swing), see lab/ideas-stocks.md for the
             chance of passing.
@@ -47,7 +50,7 @@ import pandas as pd
 
 from skud import checks
 
-from . import clock as C, monthend as M, monthend_old as O, payback as P, ranked
+from . import clock as C, monthend as M, monthend_old as O, payback as P
 from .insiders import publish
 
 HOLDERS = {"abroad": [("veurx", "vfinx"), ("vpacx", "vfinx"), ("veiex", "vfinx")], "property": [("fresx", "vfinx")], "small": [("naesx", "vfinx")], "credit": [("vwehx", "vfitx"), ("vipsx", "vfitx")], "poorer": [("veiex", "fnmix")]}
@@ -55,7 +58,7 @@ CONTROLS = {"value": [("vivax", "vigrx")], "gold": [("fsagx", "vfinx")], "sector
 DOOR = {"door": [(k, "vustx") for k in ("ewj", "ewg", "ewu", "ewc", "ewa", "ewq", "ewh", "veiex", "fresx")]}
 KNOWN, DAILY = ("vfinx", "vustx"), {"vustx", "vfitx", "vwehx", "fnmix"}
 FUNDS = sorted({x for g in (HOLDERS, CONTROLS, DOOR, {"known": [KNOWN]}) for ps in g.values() for p in ps for x in p})
-START, COST, OWN, APART, LATE, SURE = pd.Timestamp("1987-01-02"), .0005, .05, .10, .10, .05
+START, COST, LIMIT, OWN, APART, LATE, SURE = pd.Timestamp("1987-01-02"), .0005, .05, .05, .10, .10, .05
 MOVED = [0, *range(5, 17)]
 
 
@@ -133,23 +136,35 @@ def pool(got, kinds, what):
     return mean([mean([got[p][what] for p in ps]) for ps in kinds.values()])
 
 
-def z_of(x):
-    x = x[np.isfinite(x)]
-    return float(x.mean() / x.std(ddof=1) * len(x) ** .5) if len(x) > 11 and x.std() > 0 else 0.0
+def lead(g):
+    """g: months x MOVED. (the average at the end of the month less the average at all other times, what each month adds to it). The months are the cases: all numbers of one month count together, so overlapping days at the other times don't look like more."""
+    real, rest = g[:, 0], g[:, 1:]
+    k, n = np.isfinite(real), np.isfinite(rest).sum(1)
+    if k.sum() < 12 or not n.sum():
+        return 0.0, np.zeros(len(g))
+    a, b = real[k].mean(), np.nansum(rest) / n.sum()
+    return float(a - b), np.where(k, np.nan_to_num(real) - a, 0) / k.sum() - (np.nansum(rest, 1) - b * n) / n.sum()
+
+
+def z_of(*g):
+    """The lead in standard errors. With two tables: the first one's lead less the second's."""
+    a, b = lead(g[0]), lead(g[1]) if len(g) > 1 else (0.0, 0.0)
+    swing = float((((a[1] - b[1]) ** 2).sum()) ** .5)
+    return (a[0] - b[0]) / swing if swing > 0 else 0.0
 
 
 def luck(g):
-    """The worse of the plain test and the same rule at a random other time of the month."""
-    return max(float(checks.tail(z_of(g[:, 0]))), P.luck(np.nan_to_num(g[np.isfinite(g).any(1)])))
+    """The worse of a test of the lead and of the same rule at a random other time of the month."""
+    return max(float(checks.tail(z_of(g))), P.luck(np.nan_to_num(g[np.isfinite(g).any(1)])))
 
 
 def staked(got, kinds):
-    """Stake less the average stake of all earlier months, times the case. One number a month."""
+    """Stake less the average stake of all earlier months, times the case."""
     def one(p):
-        s, y = got[p]["stake"][:, 0], got[p]["any"][:, 0]
-        n, total = np.cumsum(np.isfinite(s)), np.cumsum(np.nan_to_num(s))
+        s, first = got[p]["stake"], got[p]["stake"][:, 0]
+        n, total = np.cumsum(np.isfinite(first)), np.cumsum(np.nan_to_num(first))
         before = np.r_[np.nan, np.where(n[:-1] >= 12, total[:-1] / np.maximum(n[:-1], 1), np.nan)]
-        return (s - before) * y
+        return (s - before[:, None]) * got[p]["any"]
     return mean([mean([one(p) for p in ps]) for ps in kinds.values()])
 
 
@@ -159,27 +174,28 @@ def judge(gain, start, end):
     when = next(iter(got.values()))[1]
     got = {p: v[0] for p, v in got.items()}
     main, plain, own, other = (pool(got, k, w) for k, w in ((HOLDERS, "case"), (HOLDERS, "plain"), (HOLDERS, "own"), (CONTROLS, "case")))
-    x = main[np.isfinite(main[:, 0]), 0]
+    ahead = main[:, 0] - (np.nanmean(main[:, 0]) - lead(main)[0])                                 # above what the rule makes at other times
+    x = ahead[np.isfinite(ahead)]
     level = lambda a: {"n": int(np.isfinite(a).sum()), "ahead": float(np.nanmean(a)) if np.isfinite(a).any() else 0.0}
     kind = lambda k, ps: mean([got[p]["plain"] for p in ps])[:, 0]
     bet, q = staked(got, HOLDERS), np.isin(when.month, (3, 6, 9, 12))
-    a, b = main[q, 0], main[~q, 0]
+    a, b = ahead[q], ahead[~q]
     a, b = a[np.isfinite(a)], b[np.isfinite(b)]
-    return {"months": len(x), "plain": float(np.nanmean(plain[:, 0])), "luck": luck(main), "z": z_of(main[:, 0]), "own": float(checks.tail(z_of(own[:, 0]))), "apart": float(checks.tail(z_of(main[:, 0] - other[:, 0]))),
+    return {"months": len(x), "plain": float(np.nanmean(plain[:, 0])), "luck": luck(main), "z": z_of(main), "own": float(checks.tail(z_of(own))), "apart": float(checks.tail(z_of(main, other))),
             "eras": int(sum(k.mean() > 0 for k in np.array_split(x, 4))), "size": float(checks.tail(z_of(bet))),
-            "kinds": {k: round(z_of(mean([got[p]["case"] for p in ps])[:, 0]), 2) for g in (HOLDERS, CONTROLS, DOOR, {"known": [KNOWN]}) for k, ps in g.items()},
-            "without": {k: round(z_of(pool(got, {n: v for n, v in HOLDERS.items() if n != k}, "case")[:, 0]), 2) for k in HOLDERS},
+            "kinds": {k: round(z_of(mean([got[p]["case"] for p in ps])), 2) for g in (HOLDERS, CONTROLS, DOOR, {"known": [KNOWN]}) for k, ps in g.items()},
+            "without": {k: round(z_of(pool(got, {n: v for n, v in HOLDERS.items() if n != k}, "case")), 2) for k in HOLDERS},
             "quarters": {"quarter-ends": round(float(a.mean()), 3), "others": round(float(b.mean()), 3), "apart": round(float((a.mean() - b.mean()) / (a.var(ddof=1) / len(a) + b.var(ddof=1) / len(b)) ** .5), 2)} if min(len(a), len(b)) > 2 else None,
             "levels": {"holders": level(plain[:, 0]), "controls": level(pool(got, CONTROLS, "plain")[:, 0]), **{k: level(kind(k, ps)) for k, ps in HOLDERS.items()}, "door": level(kind("door", DOOR["door"]))}}
 
 
-def experiment(gain, need, opened=None):
+def experiment(gain, opened=None):
     """gain: an owner's daily gains, a column a fund, on the days VFINX has a price."""
     t = judge(gain[gain.index < C.SEALED], START, C.SEALED)                                        # nothing hidden goes in
     print("::notice::SIZE stake more when further apart:", "yes" if t["size"] <= SURE else "no", f"({t['size']:.3f})", "| quarter-ends", t["quarters"])
     print("::notice::KINDS standard errors", t["kinds"], "| holders without one kind", t["without"])
     costs = lambda x: {"check": "costs", "ok": bool(x["plain"] > 4 * COST), "got": x["plain"] - 4 * COST}
-    res = {"checks": [costs(t), {"check": "luck", "ok": bool(t["luck"] <= need and t["own"] <= OWN and t["apart"] <= APART), "got": t["luck"], "need": need, "own part": t["own"], "over controls": t["apart"]},
+    res = {"checks": [costs(t), {"check": "luck", "ok": bool(t["luck"] <= LIMIT and t["own"] <= OWN and t["apart"] <= APART), "got": t["luck"], "need": LIMIT, "own part": t["own"], "over controls": t["apart"]},
                       {"check": "eras", "ok": t["eras"] >= 3, "got": t["eras"]}], "levels": t["levels"], "z": t["z"], "size": t["size"], "quarters": t["quarters"], "kinds": t["kinds"], "without": t["without"], "months": t["months"],
            "unit": "months", "from": str(START.date()), "sealed": opened}
     if all(c["ok"] for c in res["checks"]) and opened is None:
@@ -222,7 +238,7 @@ def main():
             raise SystemExit(f"{s} loses value when it pays, so its interest must not be spread. Nothing was judged.")
     gain = table(raw)
     names = ["All five kinds", "Controls", "Abroad", "Property", "Small companies", "Bonds of different kinds", "Poorer countries", "Against US bonds, the known trade again"]
-    publish("abroad", "The end of the month in other places", names, "What the one that fell behind made more than the other in four days, compared with usual", lambda opened: experiment(gain, ranked.bar("abroad"), opened))
+    publish("abroad", "The end of the month in other places", names, "What the one that fell behind made more than the other in four days, compared with usual", lambda opened: experiment(gain, opened))
 
 
 if __name__ == "__main__":
