@@ -21,3 +21,6 @@ jobs:
         run: python -u -m lab.words_live learn && pc/put.sh "Words, learned" data/words-curve.json
       - if: ${{ !inputs.learn }}
         run: python -u -m lab.words_live && pc/put.sh "Words" data/words.bin site/words.json
+      # Bets that nothing happens in time (lab/bythen_live.py). Its trouble and that of the words don't stop each other.
+      - if: ${{ !cancelled() && !inputs.learn }}
+        run: python -u -m lab.bythen_live && pc/put.sh "Nothing in time" data/bythen.bin site/bythen.json
