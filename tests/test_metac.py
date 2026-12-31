@@ -1,5 +1,6 @@
 """The Metaculus bot: curves that Metaculus takes, no nonsense handed in, and no key within reach of the part that reads the web."""
 import json
+import subprocess
 import random
 from datetime import datetime, timezone
 from pathlib import Path
@@ -166,3 +167,11 @@ def test_the_page_of_competitions():
     for x in X:
         assert x["state"] in ("in", "wait", "you") and (x["state"] == "you") == ("todo" in x) and x["link"].startswith("https://") and "vercel" not in x["link"]
         assert [e[0] for e in x["events"]] == sorted(e[0] for e in x["events"]) and all(datetime.fromisoformat(e[0]) for e in x["events"])
+
+
+def test_loading_results_keeps_what_belongs_to_the_code():
+    root = Path(__file__).parent.parent
+    here = subprocess.run(["git", "ls-files", "data", "site/*.json"], cwd=root, capture_output=True, text=True).stdout.split()
+    if here:                                                                                      # `git restore` takes away what the data branch doesn't have
+        line = next(x for x in (root / "load.sh").read_text().splitlines() if x.startswith("git restore -- "))
+        assert set(here) <= set(line.split())

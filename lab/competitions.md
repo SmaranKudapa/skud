@@ -29,7 +29,7 @@ Not a contest, but real money: a small program offered prices on daily highs on 
 - Every forecast is now argued against before it is written down (`lab/SCOUT.md`, part 0).
 
 ## Still to look at
-JPX Tokyo (the seventh's code, github.com/J-Quants) and Ubiquant on Kaggle (scored on later months. Two searches on 30 December 2026 found no write-up of Ubiquant's winners), Mitsui's commodity contest, Numerai Signals (what its best entries share. One search on 29 December 2026 found only its rules: it pays for what its own signals don't already know, and nobody has published what the best share), ForecastBench, Kalshi and Polymarket hackathons (one search on 29 December 2026 found no list of winners and no results after fees), BallotBench (nine AI programs on the 2026 elections, no results found yet), M6's best forecasters of ranks (they did have some skill at forecasting, unlike investing).
+JPX Tokyo (the seventh's code, github.com/J-Quants) and Ubiquant on Kaggle (scored on later months. Two searches on 30 December 2026 found no write-up of Ubiquant's winners), Mitsui's commodity contest, Numerai Signals (what its best entries share. One search on 29 December 2026 found only its rules: it pays for what its own signals don't already know, and nobody has published what the best share), ForecastBench, Kalshi and Polymarket hackathons (one search on 29 December 2026 found no list of winners and no results after fees, and one on 31 December found none either), BallotBench (nine AI programs on the 2026 elections, no results found yet), M6's best forecasters of ranks (they did have some skill at forecasting, unlike investing).
 
 ## Which to enter (looked at on 30 December 2026)
 | Contest | Prize | For Skud | State |

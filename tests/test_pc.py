@@ -207,7 +207,7 @@ def test_a_run_that_was_overtaken_is_dropped(tmp_path):
         (one / d).mkdir()
     for f in ("load.sh", "save.sh"):
         (one / f).write_text((engine.ROOT / f).read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
-    for f in ("data/proof.json", "data/state.json", "site/vercel.json", "site/live.json", "site/pc.json"):
+    for f in ("data/proof.json", "data/state.json", "site/vercel.json", "site/comps.json", "site/live.json", "site/pc.json"):
         (one / f).write_text("0")
     git("add", ".", at=one)
     git("commit", "-qm", "x", at=one)

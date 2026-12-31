@@ -1442,3 +1442,21 @@ def test_film_scores_a_week_early_bet_no_on_the_middle_step_and_know_no_future(m
     known = ["ticker", "at", "bought", "paid", "limit"]
     assert a[known].to_dict("records") == b[known].to_dict("records") == w[known].to_dict("records") and w.won.iloc[0] == 0
     assert R.bets(c, utc("2025-04-01"), utc("2025-07-01")).empty
+
+
+def test_the_map_tells_luck_from_signal():
+    import random
+    from lab import signal_map as G
+    g = random.Random(4)
+    dice = G.kind("dice", "bets", [(g.gauss(0, 1), str(i), None) for i in range(400)])
+    good = G.kind("good", "bets", [(g.gauss(.5, 1.6), str(i), .3) for i in range(60)])
+    bad = G.kind("bad", "bets", [(-abs(g.gauss(0, 2.5)), str(i), None) for i in range(60)])
+    assert (dice["says"], dice["keep"], good["says"], bad["says"]) == ("luck", 0, "winners", "losers")
+    assert good["best"][0]["believed"] < good["best"][0]["score"] and good["again"]["then"] == .3 and dice["again"] is None
+    assert not G.lone({"first": {"z": 1}, "from": "x"}) and G.lone({"first": {"z": 1}}) and not G.lone({"broke": 1})
+
+
+def test_the_map_is_made_and_saved_by_the_queue():
+    from pathlib import Path
+    text = (Path(__file__).parents[1] / ".github/workflows/queue.yml").read_text()
+    assert "lab.signal_map" in text and "site/signal.json" in text

@@ -258,3 +258,56 @@ Options run out this week, funds with few of them | many options | iyt+xlb+ewg+e
 # New: first day of the month by strength. Quantpedia's sector cycle, among its most read of 2026: strong sectors do best on the first trading day, and lose it again within two days
 Strong sectors on the first day of a month | strong at the start | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (day == 1) & (gain(c, 250) > gain(spy, 250)) | New money comes in on the first and buys what did well
 Weak sectors on the first day of a month | strong at the start | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (day == 1) & (gain(c, 250) < gain(spy, 250)) | A control: new money doesn't go there
+
+# 31 December 2026. New: the funds' own tax year. Gibson, Safieddine and Titman (2000, abstract only): US funds close their tax year on 31 October and sell losers before. A later study (summary only) puts the turn of the calendar year down to private owners instead, and we found nothing on recent years
+Industries behind for the year, first half of November | funds' tax year | smh+xbi+xhb+xrt+kre+iyt+xle+xlf+xlk+xlb | (month == 11) & (day < 11) & (gain(c, 200) < gain(spy, 200) - 0.03) | Funds had to sell their losers by the end of October, and nobody has to in November
+Industries ahead for the year, first half of November | funds' tax year | smh+xbi+xhb+xrt+kre+iyt+xle+xlf+xlk+xlb | (month == 11) & (day < 11) & (gain(c, 200) > gain(spy, 200) + 0.03) | A control: nobody sold these for tax reasons
+Industries behind for the year, last half of October | funds' tax year | smh+xbi+xhb+xrt+kre+iyt+xle+xlf+xlk+xlb | (month == 10) & (left < 10) & (gain(c, 200) < gain(spy, 200) - 0.03) | A control: this is when they are being sold, so it should come out behind
+
+# New: their own shares. buybacks.py failed with single companies. It asked who buys back. This asks when: many companies stop buying in the weeks before their results and start again after. Alpha Architect (2019, summary only) looked and found no difference, so expect little. Which funds hold the big buyers is from memory, not counted
+Companies may buy their own shares again | own shares | spy+xlk+xlf | quarter == 2 | A large buyer who doesn't care about the price is back in the market
+The same weeks, funds whose companies sell new shares | own shares | vnq+xlu | quarter == 2 | A control: these companies raise money and buy little back
+Companies have stopped buying their own shares | own shares | spy+xlk+xlf | ((quarter == 3) & (left < 10)) + ((quarter == 1) & (day < 11)) | A control: the large buyer is away, so it should come out behind
+
+# New: income seekers. Our own guess, no study known to us
+Bonds fell for months and turn, what people hold for its payouts | income seekers | xlu+vnq+xlp | (gain(tlt, 60) < -0.04) & (gain(tlt, 5) > 0.01) | Those who hold shares for the payouts left when bonds paid more, and come back slowly
+Bonds fell for months and turn, what people hold for growth | income seekers | xlk+xli+xlb | (gain(tlt, 60) < -0.04) & (gain(tlt, 5) > 0.01) | A control: nobody holds these for their payouts
+Bonds rose for months and turn, what people hold for its payouts | income seekers | xlu+vnq+xlp | (gain(tlt, 60) > 0.04) & (gain(tlt, 5) < -0.01) | A control: now bonds begin to pay more again, so it should come out behind
+
+# New: selling at home. Our own guess, no study known to us
+The dollar has risen for months, small companies | selling at home | iwm+mdy | gain(uup, 60) > 0.03 | They sell at home, while large ones lose on what they earn abroad, and that shows only in the next results
+The dollar has risen for months, large companies | selling at home | dia+qqq | gain(uup, 60) > 0.03 | A control: they earn much abroad, so it should do them no good
+# 31 December 2026. New: some industries first. Hong, Torous and Valkanov (2007, from memory): shops, property, metals and oil told a month ahead where the whole market went. A thesis at Aalto with data from 1926 to 2018 (search summary only) says the study's own years were unusually kind to it
+Shops rose this month, the whole market | some industries first | spy+mdy+iwm | gain(xly, 21) > 0.04 | Those who trade the whole market don't read about single industries
+Property rose this month, the whole market | some industries first | spy+mdy+iwm | gain(vnq, 21) > 0.04 | The same
+Oil companies fell this month, the whole market | some industries first | spy+mdy+iwm | gain(xle, 21) < -0.04 | Cheap fuel helps everybody else, and it takes a month until that is seen
+Makers of food and soap rose this month, the whole market | some industries first | spy+mdy+iwm | gain(xlp, 21) > 0.03 | A control: people buy soap in good times and bad, so it should say nothing
+
+# New: property at month-end. Quantpedia (data to August 2025): property funds beat SPY over the last three days of a month. No numbers and no costs in the text, and step 1 lies within the years it used, so only the exam says something new
+Property in the last three days of a month | property at month-end | vnq | left < 3 | Large funds bring their mix back to plan at the end of a month and must trade then
+Property in the last three days of a quarter | property at month-end | vnq | (left < 3) & (quarter == 3) | Most of them do it once a quarter
+Property on three days in the middle of a month | property at month-end | vnq | (day > 8) & (day < 12) | A control: nobody has to trade then
+
+# New: the year's figure, named in mill.txt. People buy funds by the published gain of a year
+A bad month is about to leave the year's figure | the year's figure | spy+qqq+iwm+mdy+efa+eem | (lag(gain(c, 21), 229) < -0.05) & (gain(c, 229) > 0) | The figure will soon look better without any news, and savers buy what looks good
+A good month is about to leave the year's figure | the year's figure | spy+qqq+iwm+mdy+efa+eem | (lag(gain(c, 21), 229) > 0.05) & (gain(c, 229) > 0) | A control: the figure is about to look worse
+
+# New: change of style, named in mill.txt, for funds that follow trends
+Ahead for the year since this month | change of style | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (gain(c, 250) > 0.02) & (lag(gain(c, 250), 21) < 0) | Funds that follow trends must buy now, and large ones need weeks
+Behind for the year since this month | change of style | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (gain(c, 250) < -0.02) & (lag(gain(c, 250), 21) > 0) | A control: the same funds must sell now
+# 31 December 2026. New directions: dollar squeeze, new bonds, thrown out, twins, everybody away
+# Dollar squeeze. Obstfeld and Zhou, The Global Dollar Cycle (Brookings, 2022, summary only): a rising dollar goes with money leaving poorer countries. It says nothing about shares afterwards. The dollar fund began in 2007, so there are fewer years
+The dollar has jumped and turns, poorer countries | dollar squeeze | eem+ewz+ewy+fxi | (lag(gain(uup, 60), 10) > 0.03) & (gain(uup, 10) < 0) | Whoever owed dollars had to sell shares to get them, and that is over
+The dollar has jumped and goes on, poorer countries | dollar squeeze | eem+ewz+ewy+fxi | (lag(gain(uup, 60), 10) > 0.03) & (gain(uup, 10) > 0) | A control: they are still selling
+The dollar has jumped and turns, US shares | dollar squeeze | spy+mdy | (lag(gain(uup, 60), 10) > 0.03) & (gain(uup, 10) < 0) | A control: few here owe a currency that isn't their own
+# New bonds. Reuters and Morningstar (press only): companies sell unusually many new bonds right after Labor Day, and older ones are sold to make room. One search found no study of returns
+Company bonds once the September flood is over | new bonds | lqd+hyg | (month == 9) & (day > 12) | Old bonds were sold cheaply to make room for new ones, and that is over
+Company bonds during the September flood | new bonds | lqd+hyg | (month == 9) & (day < 11) | A control: they are being sold to make room, so this should come out behind
+Government bonds once the September flood is over | new bonds | ief | (month == 9) & (day > 12) | A control: if they do as well, it is about interest rates and not about room
+# Favourites thrown out, named in mill.txt
+Favourites of half a year, thrown out this week | favourites thrown out | ewj+ewg+ewu+ewh+ewy+ewa+ewz+fxi+smh+xbi+xhb+xrt+kre+iyt+gdx | (lag(gain(c, 120), 5) > lag(gain(spy, 120), 5) + 0.1) & (gain(c, 5) < gain(spy, 5) - 0.04) | Funds that borrow must cut what they all own at the same time, whatever it is worth
+Nobody's favourites, thrown out this week | favourites thrown out | ewj+ewg+ewu+ewh+ewy+ewa+ewz+fxi+smh+xbi+xhb+xrt+kre+iyt+gdx | (lag(gain(c, 120), 5) < lag(gain(spy, 120), 5) - 0.1) & (gain(c, 5) < gain(spy, 5) - 0.04) | A control: few funds own these on borrowed money
+# Twins. No study, only a reason. Two funds that hold nearly the same should not drift apart for long
+The old index behind its twin | twins | dia | gain(dia, 20) < gain(spy, 20) - 0.015 | Whoever sold one of the two in a hurry paid for it, and slow money puts them back together
+The old index ahead of its twin | twins | dia | gain(dia, 20) > gain(spy, 20) + 0.015 | A control: here the other one is cheap, so this should come out behind
+Britain behind the rest of the rich world | twins | ewu | gain(ewu, 20) < gain(efa, 20) - 0.02 | It holds much the same kind of large companies, so the gap is mostly somebody leaving

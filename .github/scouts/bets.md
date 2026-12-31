@@ -7,7 +7,7 @@ FORECASTS, FIRST
 Do part 0 of the guide: answer today's questions in site/ask.json without ever looking at a price or a page of odds. For a number that somebody publishes, start from its full history and how much it usually moves. Leave out questions you couldn't look up properly, and questions that data/forecasts.json already answers. Don't run lab/ask.py. Write the answers to /tmp/scout/answers.json as [{"ticker": "...", "chance": 0.35, "why": "one sentence"}]. They are saved for you.
 
 IDEAS
-0. Feed the question mill, as part 1b of the guide says. Pick the places to look from lab/places.md.
+0. Read part 0b of the guide and site/signal.json. An idea with facts from outside comes first. The question mill gets at most 5 lines. Pick the places to look from lab/places.md.
 1. Then read lab/ideas.md, lab/bets.py, lab/mortgages.py (the model for a new test) and lab/queue.txt. The results are in site/labs.json (the coach, part "bets"), site/questions.json (every idea tested), site/climb.json, site/bets.json and site/club.json (live paper bets, totals only). An idea in line without a result broke: fix the crash, never the rules.
 2. Pick the best waiting ideas from lab/ideas.md, or research better ones. An idea needs evidence that the answer is predictable and a reason the crowd may miss it. Check that the question is still asked, that the data is free and allowed, and that our data agrees with how past questions were settled.
 3. Before writing a test, run python -m lab.power bets as the guide says. Under one in three, don't test it: find more cases, or put several questions of one kind into one test with one set of rules.

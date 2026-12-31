@@ -1,0 +1,46 @@
+# Research night, 31 December 2026 (until 9:00 New York)
+
+The plan: first look at the research itself, then build what follows from it. Newest at the bottom.
+
+## Where is there any signal at all?
+The first-step scores of every mill were compared with what pure luck would give (spread 1.0). What is above 1.0 is real difference between rules.
+
+| Mill | Rules | Spread of scores | Real part |
+|---|---|---|---|
+| Formulas, single companies | 399 | 0.97 | none (at most 0.26) |
+| When to hold a fund | 206 | 0.94 | none (at most 0.24) |
+| Which funds to hold | 149 | 0.89 | none |
+| 49 industries since 1926 | 107 | 1.87 | 1.6, and it came back in the exam |
+| Questions on prediction markets | 204 | 1.37 | 0.9, mostly rules that lose |
+| Games | 126 | 1.38 | 0.95, mostly rules that lose |
+
+- More single-company formulas of the same sort are close to worthless: 754 rules, no more spread than dice. Chen and Dim (arXiv 2311.10685) find the same way of looking, family by family, foretells later years about as well as anything, and that whatever was there has mostly gone since 2004.
+- In industries the signal is real and has faded: all ten that passed the exam were still ahead after 2000, but by 1.2 standard errors on average instead of 5.
+
+## Do the strategies that pass keep working?
+No. 26 had their sealed years opened: 3.6 standard errors better than luck before, -0.3 after. The 26 are much alike, so this counts as a handful of looks, not 26. And strategies made at random look too good to the luck check, most of all those that choose among ten broad funds. So the check itself is on trial: `lab/ruler.py`.
+
+**Result: a map on the page "Learning", made again after every test (`lab/signal_map.py`), and new marching orders for the researchers.** Winners beyond luck exist in two places: betting ideas that use facts from outside (7 of 23 more than 2 standard errors ahead) and industries since 1926. Everything built from stock prices alone is dice.
+
+## Do many weak habits of the crowd add up?
+No. One model with 25 signs from the price page, learned and tried five times on months before 2025, was no better than the price itself. Not worth a test, so none was used up.
+
+## The verdict on the luck check
+It was crooked. 120 blind strategies for each list, ranked by made-up noise. Luck alone should let 5% through.
+
+| List | Got through before | With the new stick |
+|---|---|---|
+| Ten broad funds | 28% | 8% |
+| Sectors | 18% | 6% |
+| Asset classes | 13% | 10% |
+| Countries | 4% | 5% |
+| Industries | 2% | 5% |
+| All, all funds, stocks | 3 to 8% | the same |
+
+- Cause: a strategy that could only buy ten hand-picked funds was compared with all funds. We picked that list knowing how well SPY and QQQ would do, and it was credited with our hindsight.
+- Second finding: 669 of Skud's own random strategies, early years against later ones. A good early score said little about the later years (rank correlation 0.13), and once a steady mix is taken out, the best tenth of the early years was BEHIND later. The decisions themselves have earned nothing, only the taste for certain names.
+- By the rules fixed beforehand both changes were due: random picks now come from the strategy's own list, and a strategy must beat always holding its own average mix (`checks-5`). Everything ever tried is tested again with it. The number on paper will shrink.
+- Proof on made-up markets with the new checks (`data/proof.json`): of 4,818 strategies on markets with nothing in them, none passed. A planted pattern was found in 9 of 10 markets, so the check is stricter and not blind.
+
+## Twelve researchers at once (from 06:56 UTC)
+Each on one question: other measuring sticks, words, weather, official numbers, culture, politics and deadlines, stocks with long histories, how to do research, bugs (the new year first), the forecasting bot, competitions, and the prediction league.
