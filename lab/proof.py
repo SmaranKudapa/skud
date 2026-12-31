@@ -14,8 +14,13 @@ def proof(bets):
     It only counts up to the first day that has an open bet. "Will it happen by March?" is settled early when it does and late when it doesn't, so whoever counts what is settled so far sees mostly yes, and fair bets on yes would look like proof.
     A bet still open 60 days after the newest one was called off, and is left out."""
     bets, days, money = list(bets), {}, 1.0
-    newest = max((str(day)[:10] for day, _, _ in bets), default="")
-    waits = lambda day: str(day)[:10] >= (date.fromisoformat(newest) - timedelta(days=60)).isoformat()
+    def age(day):
+        try:
+            return date.fromisoformat(str(day)[:10])
+        except ValueError:                                         # not a date: never too old
+            return date.max
+    newest = max((age(day) for day, _, _ in bets if age(day) < date.max), default=date.min)
+    waits = lambda day: age(day) == date.max or newest - age(day) <= timedelta(days=60)
     stop = min((str(day) for day, _, won in bets if won is None and waits(day)), default=None)
     for day, cost, won in bets:
         if won is not None and (stop is None or str(day) < stop):
