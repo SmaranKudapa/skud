@@ -1630,3 +1630,64 @@ def test_weather_prices_that_are_just_being_moved_are_still_found(monkeypatch):
     q = [{"ticker": "A", "close_time": "2027-01-10T05:00:00Z"}]
     assert degrees.candles(q, 0, pd.Timestamp("2027-02-01", tz="UTC")) == {"A": [1]} and asked == ["old", "new"]
     assert degrees.candles(q, 0, pd.Timestamp("2027-01-01", tz="UTC")) == {"A": [1]} and asked[2:] == ["new"]
+def stale_funds(carry, seed=11):
+    """Made-up bond funds. carry: how much of the last ten days' moves goes on arriving."""
+    from lab import stale as S
+    days, g = pd.bdate_range("2000-09-01", "2026-12-30"), np.random.default_rng(seed)
+    n, back = len(days), carry * np.array([.18, .12, .04, 0, .02, .02, .02, .02, .02, .02])
+    news = .55 ** .5 * g.standard_t(5, n) + .45 ** .5 * g.standard_t(5, (5, n))
+    r = news.copy()
+    for t in range(10, n):
+        r[:, t] += r[:, t - 10:t][:, ::-1] @ back
+    r = r / r.std(1, keepdims=True) * .0028
+    funds = {k: (pd.Series(x, days), pd.Series(x + 1.8e-4, days)) for k, x in zip(S.FUNDS, r)}
+    return funds, pd.Series(100 * np.cumprod(1 + g.normal(4e-4, .011, n)), days), {str(d.date()): 2.0 for d in pd.date_range("2000-08-31", "2026-11-30", freq="ME")}
+
+
+def test_payouts_are_no_move_of_the_value_but_belong_to_the_owner():
+    from lab import stale as S
+    days = pd.bdate_range("2020-01-01", periods=60)
+    raw = pd.DataFrame({"close": 10.0, "divCash": 0.0, "splitFactor": 1.0}, days)
+    raw.iloc[[20, 40], 1] = .04                                                                  # the month's interest: the value stays
+    raw.iloc[50, 1] = .5
+    raw.iloc[50:, 0] = 9.5                                                                       # a large payout: the value falls by as much
+    raw.iloc[55:, 0] = 4.75
+    raw.iloc[55, 2] = 2.0                                                                        # two shares for one
+    move, gain = S.split(raw)
+    assert np.allclose(move, 0) and np.isclose(gain.sum(), .008) and np.allclose(gain.iloc[21:41], .0002) and (gain.iloc[41:] == 0).all()
+
+
+def test_stale_funds_are_sold_a_day_later_kept_long_enough_and_know_no_future():
+    from lab import stale as S
+    funds, *_ = stale_funds(1)
+    m = funds["sphix"][0]
+    pos = S.stay(m, m.index)
+    k = 3000
+    late = m.copy(); late.iloc[k + 1:] = np.random.default_rng(1).normal(0, .01, len(m) - k - 1)
+    assert (S.stay(late, m.index).iloc[:k + 3] == pos.iloc[:k + 3]).all() and not (S.stay(late, m.index) == pos).all()
+    out, back = np.flatnonzero(np.diff(pos) < 0), np.flatnonzero(np.diff(pos) > 0)               # done at the value of that row
+    assert len(out) > 40
+    for b in back:
+        a = out[out > b]
+        if len(a):
+            assert (m.index[a[0]] - m.index[b]).days >= (91 if m.index[b] < S.FREE else 31)
+    calm = pd.Series(.0001 * np.where(np.arange(400) % 2, 1, -1), pd.bdate_range("2019-01-01", periods=400))
+    calm.iloc[300] = -.02
+    p = S.stay(calm, calm.index)
+    assert p.iloc[:302].all() and p.iloc[302] == 0                                               # the fall on row 300 is known that evening, sold at the value of row 301
+
+
+def test_the_stale_test_finds_what_is_there_and_the_hidden_years_do_not_leak():
+    from lab import stale as S
+    got = lambda x: {c["check"]: c for c in x["checks"]}
+    funds, spy, cash = stale_funds(1.2)
+    r = S.experiment(funds, {}, spy, cash, .0024, {})
+    none = S.experiment(*[(f, {}, s, c) for f, s, c in [stale_funds(0)]][0], .0024, {})
+    assert got(r)["luck"]["ok"] and r["levels"]["main"]["ahead"] > .005 and set(r["levels"]) == {"main", "later", *S.FUNDS}
+    assert not got(none)["luck"]["ok"]
+    g = np.random.default_rng(2)
+    mess = lambda x: x.where(x.index < "2023-01-01", g.normal(0, .01, len(x)))
+    q = S.experiment({k: (mess(a), mess(b)) for k, (a, b) in funds.items()}, {}, spy.where(spy.index < "2023-01-01", spy * g.uniform(.5, 2, len(spy))), cash, .0024, {})
+    assert q["checks"] == r["checks"] and q["levels"] == r["levels"]
+    live = S.experiment(funds, dict(zip(S.LIVE, list(funds.values()))), spy, cash, .0024, {})
+    assert len(live["levels"]) == len(S.NAMES) and list(live["levels"]) == list(S.NAMES)
