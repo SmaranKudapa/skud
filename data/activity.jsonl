@@ -214,3 +214,4 @@
 {"agent":"tester","at":"2026-12-31T07:41:35Z","did":"Tested 7893, 7 passed"}
 {"agent":"judge","at":"2026-12-31T07:47:49Z","did":"Nothing to judge. Picked a team of 8"}
 {"agent":"trader","at":"2026-12-31T07:54:02Z","did":"936 on paper and the team, 30 started"}
+{"agent":"coach","at":"2026-12-31T07:54:41Z","did":"When it trades too rarely to judge, being less picky helped 67% of the time"}
