@@ -1711,5 +1711,153 @@
 "fees": 0.0063,
 "paid": -0.0288
 }
+},
+{
+"name": "Strong, and a bad quarter is about to leave its three years",
+"way": "the year's figure",
+"best": "8",
+"hold": "21",
+"rule": "min(rank(total(r - m, 250) + lag(total(r - m, 250), 250) + lag(lag(total(r - m, 187), 250), 250)), rank(-lag(lag(lag(total(r - m, 63), 250), 250), 187)))",
+"why": "Gains over three years are printed everywhere, and they will soon look better without any news",
+"at": "2026-12-31T04:31:24Z",
+"first": {
+"ahead": -0.0007,
+"z": -0.07,
+"p": 0.5285,
+"fees": 0.0046,
+"paid": -0.0053
+}
+},
+{
+"name": "Strong, and a good quarter is about to leave its three years",
+"way": "the year's figure",
+"best": "8",
+"hold": "21",
+"rule": "min(rank(total(r - m, 250) + lag(total(r - m, 250), 250) + lag(lag(total(r - m, 187), 250), 250)), rank(lag(lag(lag(total(r - m, 63), 250), 250), 187)))",
+"why": "A control: the figure is about to look worse",
+"at": "2026-12-31T04:31:26Z",
+"first": {
+"ahead": 0.003,
+"z": 0.29,
+"p": 0.38511,
+"fees": 0.0042,
+"paid": -0.0012
+}
+},
+{
+"name": "Ahead on days when little sets them apart",
+"way": "quiet days for all",
+"best": "8",
+"hold": "21",
+"rule": "total((r - m) * less((abs(r - m) - alone(abs(r - m))), mean((abs(r - m) - alone(abs(r - m))), 60)), 190)",
+"why": "Small steady news goes unnoticed",
+"at": "2026-12-31T04:31:26Z",
+"first": {
+"ahead": 0.0353,
+"z": 2.99,
+"p": 0.00139,
+"fees": 0.0029,
+"paid": 0.0324
+},
+"sorted": true,
+"exam": {
+"ahead": 0.0482,
+"z": 4.81,
+"p": 0.0,
+"fees": 0.003,
+"paid": 0.0452,
+"need": 0.01,
+"ok": true
+},
+"hidden": {
+"ahead": 0.0212,
+"z": 0.99,
+"p": 0.16146,
+"fees": 0.0027,
+"paid": 0.0185,
+"spy": true,
+"yearly": 0.1241,
+"ok": false
+}
+},
+{
+"name": "Ahead on days when much sets them apart",
+"way": "quiet days for all",
+"best": "8",
+"hold": "21",
+"rule": "total((r - m) * less(mean((abs(r - m) - alone(abs(r - m))), 60), (abs(r - m) - alone(abs(r - m)))), 190)",
+"why": "A control: such days are in every paper",
+"at": "2026-12-31T04:31:27Z",
+"first": {
+"ahead": 0.0066,
+"z": 0.52,
+"p": 0.30059,
+"fees": 0.0029,
+"paid": 0.0037
+}
+},
+{
+"name": "Led whenever all came back from a fall",
+"way": "first back up",
+"best": "8",
+"hold": "21",
+"rule": "total((r - m) * less(0 * m, total(m, 10)) * (0.002 + abs(min(total(m, 60), 0 * m))), 120) / total(less(0 * m, total(m, 10)) * (0.002 + abs(min(total(m, 60), 0 * m))), 120)",
+"why": "Large funds need weeks to buy, and start with what they want most",
+"at": "2026-12-31T04:31:28Z",
+"first": {
+"ahead": 0.0198,
+"z": 1.56,
+"p": 0.05922,
+"fees": 0.0036,
+"paid": 0.0163
+}
+},
+{
+"name": "Rose along a straight line",
+"way": "a clear line",
+"best": "8",
+"hold": "21",
+"rule": "min(rank(log(c / lag(c, 120))), rank(abs(log(c / lag(c, 120))) / spread(log(c), 120)))",
+"why": "If people pay too much for what looks sure, this does worse than the crooked way. If they are slow, better",
+"at": "2026-12-31T04:31:29Z",
+"first": {
+"ahead": 0.0165,
+"z": 1.82,
+"p": 0.03414,
+"fees": 0.0066,
+"paid": 0.0099
+}
+},
+{
+"name": "Rose, but by a crooked way",
+"way": "a clear line",
+"best": "8",
+"hold": "21",
+"rule": "min(rank(log(c / lag(c, 120))), rank(-abs(log(c / lag(c, 120))) / spread(log(c), 120)))",
+"why": "The other half of the question",
+"at": "2026-12-31T04:31:31Z",
+"first": {
+"ahead": 0.005,
+"z": 0.56,
+"p": 0.28936,
+"fees": 0.0074,
+"paid": -0.0024
+}
+},
+{
+"name": "Just joined the calm ones",
+"way": "change of style",
+"best": "8",
+"hold": "21",
+"rule": "min(rank(-spread(r, 60)), rank(spread(lag(r, 60), 120)))",
+"why": "Whoever only holds calm things may buy it from now on",
+"at": "2026-12-31T04:31:32Z",
+"first": {
+"ahead": -0.007,
+"z": -0.79,
+"p": 0.78608,
+"fees": 0.0038,
+"paid": -0.0109
+}
 }
 ]
