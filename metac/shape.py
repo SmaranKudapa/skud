@@ -1,11 +1,12 @@
 """Turns a forecast into what Metaculus accepts. Nothing here needs a library.
 
 Number questions want the whole curve: the chance that the answer lies below each of 201 points between the two ends of the scale (fewer for counted things). The rules come from Metaculus's own example bot: every step at least
-0.00005, no step above 0.19 of 200 steps, nothing outside a closed end, and at least 0.1% outside an open one.
+0.00005, no step above 0.19 of 200 steps, nothing outside a closed end, and at least 0.1% outside an open one. We leave 1% there (OUT).
 """
 import math
 
 LEVELS = (5, 10, 25, 50, 75, 90, 95)
+OUT = .01                                                                                        # beyond each open end. The best open bot saw 1.3 to 3.7% of answers land there. It costs half a point, and 0.1% instead costs 115 more when it happens
 LOW, HIGH = .02, .98                                                                             # nobody knows better than 1 in 50, and one sure mistake costs more than fifty good calls earn
 
 
@@ -40,23 +41,30 @@ def where(x, s):
 
 
 def raw(values, s, size, low, high):
-    """values: the numbers at LEVELS. Straight lines between them, and beyond the first and last one as far again as three times the nearest step."""
-    x = [where(v, s) for v in values]
+    """values: the numbers at LEVELS. A smooth line between them that never turns back (Fritsch and Carlson, as the best open bots use), and tails that die away as fast as the outer steps say, but never faster than a normal curve's."""
+    x, n = [where(v, s) for v in values], len(LEVELS)
     if not low:
         x = [max(v, .0005) for v in x]
     if not high:
         x = [min(v, .9995) for v in x]
-    for i in range(1, len(x)):
+    for i in range(1, n):
         x[i] = max(x[i], x[i - 1] + 1e-6)
-    a, b = x[0] - 3 * max(x[1] - x[0], 1e-4), x[-1] + 3 * max(x[-1] - x[-2], 1e-4)
-    x = [a if low else min(max(a, 0), x[0] - 1e-9)] + x + [b if high else max(min(b, 1), x[-1] + 1e-9)]
-    y = [0] + [p / 100 for p in LEVELS] + [1]
+    y, h = [p / 100 for p in LEVELS], [b - a for a, b in zip(x, x[1:])]
+    d = [(b - a) / w for a, b, w in zip(y, y[1:], h)]
+    left, right = (max(near / math.log(2), .3 * far, 1e-4) for near, far in ((h[0], x[n // 2] - x[0]), (h[-1], x[-1] - x[n // 2])))
+    m = [min(y[0] / left, 3 * d[0])] + [3 * (a + b) / ((2 * b + a) / e + (b + 2 * a) / f) for a, b, e, f in zip(h, h[1:], d, d[1:])] + [min(y[0] / right, 3 * d[-1])]
     out, k = [], 0
     for i in range(size):
         t = i / (size - 1)
-        while k < len(x) - 2 and t > x[k + 1]:
-            k += 1
-        out.append(0.0 if t <= x[0] else 1.0 if t >= x[-1] else y[k] + (y[k + 1] - y[k]) * (t - x[k]) / (x[k + 1] - x[k]))
+        if t <= x[0]:
+            out.append(y[0] * math.exp((t - x[0]) / left))
+        elif t >= x[-1]:
+            out.append(1 - y[0] * math.exp((x[-1] - t) / right))
+        else:
+            while t > x[k + 1]:
+                k += 1
+            u = (t - x[k]) / h[k]
+            out.append(y[k] * (1 + 2 * u) * (1 - u) ** 2 + m[k] * h[k] * u * (1 - u) ** 2 + y[k + 1] * u * u * (3 - 2 * u) + m[k + 1] * h[k] * u * u * (u - 1))
     return out
 
 
@@ -66,7 +74,7 @@ def legal(f, low, high):
     a, b = 0 if low else f[0], 1 if high else f[-1]
     if b - a < 1e-9:
         raise ValueError("nothing inside the scale")
-    keep, up = {(True, True): (.988, .001), (True, False): (.989, .001), (False, True): (.989, 0), (False, False): (.99, 0)}[(low, high)]
+    keep, up = .99 - OUT * (low + high), OUT * low
     f = [keep * (v - a) / (b - a) + .01 * i / n + up for i, v in enumerate(f)]
     steps, cap, lo, hi = [f[i + 1] - f[i] for i in range(n)], .19 * 200 / n, 1.0, 1.0
     want = sum(steps)
@@ -123,6 +131,8 @@ def ladder(chances, q):
     return legal(f, q["open_lower_bound"], q["open_upper_bound"])
 
 
-def middle(lists, weights):
-    """Several lists of values at LEVELS into one."""
-    return [sum(w * v[i] for v, w in zip(lists, weights)) / sum(weights) for i in range(len(LEVELS))]
+def blend(lists, weights, q):
+    """Several lists of values at LEVELS into one curve. The curves are averaged, not the values: where forecasters disagree the result is wide, and one with the wrong unit can't drag the others along."""
+    s, low, high = q["scaling"], q["open_lower_bound"], q["open_upper_bound"]
+    fs = [raw(v, s, (s.get("inbound_outcome_count") or 200) + 1, low, high) for v in lists]
+    return legal([sum(w * f[i] for f, w in zip(fs, weights)) / sum(weights) for i in range(len(fs[0]))], low, high)
