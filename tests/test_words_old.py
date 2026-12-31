@@ -121,3 +121,13 @@ def test_the_curve_finds_what_old_calls_know(tmp_path, monkeypatch, capsys):
     O.learn()
     c = json.loads(O.CURVE.read_text())
     assert c["questions"] == len(ms) and sum(c["curve"]["new far"]["memory"][6:]) > .3 and "WF" not in O.CURVE.read_text() + capsys.readouterr().out
+
+
+def test_the_dry_run_prints_totals_only(capsys, monkeypatch):
+    from lab import words_dry as D
+    today = [{**ask("Tariff"), "yes_bid_dollars": "0.30", "yes_ask_dollars": "0.34", "volume_fp": "5"}, {**ask("Tariffs / Duties", day="27JAN20", volume="0"), "yes_bid_dollars": "0.30", "yes_ask_dollars": "0.40", "volume_fp": "9"}, ask("Gold", s="KXEARNINGSMENTIONGONE")]
+    flat = {k: {"memory": [0, .5, 1.0, 0, 0, 0], "price": [0, 1.0]} for k in ("companies far", "companies near", "others far", "others near")}
+    monkeypatch.setattr(D.W, "questions", None)
+    D.main((today, old("Tariff", 6, True) + old("Gold", 2, True, s="KXEARNINGSMENTIONGONE")), {"gone": ["KXEARNINGSMENTIONGONE"], "curve": flat})
+    shown = capsys.readouterr().out
+    assert not any(x in shown for x in ("Tariff", "Gold", "KX", "AAPL")) and '"open questions": 2' in shown and "1 questions of 1 kinds" in shown and '"never asked in these words, but nearly": 1' in shown and '"bets, memory": 1' in shown

@@ -4,7 +4,7 @@ run-name: "${{ inputs.learn && 'words, learning' || 'words' }}"
 # once: what=learn-old before 4 January 2027 (the curve of lab/words_old.py, never made again).
 # once: what=learn-2027 before 4 January 2027 (the curve of lab/words_2027.py, never made again) and what=audit (lab/words_audit.py, prints totals only).
 on:
-  workflow_dispatch: {inputs: {learn: {type: boolean, default: false}, what: {type: choice, options: [round, learn-2027, learn-old, audit], default: round}}}
+  workflow_dispatch: {inputs: {learn: {type: boolean, default: false}, what: {type: choice, options: [round, learn-2027, learn-old, dry, audit], default: round}}}
 permissions: {contents: write}
 concurrency: {group: "words-${{ inputs.learn }}-${{ inputs.what }}"}
 jobs:
@@ -25,6 +25,8 @@ jobs:
         run: python -u -m lab.words_2027 learn && pc/put.sh "Words 2027, learned" data/words-2027-curve.json
       - if: inputs.what == 'learn-old'
         run: python -u -m lab.words_old learn && pc/put.sh "Old calls, learned" data/words-old-curve.json data/words-old-said.bin
+      - if: inputs.what == 'dry'
+        run: python -u -m lab.words_dry
       - if: inputs.what == 'audit'
         run: python -u -m lab.words_audit
       - if: ${{ !inputs.learn && (inputs.what || 'round') == 'round' }}
