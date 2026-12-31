@@ -1599,5 +1599,117 @@
 "fees": 0.0122,
 "paid": -0.0195
 }
+},
+{
+"name": "Rose with the rest, or fell against it",
+"way": "against its kind",
+"best": "8",
+"hold": "21",
+"rule": "(rank(total(r, 20)) - 0.5) * (0.5 - rank(abs(total(r, 20) - (total(m, 20))) / (abs(total(r, 20)) + abs(total(m, 20)))))",
+"why": "What stands out is overdone, and what looks like all the others is noticed too late",
+"at": "2026-12-31T04:19:24Z",
+"first": {
+"ahead": -0.0231,
+"z": -2.58,
+"p": 0.99511,
+"fees": 0.0095,
+"paid": -0.0326
+}
+},
+{
+"name": "Rose with its kind, or fell against it",
+"way": "against its kind",
+"best": "8",
+"hold": "21",
+"rule": "(rank(total(r, 20)) - 0.5) * (0.5 - rank(abs(total(r, 20) - (total(m, 20) + (cov(r - m, ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 20) + cov(r - m, ((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), ((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), 20)))) / (abs(total(r, 20)) + abs(total(m, 20) + (cov(r - m, ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 20) + cov(r - m, ((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), ((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), 20))))))",
+"why": "The same with closer relatives",
+"at": "2026-12-31T04:19:45Z",
+"first": {
+"ahead": -0.0182,
+"z": -2.39,
+"p": 0.99157,
+"fees": 0.0093,
+"paid": -0.0276
+}
+},
+{
+"name": "Fell while its kind did not",
+"way": "against its kind",
+"best": "8",
+"hold": "21",
+"rule": "min(rank(-total(r, 20)), rank(abs(total(r, 20) - (total(m, 20) + (cov(r - m, ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 20) + cov(r - m, ((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), ((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), 20)))) / (abs(total(r, 20)) + abs(total(m, 20) + (cov(r - m, ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 20) + cov(r - m, ((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), ((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), 20))))))",
+"why": "A fall that stands out frightens people into selling too low",
+"at": "2026-12-31T04:20:06Z",
+"first": {
+"ahead": -0.0306,
+"z": -3.77,
+"p": 0.99992,
+"fees": 0.0094,
+"paid": -0.04
+}
+},
+{
+"name": "Its kind rose this month, it hasn't yet",
+"way": "its kind",
+"best": "8",
+"hold": "21",
+"rule": "rank((cov(r - m, ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 20) + cov(r - m, ((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), ((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), 100) * total(((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), 20))) - rank(total(r - m, 20))",
+"why": "News about relatives is noticed late",
+"at": "2026-12-31T04:20:16Z",
+"first": {
+"ahead": -0.0183,
+"z": -2.2,
+"p": 0.98604,
+"fees": 0.0093,
+"paid": -0.0276
+}
+},
+{
+"name": "Its kind has led for months",
+"way": "its kind",
+"best": "8",
+"hold": "21",
+"rule": "(cov(r - m, ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 100) * total(lag(((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 20), 100) + cov(r - m, ((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), 100) / cov(((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), ((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), 100) * total(lag(((lag(rank(total(r - m, 60)), 1) - 0.5) * r - alone((lag(rank(total(r - m, 60)), 1) - 0.5) * r)), 20), 100))",
+"why": "Money moves into a whole kind over many months, because large funds can't do it at once",
+"at": "2026-12-31T04:20:27Z",
+"first": {
+"ahead": -0.0029,
+"z": -0.22,
+"p": 0.58541,
+"fees": 0.0045,
+"paid": -0.0074
+}
+},
+{
+"name": "Moves with the wild ones, calm itself",
+"way": "guilt by association",
+"best": "8",
+"hold": "21",
+"rule": "min(rank(corr(r - m, ((lag(rank(spread(r, 60)), 1) - 0.5) * r - alone((lag(rank(spread(r, 60)), 1) - 0.5) * r)), 120)), rank(-spread(r - m, 120)))",
+"why": "Whoever cuts risk throws out what moves with the wild ones, dangerous or not",
+"at": "2026-12-31T04:20:33Z",
+"first": {
+"ahead": -0.0183,
+"z": -2.08,
+"p": 0.98117,
+"fees": 0.002,
+"paid": -0.0202
+}
+},
+{
+"name": "Back at its old low, and it held",
+"way": "a floor that holds",
+"best": "8",
+"hold": "21",
+"rule": "-abs(log(low(c, 20) / lag(low(c, 100), 20))) / spread(r, 60)",
+"why": "A patient buyer stands at one price, and the sellers run out",
+"at": "2026-12-31T04:20:34Z",
+"first": {
+"ahead": -0.0225,
+"z": -2.14,
+"p": 0.98366,
+"fees": 0.0063,
+"paid": -0.0288
+}
 }
 ]
