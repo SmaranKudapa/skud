@@ -2069,5 +2069,50 @@
 "p": 0.97996,
 "paid": -9.32
 }
+},
+{
+"name": "Chased past the bookmakers",
+"way": "who made the gap",
+"side": "no",
+"rule": "(game == 1) & (hours > 0) & (gap < -0.015) & (eager > 0.6) & (p > 0.2) & (p < 0.88)",
+"why": "Dearer here than at twenty bookmakers and nearly everybody is buying, so the hurry made the distance and not news",
+"at": "2026-12-31T06:50:57Z",
+"first": {
+"ahead": -1.45,
+"z": -0.92,
+"bets": 952,
+"p": 0.82134,
+"paid": -4.1
+}
+},
+{
+"name": "Below the bookmakers although people buy",
+"way": "who made the gap",
+"side": "yes",
+"rule": "(game == 1) & (hours > 0) & (gap > 0.015) & (eager > 0.6) & (p > 0.12) & (p < 0.8)",
+"why": "Buyers in a hurry haven't lifted the price to where bookmakers have it, so either somebody patient knows more or it is cheap",
+"at": "2026-12-31T06:50:57Z",
+"first": {
+"ahead": -1.46,
+"z": -0.7,
+"bets": 541,
+"p": 0.75793,
+"paid": -4.12
+}
+},
+{
+"name": "Chased up to the bookmakers",
+"way": "who made the gap",
+"side": "no",
+"rule": "(game == 1) & (hours > 0) & (gap > -0.01) & (gap < 0.01) & (eager > 0.6) & (p > 0.2) & (p < 0.88)",
+"why": "The control: the same hurry with the price where bookmakers have it, so no should only pay the costs",
+"at": "2026-12-31T06:50:57Z",
+"first": {
+"ahead": -1.74,
+"z": -0.93,
+"bets": 678,
+"p": 0.82277,
+"paid": -4.4
+}
 }
 ]
