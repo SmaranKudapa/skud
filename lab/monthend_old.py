@@ -21,6 +21,8 @@ That is one of the four days this rule holds, so in every month in which it boug
 interest is spread over the days in which it was earned, as stale.py did from the start. VFINX is left as it was, because its value really falls when it pays. monthend.py isn't touched by this: TLT pays at the START of a month, outside the days held.
 Nothing else changed. The first result is kept in lab/ideas-stocks.md.
 
+Second correction, 31 December 2026: the luck check is monthend.straight now, which is stricter (see monthend.py). The bar is still 5%.
+
 Prices: Tiingo, never saved. Bill rates: US Treasury.
 """
 import os
@@ -47,8 +49,8 @@ def experiment(close):
     p, g = M.fair_luck(close, start, END)
     ok, said = checks.beats_spy(own, r["spy"].to_numpy())
     two, parts = E.stats(own - np.abs(np.diff(pos, axis=0, prepend=0)).sum(1) * COST)["yearly"], int(sum(k.mean() > 0 for k in np.array_split(g[:, 0], 4)))
-    c = [{"check": "costs", "ok": bool(two > 0), "got": two}, {"check": "luck", "ok": bool(p <= LIMIT), "got": p, "need": LIMIT}, {"check": "spy", "ok": ok, **said}, {"check": "eras", "ok": parts >= 3, "got": parts}]
-    part = lambda a, b: {"n": int((M.fair_luck(close, a, b, 10)[1][:, 0] != 0).sum()), "ahead": float(np.mean([v for v in M.fair_luck(close, a, b, 10)[1][:, 0] if v] or [0]))}
+    c = [{"check": "costs", "ok": bool(two > 0), "got": two}, {"check": "luck", "ok": bool(p <= LIMIT), "got": p, "need": LIMIT, "first": M.drawn(g)}, {"check": "spy", "ok": ok, **said}, {"check": "eras", "ok": parts >= 3, "got": parts}]
+    part = lambda a, b: {"n": int((M.fair_luck(close, a, b)[1][:, 0] != 0).sum()), "ahead": float(np.mean([v for v in M.fair_luck(close, a, b)[1][:, 0] if v] or [0]))}
     return {"checks": c, "stats": E.stats(own), "spy": E.stats(r["spy"].to_numpy()), "unit": "months", "from": str(start.date()), "sealed": None, "levels": {"all": part(start, END), "early": part(start, MIDDLE), "late": part(MIDDLE, END)}}
 
 

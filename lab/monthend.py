@@ -16,12 +16,18 @@ the one that did worse was still losing, by definition, so the made-up results c
 measured over as many days and with the same 2% gap, but ending at a random other time of the month. That also asks the better question, whether
 the END of the month matters or whether buying the loser works any day. Nothing else changed, and the hidden years had already been opened.
 
+Second correction, 31 December 2026: the corrected check was still too kind. The twelve other times overlap (days 5 to 8, 6 to 9 ...), so what they make moves together, and drawing one of them a month at random swings less than the end of the month really does.
+On made-up prices with nothing in them a 1% was reached far more often than once in 100 (numbers in straight()). Now each month gives one number, the gain at the end less the average gain at the other twelve times, and the chance comes from that number's
+own swing over the months. The rule, the times compared with and the bars are the same. The old figure stays next to the new one ("first").
+
 Prices: Tiingo, never saved.
 """
 import os
 
 import numpy as np
 import pandas as pd
+
+from skud.checks import tail
 
 from . import clock as C, timing as T
 from .insiders import publish
@@ -49,8 +55,21 @@ def holding(close):
     return out
 
 
-def fair_luck(close, start, end, tries=20000, seed=0):
-    """p of the gain, against the same rule ending 5 to 16 trading days after the end of a month, picked at random for each month."""
+def straight(g):
+    """p that the first column is no better than the average of the others. One row a month, so nothing overlaps between rows.
+    On 6,000 made-up histories with nothing in them (real days of 1987 to 2022 in shuffled blocks) 1% was reached 1.2 times in 100 and 5% 5.4 times. With drawn() it was 3.6 and 10.0 times, and 0.1% came 1.0 times in 100."""
+    d = g[:, 0] - g[:, 1:].mean(1)
+    return float(tail(d.mean() / d.std(ddof=1) * len(d) ** .5)) if len(d) > 2 and d.std() > 0 else 1.0
+
+
+def drawn(g, tries=20000, seed=0):
+    """The check used until 31 December 2026, too kind: one of the other times drawn at random for each month."""
+    pick = np.random.default_rng(seed).integers(1, g.shape[1], (tries, len(g)))
+    return float((1 + (g[np.arange(len(g)), pick].sum(1) >= g[:, 0].sum()).sum()) / (1 + tries))
+
+
+def fair_luck(close, start, end):
+    """p of the gain, against the same rule ending 5 to 16 trading days after the end of a month, month by month (straight)."""
     r = close.pct_change().fillna(0)
     inside = (close.index >= start) & (close.index < end)
     x = (r - r[inside].mean()).to_numpy()
@@ -68,20 +87,18 @@ def fair_luck(close, start, end, tries=20000, seed=0):
             row.append(total[z + LAST, j] - total[z + 2, j] if abs(gain[0] - gain[1]) >= GAP else 0.0)
         gains.append(row)
     g = np.array(gains)
-    pick = np.random.default_rng(seed).integers(1, g.shape[1], (tries, len(g)))
-    fake = g[np.arange(len(g)), pick].sum(1)
-    return float((1 + (fake >= g[:, 0].sum()).sum()) / (1 + tries)), g
+    return straight(g), g
 
 
 def judge(h, close, opened):
     """The usual checks with the stricter luck check in place of the first one."""
     res = C.judge(h, close, close["spy"], START, REACH, opened)
     for part, a, b, limit in ((res, START, C.SEALED, .01), (res.get("sealed"), C.SEALED, close.index[-1], .05)):
-        if part and "corrected" not in part:
+        if part and "straight" not in part:
             p, g = fair_luck(close, a, b)
             k = part["checks"][1]
-            k |= {"first": k.get("first", k["got"]), "got": p, "ok": bool(p <= limit)}
-            part["corrected"] = True
+            k |= {"first": drawn(g), "got": p, "ok": bool(p <= limit)}
+            part["corrected"] = part["straight"] = True
             print("luck", k, "| months", len(g), "| average gain at month end", round(float(g[:, 0].mean()), 5), "and at other times", [round(float(v), 5) for v in g[:, 1:].mean(0)])
     if res.get("sealed"):
         res["sealed"]["ok"] = bool(res["sealed"]["checks"][1]["ok"] and res["sealed"]["checks"][2]["ok"])

@@ -49,9 +49,9 @@ def table(close, start, end):
     return np.array(out), when
 
 
-def luck(g, tries=20000, seed=0):
-    pick = np.random.default_rng(seed).integers(1, g.shape[1], (tries, len(g)))
-    return float((1 + (g[np.arange(len(g)), pick].sum(1) >= g[:, 0].sum()).sum()) / (1 + tries))
+def luck(g):
+    """Stricter since 31 December 2026, see monthend.py. swap.py uses it too."""
+    return M.straight(g)
 
 
 def days_held(close, both=False):
