@@ -1697,3 +1697,42 @@ def test_power_of_events():
         assert abs(power.events(n, held, gain, .0025) - seen) < .2
     assert abs(power.events(80, 20, power.needed(80, 20, .0025), .0025) - 1 / 3) < 1e-6
     assert power.events(80, 20, .01, .0025) < power.events(80, 20, .01, .01) < power.events(400, 20, .01, .01)
+def test_numbers_of_the_week_know_only_what_was_out(monkeypatch, capsys):
+    from lab import weeks as W
+    g, D = np.random.default_rng(5), W.DAY
+    # power: hours after the look and prices sold after tomorrow don't count, and a week later starts at 17:00 in New York
+    t = pd.date_range("2026-01-01", "2027-03-01", freq="h", tz="UTC"); real = pd.DataFrame({h: 30 + 5 * g.standard_normal(len(t)) for h in W.HUB.values()}, t); ahead = real + 2
+    friday = pd.Timestamp("2027-01-15"); assert len(W.week_hours(friday)) == 168 and len(W.week_hours(pd.Timestamp("2026-11-06"))) == 169 and W.week_hours(friday)[0] == pd.Timestamp("2027-01-08 22:00", tz="UTC")
+    for back in (3, 2, 1):
+        look = friday - back * D
+        for hub, late in (("HB_WEST", 0), ("INDIANA.HUB", 1)):
+            r, a = real.copy(), ahead.copy(); r[r.index >= pd.Timestamp(look - late * D, tz="UTC") + pd.Timedelta(hours=6)] = 9e3; a[a.index >= pd.Timestamp(look + 2 * D, tz="UTC") + pd.Timedelta(hours=6)] = 9e3
+            p = W.power(real, ahead, hub, friday, look); assert len(p) >= W.LEAST and np.allclose(p, W.power(r, a, hub, friday, look))
+    # cash: only statements that were out at that hour
+    days = W.open_days(pd.Timestamp("2022-01-03"), pd.Timestamp("2027-01-29")); s = pd.Series(900 + g.normal(0, 20, len(days)).cumsum() * .1, days)
+    for at, last in ((pd.Timestamp("2027-01-14 17:00"), "2027-01-12"), (pd.Timestamp("2027-01-15 17:00"), "2027-01-13")):
+        x = s.copy(); x[x.index > last] = 5e3; a = W.cash(s, friday, at); assert len(a) == 104 and np.allclose(a, W.cash(x, friday, at))
+        x = s.copy(); x[last] += 50; assert not np.allclose(a, W.cash(x, friday, at))
+    # wind: the strongest so far is the least it can be, the day of the look isn't known, and forecasts are those of the evening before
+    d = pd.date_range("2025-06-01", "2027-01-31"); w = pd.Series(np.round(15 + 8 * g.random(len(d))), d); f = pd.DataFrame({k: w * .8 + g.random(len(d)) for k in (1, 2, 3)}); sunday = pd.Timestamp("2027-01-17"); look = sunday - 3 * D
+    w2, f2 = w.copy(), f.copy(); w2[w2.index >= look] = 99; f2[f2.index > sunday] = 99; f2.loc[look + D, [2, 3]] = 99
+    a = W.wind(w, f, sunday, look); assert len(a) == 52 and np.allclose(a, W.wind(w2, f2, sunday, look)) and a.min() >= w[sunday - 6 * D:look - D].max()
+    # reading the questions
+    q = lambda s, code, how, x, rules="": {"ticker": f"{s}-{code}", "event_ticker": f"{s}-{code[:7]}", "strike_type": how, "floor_strike": x, "rules_primary": rules, "result": "yes", "close_time": "2027-01-15T21:59:00Z"}
+    m = q("KXERCOTWESTW", "08JAN27-T30", "greater", 30, "for the week ending January 15, 2027, then"); assert W.target_of(m) == friday and W.line_of(m) == 30 and [x.hour for x in W.looks("power", friday)] == [20] * 3 and W.looks("power", friday)[0].day == 12
+    m = q("KXTGAW", "27JAN04-T900", "greater", 900, "closing balance as of January 1, 2027 is above"); assert W.target_of(m) == pd.Timestamp("2027-01-01") and str(W.looks("cash", W.target_of(m))[0]) == "2026-12-31 17:00:00+00:00"
+    assert W.line_of(q("KXWINDSPEEDBOS", "17JAN27-T39", "greater_or_equal", 39)) == 38.5 and W.line_of(q("KXSUEZWEEKLY", "27JAN17-280", "greater", 280)) == 280.5 and W.kind_of("KXHORMUZWEEKLY") is None and W.kind_of("KXPJMWESTW") is None
+    assert not W.due(q("KXSUEZWEEKLY", "26DEC20-280", "greater", 280) | {"close_time": "2026-12-22T15:00:00Z"}) and W.due(q("KXSUEZWEEKLY", "27JAN17-280", "greater", 280))
+    c = [W.chance(p, x) for x in (0, p.mean(), 1e4)]; assert c[0] > .999 and .3 < c[1] < .7 and c[2] < .001
+    # pages
+    page = "<tr>" + "".join(f"<th>{h}</th>" for h in ("Oper Day", "Hour", "HB_BUSAVG", "HB_HOUSTON", "HB_NORTH", "HB_WEST")) + "</tr>"; row = "<tr>" + "<td> 7 </td>" * 6 + "</tr>"
+    day = pd.Timestamp("2027-01-05"); assert len(W.ercot_page(page + row * 96, day)) == len(W.ercot_page(page + row * 24, day)) == 24 and W.ercot_page(page + row * 40, day).empty and W.ercot_page(page, day).empty
+    assert len(W.miso_file("x\nINDIANA.HUB,Hub,LMP," + ",".join(["5.5"] * 24), day)) == 24 and W.miso_file("x", day).empty
+    # one round a week, the first filled bet of a question counts, and until April nobody hears how it went
+    monkeypatch.setattr(W.B, "choose", lambda c, t: t); monkeypatch.setattr(W.B, "fill", lambda c, t, w: t.assign(bought=t["at"], closed=t["at"] + 3 * D, won=1.0))
+    at = pd.to_datetime(["2027-01-12 20:00", "2027-01-13 20:00", "2027-01-19 20:00"], utc=True); d = W.first_bets(None, pd.DataFrame({"ticker": ["KXTGAW-a", "KXTGAW-b", "KXTGAW-c"], "event": ["E", "E", "F"], "at": at}))
+    assert list(d.ticker) == ["KXTGAW-a", "KXTGAW-c"] and d["round"].diff().iloc[1] == 1
+    monkeypatch.setattr(W, "fetch", lambda *a: d); monkeypatch.setattr(W.F, "run", lambda *a, **k: 1 / 0)
+    W.main(pd.Timestamp("2027-02-01", tz="UTC")); out = capsys.readouterr().out; assert "WAITING" in out and "2 bets" in out and "won" not in out
+    with pytest.raises(ZeroDivisionError):
+        W.main(pd.Timestamp("2027-04-10", tz="UTC"))
