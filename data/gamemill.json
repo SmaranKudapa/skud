@@ -1949,5 +1949,80 @@
 "p": 0.81514,
 "paid": -4.4
 }
+},
+{
+"name": "Same price as last time, favourite",
+"way": "from memory",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (draw == 0) & (p > lastp - 0.02) & (p < lastp + 0.02) & (p > 0.5) & (p < 0.88)",
+"why": "People remember what the better team cost last time and pay it again, whoever it plays today",
+"at": "2026-12-31T04:34:06Z",
+"first": {
+"ahead": 0.72,
+"z": 0.27,
+"bets": 336,
+"p": 0.39222,
+"paid": -1.91
+}
+},
+{
+"name": "Same price as last time, outsider",
+"way": "from memory",
+"side": "yes",
+"rule": "(game == 1) & (due == 0) & (draw == 0) & (p > lastp - 0.02) & (p < lastp + 0.02) & (p > 0.12) & (p < 0.5)",
+"why": "The same for the weaker team: once cheap, it stays cheap out of habit",
+"at": "2026-12-31T04:34:06Z",
+"first": {
+"ahead": 1.62,
+"z": 0.66,
+"bets": 389,
+"p": 0.25451,
+"paid": -1.02
+}
+},
+{
+"name": "Much cheaper than last time, favourite",
+"way": "from memory",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (draw == 0) & (p < lastp - 0.08) & (p > 0.5) & (p < 0.88)",
+"why": "The control: somebody has clearly thought about today's opponent, so no should only pay the costs",
+"at": "2026-12-31T04:34:06Z",
+"first": {
+"ahead": -3.22,
+"z": -1.16,
+"bets": 293,
+"p": 0.87794,
+"paid": -5.82
+}
+},
+{
+"name": "Title, above an even share",
+"way": "an even share",
+"side": "yes",
+"rule": "(game == 0) & (many > 3) & (p > 1.7 / many) & (p < 0.92)",
+"why": "Every name on the list gets some hope only because it is on the list, and that is missing from the best",
+"at": "2026-12-31T04:34:06Z",
+"first": {
+"ahead": 0.61,
+"z": 0.14,
+"bets": 102,
+"p": 0.44589,
+"paid": -1.82
+}
+},
+{
+"name": "A day early, outsider that people buy",
+"way": "a day early",
+"side": "no",
+"rule": "(game == 1) & (due == 1) & (draw == 0) & (eager > 0.6) & (p > 0.12) & (p < 0.45)",
+"why": "Nobody knows the line-ups yet, so whoever hurries to an outsider a day ahead does it for the payout",
+"at": "2026-12-31T04:34:06Z",
+"first": {
+"ahead": -5.97,
+"z": -1.78,
+"bets": 170,
+"p": 0.96225,
+"paid": -8.32
+}
 }
 ]
