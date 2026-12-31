@@ -1,10 +1,11 @@
 name: words
 run-name: "${{ inputs.learn && 'words, learning' || 'words' }}"
 # Paper bets on what people will say (lab/words_live.py). A round a day around 17:00 UTC, started from outside. Learning takes an hour or more, once a month.
+# once: what=learn-2027 before 4 January 2027 (the curve of lab/words_2027.py, never made again) and what=audit (lab/words_audit.py, prints totals only).
 on:
-  workflow_dispatch: {inputs: {learn: {type: boolean, default: false}}}
+  workflow_dispatch: {inputs: {learn: {type: boolean, default: false}, what: {type: choice, options: [round, learn-2027, audit], default: round}}}
 permissions: {contents: write}
-concurrency: {group: "words-${{ inputs.learn }}"}
+concurrency: {group: "words-${{ inputs.learn }}-${{ inputs.what }}"}
 jobs:
   words:
     runs-on: ubuntu-latest
@@ -19,8 +20,14 @@ jobs:
       - run: pip install -q -r requirements.txt pyarrow duckdb cryptography && mkdir -p cache-lab
       - if: inputs.learn
         run: python -u -m lab.words_live learn && pc/put.sh "Words, learned" data/words-curve.json
-      - if: ${{ !inputs.learn }}
+      - if: inputs.what == 'learn-2027'
+        run: python -u -m lab.words_2027 learn && pc/put.sh "Words 2027, learned" data/words-2027-curve.json
+      - if: inputs.what == 'audit'
+        run: python -u -m lab.words_audit
+      - if: ${{ !inputs.learn && (inputs.what || 'round') == 'round' }}
         run: python -u -m lab.words_live && pc/put.sh "Words" data/words.bin site/words.json
       # Bets that nothing happens in time (lab/bythen_live.py). Its trouble and that of the words don't stop each other.
-      - if: ${{ !cancelled() && !inputs.learn }}
+      - if: ${{ !cancelled() && !inputs.learn && (inputs.what || 'round') == 'round' }}
         run: python -u -m lab.bythen_live && pc/put.sh "Nothing in time" data/bythen.bin site/bythen.json
+      - if: ${{ !cancelled() && !inputs.learn && (inputs.what || 'round') == 'round' && hashFiles('data/words-2027-curve.json') != '' }}
+        run: python -u -m lab.words_2027 && if [ -f data/words-2027.bin ]; then pc/put.sh "Words 2027" data/words-2027.bin site/words-2027.json; fi
