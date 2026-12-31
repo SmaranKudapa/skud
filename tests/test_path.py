@@ -44,6 +44,7 @@ def test_whoever_broke_is_proven_anew_only_by_the_days_since(tmp_path, monkeypat
     A.trader(st, cut(m, 1700))
     bad_days(st, m, 1700, 240, .01)
     st.state["slots"][i]["exam"] = 3
+    st.state["entered"] = {i: "2000-01-01"}
     st.state["stopped"] = {i: str(m.prices.index[1900].date())}
     monkeypatch.setattr(A.E, "names_only", lambda W, *a: used.append(len(W)) or 0.0)
     A.coach(st, cut(m, 1940))
@@ -85,3 +86,18 @@ def test_a_proof_says_when_the_last_bets_lost():
     good, dead = [row(t, 1) for t in range(200)], [row(t, int(t < 200)) for t in range(270)]
     assert P.behind(good) is False and P.behind(dead) is True and P.behind(good[:99]) is None
     assert P.behind([*good, ("2027-12-01", P.OPEN, .5, None)]) is False
+
+
+def test_only_those_put_down_beforehand_sit_the_paper_exam(tmp_path, monkeypatch):
+    m, i, used = market.synthetic(9001, days=2000, edge_bps=8), sid(EASY), []
+    st = planted(tmp_path, m)
+    monkeypatch.setattr(A.E, "names_only", lambda W, *a: used.append(len(W)) or 0.0)
+    slots = {"a": {"core": True, "state": "live"}, "b": {"core": False, "state": "live"}, "c": {"core": True, "state": "bench"}}
+    assert A.enter(st, slots, {}, "2027-01-04") == {"a": "2027-01-04"}
+    slots["b"]["core"] = True
+    assert list(A.enter(st, slots, {}, "2028-01-03")) == ["a"] and A.enter(st, slots, {}, "2028-01-05")["b"] == "2028-01-05"      # once a year
+    st.state["entered"] = {"x": "2999-01-01"}
+    A.trader(st, cut(m, 1700))
+    bad_days(st, m, 1700, 240, .01)
+    A.coach(st, cut(m, 1940))
+    assert used == []                                                                        # good days before a name is down count for nothing
