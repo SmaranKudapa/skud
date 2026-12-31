@@ -3200,5 +3200,170 @@
 "p": 0.84519,
 "paid": -6.17
 }
+},
+{
+"name": "Big buyers, and it fell",
+"way": "big money overruled",
+"side": "no",
+"rule": "(whales > 500) & (whale > 0.7) & (day1 < -0.03) & (p > 0.1) & (p < 0.85)",
+"why": "Large buyers of yes couldn't hold the price up, so whoever sold to them was surer still, and the buyers will not admit it for a while",
+"at": "2026-12-31T06:18:35Z",
+"first": {
+"ahead": -4.29,
+"z": -1.21,
+"bets": 156,
+"p": 0.8867,
+"paid": -6.67
+}
+},
+{
+"name": "Big sellers, and it rose",
+"way": "big money overruled",
+"side": "yes",
+"rule": "(whales > 500) & (whale < 0.3) & (day1 > 0.03) & (p > 0.15) & (p < 0.9)",
+"why": "The mirror image: large buyers of no were overruled",
+"at": "2026-12-31T06:18:35Z",
+"first": {
+"ahead": -3.21,
+"z": -1.34,
+"bets": 310,
+"p": 0.9105,
+"paid": -5.55
+}
+},
+{
+"name": "Big money on both sides, and it rose",
+"way": "big money overruled",
+"side": "yes",
+"rule": "(whales > 500) & (whale > 0.35) & (whale < 0.65) & (day1 > 0.03) & (p > 0.15) & (p < 0.9)",
+"why": "The control: large trades on both sides, so nobody was clearly overruled and the new price should be right",
+"at": "2026-12-31T06:18:35Z",
+"first": {
+"ahead": -6.76,
+"z": -1.8,
+"bets": 152,
+"p": 0.96444,
+"paid": -9.26
+}
+},
+{
+"name": "Big money on both sides, and it fell",
+"way": "big money overruled",
+"side": "no",
+"rule": "(whales > 500) & (whale > 0.35) & (whale < 0.65) & (day1 < -0.03) & (p > 0.1) & (p < 0.85)",
+"why": "The same control for a fall",
+"at": "2026-12-31T06:18:35Z",
+"first": {
+"ahead": -1.79,
+"z": -0.42,
+"bets": 113,
+"p": 0.66126,
+"paid": -4.24
+}
+},
+{
+"name": "Nobody large, and it rose",
+"way": "big money overruled",
+"side": "yes",
+"rule": "(whales == 0) & (size > 300) & (day1 > 0.03) & (p > 0.15) & (p < 0.9)",
+"why": "The second control: a rise that no large trade has argued with",
+"at": "2026-12-31T06:18:35Z",
+"first": {
+"ahead": -3.33,
+"z": -2.86,
+"bets": 1411,
+"p": 0.99785,
+"paid": -5.67
+}
+},
+{
+"name": "A fuss, and still likely",
+"way": "a fuss about nothing",
+"side": "yes",
+"rule": "(size > 4 * size1) & (size > 400) & (size1 > 0) & (day1 > -0.015) & (day1 < 0.015) & (p > 0.6) & (p < 0.94)",
+"why": "Something was in the news, many looked at it, and the likely answer passed the test, but the price gives it no credit",
+"at": "2026-12-31T06:18:35Z",
+"first": {
+"ahead": -0.86,
+"z": -0.25,
+"bets": 125,
+"p": 0.59678,
+"paid": -2.99
+}
+},
+{
+"name": "A fuss, and still unlikely",
+"way": "a fuss about nothing",
+"side": "no",
+"rule": "(size > 4 * size1) & (size > 400) & (size1 > 0) & (day1 > -0.015) & (day1 < 0.015) & (p > 0.06) & (p < 0.4)",
+"why": "The same from the other side: a crowd came and couldn't make it likelier",
+"at": "2026-12-31T06:18:35Z",
+"first": {
+"ahead": 1.0,
+"z": 0.36,
+"bets": 191,
+"p": 0.36097,
+"paid": -1.04
+}
+},
+{
+"name": "No fuss, and still unlikely",
+"way": "a fuss about nothing",
+"side": "no",
+"rule": "(size < 2 * size1) & (size > 0.5 * size1) & (size1 < 400) & (day1 > -0.015) & (day1 < 0.015) & (p > 0.06) & (p < 0.4)",
+"why": "The control: an ordinary day without a move has tested nothing",
+"at": "2026-12-31T06:18:35Z",
+"first": {
+"ahead": 2.8,
+"z": 1.03,
+"bets": 194,
+"p": 0.15129,
+"paid": 0.8
+}
+},
+{
+"name": "One day to live, unlikely",
+"way": "short life",
+"side": "no",
+"rule": "(age < 1.5) & (due == 0) & (market + crypto == 1) & (p > 0.07) & (p < 0.3)",
+"why": "A question that ends today is bought like a scratch card, for a quick answer",
+"at": "2026-12-31T06:18:35Z",
+"first": {
+"ahead": 1.07,
+"z": 0.93,
+"bets": 1403,
+"p": 0.17746,
+"paid": -1.12
+}
+},
+{
+"name": "One day to live, likely",
+"way": "short life",
+"side": "yes",
+"rule": "(age < 1.5) & (due == 0) & (market + crypto == 1) & (p > 0.7) & (p < 0.93)",
+"why": "The dull side of the scratch card: little to win and only hours to enjoy it",
+"at": "2026-12-31T06:18:35Z",
+"first": {
+"ahead": -0.26,
+"z": -0.16,
+"bets": 598,
+"p": 0.56228,
+"paid": -2.43
+}
+},
+{
+"name": "One day to live, middling and chased",
+"way": "short life",
+"side": "no",
+"rule": "(age < 1.5) & (due == 0) & (market + crypto == 1) & (p > 0.35) & (p < 0.65) & (eager > 0.6)",
+"why": "The control: near the middle there is no dream to pay for, only hurry",
+"at": "2026-12-31T06:18:35Z",
+"first": {
+"ahead": -4.92,
+"z": -2.56,
+"bets": 612,
+"p": 0.99483,
+"paid": -7.5
+}
 }
 ]
