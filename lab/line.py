@@ -36,9 +36,9 @@ def grist(root=ROOT):
 
 
 def follow(f):
-    """An idea on trial under the rules of fresh.py is asked again every four weeks until it is proven or its year is over."""
+    """An idea on trial under the rules of fresh.py is asked again every four weeks until its year is over, and one that was proven for as long as it lives, because what works can stop."""
     x = json.loads(f.read_text(encoding="utf-8"))
-    return bool(x.get("follow") and not x.get("sealed")) and datetime.now(timezone.utc) - datetime.strptime(x["at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) >= timedelta(days=28)
+    return bool(x.get("follow") and (not x.get("sealed") or x["sealed"].get("ok"))) and datetime.now(timezone.utc) - datetime.strptime(x["at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) >= timedelta(days=28)
 
 
 def waiting(root=ROOT):

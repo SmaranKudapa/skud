@@ -7,6 +7,7 @@ The danger         Whoever changes a failed rule often enough finds a version th
   Only step 1      Nothing but the old years or months of step 1 is ever looked at here. The exam and the hidden time stay shut. That a rule failed its exam is known, how is not used.
   Two halves       Step 1 is cut into short stretches, taken in turn: practice, check, practice, check. A change must do better than the rule it came from on the practice stretches AND on the check stretches.
   One exam         A repaired rule that is at least two standard errors ahead over all of step 1, and one on the check stretches alone, may sit the mill's exam like any other. At most one in two days for each mill, because every exam makes the bar higher for the rest.
+  Hidden years     Once a rule or a repair of it has opened the hidden years, the whole family is left alone. Else copy after copy could try its luck there (since 31 December 2026).
   Not a copy       It must move differently (less than 0.7 alike) from every rule that has already sat the exam.
 How it learns      Every repair is written down as: kind of failure, kind of change, and what it did to the check stretches. Each round draws its changes by how well they have done so far, with room for those hardly tried (Thompson sampling). What other mills have learned counts as a first guess.
 What stays honest  By pure chance about one change in four looks better on both halves. So "better" here is never a result. The only result is the exam, and the page shows how repaired rules do there.
@@ -232,7 +233,9 @@ def round_(mill, kept, book, books, first, test, g, size=36):
     length, tried = MILLS[mill], {}
     for t in book["tries"]:
         tried[t["root"]] = tried.get(t["root"], 0) + 1
-    pool = [{**{k: v for k, v in x.items() if k not in ("at", "hidden", "why_not")}, "root": x["name"], "steps": []} for x in kept if ("first" in x or "few" in x and x["few"] != "only 0 bets") and "twin" not in x and "from" not in x] + book["alive"]
+    shut = {x.get("from", x["name"]) for x in kept if "hidden" in x}
+    book["alive"] = [x for x in book["alive"] if x["root"] not in shut]
+    pool = [{**{k: v for k, v in x.items() if k not in ("at", "hidden", "why_not")}, "root": x["name"], "steps": []} for x in kept if ("first" in x or "few" in x and x["few"] != "only 0 bets") and "twin" not in x and "from" not in x and x["name"] not in shut] + book["alive"]
     if not pool:
         return book
     good = sorted((x for x in pool if x.get("first", {}).get("z", 0) > .4), key=lambda x: -x["first"]["z"])[:40]
