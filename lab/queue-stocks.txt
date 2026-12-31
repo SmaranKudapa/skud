@@ -13,3 +13,4 @@ instant
 fedday
 drift
 januaryfunds
+stale
