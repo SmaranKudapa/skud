@@ -542,3 +542,32 @@ Pushed back from each day's high in a bad month | buyers within the day | 10 | m
 # Two single questions, our own guesses
 Its price moves the day before the crowd comes | who knows first | 20 | corr(lag(abs(r - m), 1), v / adv(40), 180) - corr(abs(r - m), lag(v / adv(40), 1), 180) | Somebody there knows more than the rest, and the rest want to be paid for trading against them
 Traded just as much when all fall as when all rise | fair-weather friends | 20 | -abs(corr(v / adv(40), m, 180)) | Owners who only come in good times leave together, and these stocks don't have them
+# 31 December 2026. New: change of style. Peng and Wang, "Factor Demand and Factor Returns" (1980 to 2019) and "Factor Rebalancing" (2026), summaries only: funds stick to a kind of stock. One that stops fitting its owners is sold by them for months and does worse, then comes back over about two years. Who owns what stands in filings, so here prices say when a stock changes its kind
+Just joined the winners | change of style | 20 | min(rank(total(r - m, 120)), rank(-total(lag(r - m, 60), 120))) | Funds that only hold winners must buy it in these months
+Just left the winners | change of style | 20 | min(rank(-total(r - m, 120)), rank(total(lag(r - m, 60), 120))) | A control: its owners only hold winners and are still selling, so this should do worse
+Just joined the calm ones | change of style | 20 | min(rank(-spread(r, 60)), rank(spread(lag(r, 60), 120))) | Funds that only hold calm stocks may buy it from now on, and they come late because they look at long windows
+
+# New: the year's figure. Phillips, Pukthuanthong and Rau (2016, from memory) on funds: people follow the published gain of a year, which also jumps when an old month drops out of it. For single stocks this is our own guess
+Strong, and a bad month is about to leave its year | the year's figure | 20 | min(rank(total(r - m, 229)), rank(-total(lag(r - m, 229), 21))) | Its gain over a year will soon look better without any news, and those who read lists buy then
+Strong, and a good month is about to leave its year | the year's figure | 20 | min(rank(total(r - m, 229)), rank(total(lag(r - m, 229), 21))) | A control: the figure is about to look worse, so this should do worse
+
+# New: morning doubters. Akbas, Boehmer, Jiang and Koch (2022, from memory): stocks that rise at night and are pushed down by day more often than usual do better in the next month, because those who correct the night go too far. We found no repeat on later years
+Nights up and days down, more often than usual | morning doubters | 20 | mean(less(0 * c, (o / lag(c, 1) - 1)) * less((c / o - 1), 0 * c), 20) / mean(less(0 * c, (o / lag(c, 1) - 1)) * less((c / o - 1), 0 * c), 220) | Those who sell every morning's rise do too much of it, and pay when it goes on
+Nights down and days up, more often than usual | morning doubters | 20 | mean(less((o / lag(c, 1) - 1), 0 * c) * less(0 * c, (c / o - 1)), 20) / mean(less((o / lag(c, 1) - 1), 0 * c) * less(0 * c, (c / o - 1)), 220) | A control: the study finds little on this side
+Nights up and days down more often than usual, and strong | morning doubters | 20 | min(rank(mean(less(0 * c, (o / lag(c, 1) - 1)) * less((c / o - 1), 0 * c), 20) / mean(less(0 * c, (o / lag(c, 1) - 1)) * less((c / o - 1), 0 * c), 220)), rank(total(r - m, 120))) | The same where the company is doing well, so that the doubters have less of a reason
+
+# New: quiet days for all. Our own guess, near to the known one that small news is taken in slowly: a lead won while hardly anything sets stocks apart is on nobody's list
+Ahead on days when little sets stocks apart | quiet days for all | 20 | total((r - m) * less((abs(r - m) - alone(abs(r - m))), mean((abs(r - m) - alone(abs(r - m))), 60)), 190) | Small steady news goes unnoticed, so it is taken in slowly
+Ahead on days when much sets stocks apart | quiet days for all | 20 | total((r - m) * less(mean((abs(r - m) - alone(abs(r - m))), 60), (abs(r - m) - alone(abs(r - m)))), 190) | A control: such days are in every paper, so nothing should be left
+
+# New: first back up. Our own guess, an old saying among traders, no study known to us: who leads when all come back from a fall is what large funds buy first
+Led whenever all came back from a fall | first back up | 20 | total((r - m) * less(0 * m, total(m, 10)) * (0.002 + abs(min(total(m, 60), 0 * m))), 120) / total(less(0 * m, total(m, 10)) * (0.002 + abs(min(total(m, 60), 0 * m))), 120) | Large funds need weeks to buy, and start with what they want most
+Led whenever all came back, and had fallen less before | first back up | 20 | min(rank(total((r - m) * less(0 * m, total(m, 10)) * (0.002 + abs(min(total(m, 60), 0 * m))), 120) / total(less(0 * m, total(m, 10)) * (0.002 + abs(min(total(m, 60), 0 * m))), 120)), rank(total((r - m) * less(m, 0 * m) * abs(m), 120))) | Without those that only bounce because they had fallen most
+
+# New: a clear line. Our own guess: people draw charts, and a straight line is easy to believe
+Rose along a straight line | a clear line | 20 | min(rank(log(c / lag(c, 120))), rank(abs(log(c / lag(c, 120))) / spread(log(c), 120))) | If people pay too much for what looks sure, this does worse than the crooked way. If they are slow, better
+Rose, but by a crooked way | a clear line | 20 | min(rank(log(c / lag(c, 120))), rank(-abs(log(c / lag(c, 120))) / spread(log(c), 120))) | The other half of the question: it rose too, but nobody would draw it
+
+# New: thrown out. A second look at dropped.py (stocks thrown out of an index), which failed all four checks: they were bought while others were still selling. What would have to be different is the moment, after the selling is over. Sinking down the list of the most traded stands in for size
+Sank down the list half a year ago, steady since | thrown out | 20 | min(rank(lag(rank(mean(v * c, 20)), 220) - lag(rank(mean(v * c, 20)), 100)), rank(-abs(rank(mean(v * c, 20)) - lag(rank(mean(v * c, 20)), 100)))) | Funds that may only hold large companies had to sell whatever the price, and they are done
+Sinking down the list now | thrown out | 20 | lag(rank(mean(v * c, 20)), 60) - rank(mean(v * c, 20)) | A control: here the same funds are still selling

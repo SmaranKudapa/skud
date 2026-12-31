@@ -277,3 +277,21 @@ Bonds rose for months and turn, what people hold for its payouts | income seeker
 # New: selling at home. Our own guess, no study known to us
 The dollar has risen for months, small companies | selling at home | iwm+mdy | gain(uup, 60) > 0.03 | They sell at home, while large ones lose on what they earn abroad, and that shows only in the next results
 The dollar has risen for months, large companies | selling at home | dia+qqq | gain(uup, 60) > 0.03 | A control: they earn much abroad, so it should do them no good
+# 31 December 2026. New: some industries first. Hong, Torous and Valkanov (2007, from memory): shops, property, metals and oil told a month ahead where the whole market went. A thesis at Aalto with data from 1926 to 2018 (search summary only) says the study's own years were unusually kind to it
+Shops rose this month, the whole market | some industries first | spy+mdy+iwm | gain(xly, 21) > 0.04 | Those who trade the whole market don't read about single industries
+Property rose this month, the whole market | some industries first | spy+mdy+iwm | gain(vnq, 21) > 0.04 | The same
+Oil companies fell this month, the whole market | some industries first | spy+mdy+iwm | gain(xle, 21) < -0.04 | Cheap fuel helps everybody else, and it takes a month until that is seen
+Makers of food and soap rose this month, the whole market | some industries first | spy+mdy+iwm | gain(xlp, 21) > 0.03 | A control: people buy soap in good times and bad, so it should say nothing
+
+# New: property at month-end. Quantpedia (data to August 2025): property funds beat SPY over the last three days of a month. No numbers and no costs in the text, and step 1 lies within the years it used, so only the exam says something new
+Property in the last three days of a month | property at month-end | vnq | left < 3 | Large funds bring their mix back to plan at the end of a month and must trade then
+Property in the last three days of a quarter | property at month-end | vnq | (left < 3) & (quarter == 3) | Most of them do it once a quarter
+Property on three days in the middle of a month | property at month-end | vnq | (day > 8) & (day < 12) | A control: nobody has to trade then
+
+# New: the year's figure, named in mill.txt. People buy funds by the published gain of a year
+A bad month is about to leave the year's figure | the year's figure | spy+qqq+iwm+mdy+efa+eem | (lag(gain(c, 21), 229) < -0.05) & (gain(c, 229) > 0) | The figure will soon look better without any news, and savers buy what looks good
+A good month is about to leave the year's figure | the year's figure | spy+qqq+iwm+mdy+efa+eem | (lag(gain(c, 21), 229) > 0.05) & (gain(c, 229) > 0) | A control: the figure is about to look worse
+
+# New: change of style, named in mill.txt, for funds that follow trends
+Ahead for the year since this month | change of style | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (gain(c, 250) > 0.02) & (lag(gain(c, 250), 21) < 0) | Funds that follow trends must buy now, and large ones need weeks
+Behind for the year since this month | change of style | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (gain(c, 250) < -0.02) & (lag(gain(c, 250), 21) > 0) | A control: the same funds must sell now
