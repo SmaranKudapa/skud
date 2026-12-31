@@ -39,9 +39,9 @@ jobs:
         if: contains('doors bets sure house jumps heat rain airports inflation charts mortgages words rain_again airports_again mortgages_again pump polls rain_more wet_month patient', inputs.what)
         with: {path: cache-lab, key: "lab-bets-any", restore-keys: lab-bets-}
       # Counts new Januaries of the closed-end bond funds. Started from outside on 2 February every year.
-      - {name: New Januaries, if: inputs.what == 'januaryfunds_live', run: 'python -m lab.januaryfunds_live && pc/put.sh "New Januaries" data/januaryfunds-live.json'}
+      - {name: New Januaries, if: inputs.what == 'januaryfunds_live', run: 'python -m lab.januaryfunds_live && pc/put.sh "New Januaries" site/januaryfunds-live.json'}
       # The end of the month, counted on new months only. Started from outside on the 3rd of every month.
-      - {name: New months, if: inputs.what == 'monthend_live', run: 'python -m lab.monthend_live && pc/put.sh "New months" data/monthend-live.json'}
+      - {name: New months, if: inputs.what == 'monthend_live', run: 'python -m lab.monthend_live && pc/put.sh "New months" site/monthend-live.json'}
       - {name: Shake, if: inputs.what == 'monthend_shake', run: python -m lab.monthend_shake}
       - {name: Experiment, if: "!contains('januaryfunds_live monthend_live monthend_shake', inputs.what)", run: 'python -m lab.${{ inputs.what }} && (test ${{ inputs.what }} = doors || test ${{ inputs.what }} = bets || lab/save.sh ${{ inputs.what }})'}
       # GitHub keeps 10 GB and throws out the oldest. The shared archive is big and has its own copy, so it is not saved again with every experiment.

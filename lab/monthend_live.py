@@ -59,7 +59,7 @@ def main():
     key = os.environ["TIINGO_KEY"].strip()
     close = pd.concat({k: T.tiingo(k, key, "2025-06-01") for k in ("spy", "tlt")}, axis=1).dropna()
     res = told(trades(close))
-    (ROOT / "data" / "monthend-live.json").write_text(json.dumps(res, indent=1))
+    (ROOT / "site" / "monthend-live.json").write_text(json.dumps(res))
     print("::notice::END OF THE MONTH", json.dumps(res)[:3000])
 
 

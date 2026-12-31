@@ -48,7 +48,7 @@ def main():
     bond = next(x for x in (J.fetch(s, key) for s in J.BONDS) if x is not None and x.index[0] < pd.Timestamp("2000-12-20"))
     close = pd.DataFrame({s: x for s in J.FUNDS if (x := J.fetch(s, key)) is not None}).reindex(J.fetch("spy", key).index)
     res = count(close, bond, bills.rates())
-    (ROOT / "data" / "januaryfunds-live.json").write_text(json.dumps(res, indent=1))
+    (ROOT / "site" / "januaryfunds-live.json").write_text(json.dumps(res))
     print("::notice::JANUARIES", json.dumps(res))
 
 
