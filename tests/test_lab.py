@@ -2079,3 +2079,53 @@ def test_earnings_knows_only_what_was_answered(monkeypatch, tmp_path):
     monkeypatch.setattr(E, "SHOWN", tmp_path / "e.json"); E.follow(pd.Timestamp("2026-12-31", tz="UTC")); assert not E.SHOWN.exists()
     asked = []; monkeypatch.setattr(E, "bets", lambda x: (asked.append(x), (x, x.assign(seen=.7)))[1]); E.follow(pd.Timestamp("2027-03-30", tz="UTC")); assert asked[0].named.max() <= pd.Timestamp("2027-02-08", tz="UTC") and asked[0].named.min() >= E.SPLIT and json.loads(E.SHOWN.read_text())["questions"] == len(asked[0])
     E.follow(pd.Timestamp.now(tz="UTC") + D); assert len(asked) == 1
+
+
+def old_market(seed=0, last="2022-12-30"):
+    """A made-up market with Saturdays until 1952, a few holidays and swings that come in waves."""
+    d = pd.date_range("1926-07-01", last)
+    d = d[(d.day_of_week < 5) | (d.day_of_week == 5) & (d < "1952-06-01")]
+    d = d[~((d.month == 7) & (d.day == 4)) & ~((d.month == 12) & (d.day == 25)) & ~((d.month == 1) & (d.day == 1))]
+    rng = np.random.default_rng(seed)
+    swing = .009 * np.exp(.5 * np.sin(np.arange(len(d)) / 700) + .3 * np.sin(np.arange(len(d)) / 90))
+    return pd.Series(.0003 + swing * rng.standard_normal(len(d)), d), pd.Series(.0001, d)
+
+
+def test_old_years_calendar_and_saturdays():
+    from lab import oldyears as O
+    got = O.rules()
+    assert len(got) == len({x["rule"] for x in got}) > 50 and not any({"spy", "vix", "o", "h", "l"} & set("".join(k if k.isalpha() else " " for k in x["rule"]).split()) for x in got)
+    x, _ = old_market()
+    y = O.five(x)
+    assert (y.index.day_of_week < 5).mean() > .9999 and abs(np.log1p(x).sum() - np.log1p(y).sum()) < 1e-9
+    assert np.isclose(y["1930-01-10"], (1 + x["1930-01-10"]) * (1 + x["1930-01-11"]) - 1)
+    cal = O.calendar(y.index)
+    assert "1930-07-05" not in cal.index and cal.eve["1930-07-03"] == 1 and cal.after["1930-07-07"] == 1                  # 4 July 1930 was a Friday: its Saturday counts to the Thursday, the next day is a Monday
+    assert cal.eve["1935-07-03"] == 1 and cal.after["1935-07-05"] == 1 and cal.eve["1935-07-05"] == 0
+    gone = y.drop(pd.DatetimeIndex(["1963-11-25"]))
+    assert O.calendar(gone.index).eve["1963-11-22"] == 0 and O.calendar(y.drop(pd.DatetimeIndex(["1964-11-25"])).index).eve["1964-11-24"] == 1
+
+
+def test_old_years_blind_planted_and_no_look_ahead():
+    from lab import fundmill as F, oldyears as O
+    over, idle = (O.five(k) for k in old_market())
+    got = O.rules()
+    pos = O.days_held(got, over + idle)
+    # the scores are those of the mill's own luck check
+    p, x = pos["Before a holiday"].fillna(0).to_numpy()[:, None], over.to_numpy()[:, None]
+    assert np.isclose(F.checks.tail(O.scores(p, x)[0, 0]), F.luck(p, x))
+    # nothing held before a day may depend on that day, or on the one before it, because the trade is made a day late
+    cut, other = pd.Timestamp("1987-10-19"), over.copy()
+    other[other.index >= cut] = np.random.default_rng(9).standard_normal((other.index >= cut).sum()) * .03
+    again, k = O.days_held(got, other + idle), pos.index.searchsorted(cut)
+    pd.testing.assert_frame_equal(pos.iloc[:k + 2], again.iloc[:k + 2])
+    assert not pos.iloc[k + 2:].equals(again.iloc[k + 2:])
+    blind = O.study(got, over, idle, times=300)
+    assert blind["all"]["alike_luck"] > .05 and blind["all"]["above2_luck"] > .05 and not any(r["holds"] or r["survives"] for r in blind["rules"])
+    # every rule gets a lead of its own that lasts, some good and some bad
+    lead = np.random.default_rng(5).normal(0, .0009, pos.shape[1])
+    real = O.study(got, over + (pos.fillna(0) @ lead), idle, times=300)
+    assert real["all"]["alike"] > .4 and real["all"]["alike_luck"] < .02 and real["all"]["best_luck"] < .02 and any(r["holds"] for r in real["rules"])
+    # the years after 2022 are never read
+    late = pd.concat([over, pd.Series(.05, pd.bdate_range("2023-01-02", "2023-06-30"))])
+    assert O.study(got, late, late * 0 + .0001, times=300)["all"] == O.study(got, over, over * 0 + .0001, times=300)["all"]
