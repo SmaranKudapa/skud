@@ -131,6 +131,19 @@ def test_the_log_of_answers_is_never_started_over_by_mistake():
     assert "raw.githubusercontent" not in text and "FETCH_HEAD:site/metac.json" in text
 
 
+
+def test_jobs_that_test_the_lab_have_what_the_lab_needs():
+    """The lab needs three packages that aren't in requirements.txt. On 31 December 2026 the tests failed after every push because one job left them out."""
+    import re
+    for f in (ROOT / ".github/workflows").glob("*.yml"):
+        text = f.read_text(encoding="utf-8")
+        for line in text.splitlines():
+            tests = re.findall(r"tests/test_\w+\.py", line) if "pytest" in line else []
+            if any(re.search(r"^\s*from lab(\.\w+)? import.*\b(club|stakes|bets|heat|live)\b", (ROOT / t).read_text(encoding="utf-8"), re.M) for t in tests):
+                have = line if "pip install" in line else text
+                assert all(p in have for p in ("pyarrow", "duckdb", "cryptography")), (f.name, tests)
+
+
 # ---------- bets
 
 def test_fair_bets_that_win_early_and_lose_late_are_no_proof():
