@@ -40,3 +40,7 @@ It was crooked. 120 blind strategies for each list, ranked by made-up noise. Luc
 - Cause: a strategy that could only buy ten hand-picked funds was compared with all funds. We picked that list knowing how well SPY and QQQ would do, and it was credited with our hindsight.
 - Second finding: 669 of Skud's own random strategies, early years against later ones. A good early score said little about the later years (rank correlation 0.13), and once a steady mix is taken out, the best tenth of the early years was BEHIND later. The decisions themselves have earned nothing, only the taste for certain names.
 - By the rules fixed beforehand both changes were due: random picks now come from the strategy's own list, and a strategy must beat always holding its own average mix (`checks-5`). Everything ever tried is tested again with it. The number on paper will shrink.
+- Proof on made-up markets with the new checks (`data/proof.json`): of 4,818 strategies on markets with nothing in them, none passed. A planted pattern was found in 9 of 10 markets, so the check is stricter and not blind.
+
+## Twelve researchers at once (from 06:56 UTC)
+Each on one question: other measuring sticks, words, weather, official numbers, culture, politics and deadlines, stocks with long histories, how to do research, bugs (the new year first), the forecasting bot, competitions, and the prediction league.
