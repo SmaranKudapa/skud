@@ -1,6 +1,7 @@
 """Prediction markets: do five weather models know anything that the price of tomorrow's temperature doesn't? Part B of degrees.py, where all rules stand, written on 31 December 2026 before any price was looked at.
 
-Counted once, on 3 April 2027 or later, and only if part A held. Until then it stops without fetching anything, so it isn't in queue.txt yet. Put it there in April.
+Counted once, on 3 April 2027 or later, and only if part A held. Until then it stops without fetching anything. It isn't in queue.txt: it takes about five hours, so it is started
+by hand from the workflow degrees (what: price), which keeps the forecasts if the time runs out.
 """
 import json
 

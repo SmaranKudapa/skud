@@ -16,7 +16,9 @@ import json
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
+import urllib.request
 
 import pandas as pd
 
@@ -53,8 +55,16 @@ def friday(text):
 
 
 def ask(**q):
-    time.sleep(.3)
-    return json.loads(heat.get(API + urllib.parse.urlencode(q)))
+    """One thing a second. When Wikipedia says that is too much, it gets five minutes of peace, up to four times."""
+    for rest in (300, 300, 300, 300, None):
+        time.sleep(1)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(API + urllib.parse.urlencode(q), headers=heat.WHO), timeout=60) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or rest is None:
+                raise
+            time.sleep(rest)
 
 
 def titles(year):

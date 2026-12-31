@@ -23,6 +23,7 @@ python -m lab.totals    safe to run as often as you like. It is not in the queue
 """
 import json
 import re
+from urllib.error import HTTPError
 from urllib.parse import quote
 
 import numpy as np
@@ -177,7 +178,14 @@ def main():
     d = [bets_of([s for s in names if kind_of(s)[0]], due, span, monthly)]
     if now > WEEKS + 7 * DAY:
         page = "https://www.tsa.gov/travel/passenger-volumes"
-        s = pd.concat([airports.read(heat.get(f"{page}/{y}")) for y in range(2021, now.year)] + [airports.read(heat.get(page))])
+        def year(y):
+            try:
+                return airports.read(heat.get(f"{page}/{y}"))
+            except HTTPError as e:                                                              # as in club.py: early in January last year has no page of its own yet. Weeks with missing days are left out
+                if e.code != 404 or y != now.year - 1:
+                    raise
+                return pd.Series(dtype=float)
+        s = pd.concat([year(y) for y in range(2021, now.year)] + [airports.read(heat.get(page))])
         s = s[~s.index.duplicated()].sort_index()
         thursday = lambda m: (heat.when(m["ticker"]) - 3 * DAY).tz_localize("UTC")
         d.append(bets_of(["KXTSAW"], lambda m: pd.notna(heat.when(m["ticker"])) and heat.when(m["ticker"]) >= WEEKS, lambda m: (thursday(m) - 2 * DAY, thursday(m) + 2 * DAY), lambda ms: weekly(ms, s)))
