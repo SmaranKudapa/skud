@@ -470,7 +470,7 @@ def run(book, b, load, listen=None):
 def ready(book, lab, data):
     """How far Skud is from being trusted with real money. Every line is worked out, and all must be there. (what, how it stands, there yet)"""
     days = max((len(x["curve"]) for x in book["lives"] if x["how"] == "skud"), default=0)
-    good = sum(bool(s.get("good")) and not s.get("broken") for s in data.get("strategies", [])) + sum(bool((x.get("sealed") or {}).get("ok")) for x in lab)
+    good = sum(bool(s.get("good")) and not s.get("broken") for s in data.get("strategies", [])) + sum(bool((x.get("sealed") or {}).get("ok")) and not x.get("stopped") for x in lab)
     skud = next((x for x in reversed(book["lives"]) if x["how"] == "skud"), None)
     ahead = skud and skud["curve"] and skud["curve"][-1][1] > skud["curve"][-1][2]
     c = book["costs"]

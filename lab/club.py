@@ -34,7 +34,7 @@ from cryptography.fernet import Fernet, InvalidToken
 
 from skud.store import ROOT, now
 
-from .proof import OPEN, proof
+from .proof import OPEN, behind, proof
 from . import airports, ask as A, bets as B, climb as C, heat, live, mortgages, rain, stakes as S
 from .insiders import CACHE
 
@@ -95,8 +95,9 @@ def totals(book):
         lost = base["gain"] is None and base["done"] > 0                                   # those gains were never shown, so they can't be counted
         n, won = len(done) + base["done"] * (not lost), sum(b["won"] for b in done) + (base["won"] or 0) * (not lost)
         gain = (sum(b["gain"] for b in done) + (base["gain"] or 0) * base["done"]) / n if n else 0
+        rows = [((b.get("written") or when(b))[:10], known(b), b["paid"] + B.fee(b["paid"]), b.get("won")) for b in mine if b.get("answer")]
         out.append({"id": id, "name": name, "bets": len(mine) + base["bets"], "done": n, "won": won if n >= FEW else None, "gain": round(gain, 4) if n >= FEW else None,
-                    "proof": proof(((b.get("written") or when(b))[:10], known(b), b["paid"] + B.fee(b["paid"]), b.get("won")) for b in mine if b.get("answer")) if len(done) >= FEW else None})
+                    "proof": proof(rows) if len(done) >= FEW else None, "behind": behind(rows)})
     return {"at": now(), "since": "2026-12-24", "ideas": out, "closer": closer(book)}
 
 
@@ -362,7 +363,7 @@ def main(t=None):
     SHOWN.write_text(json.dumps(totals(book), separators=(",", ":")))
     S.mark(lives, day)
     done = json.loads((ROOT / "site" / "questions.json").read_text()) if (ROOT / "site" / "questions.json").exists() else []
-    S.save(lives, box(), passed=sum(bool((x.get("sealed") or {}).get("ok")) for x in done), tested=len(done), closer=closer(book))
+    S.save(lives, box(), passed=sum(bool((x.get("sealed") or {}).get("ok")) and not x.get("stopped") for x in done), tested=len(done), closer=closer(book))
     C.save(lives)
     print(SHOWN.read_text(), S.SHOWN.read_text())
 

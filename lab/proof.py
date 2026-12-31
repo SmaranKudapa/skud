@@ -8,7 +8,7 @@ Straightened on 31 December 2026. Before, a quarter was staked on each day of SE
 cases where bets overlapped by a week to a month, and always where "yes" is known early and "no" only at the end. Now it is money that could really have been held: what is staked is gone until the answer is known,
 only money in hand can be staked, and an open bet counts for nothing. So it can fall while bets are open, but it can't be fooled by them.
 """
-STAKE, SURE, OPEN = .25, 100, "9999"          # OPEN: a day later than any other, for bets of which nobody wrote down when they were known
+STAKE, SURE, LAST, OPEN = .25, 100, 100, "9999"          # OPEN: a day later than any other, for bets of which nobody wrote down when they were known
 
 
 def proof(bets):
@@ -24,3 +24,10 @@ def proof(bets):
         hand -= STAKE * hand
         out += [(known, part / cost * won) for known, cost, won in days[day] if won is not None]
     return round(hand + sum(v for _, v in out), 3)
+
+
+def behind(bets):
+    """Has it lost money on the last 100 bets that were settled? A proof stays high long after an idea has stopped working: on made-up bets 24 of 36 still stood over 100 half a year later. None with fewer bets."""
+    done = sorted((b if len(b) == 4 else (b[0], *b) for b in bets), key=lambda b: (b[1], b[0]))
+    last = [won - cost for _, _, cost, won in done if won is not None][-LAST:]
+    return sum(last) < 0 if len(last) == LAST else None

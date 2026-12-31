@@ -6,6 +6,7 @@ Step 1   Old years. Ahead after costs and at least two standard errors above not
 Copies   A rule whose daily result moves together with that of a better one (0.7 or more) goes no further.
 Step 2   The exam: later years, never used in step 1. 10% luck, shared by every rule that ever got here, never more than 1% for one. And money made after double costs.
 Step 3   The hidden years, opened once for whoever passes the exam.
+         From 31 December 2026 on the rules of one mill share these years: after n looks 1% becomes 1% / (1 + n / 2), as in ledger.py, because rules of a mill are much alike. Older verdicts stand.
 Trying more rules costs nothing in the later steps, and nothing for the experiments made by hand. A rule is run once. Its numbers are kept, and only new lines are run.
 """
 import ast
@@ -16,7 +17,9 @@ import numpy as np
 
 from skud.store import now
 
-SORT, TWIN = 2.0, .7
+from .ledger import bar
+
+SORT, TWIN, HIDDEN = 2.0, .7, .01
 ALLOWED = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.Call, ast.Name, ast.Load, ast.Constant, ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Mod, ast.BitAnd, ast.BitOr, ast.Invert, ast.USub,
            ast.Compare, ast.Lt, ast.Gt, ast.LtE, ast.GtE, ast.Eq)
 
@@ -77,12 +80,20 @@ def grind(new, kept, first, exam, hidden):
             old.append(f)
     go = [f for f in new if f.get("sorted")]
     limit = min(.01, .10 / max(1, sum(bool(k.get("sorted")) for k in kept) + len(go)))
+    looks = sum("hidden" in k for k in kept)
     for f in go:
         s = exam(f)
         f["exam"] = {"ahead": 0.0, "z": 0.0, "p": 1.0, "why": s, "ok": False} if isinstance(s, str) else {**s, "need": round(limit, 5), "ok": bool(s["p"] <= limit and s["paid"] > 0)}
         if f["exam"]["ok"]:
-            f["hidden"] = hidden(f)
+            f["hidden"] = worn(hidden(f), looks)
+            looks += 1
     return kept + new
+
+
+def worn(h, looks):
+    """The hidden years after `looks` other rules of this mill have opened them. h: numbers with p and ok."""
+    need = bar(looks, HIDDEN)
+    return {**h, "need": round(need, 5), "ok": bool(h["ok"] and h["p"] <= need)} if "p" in h else h
 
 
 def summary(kept, unit):
@@ -96,7 +107,7 @@ def summary(kept, unit):
     return {"at": max((k["at"] for k in kept), default=None), "unit": unit, "tried": len(ran), "few": sum("few" in k for k in kept), "broke": sum("broke" in k for k in kept), "ahead": sum(k["first"]["ahead"] > 0 for k in ran), "sorted": len(done),
             "twins": sum("twin" in k for k in ran), "passed": sum(k["exam"]["ok"] for k in done), "hidden": sum(bool((k.get("hidden") or {}).get("ok")) for k in ran), "before": mean([k["first"]["ahead"] for k in done]), "after": mean([k["exam"]["ahead"] for k in done]),
             "ways": sorted([[w, len(v), sum(bool(k.get("exam")) for k in v), round(float(np.mean([k["first"]["z"] for k in v])), 2)] for w, v in ways.items()], key=lambda x: -x[3]),
-            "best": [show(k) for k in (sorted(done, key=lambda k: -k["exam"]["z"]) or sorted(ran, key=lambda k: -k["first"]["z"])[:5])[:8]]}
+            "best": [show(k) for k in (sorted(done, key=lambda k: (not (k.get("hidden") or {}).get("ok"), -k["exam"]["z"])) or sorted(ran, key=lambda k: -k["first"]["z"])[:5])[:8]]}
 
 
 def repaired(kept_file):
