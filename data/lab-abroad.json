@@ -1,0 +1,101 @@
+{
+ "id": "abroad",
+ "name": "The end of the month in other places",
+ "labels": [
+  "All five kinds",
+  "Controls",
+  "Abroad",
+  "Property",
+  "Small companies",
+  "Bonds of different kinds",
+  "Poorer countries",
+  "Against US bonds, the known trade again"
+ ],
+ "note": "What the one that fell behind made more than the other in four days, compared with usual",
+ "at": "2026-12-31T12:05:14Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": false,
+   "got": -0.00047619934233130747
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.0027785140552005604,
+   "need": 0.05,
+   "own part": 0.11697722033682525,
+   "over controls": 0.15831284307448312
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 3
+  }
+ ],
+ "levels": {
+  "holders": {
+   "n": 404,
+   "ahead": 0.0015238006576686926
+  },
+  "controls": {
+   "n": 427,
+   "ahead": 0.0005098510671166621
+  },
+  "abroad": {
+   "n": 322,
+   "ahead": 0.0024770948329501537
+  },
+  "property": {
+   "n": 236,
+   "ahead": 0.0017243748042408517
+  },
+  "small": {
+   "n": 145,
+   "ahead": -0.0005961910495630337
+  },
+  "credit": {
+   "n": 80,
+   "ahead": -0.00046258383322502394
+  },
+  "poorer": {
+   "n": 202,
+   "ahead": 0.004240403068370244
+  },
+  "door": {
+   "n": 368,
+   "ahead": 0.004312455522951218
+  }
+ },
+ "z": 2.7842268009202202,
+ "size": 0.1407020974217504,
+ "quarters": {
+  "quarter-ends": 0.151,
+  "others": 0.108,
+  "apart": 0.56
+ },
+ "kinds": {
+  "abroad": 4.19,
+  "property": -0.1,
+  "small": -0.48,
+  "credit": 1.09,
+  "poorer": 2.46,
+  "value": 1.19,
+  "gold": -0.19,
+  "sectors": 1.7,
+  "lands": 0.42,
+  "door": 2.29,
+  "known": 3.49
+ },
+ "without": {
+  "abroad": 0.75,
+  "property": 3.17,
+  "small": 3.42,
+  "credit": 2.72,
+  "poorer": 2.74
+ },
+ "months": 404,
+ "unit": "months",
+ "from": "1987-01-02",
+ "sealed": null
+}
