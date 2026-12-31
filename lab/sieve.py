@@ -91,7 +91,7 @@ def summary(kept, unit):
     for k in ran:
         ways.setdefault(k["way"], []).append(k)
     done = [k for k in ran if k.get("exam")]
-    show = lambda k: {"name": k["name"], "way": k["way"], "why": k["why"], "first": k["first"]["ahead"], "exam": (k.get("exam") or {}).get("ahead"), "ok": bool((k.get("hidden") or {}).get("ok"))}
+    show = lambda k: {"name": k["name"], "way": k["way"], "why": k["why"], "first": k["first"]["ahead"], "exam": (k.get("exam") or {}).get("ahead"), "ok": bool((k.get("hidden") or {}).get("ok")), "later": (k.get("hidden") or {}).get("ahead")}
     mean = lambda x: round(float(np.mean(x)), 4) if x else None
     return {"at": max((k["at"] for k in kept), default=None), "unit": unit, "tried": len(ran), "few": sum("few" in k for k in kept), "broke": sum("broke" in k for k in kept), "ahead": sum(k["first"]["ahead"] > 0 for k in ran), "sorted": len(done),
             "twins": sum("twin" in k for k in ran), "passed": sum(k["exam"]["ok"] for k in done), "hidden": sum(bool((k.get("hidden") or {}).get("ok")) for k in ran), "before": mean([k["first"]["ahead"] for k in done]), "after": mean([k["exam"]["ahead"] for k in done]),

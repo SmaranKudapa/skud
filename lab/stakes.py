@@ -150,7 +150,7 @@ def page(book, passed=0, tested=0, closer=None):
     rows, sure = [b for b in full if b["won"] is not None], proof((b["day"], b.get("settled") or OPEN, b["cost"] / b["n"], b["won"]) for b in full)
     return {"at": now(), "start": START, "out": OUT, "lives": lives, "subjects": sorted([[SUBJECTS[k], len(v), sum(w for _, w, _ in v), round(sum(g for g, _, _ in v))] for k, v in subject.items() if len(v) >= FEW and len({t for _, _, t in v}) >= FEW], key=lambda s: -s[1]),
             "ready": [["An idea has passed every check", f"{passed} of {tested} tested", passed > 0], ["200 different bets settled", f"{len(rows)} so far", len(rows) >= 200],
-                      ["Not luck any more", "Too early" if len(rows) < 20 else f"{sure:g} times a doubter's money, {SURE} is enough", len(rows) >= 200 and sure >= SURE],
+                      ["Not luck any more", "Too early" if len(rows) < 20 else f"Proof {sure:.1f} of {SURE} needed", len(rows) >= 200 and sure >= SURE],
                       ["Our own forecasts are closer than the price", "Too early" if not closer or closer.get("ours") is None else "Yes" if closer["ours"] < closer["price"] else "No", bool(closer and closer.get("ours") is not None and closer["done"] >= 100 and closer["ours"] < closer["price"])],
                       ["You say yes", "Never by itself", False]]}
 
