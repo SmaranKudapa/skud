@@ -2024,5 +2024,50 @@
 "p": 0.96225,
 "paid": -8.32
 }
+},
+{
+"name": "Home side, bought in a hurry",
+"way": "home crowd",
+"side": "no",
+"rule": "(game == 1) & (hours > 0) & (second == 1) & (eager > 0.6) & (size > 1000) & (p > 0.4) & (p < 0.85)",
+"why": "Fans bet on the evening they are going to, and at home there are more of them",
+"at": "2026-12-31T06:18:51Z",
+"first": {
+"ahead": 1.04,
+"z": 0.56,
+"bets": 692,
+"p": 0.28711,
+"paid": -1.61
+}
+},
+{
+"name": "Away side, bought in a hurry",
+"way": "home crowd",
+"side": "no",
+"rule": "(game == 1) & (hours > 0) & (second == 0) & (eager > 0.6) & (size > 1000) & (p > 0.4) & (p < 0.85)",
+"why": "The control: the same hurry without the home fans",
+"at": "2026-12-31T06:18:51Z",
+"first": {
+"ahead": 0.66,
+"z": 0.34,
+"bets": 623,
+"p": 0.36778,
+"paid": -2.03
+}
+},
+{
+"name": "Home outsider, bought in a hurry",
+"way": "home crowd",
+"side": "no",
+"rule": "(game == 1) & (hours > 0) & (second == 1) & (eager > 0.6) & (p > 0.15) & (p < 0.45)",
+"why": "Backing the weaker team at home is loyalty and not arithmetic",
+"at": "2026-12-31T06:18:51Z",
+"first": {
+"ahead": -6.67,
+"z": -2.05,
+"bets": 222,
+"p": 0.97996,
+"paid": -9.32
+}
 }
 ]
