@@ -12,7 +12,7 @@ Rules      lab/fundmill.txt, one a line: name | direction | funds, joined by + |
            quarter), eve (1 before a holiday), after (1 after one), expiry (trading days to the third Friday, 0 on it, negative after), light (hours of daylight in New York), dark (1 while days get shorter), vote (0 in years of a presidential election, 1 to 3 after), odd (1 on a Friday the 13th).
 Trade      Decided at a close, bought at the NEXT one, 0.05% each way. Several funds share the money equally. Idle money earns what short government bills pay.
 Judged on  What the days held made more than the same funds make on any day. Always holding scores nothing.
-Step 1     2003 to 2012.   Step 2   2013 to 2022, luck: all of a rule's days moved together by a random stretch.   Step 3   2023 on: 1% luck and the SPY rule.
+Step 1     2003 to 2012.   Step 2   2013 to 2022, luck: see luck(), straightened on 31 December 2026.   Step 3   2023 on: 1% luck and the SPY rule.
 At least   9 separate spells in steps 1 and 2 (a rule about one month of the year has ten), 3 in the hidden years, or it isn't judged.
 
 Prices: Tiingo, kept only in the runner's private cache, never saved in the repo. FRED (Cboe, Moody's, US Treasury, EIA). Bill rates: US Treasury.
@@ -115,10 +115,10 @@ def seen(d, spells):
 
 
 def luck(p, x):
-    """How often the same days, all moved together by some stretch, would have done as well."""
-    n, real = len(x), float((p * x).sum())
-    fake = np.array([float((np.roll(p, k, axis=0) * x).sum()) for k in range(60, n - 60)])
-    return float((1 + (fake >= real - 1e-12).sum()) / (1 + len(fake)))
+    """How likely the gain is by luck: every day's (position less its average) x (return less its average), and how much that swings.
+    Until 31 December 2026 the same days were moved about instead. That let blind rules which hold in wild weeks through 6 times too often, and busy days once a month 9 times (measured on made-up prices)."""
+    d = ((p - p.mean(0)) * (x - x.mean(0))).sum(1)
+    return float(checks.tail(d.mean() / d.std() * np.sqrt(len(d)))) if d.std() > 0 else 1.0
 
 
 def steps(own, others, cal, r, idle, spy):

@@ -3,8 +3,9 @@
     python3 -m metac.talk look /tmp/q.json          open questions this bot hasn't answered, the ones that close first on top
     python3 -m metac.talk send /tmp/q.json /tmp/a.json   hands in, and leaves what may be public in site/metac.json
     python3 -m metac.talk settle                    looks up what became of the answered ones
+    python3 -m metac.talk learned                   how sure we were against what happened, from site/metac.json
 
-The log on GitHub is public and other bots are still answering, so no forecast is ever printed or saved. Metaculus itself shows them once a question is over.
+The log on GitHub is public and other bots are still answering, so no forecast is printed or saved while a question is open. Once it is settled, the chance we gave to what happened is kept, to learn from.
 """
 import json
 import os
@@ -65,7 +66,7 @@ def read(post):
         title = q.get("title") or q.get("label") or ""
         if group and post.get("title") and post["title"] not in title:
             title = f"{post['title']}: {q.get('label') or title}"
-        x = {"id": q["id"], "post": post["id"], "title": title, "type": q["type"], "closes": q.get("actual_close_time") or q["scheduled_close_time"], "ends": q.get("scheduled_resolve_time"),
+        x = {"id": q["id"], "post": post["id"], "title": title, "type": q["type"], "opens": q.get("open_time") or "", "closes": q.get("actual_close_time") or q["scheduled_close_time"], "ends": q.get("scheduled_resolve_time"),
              "background": both("description", 6000), "rules": both("resolution_criteria", 6000), "small": both("fine_print", 4000), "mine": stands(q)}
         if q["type"] == "multiple_choice":
             x["options"] = list(q["options"])
@@ -93,14 +94,17 @@ def everywhere(places=PLACES):
 
 
 def choose(found, done, t, day=DAY):
-    """found: {place: questions}. The season before the practice rounds, then what closes first. Not more a day than the plan can bear, and nothing that closes before there is time to think."""
+    """found: {place: questions}. The season before the practice rounds, then what closes first. Not more a day than the plan can bear, and nothing that closes before there is time to think.
+    The season's own questions, three or four a day, are always answered: a missed one costs a good bot 10 to 20 points, and the practice rounds open up to 60 within days."""
     today = sum(x["at"][:10] == t.strftime("%Y-%m-%d") for x in done)
-    late = lambda q: (datetime.fromisoformat(q["closes"].replace("Z", "+00:00")) - t).total_seconds() < 25 * 60
-    out, seen = [], {x["id"] for x in done}
+    late = lambda q, minutes=25: (datetime.fromisoformat(q["closes"].replace("Z", "+00:00")) - t).total_seconds() < minutes * 60
+    out, seen, left = [], {x["id"] for x in done}, max(0, day - today)
     for place, qs in found.items():
-        out += [{**q, "place": place} for q in sorted(qs, key=lambda q: q["closes"]) if not q["mine"] and q["id"] not in seen and not late(q)]
+        new = [{**q, "place": place} for q in sorted(qs, key=lambda q: q["closes"]) if not q["mine"] and q["id"] not in seen and not late(q)]
+        out += new if place == PLACES[0] else new[:max(0, left - len(out))]
         seen |= {q["id"] for q in qs}
-    return out[:max(0, min(ROUND, day - today))]
+    out = sorted(out[:ROUND], key=lambda q: q["closes"])                                           # three are thought through at a time, and handed in when all are done
+    return out[:3] if any(late(q, 75) for q in out) else out
 
 
 def look(to, practice=False):
@@ -119,7 +123,7 @@ def look(to, practice=False):
 
 
 def payload(q, a):
-    """a: {"chance"} or {"chances"} or {"values"}, as think.py leaves it."""
+    """a: {"chance"} or {"chances"} or {"curve"}, as think.py leaves it."""
     out = {"question": q["id"], "source": "api", "probability_yes": None, "probability_yes_per_category": None, "continuous_cdf": None}
     if q["type"] == "binary":
         out["probability_yes"] = min(max(float(a["chance"]), shape.LOW), shape.HIGH)
@@ -128,13 +132,36 @@ def payload(q, a):
             raise ValueError("other answers than the question has")
         out["probability_yes_per_category"] = a["chances"]
     else:
-        out["continuous_cdf"] = shape.ladder(a["chances"], q) if "chances" in a else shape.curve(a["values"], q)
+        out["continuous_cdf"] = shape.ladder(a["chances"], q) if "chances" in a else a["curve"]
+        if len(out["continuous_cdf"]) != (q["scaling"].get("inbound_outcome_count") or 200) + 1:
+            raise ValueError("a curve of the wrong length")
+        shape.check(out["continuous_cdf"], q["open_lower_bound"], q["open_upper_bound"])
     return out
 
 
 def send(q, a):
     call("/questions/forecast/", [payload(q, a)])
-    call("/comments/create/", {"text": a["why"][:9000], "parent": None, "included_forecast": True, "is_private": True, "on_post": q["post"]})
+    try:
+        call("/comments/create/", {"text": a["why"][:9000], "parent": None, "included_forecast": True, "is_private": True, "on_post": q["post"]})
+    except (RuntimeError, OSError) as e:                                                         # the forecast stands, so it goes into the book. The rules want a comment, so somebody should look
+        print(f"::warning::Question {q['post']} is answered, but without its comment: {str(e)[:150]}")
+
+
+def gave(q):
+    """What our last forecast said about what happened: the chance we gave it, or for a number the share of our curve below it. Half of those shares should lie between .25 and .75. More outside means that we are too sure."""
+    f, r, s = ((q.get("my_forecasts") or {}).get("latest") or {}).get("forecast_values"), str(q["resolution"]), q.get("scaling") or {}
+    try:
+        if q["type"] == "binary":
+            return round({"yes": f[1], "no": f[0]}[r], 3)
+        if q["type"] == "multiple_choice":
+            return round(f[q["options"].index(r)], 3)
+        if r in ("below_lower_bound", "above_upper_bound"):
+            return round(f[0] / 2 if r[0] == "b" else (1 + f[-1]) / 2, 3)
+        x = min(max(shape.where(float(r), s), 0), 1) * (len(f) - 1)
+        k = min(int(x), len(f) - 2)
+        return round(f[k] + (x - k) * (f[k + 1] - f[k]), 3)
+    except (KeyError, ValueError, TypeError, IndexError):                                        # called off, or in a shape we don't know
+        return None
 
 
 def settle(book, t, ask=call, most=10):
@@ -152,10 +179,29 @@ def settle(book, t, ask=call, most=10):
         if q.get("resolution") is not None:
             marks = (q.get("my_forecasts") or {}).get("score_data") or {}
             x["result"], x["score"] = str(q["resolution"])[:80], next((round(float(marks[k]), 2) for k in ("spot_peer_score", "peer_score") if marks.get(k) is not None), None)
+            x["gave"] = gave(q)
     return new
 
 
+def learned(done):
+    """How sure we were, against what happened. Worth reading from about 40 settled questions of a kind on, not before."""
+    out = {}
+    for kind in KINDS:
+        x = [d for d in done if d["type"] == kind and d.get("gave") is not None]
+        if not x:
+            continue
+        marks = [d["score"] for d in x if d.get("score") is not None]
+        out[kind] = {"n": len(x), "score": round(sum(marks) / len(marks), 1) if marks else None}
+        if kind in ("numeric", "discrete"):                                                     # should be near .5 and .9
+            out[kind] |= {"middle half": round(sum(.25 <= d["gave"] <= .75 for d in x) / len(x), 2), "middle 90%": round(sum(.05 <= d["gave"] <= .95 for d in x) / len(x), 2)}
+        else:
+            out[kind] |= {"mean chance of what happened": round(sum(d["gave"] for d in x) / len(x), 2), "below 10%": sum(d["gave"] < .1 for d in x)}
+    return out
+
+
 def main(args):
+    if args[0] == "learned":
+        return print(json.dumps(learned(json.loads(SHOWN.read_text(encoding="utf-8"))["done"]), indent=1))
     if args[0] == "settle":
         book = json.loads(SHOWN.read_text(encoding="utf-8")) if SHOWN.exists() else {"done": []}
         if settle(book, datetime.now(timezone.utc)):

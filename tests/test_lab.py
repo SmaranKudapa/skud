@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
  
-from lab import (aishares, favourites, clouds, coach, mentions, proof, recorder, revolving, crashday, habits, lastmonth, leaders, neighbours, ranked, tugofwar, airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, later, live, minutes, monthend, moon, mortgages, patient, peak, polls, pump, quakes, screened, ships, wet_month, words, rain,
+from lab import (aishares, favourites, clouds, coach, mentions, proof, recorder, revolving, crashday, habits, lastmonth, leaders, neighbours, ranked, tugofwar, airports, attention as AT, auctions, bets, bettors, breakout, buybacks, charts, clock, club, congress, crops, december, dips, dividends, dropped, expiry, fear, gas, get_filings as G, heat, inflation, insiders as L, later, live, minutes, degrees, degrees_price, monthend, moon, mortgages, patient, peak, polls, pump, quakes, screened, ships, wet_month, words, rain,
                  opening, spinoffs, storms, surprise, teams, themes, timing as T, watch, wording, worldquant as Q)
 from skud import big, bills, checks, market, strategy, team
 from skud import due
@@ -334,13 +334,13 @@ def test_the_month_end_is_judged_against_other_times_of_the_month():
             gap = r[t - 15:t, 0].sum() - r[t - 15:t, 1].sum()
             r[t, int(gap > 0)] += .0015 * (abs(gap) > .02)
         c = pd.DataFrame(np.cumprod(1 + r, 0), days, ["spy", "tlt"])
-        p.append(monthend.fair_luck(c, "2003-01-02", clock.SEALED, 2000)[0])
+        p.append(monthend.fair_luck(c, "2003-01-02", clock.SEALED)[0])
         q.append(clock.judge(monthend.holding(c)["all"], c, c["spy"], "2003-01-02", 8)["checks"][1]["got"])
     assert .3 < np.mean(p) < .7 and np.mean(q) < .2                                              # the first check was fooled by this, the new one isn't
     end = days.to_series().groupby(days.to_period("M")).rank(ascending=False).to_numpy() <= 4
     h = monthend.holding(c)["all"].to_numpy()
     c2 = pd.DataFrame(np.cumprod(1 + r + .004 * h * end[:, None], 0), days, ["spy", "tlt"])
-    assert monthend.fair_luck(c2, "2003-01-02", clock.SEALED, 2000)[0] < .01
+    assert monthend.fair_luck(c2, "2003-01-02", clock.SEALED)[0] < .01
 
 
 def test_the_watch_list_is_written_before_and_never_rewritten():
@@ -732,7 +732,7 @@ def test_live_bets_use_offers_on_the_table_and_settle_once(monkeypatch):
     assert got["answer"] == "46°F to 47°F" and got["side"] == "yes" and got["paid"] == .37
     assert live.best(a, {"46°F to 47°F": .37, "48°F to 49°F": .58, "50°F or higher": .05}) is None
     assert live.slug("nyc", pd.Timestamp("2026-12-26")) == "highest-temperature-in-nyc-on-december-26-2026" and heat.span("37°F or below") == (-np.inf, 37)
-    book = [{"city": "nyc", "day": "2026-12-26", **got}, {"city": "miami", "day": "2026-12-26", "answer": None}]
+    book = [{"city": "nyc", "day": "2026-12-26", "written": "2026-12-25T20:38:00Z", **got}, {"city": "miami", "day": "2026-12-26", "answer": None}]
     e = {"markets": [{"groupItemTitle": "46°F to 47°F", "closed": False, "outcomePrices": '["0.9", "0.1"]'}]}
     monkeypatch.setattr(live, "event", lambda c, d: e)
     live.settle(book)
@@ -1460,3 +1460,672 @@ def test_the_map_is_made_and_saved_by_the_queue():
     from pathlib import Path
     text = (Path(__file__).parents[1] / ".github/workflows/queue.yml").read_text()
     assert "lab.signal_map" in text and "site/signal.json" in text
+
+
+def weather_made_up(seed=0, days=150):
+    g, rows = np.random.default_rng(seed), []
+    for st, usual in (("KNYC", 60), ("KMDW", 50), ("KMIA", 80), ("KDEN", 55)):
+        for kind in degrees.KINDS:
+            for d in pd.date_range("2026-04-03", periods=days):
+                true, hard = usual + g.normal(0, 8), g.choice([1.0, 3.0])                       # some days are three times as hard, and the Blend says so
+                rows.append({"station": st, "day": d, "kind": kind, "y": round(true), "nbm": true + 2 + g.normal(0, 1.5 * hard), "doubt": 1.5 * hard, **{m: true - 1 + g.normal(0, 1.5 * hard) for m in degrees.RUNS}})
+    return pd.DataFrame(rows)
+
+
+def test_five_weather_models_learn_only_from_reports_already_out():
+    d, t = weather_made_up(), pd.Timestamp("2026-08-10")
+    f = degrees.forecasts(d, t, t, year=100)
+    w = d.copy(); w.loc[w.day >= t - pd.Timedelta(days=1), "y"] += 30                           # yesterday's report isn't out either at the moment of the decision
+    w.loc[w.day > t, degrees.MODELS + ["doubt"]] = 5
+    h = degrees.forecasts(w, t, t, year=100)
+    assert len(f) == 8 and np.allclose(f.mid, h.mid) and np.allclose(f["size"], h["size"]) and np.allclose(np.stack(f["shape"]), np.stack(h["shape"])) and all(np.array_equal(a, b) for a, b in zip(f.misses, h.misses))
+    w = d.copy(); w.loc[w.day == t - pd.Timedelta(days=2), "y"] += 30
+    assert not np.allclose(f.mid, degrees.forecasts(w, t, t, year=100).mid)
+    a = degrees.closer(degrees.forecasts(d, pd.Timestamp("2026-08-05"), pd.Timestamp("2026-08-28"), year=100))
+    assert degrees.holds(a) and a["high"]["typical miss"]["mix"] < a["high"]["typical miss"]["rule"] and a["low"]["score"]["mix"] > a["low"]["score"]["flat"]
+    r = next(f.itertuples()); p = [degrees.chances(r, a, b) for a, b in ((-np.inf, 58), (59, 60), (61, np.inf))]
+    assert all(abs(sum(x[k] for x in p) - 1) < 1e-6 for k in degrees.NAMES)
+
+
+def test_a_missing_weather_model_is_replaced_and_two_missing_ones_too():
+    d, t = weather_made_up(), pd.Timestamp("2026-08-10"); d.loc[d.day == t, ["aifs", "ifs"]] = np.nan
+    f = degrees.forecasts(d, t, t, year=100); assert len(f) == 8 and f.mid.notna().all()
+    d.loc[d.day == t, "gfs"] = np.nan; assert degrees.forecasts(d, t, t, year=100).empty
+
+
+def test_a_weather_day_is_a_day_in_standard_time():
+    h = pd.Series(np.arange(72.0), pd.date_range("2026-07-01", periods=72, freq="h"))
+    assert degrees.extremes(h, pd.Timestamp("2026-07-02"), -5) == (52, 29) and np.isnan(degrees.extremes(h, pd.Timestamp("2026-07-04"), -5)[0])
+    text = "runtime,ftime,txn,xnd\n2026-07-01 18:00:00+00:00,2026-07-02 00:00:00+00:00,70,1\n2026-07-01 18:00:00+00:00,2026-07-02 12:00:00+00:00,60,2\n2026-07-01 19:00:00+00:00,2026-07-03 00:00:00+00:00,81,3\n2026-07-01 07:00:00+00:00,2026-07-03 00:00:00+00:00,99,3\n"
+    b = degrees.bulletin(text).set_index("kind"); assert b.nbm.to_dict() == {"low": 60, "high": 81} and (b.day == pd.Timestamp("2026-07-02")).all() and b.doubt["high"] == 3
+
+
+def test_prices_of_weather_questions_are_the_last_before_the_decision():
+    c = [{"end_period_ts": 100, "yes_bid": {"close_dollars": "0.30"}, "yes_ask": {"close_dollars": "0.33"}}, {"end_period_ts": 201, "yes_bid": {"close_dollars": "0.90"}, "yes_ask": {"close_dollars": "0.95"}}]
+    assert degrees.quote(c, 200) == (.30, .33) and degrees.quote(c, 99) is None and degrees.quote([{"end_period_ts": 5, "yes_bid": {"close": 1}, "yes_ask": {"close": 4}}], 9) == (.01, .04)
+    g = [("a", -np.inf, 59, (.1, .2), False, ""), ("b", 60, 61, (.5, .6), True, ""), ("c", 62, np.inf, (.3, .4), False, "")]
+    assert degrees.whole(g) == "ok" and degrees.whole(g[:2]) == "unclear" and degrees.whole([g[0], ("b", 61, 61, (.5, .6), True, ""), g[2]]) == "gaps" and degrees.whole([*g[:2], ("c", 62, np.inf, None, False, "")]) == "no price"
+    assert np.allclose(degrees.mixed([.2, .8], [.5, .5], .1), [.2, .8]) and degrees_price.ready(pd.Timestamp("2027-04-02"), {"holds": True}) and degrees_price.ready(pd.Timestamp("2027-04-03"), {"holds": False}) and degrees_price.ready(pd.Timestamp("2027-04-03"), {"holds": True}) is None
+
+
+def test_a_forecast_has_to_beat_a_bolder_price_too():
+    g, rows = np.random.default_rng(3), []
+    for d in pd.date_range("2026-10-06", periods=60):
+        for _ in range(20):
+            p = g.dirichlet([2, 4, 2]); q = g.dirichlet([2, 4, 2]); t = degrees.mixed(p, q, .5); k = g.choice(3, p=t)
+            rows.append({"day": d, "kind": "high", "price": p, "mix": q, "rule": p, "yes": [i == k for i in range(3)], "bid": list(p - .01), "ask": list(p + .01), "closed": str(d + pd.Timedelta(days=2)) + "+00:00"})
+    d = pd.DataFrame(rows); a, b = degrees.adds(d), degrees.adds(d, "rule")
+    assert a["luck"] < .001 and b["luck"] >= .4 and a["n"] == 1200 and a["days"] == 60
+    x = degrees.bought(d); assert 0 < len(x) <= 1200 and (x.edge >= .03).all() and (x.paid.between(.05, .95)).all()
+def test_totals_know_only_the_days_before(monkeypatch, capsys):
+    from lab import totals as T
+    g = np.random.default_rng(3); r = pd.Series(np.where(g.random(9862) < .3, g.exponential(.3, 9862), 0), pd.date_range("2001-01-01", periods=9862)); month = pd.Timestamp("2027-10-01") - pd.DateOffset(years=1)
+    for day in T.LOOKS:
+        t, later_on = T.possible(r, month, day), r.copy(); later_on[later_on.index >= month + (day - 1) * T.DAY] = 9
+        assert len(t) == 75 and np.allclose(t, T.possible(later_on, month, day)) and t.min() >= r[month:month + (day - 2) * T.DAY].sum() - 1e-9
+    assert len(T.possible(r, month, 5, 15)) == 45
+    parts = [T.chance(t, -np.inf, 2), T.chance(t, 2, 4), T.chance(t, 4, np.inf)]; assert abs(sum(parts) - 1) < 1e-9 and min(parts) >= 0
+    assert T.kind_of("KXRAINNYCM") == ("rain", "NYC") and T.kind_of("KXDETSNOWM") == ("snow", "DET") and T.kind_of("KXHDDORD") == ("degrees", "ORD") and T.kind_of("KXCDDORD") == ("cooling", "ORD") and T.kind_of("KXRAINNYCW")[0] is None
+    assert T.month_of("KXHDDORD-01JAN27-31JAN27-L1025") == T.month_of("KXDETSNOWM-27JAN-2") == pd.Timestamp("2027-01-01") and pd.isna(T.month_of("KXHDDORD-01JAN27-15JAN27-L1025"))
+    assert T.lines({"strike_type": "less", "cap_strike": 5}) == (-np.inf, 4.999) and T.lines({"strike_type": "between", "floor_strike": 1, "cap_strike": 2}) == (.999, 2) and not T.yes(5, -np.inf, 4.999) and T.yes(1, .999, 2) and T.lines({"strike_type": "greater"}) is None
+    # airport weeks: nothing after Wednesday may move the chance
+    days = pd.date_range("2021-01-01", "2027-02-07"); s = pd.Series(2.5e6 + 2e5 * g.random(len(days)), days); m = [{"ticker": "KXTSAW-27FEB07-A2.6", "event_ticker": "E", "strike_type": "greater", "floor_strike": 2.6e6, "result": "yes"}]
+    x = s.copy(); x["2027-02-04":] = 9e6; assert T.weekly(m, s)[0].chance[0] == T.weekly(m, x)[0].chance[0]
+    # of three looks the first filled bet counts, and before it is ready nobody hears how it went
+    at = pd.to_datetime(["2027-01-05 17:00", "2027-01-10 17:00"], utc=True)
+    monkeypatch.setattr(T.B, "choose", lambda c, t: t); monkeypatch.setattr(T.B, "fill", lambda c, t, w: t.assign(closed=pd.Timestamp("2027-02-01", tz="UTC"), won=1.0))
+    d = T.first_bets(None, pd.DataFrame({"ticker": ["a", "b"], "event": "E", "at": at[::-1]})); assert list(d.ticker) == ["b"] and not T.ready(d)
+    nights = pd.DataFrame({"closed": pd.date_range("2027-01-01", periods=600, tz="UTC")}); assert T.ready(nights) and not T.ready(nights.iloc[:599]) and not T.ready(nights.assign(closed=at[0]))
+    monkeypatch.setattr(T.heat, "get", lambda u: '{"series": []}'); monkeypatch.setattr(T, "bets_of", lambda *a: d); monkeypatch.setattr(T, "publish", lambda *a: 1 / 0); monkeypatch.setattr(T, "WEEKS", pd.Timestamp("2099-01-01"))
+    T.main(); out = capsys.readouterr().out; assert "WAITING 1 of 600" in out and "won" not in out
+def closed_funds(jump, seed=3, wild=1.0):
+    """Made-up closed-end funds: they follow the bonds 1.5 times as much, their discount comes and goes for all of them together. jump: what a January adds."""
+    from lab import januaryfunds as J
+    days, g = pd.bdate_range("2000-01-03", "2026-12-30"), np.random.default_rng(seed)
+    year = wild * np.repeat(np.exp(g.normal(-.1, .45, 27)), 12)[(days.year - 2000) * 12 + days.month - 1]          # some years are wilder
+    bonds, crowd = g.normal(1.5e-4, .0025, len(days)), year * g.standard_t(4, len(days)) / 1.41 * .0052
+    push = np.where(days.month == 1, jump / 21, 0)
+    one = 1.5 * bonds + crowd + push
+    close = pd.DataFrame(12 * np.cumprod(1 + one[:, None] + g.normal(0, .006, (len(days), len(J.FUNDS))), 0), days, J.FUNDS)
+    line = lambda r: pd.Series(100 * np.cumprod(1 + r), days)
+    return close, line(bonds), line(g.normal(4e-4, .011, len(days))), {str(d.date()): 2.0 for d in pd.date_range("1999-12-31", "2026-11-30", freq="ME")}
+
+
+def test_closed_end_funds_are_chosen_from_what_was_known_and_held_in_january_only():
+    from lab import januaryfunds as J
+    close, bond, spy, cash = closed_funds(.02)
+    close.loc["2010-06-01":, "mvf"] = np.nan                                                    # merged away
+    close.loc["2005-01-03":, "nny"] = 50 * np.cumprod(1 + np.random.default_rng(1).normal(0, .03, len(close.loc["2005-01-03":])))      # its name now belongs to somebody else
+    t = close.index.searchsorted(pd.Timestamp("2012-12-31"))
+    names = J.counted(close, t)
+    late = close.copy(); late.iloc[t + 1:] *= np.random.default_rng(2).uniform(.5, 2, late.iloc[t + 1:].shape)
+    assert J.counted(late, t) == names and "mvf" not in names and "nny" not in names and len(names) == 38
+    idle = bills.daily(cash, close.index)
+    a, pa = J.table(close[:"2015-06-30"], bond[:"2015-06-30"], idle[:len(close[:"2015-06-30"])])
+    b, _ = J.table(late, bond, idle)
+    m = b.y <= 2012
+    pd.testing.assert_frame_equal(a[(a.y <= 2012)].reset_index(drop=True), b[m].reset_index(drop=True))
+    assert not ((a.y == 2015) & (a.m == 6)).any()                                              # nobody knows yet that June is over
+    first, last, p = pa[2013]
+    assert (close.index[first], close.index[last]) == (pd.Timestamp("2012-12-31"), pd.Timestamp("2013-01-31")) and np.isclose(p[-1], (close[names].iloc[last] / close[names].iloc[first]).mean())
+
+
+def test_the_january_test_finds_what_is_there_and_the_hidden_years_do_not_leak():
+    from lab import januaryfunds as J
+    close, bond, spy, cash = closed_funds(0)
+    none = J.experiment(close, bond, spy, cash, .0024, {}, bond)
+    close, bond, spy, cash = closed_funds(.03)
+    r = J.experiment(close, bond, spy, cash, .0024, {}, bond)
+    got = lambda x: {c["check"]: c for c in x["checks"]}
+    assert not got(none)["luck"]["ok"] and got(r)["luck"]["ok"] and got(r)["costs"]["ok"] and r["cases"] == 22 and abs(r["tie"] - 1.5) < .3
+    assert abs(r["levels"]["january"]["ahead"] - .03) < .015 and r["levels"]["ordinary"]["ahead"] == 0 and r["sealed"] == {}
+    g, flip = np.random.default_rng(9), [close.copy(), bond.copy(), spy.copy()]
+    for x in flip:
+        k = x.loc["2023-01-02":]
+        x.loc["2023-01-02":] = k * g.uniform(.5, 2, k.shape)
+    q = J.experiment(*flip, cash, .0024, {}, flip[1])
+    assert q["checks"] == r["checks"] and q["levels"] == r["levels"] and q["line"] == r["line"]
+    opened = J.experiment(close, bond, spy, cash, .0024, None)["sealed"]
+    assert (opened is None) == (not all(c["ok"] for c in r["checks"])) and (opened is None or opened["cases"] == 4)
+
+
+def test_trouble_at_the_weather_archive_is_not_a_missing_model(tmp_path, monkeypatch):
+    """A refusal used to be taken for "this model has no such run", so whole days would have been left out of the test without a word."""
+    import io as _io
+    import urllib.error
+    from lab import degrees
+    asked, broken = [], {"on": pd.Timestamp("2026-04-08")}
+
+    def answer(request, timeout):
+        q = dict(x.split("=") for x in request.full_url.split("?")[1].split("&"))
+        asked.append((q["run"][:10], q["models"]))
+        if q["run"].startswith("2026-04-04") and "icon_global" in q["models"]:
+            raise urllib.error.HTTPError("", 400, "", {}, _io.BytesIO())
+        if pd.Timestamp(q["run"][:10]) + degrees.DAY >= broken["on"]:
+            raise urllib.error.HTTPError("", 429, "", {}, _io.BytesIO())
+        many, times = q["models"].split(","), [f"{t:%Y-%m-%dT%H:%M}" for t in pd.date_range(q["run"][:10] + " 12:00", periods=72, freq="h")]
+        return _io.BytesIO(json.dumps([{"hourly": {"time": times} | {"temperature_2m" + (f"_{m}" if len(many) > 1 else ""): [50.0] * 72 for m in many}} for _ in degrees.PLACE]).encode())
+    monkeypatch.setattr(degrees.urllib.request, "urlopen", answer); monkeypatch.setattr(degrees.time, "sleep", lambda s: None); monkeypatch.setattr(degrees, "CACHE", tmp_path)
+    monkeypatch.setattr(degrees, "patient", lambda ask, models, real=degrees.patient: real(ask, models, lambda s: None))
+    with pytest.raises(SystemExit):
+        degrees.said_so_far(pd.Timestamp("2026-04-12"))
+    broken["on"] = pd.Timestamp("2027-01-01"); before = len(asked)
+    d = degrees.said_so_far(pd.Timestamp("2026-04-12"))
+    assert {a for a, _ in asked[before:]} == {f"2026-04-{x:02d}" for x in range(7, 12)}            # goes on where it stopped
+    n = d.groupby(["day", "model"]).size().unstack()
+    assert len(n) == 10 and n.isna().sum().to_dict() == {"aifs": 0, "gfs": 0, "icon": 1, "ifs": 0} and (n.stack().dropna() == 2 * len(degrees.PLACE)).all()
+
+
+def test_weather_prices_that_are_just_being_moved_are_still_found(monkeypatch):
+    import urllib.error
+    from lab import degrees
+    asked = []
+
+    def get(url):
+        asked.append("old" if "/historical/" in url else "new")
+        if asked[-1] == "old":
+            raise urllib.error.HTTPError(url, 404, "", {}, None)
+        return json.dumps({"markets": [{"market_ticker": "A", "candlesticks": [1]}]})
+    monkeypatch.setattr(degrees.heat, "get", get)
+    q = [{"ticker": "A", "close_time": "2027-01-10T05:00:00Z"}]
+    assert degrees.candles(q, 0, pd.Timestamp("2027-02-01", tz="UTC")) == {"A": [1]} and asked == ["old", "new"]
+    assert degrees.candles(q, 0, pd.Timestamp("2027-01-01", tz="UTC")) == {"A": [1]} and asked[2:] == ["new"]
+def stale_funds(carry, seed=11):
+    """Made-up bond funds. carry: how much of the last ten days' moves goes on arriving."""
+    from lab import stale as S
+    days, g = pd.bdate_range("2000-09-01", "2026-12-30"), np.random.default_rng(seed)
+    n, back = len(days), carry * np.array([.18, .12, .04, 0, .02, .02, .02, .02, .02, .02])
+    news = .55 ** .5 * g.standard_t(5, n) + .45 ** .5 * g.standard_t(5, (5, n))
+    r = news.copy()
+    for t in range(10, n):
+        r[:, t] += r[:, t - 10:t][:, ::-1] @ back
+    r = r / r.std(1, keepdims=True) * .0028
+    funds = {k: (pd.Series(x, days), pd.Series(x + 1.8e-4, days)) for k, x in zip(S.FUNDS, r)}
+    return funds, pd.Series(100 * np.cumprod(1 + g.normal(4e-4, .011, n)), days), {str(d.date()): 2.0 for d in pd.date_range("2000-08-31", "2026-11-30", freq="ME")}
+
+
+def test_payouts_are_no_move_of_the_value_but_belong_to_the_owner():
+    from lab import stale as S
+    days = pd.bdate_range("2020-01-01", periods=60)
+    raw = pd.DataFrame({"close": 10.0, "divCash": 0.0, "splitFactor": 1.0}, days)
+    raw.iloc[[20, 40], 1] = .04                                                                  # the month's interest: the value stays
+    raw.iloc[50, 1] = .5
+    raw.iloc[50:, 0] = 9.5                                                                       # a large payout: the value falls by as much
+    raw.iloc[55:, 0] = 4.75
+    raw.iloc[55, 2] = 2.0                                                                        # two shares for one
+    move, gain = S.split(raw)
+    assert np.allclose(move, 0) and np.isclose(gain.sum(), .008) and np.allclose(gain.iloc[21:41], .0002) and (gain.iloc[41:] == 0).all()
+
+
+def test_stale_funds_are_sold_a_day_later_kept_long_enough_and_know_no_future():
+    from lab import stale as S
+    funds, *_ = stale_funds(1)
+    m = funds["sphix"][0]
+    pos = S.stay(m, m.index)
+    k = 3000
+    late = m.copy(); late.iloc[k + 1:] = np.random.default_rng(1).normal(0, .01, len(m) - k - 1)
+    assert (S.stay(late, m.index).iloc[:k + 3] == pos.iloc[:k + 3]).all() and not (S.stay(late, m.index) == pos).all()
+    out, back = np.flatnonzero(np.diff(pos) < 0), np.flatnonzero(np.diff(pos) > 0)               # done at the value of that row
+    assert len(out) > 40
+    for b in back:
+        a = out[out > b]
+        if len(a):
+            assert (m.index[a[0]] - m.index[b]).days >= (91 if m.index[b] < S.FREE else 31)
+    calm = pd.Series(.0001 * np.where(np.arange(400) % 2, 1, -1), pd.bdate_range("2019-01-01", periods=400))
+    calm.iloc[300] = -.02
+    p = S.stay(calm, calm.index)
+    assert p.iloc[:302].all() and p.iloc[302] == 0                                               # the fall on row 300 is known that evening, sold at the value of row 301
+
+
+def test_the_stale_test_finds_what_is_there_and_the_hidden_years_do_not_leak():
+    from lab import stale as S
+    got = lambda x: {c["check"]: c for c in x["checks"]}
+    funds, spy, cash = stale_funds(1.2)
+    r = S.experiment(funds, {}, spy, cash, .0024, {})
+    none = S.experiment(*[(f, {}, s, c) for f, s, c in [stale_funds(0)]][0], .0024, {})
+    assert got(r)["luck"]["ok"] and r["levels"]["main"]["ahead"] > .005 and set(r["levels"]) == {"main", "later", *S.FUNDS}
+    assert not got(none)["luck"]["ok"]
+    g = np.random.default_rng(2)
+    mess = lambda x: x.where(x.index < "2023-01-01", g.normal(0, .01, len(x)))
+    q = S.experiment({k: (mess(a), mess(b)) for k, (a, b) in funds.items()}, {}, spy.where(spy.index < "2023-01-01", spy * g.uniform(.5, 2, len(spy))), cash, .0024, {})
+    assert q["checks"] == r["checks"] and q["levels"] == r["levels"]
+    live = S.experiment(funds, dict(zip(S.LIVE, list(funds.values()))), spy, cash, .0024, {})
+    assert len(live["levels"]) == len(S.NAMES) and list(live["levels"]) == list(S.NAMES)
+def test_power_of_events():
+    from lab import power
+    for held, n, gain, seen in ((5, 200, .005, .23), (5, 500, .005, .85), (20, 200, .01, .57), (20, 500, .005, .23), (63, 200, .02, .75), (63, 500, .01, .38)):     # made-up markets, 40 each
+        assert abs(power.events(n, held, gain, .0025) - seen) < .2
+    assert abs(power.events(80, 20, power.needed(80, 20, .0025), .0025) - 1 / 3) < 1e-6
+    assert power.events(80, 20, .01, .0025) < power.events(80, 20, .01, .01) < power.events(400, 20, .01, .01)
+def test_numbers_of_the_week_know_only_what_was_out(monkeypatch, capsys):
+    from lab import weeks as W
+    g, D = np.random.default_rng(5), W.DAY
+    # power: hours after the look and prices sold after tomorrow don't count, and a week later starts at 17:00 in New York
+    t = pd.date_range("2026-01-01", "2027-03-01", freq="h", tz="UTC"); real = pd.DataFrame({h: 30 + 5 * g.standard_normal(len(t)) for h in W.HUB.values()}, t); ahead = real + 2
+    friday = pd.Timestamp("2027-01-15"); assert len(W.week_hours(friday)) == 168 and len(W.week_hours(pd.Timestamp("2026-11-06"))) == 169 and W.week_hours(friday)[0] == pd.Timestamp("2027-01-08 22:00", tz="UTC")
+    for back in (3, 2, 1):
+        look = friday - back * D
+        for hub, late in (("HB_WEST", 0), ("INDIANA.HUB", 1)):
+            r, a = real.copy(), ahead.copy(); r[r.index >= pd.Timestamp(look - late * D, tz="UTC") + pd.Timedelta(hours=6)] = 9e3; a[a.index >= pd.Timestamp(look + 2 * D, tz="UTC") + pd.Timedelta(hours=6)] = 9e3
+            p = W.power(real, ahead, hub, friday, look); assert len(p) >= W.LEAST and np.allclose(p, W.power(r, a, hub, friday, look))
+    # cash: only statements that were out at that hour
+    days = W.open_days(pd.Timestamp("2022-01-03"), pd.Timestamp("2027-01-29")); s = pd.Series(900 + g.normal(0, 20, len(days)).cumsum() * .1, days)
+    for at, last in ((pd.Timestamp("2027-01-14 17:00"), "2027-01-12"), (pd.Timestamp("2027-01-15 17:00"), "2027-01-13")):
+        x = s.copy(); x[x.index > last] = 5e3; a = W.cash(s, friday, at); assert len(a) == 104 and np.allclose(a, W.cash(x, friday, at))
+        x = s.copy(); x[last] += 50; assert not np.allclose(a, W.cash(x, friday, at))
+    # wind: the strongest so far is the least it can be, the day of the look isn't known, and forecasts are those of the evening before
+    d = pd.date_range("2025-06-01", "2027-01-31"); w = pd.Series(np.round(15 + 8 * g.random(len(d))), d); f = pd.DataFrame({k: w * .8 + g.random(len(d)) for k in (1, 2, 3)}); sunday = pd.Timestamp("2027-01-17"); look = sunday - 3 * D
+    w2, f2 = w.copy(), f.copy(); w2[w2.index >= look] = 99; f2[f2.index > sunday] = 99; f2.loc[look + D, [2, 3]] = 99
+    a = W.wind(w, f, sunday, look); assert len(a) == 52 and np.allclose(a, W.wind(w2, f2, sunday, look)) and a.min() >= w[sunday - 6 * D:look - D].max()
+    # reading the questions
+    q = lambda s, code, how, x, rules="": {"ticker": f"{s}-{code}", "event_ticker": f"{s}-{code[:7]}", "strike_type": how, "floor_strike": x, "rules_primary": rules, "result": "yes", "close_time": "2027-01-15T21:59:00Z"}
+    m = q("KXERCOTWESTW", "08JAN27-T30", "greater", 30, "for the week ending January 15, 2027, then"); assert W.target_of(m) == friday and W.line_of(m) == 30 and [x.hour for x in W.looks("power", friday)] == [20] * 3 and W.looks("power", friday)[0].day == 12
+    m = q("KXTGAW", "27JAN04-T900", "greater", 900, "closing balance as of January 1, 2027 is above"); assert W.target_of(m) == pd.Timestamp("2027-01-01") and str(W.looks("cash", W.target_of(m))[0]) == "2026-12-31 17:00:00+00:00"
+    assert W.line_of(q("KXWINDSPEEDBOS", "17JAN27-T39", "greater_or_equal", 39)) == 38.5 and W.line_of(q("KXSUEZWEEKLY", "27JAN17-280", "greater", 280)) == 280.5 and W.kind_of("KXHORMUZWEEKLY") is None and W.kind_of("KXPJMWESTW") is None
+    assert not W.due(q("KXSUEZWEEKLY", "26DEC20-280", "greater", 280) | {"close_time": "2026-12-22T15:00:00Z"}) and W.due(q("KXSUEZWEEKLY", "27JAN17-280", "greater", 280))
+    c = [W.chance(p, x) for x in (0, p.mean(), 1e4)]; assert c[0] > .999 and .3 < c[1] < .7 and c[2] < .001
+    # pages
+    page = "<tr>" + "".join(f"<th>{h}</th>" for h in ("Oper Day", "Hour", "HB_BUSAVG", "HB_HOUSTON", "HB_NORTH", "HB_WEST")) + "</tr>"; row = "<tr>" + "<td> 7 </td>" * 6 + "</tr>"
+    day = pd.Timestamp("2027-01-05"); assert len(W.ercot_page(page + row * 96, day)) == len(W.ercot_page(page + row * 24, day)) == 24 and W.ercot_page(page + row * 40, day).empty and W.ercot_page(page, day).empty
+    assert len(W.miso_file("x\nINDIANA.HUB,Hub,LMP," + ",".join(["5.5"] * 24), day)) == 24 and W.miso_file("x", day).empty
+    # one round a week, the first filled bet of a question counts, and until April nobody hears how it went
+    monkeypatch.setattr(W.B, "choose", lambda c, t: t); monkeypatch.setattr(W.B, "fill", lambda c, t, w: t.assign(bought=t["at"], closed=t["at"] + 3 * D, won=1.0))
+    at = pd.to_datetime(["2027-01-12 20:00", "2027-01-13 20:00", "2027-01-19 20:00"], utc=True); d = W.first_bets(None, pd.DataFrame({"ticker": ["KXTGAW-a", "KXTGAW-b", "KXTGAW-c"], "event": ["E", "E", "F"], "at": at}))
+    assert list(d.ticker) == ["KXTGAW-a", "KXTGAW-c"] and d["round"].diff().iloc[1] == 1
+    monkeypatch.setattr(W, "fetch", lambda *a: d); monkeypatch.setattr(W.F, "run", lambda *a, **k: 1 / 0)
+    W.main(pd.Timestamp("2027-02-01", tz="UTC")); out = capsys.readouterr().out; assert "WAITING" in out and "2 bets" in out and "won" not in out
+    with pytest.raises(ZeroDivisionError):
+        W.main(pd.Timestamp("2027-04-10", tz="UTC"))
+
+
+def test_a_test_written_for_later_months_waits_for_its_day(tmp_path, monkeypatch):
+    from lab import line
+    (tmp_path / "lab").mkdir()
+    (tmp_path / "lab/queue-stocks.txt").write_text("")
+    (tmp_path / "lab/queue.txt").write_text("now\nsoon\n")
+    monkeypatch.setattr(line, "LATER", {"soon": "2999-01-01"})
+    assert [x["id"] for x in line.waiting(tmp_path)[0]] == ["now"]
+    monkeypatch.setattr(line, "LATER", {"soon": "2020-01-01"})
+    assert [x["id"] for x in line.waiting(tmp_path)[0]] == ["now", "soon"]
+
+
+def test_new_januaries_are_counted_only_when_they_are_over(monkeypatch):
+    from lab import januaryfunds_live as V
+    close, bond, spy, cash = closed_funds(.03)
+    monkeypatch.setattr(V, "BEGIN", 2017)
+    monkeypatch.setattr(V.J, "SEALED", 2017)
+    cut = lambda d: (close[:d], bond[:d], cash)
+    assert V.count(*cut("2017-01-31"))["januaries"] == [] and "ok" not in V.count(*cut("2017-01-31"))
+    one = V.count(*cut("2017-02-03"))["januaries"]
+    assert [x["year"] for x in one] == [2017] and one[0]["as good"] < .2
+    five = V.count(*cut("2021-12-31"))
+    assert five["januaries"][0] == one[0] | {"as good": five["januaries"][0]["as good"]} and five["ok"] and five["luck"] <= .10
+
+
+def test_the_end_of_the_month_before_2003():
+    from lab import monthend_old as O
+    days = pd.bdate_range("1986-01-02", "2004-12-31")
+    g = np.random.default_rng(3)
+    r = pd.DataFrame(g.normal(0, .008, (len(days), 2)), days, ["spy", "tlt"])
+    close = 100 * (1 + r).cumprod()
+    none = O.experiment(close)
+    push = O.M.holding(close)["all"]
+    good = O.experiment(100 * (1 + r + .004 * push).cumprod())
+    luck = lambda x: x["checks"][1]
+    assert luck(none)["got"] > .05 and luck(good)["ok"] and good["levels"]["all"]["n"] == good["levels"]["early"]["n"] + good["levels"]["late"]["n"] > 60
+    later = close.copy(); later.loc["2003-01-01":] *= g.uniform(.5, 2, later.loc["2003-01-01":].shape)
+    assert O.experiment(later) == none
+    x = O.recount(100 * (1 + pd.DataFrame(g.normal(.0003, .008, (6000, 2)), pd.bdate_range("2004-01-01", periods=6000), ["spy", "tlt"])).cumprod(), {"2020-01-31": 4.0})
+    assert x["with"] > x["without"]
+
+
+def test_the_map_counts_ideas_about_days_too(tmp_path):
+    import json
+    from lab import signal_map as G
+    (tmp_path / "site").mkdir()
+    row = lambda i, z, p, hid=None: {"id": i, "name": i, "checks": [{"check": "luck", "got": p, **({"z": z} if z else {})}], "sealed": hid and {"checks": [{"check": "luck", "got": hid}]}}
+    (tmp_path / "site/lab.json").write_text(json.dumps([row(f"a{k}", .5 + k / 9, .3) for k in range(15)] + [row(f"d{k}", None, .001, .5) for k in range(15)] + [row("d_again", None, .001)]))
+    k = {x["name"]: x for x in G.look(tmp_path)}
+    assert k["Picking companies, by hand"]["n"] == 15 and k["Days to hold a fund, by hand"]["n"] == 15 and k["Days to hold a fund, by hand"]["up"] == 15
+    assert k["Days to hold a fund, by hand"]["again"]["then"] == 0 and abs(G.score(.0228) - 2) < .01
+
+
+def test_a_month_of_interest_paid_on_its_last_day_is_no_gain_at_the_end_of_the_month():
+    from lab import monthend_old as O
+    days = pd.bdate_range("1986-01-02", "2004-12-31")
+    g = np.random.default_rng(8)
+    value = 10 * np.cumprod(1 + g.normal(0, .006, len(days)))
+    last = O.left(days) == 0
+    raw = pd.DataFrame({"close": value, "divCash": np.where(last, .007 * value, 0), "splitFactor": 1.0}, days)
+    stocks = 100 * np.cumprod(1 + g.normal(.0004, .009, len(days)))
+    adjusted = pd.Series(value, days).pct_change().fillna(0) + .007 * last
+    p = {k: O.experiment(pd.DataFrame({"spy": stocks, "tlt": (1 + x).cumprod()}, days))["checks"][1]["got"] for k, x in (("wrong", adjusted), ("right", O.stale.split(raw)[1]))}
+    assert p["wrong"] < .05 < p["right"]
+
+
+def test_new_month_ends_are_counted_only_when_over(monkeypatch):
+    from lab import monthend_live as V, monthend as M
+    days = pd.bdate_range("2026-01-01", "2034-06-30")
+    g = np.random.default_rng(1)
+    r = pd.DataFrame(g.normal(0, .01, (len(days), 2)), days, ["spy", "tlt"])
+    close = 100 * (1 + r).cumprod()
+    assert V.trades(close[:"2027-01-29"]) == [] and all(x["month"] >= "2027-01" for x in V.trades(close))
+    part, full = V.trades(close[:"2028-05-15"]), V.trades(close)
+    assert full[:len(part)] == part and part[-1]["month"] <= "2028-04"
+    good = V.told([{"ahead": x} for x in g.normal(1.2, 1.5, 60)])
+    bad = V.told([{"ahead": x} for x in g.normal(0, 2, 60)])
+    assert good["says"] == "still there" and good["luck"] < .001 and "says" not in V.told(bad["trades"][:20] if "trades" in bad else [])
+    assert np.mean([V.told([{"ahead": x} for x in g.normal(0, 2.3, 60)])["money"] >= 50 for _ in range(300)]) <= .02
+
+
+def test_shaking_the_end_of_the_month_uses_the_same_days_as_the_rule():
+    from lab import monthend as M, monthend_shake as S
+    days = pd.bdate_range("2004-01-01", "2012-12-31")
+    g = np.random.default_rng(2)
+    close = 100 * (1 + pd.DataFrame(g.normal(0, .01, (len(days), 2)), days, ["spy", "tlt"])).cumprod()
+    h = M.holding(close)["all"]
+    x = close.pct_change().fillna(0); x = x - x.mean()
+    assert abs(S.gains(close).sum() - (h * x).to_numpy().sum()) < .03 * abs(S.gains(close)).sum() and abs(len(S.gains(close)) - (h.sum(1) > 0).sum() / 4) <= 2
+
+
+def test_the_payback_after_the_end_of_the_month():
+    from lab import payback as P
+    days = pd.bdate_range("1986-01-02", "2026-12-30")
+    g = np.random.default_rng(5)
+    r = pd.DataFrame(g.normal(0, .008, (len(days), 2)), days, ["spy", "tlt"])
+    close = 100 * (1 + r).cumprod()
+    cash = {"2000-01-31": 3.0}
+    parts = lambda c: (c[:"2023-02-28"], c["2022-01-01":])
+    none = P.experiment(*parts(close), cash)
+    good = P.experiment(*parts(100 * (1 + r + .0015 * P.days_held(close)).cumprod()), cash)
+    assert not none["checks"][1]["ok"] and none["sealed"] is None and all(c["ok"] for c in good["checks"]) and good["sealed"]["levels"]["all"]["n"] < 60
+    # what is held is what is measured, and nothing from 2023 on changes the first step
+    h, c = P.days_held(close), close[:"2023-02-28"]
+    assert set(np.unique(h.sum(1))) <= {0, 1} and abs((h.sum(1) > 0).mean() * 21 / 8 - (P.table(close, days[0], days[-1])[0][:, 0] != 0).mean()) < .05
+    late = close.copy(); late.loc["2023-01-02":] *= g.uniform(.5, 2, late.loc["2023-01-02":].shape)
+    assert P.experiment(late[:"2023-02-28"], late["2022-01-01":], cash, {})["checks"] == P.experiment(*parts(close), cash, {})["checks"]
+
+
+def test_swapping_into_bonds_at_the_end_of_a_month():
+    from lab import swap as S
+    days = pd.bdate_range("1986-01-02", "2026-12-30")
+    g = np.random.default_rng(6)
+    r = pd.DataFrame(np.c_[g.normal(.0004, .009, len(days)), g.normal(.0002, .007, len(days))], days, ["spy", "tlt"])
+    close = 100 * (1 + r).cumprod()
+    parts = lambda c: (c[:"2023-02-28"], c["2022-01-01":], .003)
+    own, spy = S.money(close, days[0], days[-1], 0)
+    push = pd.Series(np.isclose(own, spy, atol=1e-15), days[:-1]).reindex(days, fill_value=True)
+    none = S.experiment(*parts(close))
+    good_r = r.copy(); good_r["tlt"] += .003 * ~push
+    good = S.experiment(*parts(100 * (1 + good_r).cumprod()))
+    assert not none["checks"][1]["ok"] and none["sealed"] is None and all(c["ok"] for c in good["checks"]) and good["sealed"]["ok"]
+    assert good["levels"]["all"]["n"] == good["levels"]["early"]["n"] + good["levels"]["late"]["n"] + 1 or good["levels"]["all"]["n"] == good["levels"]["early"]["n"] + good["levels"]["late"]["n"]
+    # out of stocks on exactly the last four days of a month, and never because of days still to come
+    out = days[~push.to_numpy()]
+    left = pd.Series(range(len(days)), days).groupby(days.to_period("M")).transform(lambda x: x.max() - x)
+    assert left[out].max() == 3 and (left[out].value_counts() == left[out].value_counts().iloc[0]).all()
+    late = close.copy(); late.loc["2023-01-02":] *= g.uniform(.5, 2, late.loc["2023-01-02":].shape)
+    assert S.experiment(*parts(late), {})["checks"] == S.experiment(*parts(close), {})["checks"]
+    assert np.allclose(S.money(close[:"2010-06-23"], days[0], pd.Timestamp("2010-05-31"))[0], S.money(close, days[0], pd.Timestamp("2010-05-31"))[0])
+
+
+def test_overlapping_other_times_no_longer_make_the_end_of_the_month_look_lucky():
+    g, old, new = np.random.default_rng(4), [], []
+    for _ in range(600):
+        x = np.c_[np.zeros(190), g.standard_t(4, (190, 25)).cumsum(1)]                              # nothing there. Windows of four days, as in fair_luck
+        made = np.stack([x[:, 5 + s] - x[:, 1 + s] for s in (0, *range(5, 17))], 1)
+        old.append(monthend.drawn(made, 1000)); new.append(monthend.straight(made))
+    assert np.mean(np.array(old) <= .01) > .02 and np.mean(np.array(new) <= .01) < .02 and .035 < np.mean(np.array(new) <= .05) < .065
+    made[:, 0] += .8
+    assert monthend.straight(made) < .01
+
+
+def test_the_attack_on_the_month_end_buys_what_the_follower_buys_and_knows_no_future():
+    from lab import monthend_doubt as D, monthend_live as V
+    days = pd.bdate_range("2025-01-01", "2034-12-29")
+    g = np.random.default_rng(1)
+    r = pd.DataFrame(g.standard_t(4, (len(days), 2)) * .007 + .0002, days, ["spy", "tlt"])
+    w = D.windows(r)
+    mine, live = w[0]["2027":].dropna(), {x["month"]: x["ahead"] + .1 for x in V.trades((1 + r).cumprod())}
+    assert len(mine) > 50 and all(abs(100 * v - live[f"{d:%Y-%m}"]) < .006 for d, v in mine.items())
+    late = r.copy(); late.loc["2031-01-01":] += .01
+    assert D.windows(late)[:"2030-11"].drop(columns=["last4", "usual"]).equals(w[:"2030-11"].drop(columns=["last4", "usual"]))
+    # a bond at par: a year at the same yield earns that yield, and a rise of 1 point costs what a 20-year bond loses
+    assert abs(D.par(5.0, 5.0, 365.25, 20) - (1.025 ** 2 - 1)) < 1e-9 and -.13 < D.par(5.0, 6.0, 1, 20) < -.11
+    y = pd.Series([5.0, np.nan, 5.0], days[:3])
+    b = D.bond({20: y}, days[:3])
+    assert b.iloc[1] == 0 and b.iloc[2] > 0
+
+
+def far_funds(push=0.0, seed=4):
+    """Made-up gains for every fund of abroad.py. push: what the loser of each holders' pair gains a day on the last four days of a month, given to the fund that isn't shared."""
+    from lab import abroad as A
+    days = pd.bdate_range("1986-01-02", "2026-12-30")
+    g = np.random.default_rng(seed)
+    world = g.normal(.0002, .006, len(days))
+    gain = pd.DataFrame({f: world + g.normal(0, .006, len(days)) for f in A.FUNDS}, days)
+    gain.loc[:"1994-05-03", "veiex"] = np.nan
+    if push:
+        month = days.to_period("M")
+        last = [i for i in range(len(days) - 1) if month[i] != month[i + 1]]
+        for own, other in {"veurx": "vfinx", "vpacx": "vfinx", "veiex": "vfinx", "fresx": "vfinx", "naesx": "vfinx", "vwehx": "vfitx", "vipsx": "vfitx"}.items():
+            v = (1 + gain[[own, other]].fillna(0)).cumprod().to_numpy()
+            for a, b in zip(last, last[1:]):
+                x = v[b - 5] / v[a]
+                gain.iloc[b - 3:b + 1, gain.columns.get_loc(own)] -= np.sign(x[0] - x[1]) * push
+    return gain
+
+
+def test_the_end_of_the_month_in_other_places(capsys):
+    from lab import abroad as A
+    none, good = A.experiment(far_funds()), A.experiment(far_funds(.0016))
+    assert not none["checks"][1]["ok"] and none["sealed"] is None
+    assert all(c["ok"] for c in good["checks"]) and good["sealed"]["ok"] and good["sealed"]["months"] < 60 and abs(good["kinds"]["sectors"]) < 3 < good["kinds"]["abroad"]
+    import json
+    assert "NaN" not in json.dumps([none, good]) and len(good["levels"]) == 8 and {c["check"] for c in good["checks"]} <= {"costs", "luck", "eras"} and good["checks"][1].get("z") is None
+    assert A.experiment(far_funds(.0016), {"seen": 1})["sealed"] == {"seen": 1}                  # never opened twice
+
+
+def test_other_places_know_no_future_and_hold_the_last_four_days():
+    from lab import abroad as A
+    gain, pair, a, z = far_funds(), ("veurx", "vfinx"), A.START, A.C.SEALED
+    late = gain.copy(); late.loc["2023-01-02":] *= -3
+    first = lambda x: {k: v for k, v in x.items() if k != "sealed"}
+    assert first(A.experiment(late, {})) == first(A.experiment(gain, {}))
+    # a day inside the four changes the gain, the one before it neither the gain nor the choice, and the size of the stake is known at the choice
+    old, when = A.cases(gain, pair, a, z)
+    m = int(np.flatnonzero((when >= "2010-06-01") & (when <= "2010-06-30"))[0])
+    e = gain.index.get_loc(when[m])
+    def bump(back):
+        x = gain.copy(); x.iloc[e - back, x.columns.get_loc("veurx")] += .001
+        return A.cases(x, pair, a, z)[0]
+    for back, moves in ((4, False), (3, True), (0, True), (-1, False)):
+        new = bump(back)
+        assert (abs(abs(new["any"][m, 0] - old["any"][m, 0]) * 2 > .02) == moves) and new["stake"][m, 0] == old["stake"][m, 0]
+    assert bump(5)["stake"][m, 0] != old["stake"][m, 0]
+    # a hole in the prices takes the month out, and only that one
+    x = gain.copy(); x.iloc[e - 10, x.columns.get_loc("veurx")] = np.nan
+    new = A.cases(x, pair, a, z)[0]["any"][:, 0]
+    assert np.isnan(new[m]) and np.isfinite(new[m - 1]) and np.isfinite(new[m + 1]) and np.isnan(A.cases(gain, ("veiex", "vfinx"), a, z)[0]["any"][when < "1994-10-01", 0]).all()
+
+
+def test_interest_of_old_funds_in_other_places_is_told_from_payouts_that_lower_the_value():
+    from lab import abroad as A
+    days = pd.bdate_range("1987-01-02", "2003-12-31")
+    g = np.random.default_rng(9)
+    pays = A.O.left(days) == 0
+    move = g.normal(0, .003, len(days))
+    def raw(drop, size=.005):
+        value = pd.Series(10 * np.cumprod(1 + move - drop * size * pays), days)
+        return pd.DataFrame({"close": value, "divCash": size * pays * value.shift().fillna(10), "splitFactor": 1.0}, days)
+    assert abs(A.falls(raw(0))) < .2 and abs(A.falls(raw(1)) - 1) < .2
+    kept, spread = A.owner(raw(1), False), A.owner(raw(0), True)
+    assert abs(kept[pays].mean() - kept[~pays].mean()) < .001 and abs(spread[pays].mean() - spread[~pays].mean()) < .001
+    split = raw(0).assign(divCash=0.0); split.loc[days[500]:, "close"] /= 2; split.loc[days[500], "splitFactor"] = 2
+    assert A.owner(split, False).abs().max() < .02
+    high = raw(0, .012)                                                                            # an ordinary month of a fund that pays 14% a year
+    x = A.owner(high, True)[days >= "1988-01-01"]; q = pays[days >= "1988-01-01"]
+    assert abs(x[q].mean() - x[~q].mean()) < .001
+    hole = {"vfinx": raw(0), "vustx": raw(0).drop(days[300])}
+    t = A.table(hole)
+    assert t.vustx.isna().sum() == 3 and t.vfinx.isna().sum() == 1                                      # the first day, the hole and the day after it
+
+
+def test_the_low_after_noon_knows_only_the_morning(monkeypatch):
+    from lab import colder as C
+    H, D, g = C.HOUR, C.DAY, np.random.default_rng(3)
+    # a station in New York: reports every hour, bulletins four times a day
+    t = pd.date_range("2025-08-01", "2026-03-10", freq="h") - 9 * pd.Timedelta(minutes=1); temp = 50 + 6 * np.sin((t.hour - 14) / 24 * 2 * np.pi) + np.repeat(g.normal(0, 5, len(t) // 12 + 1), 12)[:len(t)]
+    obs = pd.DataFrame({"temp": np.round(temp), "six": np.nan}, t); runs = pd.date_range("2025-08-01 01:00", "2026-03-09 19:00", freq="6h")
+    mos = pd.DataFrame([(r, f, float(np.interp((f - t[0]) / H, np.arange(len(t)), temp) + g.normal(0, 2))) for r in runs for f in pd.date_range((r + 5 * H).floor("3h"), periods=9, freq="3h")], columns=["ran", "for", "temp"])
+    days = pd.date_range("2025-08-01", "2026-03-10"); cli = pd.Series([obs.temp[(obs.index >= d + 5 * H) & (obs.index < d + 29 * H)].min() for d in days], days)
+    a = C.daily(obs, mos, cli, -5); day = pd.Timestamp("2026-02-20"); look = day + 19 * H; crowd = lambda x: pd.concat([x] * 4).sort_index()
+    # nothing after the look may move that day's forecast, and nothing reported since the day before may move its errors
+    o, m, c = obs.copy(), mos.copy(), cli.copy(); o.loc[o.index >= look, "temp"] = 99; m.loc[m.ran > day + 17.5 * H, "temp"] = 99; c[c.index >= day - D] = 99
+    b = C.daily(o, m, c, -5); assert (a.loc[day, ["morning", "says"]] == b.loc[day, ["morning", "says"]]).all() and b.evening[day] == 99
+    x, y = C.errors(a, crowd(a), day), C.errors(b, crowd(b), day); assert all(np.array_equal(i, j) for i, j in zip(x, y)) and len(x[1]) >= C.LEAST and C.errors(a, crowd(a), a.index[20]) is None
+    o = obs.copy(); o.loc[(o.index >= day + 5 * H) & (o.index < look), "temp"] = 20; assert C.daily(o, mos, cli, -5).morning[day] == 20
+    # a six-hour low counts if it lies in the day, and a garbled one never does
+    for at, low, seen in ((11, -3, True), (11, -40, False), (6, -3, False)):
+        o = obs.copy(); base = a.morning[day]; o.loc[day + at * H - pd.Timedelta(minutes=9), "six"] = base + low; assert (C.daily(o, mos, cli, -5).morning[day] == base + low) == seen
+    # the chances of all answers add up to one, a warm evening leaves the morning alone, a cold one doesn't
+    off = (np.array([0.0, 0, -1]), g.normal(0, 2, 300)); parts = [(-np.inf, 27), (28, 29), (30, 31), (32, np.inf)]
+    assert abs(sum(C.chance(l, h, 31, 30, off) for l, h in parts) - 1) < 1e-9 and all(C.chance(l, h, 31, 30, off) >= 0 for l, h in parts)
+    assert C.chance(30, 31, 31, 50, off) > .999 and C.chance(30, 31, 31, 20, off) < .01 and C.matters(31, 50, off) < .001 < .99 < C.matters(31, 20, off)
+    # reading the pages
+    r = C.reports("station,valid,tmpf,metar\nNYC,2026-01-12 17:51,39.00,KNYC 121751Z AUTO 20007KT 10SM CLR 04/M09 RMK AO2 SLP199 T00391089 10044 21006 58022 $\nNYC,2026-01-12 18:51,M,KNYC 121851Z AUTO 20007KT RMK AO2\n")
+    assert len(r) == 1 and r.temp.iloc[0] == 39 and abs(r.six.iloc[0] - 30.92) < 1e-9
+    r = C.bulletins("runtime,ftime,tmp\n2026-01-12 13:00:00+00:00,2026-01-12 21:00:00+00:00,41\n"); assert r["ran"].iloc[0] == pd.Timestamp("2026-01-12 13:00") and r.temp.iloc[0] == 41
+    assert C.official(['{"results": [{"valid": "2026-01-12", "low": 30}, {"valid": "2026-01-13", "low": "M"}]}']).to_dict() == {pd.Timestamp("2026-01-12"): 30.0}
+    assert len(C.CITY) == 20 and C.CITY["KXLOWTNYC"] == ("KNYC", -5) and C.START >= pd.Timestamp("2026-01-29", tz="UTC")
+
+
+def test_the_end_of_the_month_in_japan_and_europe():
+    from lab import farshares as A, monthend as M
+    g = np.random.default_rng(8)
+    days = pd.bdate_range("1990-07-02", "2026-10-30")
+    raw = lambda: pd.DataFrame(np.c_[g.normal(.0003, .012, len(days)), g.normal(.0001, .003, len(days))], days, ["spy", "tlt"])
+    r = {"japan": raw(), "europe": raw()["1999-01-04":]}
+    price = lambda x: 100 * (1 + x).cumprod()
+    pairs, us = {k: price(x) for k, x in r.items()}, price(raw())
+    pushed = {k: price(x + .002 * A.held(pairs[k])) for k, x in r.items()}
+    none, good = A.experiment(pairs, us), A.experiment(pushed, us)
+    assert not none["checks"][1]["ok"] and none["sealed"] is None and all(c["ok"] for c in good["checks"]) and good["sealed"]["levels"]["all"]["n"] < 80
+    assert good["levels"]["all"]["n"] == good["levels"]["japan"]["n"] + good["levels"]["europe"]["n"] > good["levels"]["own"]["n"] > 0
+    # what is measured is what monthend.py holds, and nothing from 2023 on changes the first step
+    whole = M.holding(pairs["japan"])["all"]
+    assert (whole == A.held(pairs["japan"]))[:"2026-09-30"].all(axis=None)
+    t, h = A.table(pairs["japan"], days[0], C_SEALED), whole[:"2022-11-30"]
+    x = pairs["japan"][:"2022-12-31"].pct_change().fillna(0); x = x - x.mean()
+    assert abs(t[0][:"2022-11"].sum() - (h * x.loc[h.index]).to_numpy().sum()) < 1e-9
+    late = {k: c.copy() for k, c in pairs.items()}
+    for c in late.values():
+        c.loc["2023-01-02":] *= g.uniform(.5, 2, c.loc["2023-01-02":].shape)
+    a, b = A.experiment(late, us, {}), A.experiment(pairs, us, {})
+    assert a["checks"] == b["checks"] and a["levels"] == b["levels"]
+    # a bond: the yield is earned while nothing moves, also at zero and below, and a point more costs about eight percent
+    y = pd.Series([5.0, 5.0, 6.0, 0.0, 0.0, -.2, -.2], pd.bdate_range("2020-01-06", periods=7))
+    b = A.bond(y)
+    assert abs(b.iloc[1] - .05 / 365) < 1e-5 and -.08 < b.iloc[2] < -.07 and abs(b.iloc[4]) < 1e-9 and .015 < b.iloc[5] < .025 and abs(b.iloc[6] + .002 / 365) < 1e-6 and np.isfinite(b).all()
+    assert len(A.series(b"day,x\n2020-01-02,1.5\n2020-01-03,.\n2020-01-06,2\n", 1)) == 2
+
+
+C_SEALED = pd.Timestamp("2023-01-01")
+
+
+def test_earnings_knows_only_what_was_answered(monkeypatch, tmp_path):
+    from lab import earnings as E
+    g, D = np.random.default_rng(3), E.DAY
+    say = "As of market creation, X is estimated to release earnings on December 4, 2026. The Street consensus estimate for X's {} EPS for the relevant quarter is {} as of market creation. If X releases earnings without it, other."
+    e = lambda how, size, **k: {"title": "Will Build-A-Bear (BBW) beat quarterly earnings?", "startDate": "2026-11-25T18:59:05Z", "markets": [{"conditionId": "0x1", "description": say.format(how, size), "closed": True, "closedTime": "2026-12-04 21:00:00+00", "outcomePrices": '["0", "1"]', **k}]}
+    r = E.read(e("GAAP", "$0.43")); assert r["who"] == "BBW" and str(r["at"]) == "2026-12-02 17:00:00+00:00" and r["book"] == 1 and r["loss"] == 0 and abs(np.exp(r["size"]) - .43) < 1e-9 and r["won"] == 0
+    r = E.read(e("non-GAAP", "-$0.02")); assert r["book"] == 0 and r["loss"] == 1 and abs(np.exp(r["size"]) - .02) < 1e-9
+    assert E.read(e("GAAP", "($1.20)"))["loss"] == 1 and np.isnan(E.read(e("GAAP", "$1", closed=False))["won"]) and np.isnan(E.read(e("GAAP", "$1", outcomePrices='["0.5", "0.5"]'))["won"])
+    assert E.read(e("GAAP", "$-0.61") | {"title": "Will CoreWeave (CRWV) beat Q4 2026 quarterly earnings?"})["loss"] == 1 and E.read(e("GAAP", "$1") | {"title": "Will X (X) beat its quarterly EPS estimate?"})["who"] == "X"
+    assert E.read(e("GAAP", "$1") | {"title": "Will Nike (NKE) say tariff?"}) is None and E.read(e("GAAP", "$1") | {"markets": []}) is None
+    # facts: answers that weren't there yet, or came too lately, can't move a chance
+    n = 900; named = pd.Timestamp("2025-10-01", tz="UTC") + pd.to_timedelta(np.sort(g.integers(0, 420, n)), unit="D")
+    d = pd.DataFrame({"ticker": [f"q{i}" for i in range(n)], "who": [f"c{i % 150}" for i in range(n)], "named": named, "at": named - 2 * D + pd.Timedelta(hours=17), "made": named - 9 * D, "size": g.normal(0, 1, n), "loss": g.integers(0, 2, n) * 1., "book": g.integers(0, 2, n) * 1., "closed": named + .9 * D})
+    d["won"] = (g.random(n) < 1 / (1 + np.exp(-1 + d.book))) * 1.
+    a = E.facts(d); cut = pd.Timestamp("2026-07-01", tz="UTC"); x = d.copy(); x.loc[x.closed >= cut, "won"] = 1 - x.won[x.closed >= cut]; b = E.facts(x)
+    early = a["at"] < cut + 28 * D; assert early.sum() > 200 and np.allclose(a.facts[early], b.facts[early]) and not np.allclose(a.facts, b.facts) and a.facts[a.book == 0].mean() > a.facts[a.book == 1].mean() + .1
+    first = a["at"].min(); assert (d.closed < pd.Timestamp(first.strftime("%Y-%m-01"), tz="UTC")).sum() >= E.LEAST
+    two = pd.concat([d.head(1), d.head(1).assign(ticker="again", made=d.made[0] + D), d.head(1).assign(ticker="open", who="z", won=np.nan)]); assert list(E.tidy(two).ticker) == ["q0"]
+    # bets: the price is the last one before, only trades on our side afterwards fill, selling no is buying yes, and what comes later than a day is too late
+    at = pd.Timestamp("2027-01-12 17:00", tz="UTC"); h = lambda k: int((at + pd.Timedelta(hours=k)).timestamp())
+    t = lambda k, side, what, p, size=50: {"timestamp": h(k), "side": side, "outcome": what, "price": p, "size": size}
+    book = {"cheap": [t(-60, "BUY", "Yes", .9), t(-3, "BUY", "Yes", .50), t(2, "SELL", "Yes", .40), t(3, "SELL", "No", .55), t(30, "BUY", "Yes", .1)], "late": [t(-3, "BUY", "Yes", .50), t(26, "BUY", "Yes", .45)], "small": [t(-3, "BUY", "Yes", .50), t(2, "BUY", "Yes", .45, 5)], "fair": [t(-3, "BUY", "Yes", .85), t(1, "BUY", "Yes", .85)]}
+    monkeypatch.setattr(E, "PAUSE", 0); monkeypatch.setattr(E.B, "CACHE", tmp_path)
+
+    def get(url):
+        name = url.split("condition_id=")[1].split("&")[0]
+        return json.dumps({"data": book[name][:2] if "cursor" not in url else book[name][2:], "pagination": {"next_cursor": None if "cursor" in url or len(book[name]) < 3 else "n"}})
+    monkeypatch.setattr(E.heat, "get", get)
+    q = pd.DataFrame({"ticker": list(book), "at": at, "made": at - 9 * D, "closed": at + 2 * D, "won": 1., "facts": .85})
+    got, priced = E.bets(q, tmp_path); assert set(priced.ticker) == set(book) and set(priced.seen) == {.5, .85} and list(got.ticker) == ["cheap"] and got.side.iloc[0] == "yes" and abs(got.paid.iloc[0] - .45) < 1e-9 and got.won.iloc[0] == 1
+    assert abs(E.mix(.85, .5) - 1 / (1 + (.15 / .85) ** .5)) < 1e-9 and E.bets(q.assign(closed=at - D))[0].empty
+    # the sort step sees nothing of 2027, and the proof nothing else
+    seen = {}
+    monkeypatch.setattr(E, "questions", lambda last: d.assign(named=d.named + 200 * D, at=d["at"] + 200 * D, made=d.made + 200 * D, closed=d.closed + 200 * D)); monkeypatch.setattr(E, "bets", lambda x: (x, x.assign(seen=.7)))
+    monkeypatch.setattr(E.F, "run", lambda id, name, early, later, labels, groups, **k: seen.update(early=early, later=later()[0], **k))
+    E.main(pd.Timestamp("2027-03-01", tz="UTC")); assert len(seen["early"]) > 50 and seen["early"].named.max() < E.SPLIT <= seen["later"]["at"].min() and seen["later"]["at"].max() < pd.Timestamp("2027-02-27", tz="UTC") and seen["split"] == E.SPLIT
+    # every question with a price: nothing is said before 300 are old enough, worthless facts get no yes, good ones do, and a reading stays
+    n = 700; p = g.uniform(.3, .9, n); f = g.uniform(.2, .95, n); t = pd.DataFrame({"ticker": [f"z{i:03}" for i in range(n)], "who": [f"c{i % 200}" for i in range(n)], "named": E.SPLIT + pd.to_timedelta(np.arange(n) // 5, unit="D"), "seen": p, "facts": f})
+    late = pd.Timestamp("2027-06-01", tz="UTC"); good, bad = t.assign(won=(g.random(n) < f) * 1.), t.assign(won=(g.random(n) < p) * 1.)
+    few = E.reading({"readings": []}, good.head(299), late); assert few["readings"] == [] and few["next"] == 300 and "slope" not in json.dumps(few)
+    r = E.reading({"readings": []}, good, late); assert r["over"] == "yes" and r["readings"][0]["questions"] == 300 and E.reading(dict(r), bad, late)["readings"] == r["readings"]
+    r = E.reading({"readings": []}, bad, late); assert r.get("over") in (None, "no") and len(r["readings"]) == 2 and E.reading({"readings": []}, bad, E.END)["over"] in ("no", "not shown")
+    # the follower asks nothing in 2026, and leaves out reports named less than 50 days ago
+    monkeypatch.setattr(E, "SHOWN", tmp_path / "e.json"); E.follow(pd.Timestamp("2026-12-31", tz="UTC")); assert not E.SHOWN.exists()
+    asked = []; monkeypatch.setattr(E, "bets", lambda x: (asked.append(x), (x, x.assign(seen=.7)))[1]); E.follow(pd.Timestamp("2027-03-30", tz="UTC")); assert asked[0].named.max() <= pd.Timestamp("2027-02-08", tz="UTC") and asked[0].named.min() >= E.SPLIT and json.loads(E.SHOWN.read_text())["questions"] == len(asked[0])
+    E.follow(pd.Timestamp.now(tz="UTC") + D); assert len(asked) == 1
+
+
+def old_market(seed=0, last="2022-12-30"):
+    """A made-up market with Saturdays until 1952, a few holidays and swings that come in waves."""
+    d = pd.date_range("1926-07-01", last)
+    d = d[(d.day_of_week < 5) | (d.day_of_week == 5) & (d < "1952-06-01")]
+    d = d[~((d.month == 7) & (d.day == 4)) & ~((d.month == 12) & (d.day == 25)) & ~((d.month == 1) & (d.day == 1))]
+    rng = np.random.default_rng(seed)
+    swing = .009 * np.exp(.5 * np.sin(np.arange(len(d)) / 700) + .3 * np.sin(np.arange(len(d)) / 90))
+    return pd.Series(.0003 + swing * rng.standard_normal(len(d)), d), pd.Series(.0001, d)
+
+
+def test_old_years_calendar_and_saturdays():
+    from lab import oldyears as O
+    got = O.rules()
+    assert len(got) == len({x["rule"] for x in got}) > 50 and not any({"spy", "vix", "o", "h", "l"} & set("".join(k if k.isalpha() else " " for k in x["rule"]).split()) for x in got)
+    x, _ = old_market()
+    y = O.five(x)
+    assert (y.index.day_of_week < 5).mean() > .9999 and abs(np.log1p(x).sum() - np.log1p(y).sum()) < 1e-9
+    assert np.isclose(y["1930-01-10"], (1 + x["1930-01-10"]) * (1 + x["1930-01-11"]) - 1)
+    cal = O.calendar(y.index)
+    assert "1930-07-05" not in cal.index and cal.eve["1930-07-03"] == 1 and cal.after["1930-07-07"] == 1                  # 4 July 1930 was a Friday: its Saturday counts to the Thursday, the next day is a Monday
+    assert cal.eve["1935-07-03"] == 1 and cal.after["1935-07-05"] == 1 and cal.eve["1935-07-05"] == 0
+    gone = y.drop(pd.DatetimeIndex(["1963-11-25"]))
+    assert O.calendar(gone.index).eve["1963-11-22"] == 0 and O.calendar(y.drop(pd.DatetimeIndex(["1964-11-25"])).index).eve["1964-11-24"] == 1
+
+
+def test_old_years_blind_planted_and_no_look_ahead():
+    from lab import fundmill as F, oldyears as O
+    over, idle = (O.five(k) for k in old_market())
+    got = O.rules()
+    pos = O.days_held(got, over + idle)
+    # the scores are those of the mill's own luck check
+    p, x = pos["Before a holiday"].fillna(0).to_numpy()[:, None], over.to_numpy()[:, None]
+    assert np.isclose(F.checks.tail(O.scores(p, x)[0, 0]), F.luck(p, x))
+    # nothing held before a day may depend on that day, or on the one before it, because the trade is made a day late
+    cut, other = pd.Timestamp("1987-10-19"), over.copy()
+    other[other.index >= cut] = np.random.default_rng(9).standard_normal((other.index >= cut).sum()) * .03
+    again, k = O.days_held(got, other + idle), pos.index.searchsorted(cut)
+    pd.testing.assert_frame_equal(pos.iloc[:k + 2], again.iloc[:k + 2])
+    assert not pos.iloc[k + 2:].equals(again.iloc[k + 2:])
+    blind = O.study(got, over, idle, times=300)
+    assert blind["all"]["alike_luck"] > .05 and blind["all"]["above2_luck"] > .05 and not any(r["holds"] or r["survives"] for r in blind["rules"])
+    # every rule gets a lead of its own that lasts, some good and some bad
+    lead = np.random.default_rng(5).normal(0, .0009, pos.shape[1])
+    real = O.study(got, over + (pos.fillna(0) @ lead), idle, times=300)
+    assert real["all"]["alike"] > .4 and real["all"]["alike_luck"] < .02 and real["all"]["best_luck"] < .02 and any(r["holds"] for r in real["rules"])
+    # the years after 2022 are never read
+    late = pd.concat([over, pd.Series(.05, pd.bdate_range("2023-01-02", "2023-06-30"))])
+    assert O.study(got, late, late * 0 + .0001, times=300)["all"] == O.study(got, over, over * 0 + .0001, times=300)["all"]

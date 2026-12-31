@@ -31,7 +31,60 @@ def test_curves_are_always_legal_and_go_through_the_forecast():
 
 def test_the_same_as_metaculus_own_example():
     f = S.legal([i / 200 for i in range(201)], True, True)
-    assert abs(f[100] - (.988 * .5 + .01 * .5 + .001)) < 1e-9 and abs(f[0] - .001) < 1e-9 and abs(f[200] - .999) < 1e-9
+    assert abs(f[100] - (.97 * .5 + .01 * .5 + .01)) < 1e-9 and abs(f[0] - .01) < 1e-9 and abs(f[200] - .99) < 1e-9                     # theirs leaves .001 beyond the ends, ours .01
+
+
+def test_mixing_curves_is_wide_where_forecasters_differ_and_smooth():
+    a, b = [40, 42, 46, 50, 54, 58, 60], [60, 62, 66, 70, 74, 78, 80]
+    one, both = S.curve(a, NUM), S.blend([a, b], [1, 1], NUM)
+    assert max(abs(x - y) for x, y in zip(S.blend([a, a, a], [1, 1, 2], NUM), one)) < 1e-9
+    at = lambda f, v: f[2 * v]
+    assert .24 < at(both, 50) < .28 and .48 < at(both, 60) < .52 and .72 < at(both, 70) < .76
+    d = [y - x for x, y in zip(one, one[1:])]
+    assert max(abs(p - r) for p, r in zip(d, d[1:])) < .25 * max(d)                               # no stairs
+    far = S.blend([a, a, [4000 + k for k in range(7)]], [1, 1, 2], NUM)                           # one beyond the scale takes only its own share
+    assert .45 < 1 - far[-1] < .55 and at(far, 50) > .2
+
+
+def test_our_chance_of_what_happened_is_kept_to_learn_from():
+    q = lambda kind, r, f, **k: {"type": kind, "resolution": r, "my_forecasts": {"latest": {"forecast_values": f}}, **k}
+    f = S.curve([10, 15, 25, 40, 55, 70, 80], NUM)
+    assert K.gave(q("binary", "yes", [.8, .2])) == .2 and K.gave(q("binary", "no", [.8, .2])) == .8 and K.gave(q("binary", "annulled", [.8, .2])) is None
+    assert K.gave(q("multiple_choice", "b", [.1, .6, .3], options=["a", "b", "c"])) == .6 and K.gave(q("binary", "yes", None)) is None
+    assert abs(K.gave(q("numeric", "40", f, scaling=SCALE)) - .5) < .02 and K.gave(q("numeric", "above_upper_bound", f, scaling=SCALE)) > .98
+    d = K.learned([{"type": "numeric", "gave": g, "score": 4} for g in (.5, .5, .99, .1)] + [{"type": "binary", "gave": .05, "score": -40}, {"type": "binary"}])
+    assert d["numeric"] == {"n": 4, "score": 4.0, "middle half": .5, "middle 90%": .75} and d["binary"]["n"] == 1 and d["binary"]["below 10%"] == 1
+
+
+def test_a_failed_comment_keeps_the_forecast_and_a_bad_answer_gets_one_more_try(monkeypatch, capsys):
+    def call(path, body=None):
+        if "comments" in path:
+            raise RuntimeError("Metaculus answered 500")
+    monkeypatch.setattr(K, "call", call)
+    K.send(YES, {"why": WHY, "chance": .3})
+    assert "without its comment" in capsys.readouterr().out
+    n = []
+
+    def ask(prompt, schema):
+        n.append(prompt)
+        return {"why": WHY, "chance": 7 if len(n) == 1 else .3}
+    assert T.answer({**YES, "rules": "x", "opens": "2027-02-01T09:00:00Z"}, ask)["chance"] == .3 and len(n) == 4 and "opened 2027-02-01T09:00:00Z" in n[0]
+    n.clear()
+
+    def empty(prompt, schema):
+        n.append(1)
+        raise RuntimeError("The Claude plan's limit is used up")
+    with pytest.raises(RuntimeError):
+        T.answer({**YES, "rules": "x"}, empty)
+    assert len(n) == 2                                                                            # no second try when the plan is empty
+
+
+def test_a_number_goes_all_the_way_through():
+    a = T.answer({**NUM, "rules": "x"}, lambda p, s: {"why": WHY, "values": dict(zip(("p5", "p10", "p25", "p50", "p75", "p90", "p95"), (10, 15, 25, 40, 55, 70, 80)))})
+    f = K.payload(NUM, json.loads(json.dumps(a)))["continuous_cdf"]
+    assert len(f) == 201 and f[0] == 0 and abs(f[80] - .5) < .02
+    with pytest.raises(ValueError):
+        K.payload(NUM, {"curve": f[:-1]})
 
 
 def test_counted_things_get_a_chance_each():
@@ -94,8 +147,12 @@ def test_which_questions():
     q = lambda k, h, mine=False: {"id": k, "closes": f"2027-02-01T{h}:00Z", "mine": mine}
     found = {"33232": [q(1, "12:50"), q(2, "11:00"), q(3, "10:10"), q(4, "12:00", True)], "minibench": [q(5, "10:40"), q(1, "12:50"), q(6, "11:30")]}
     done = [{"id": 6, "at": "2027-02-01T09:00:00Z"}]
-    assert [x["id"] for x in K.choose(found, done, t)] == [2, 1, 5]
-    assert len(K.choose(found, done, t, day=2)) == 1 and K.choose(found, done, t, day=1) == []
+    ids = lambda **k: [x["id"] for x in K.choose(found, done, t, **k)]
+    assert ids() == [5, 2, 1]                                                                    # by closing time once they are chosen
+    assert ids(day=1) == ids(day=3) == [2, 1] and ids(day=4) == [5, 2, 1]                        # the season is answered even when the day is used up
+    late = {"minibench": [q(i, "12:50") for i in range(10, 19)]}
+    assert len(K.choose(late, done, t)) == K.ROUND and len(K.choose(late, done, t, day=3)) == 2 and K.choose(late, done, t, day=1) == []
+    assert ids() and len(K.choose({"33232": [q(i, "11:00") for i in range(5)]}, done, t)) == 3   # in a hurry only what can be thought through at once
 
 
 def test_reading_and_handing_in(tmp_path, monkeypatch, capsys):

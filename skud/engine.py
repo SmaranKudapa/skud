@@ -81,16 +81,20 @@ def shuffled(held, turn, returns, draws, seed, cost=COST, groups=None):
 
 
 def names_only(W, returns, groups, draws, seed, bar=None):
-    """How often random names of the same types, on the same days, would have done at least this well. For paper results.
+    """How often random names of the same types, on the same days, would have done at least this well. For paper results. Well means the lead over the
+    average of the same types, for how much that lead swings: counting the gain alone, a blind taste for jumpy names passed 7 times too often (31 December 2026).
     With a bar, it stops as soon as the answer is certain to be above it, so only the few that pass cost all the draws."""
     g = np.random.default_rng(seed)
     x, held, turn = daily(W, returns)
     beat, sets = 0, [np.flatnonzero(groups == q) for q in np.unique(groups)]
+    usual = sum(held[:, q].sum(1) * returns[:, q].mean(1) for q in sets)
+    score = lambda y: float(sharpe(y - usual))
+    real = score(x)
     for _ in range(draws):
         perm = np.empty(W.shape[1], int)
         for q in sets:
             perm[q] = g.permutation(q)
-        beat += ((held * returns[:, perm]).sum(1) - turn * COST).mean() >= x.mean()
+        beat += score((held * returns[:, perm]).sum(1) - turn * COST) >= real
         if bar and 1 + beat > bar * (1 + draws):
             break
     return (1 + beat) / (1 + draws)

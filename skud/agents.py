@@ -21,18 +21,21 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from . import breaker, checks, engine as E, real
-from .strategy import COMPANIES, CURES, FIXES, GRID, KNOWN, check, cross, family, fix, name, on, random_spec, recent, sid, tops, weights
+from .strategy import ANY, COMPANIES, CURES, FIXES, KNOWN, REASONED, check, cross, dated, family, fix, name, on, random_spec, recent, sid, tops, weights
 from .words import DO, WHEN
 from . import team as T
-from .market import BASKETS, FULL
+from .market import BASKETS, FULL, SIDES
 from .store import ROOT, now
 
 ISLANDS = {"trend": ["momentum", "smooth", "residual", "breakout", "above_average", "cross", "consistent"], "rebound": ["reversal", "oversold", "bands", "pullback"],
-           "steady": ["calm", "beta", "residual", "smooth"], "wild": list(GRID), "funds": list(GRID), COMPANIES: list(GRID)}
+           "steady": ["calm", "beta", "residual", "smooth"], "wild": ANY, "funds": ANY, COMPANIES: ANY}
 MOST = 3000    # everything that is a different bet goes on paper. MOST only keeps a run short, so raise it if it is ever reached and runs are still quick
 LIVE, PER_ISLAND, ROOM = 20, 5, 3                      # the core: the best of them, which the practice accounts follow
 REPAIRS = 20               # paper failures to repair in one run, so that a bad week on the market doesn't crowd out every new idea
 WORTH = 0.04                            # a trial must at least beat what plain savings pay, or paper has nothing to prove
+# On 31 December 2026 paper held 937 strategies, and most only have a steady taste (their decisions earned less than one standard error in 18 years). They move together so much
+# that they teach what about 15 would. So new ones must have decided well, except for one in CONTROL, drawn by its fingerprint: without some that didn't, nobody could tell if deciding well goes on.
+DECIDED, CONTROL = 1.0, 20
 ALIKE = 0.5                             # past this overlap two strategies are one bet, and only the stronger goes on paper
 HAIRCUT = 0.74             # published strategies made 26% less once they left the years they were found in (McLean and Pontiff, 2016)
 MIN_DAYS, BACK_DAYS, BENCH_DAYS, PROOF_DAYS, PROOF = 20, 15, 120, 60, 0.002
@@ -65,7 +68,7 @@ def z_of(r):
 
 def home(pool, island):
     """Strategies that only buy funds all live on the funds island, wherever the idea came from."""
-    return "funds" if pool in BASKETS else COMPANIES if pool == COMPANIES else island
+    return "funds" if pool in BASKETS or pool in SIDES else COMPANIES if pool == COMPANIES else island
 
 
 def history(st, m):
@@ -94,6 +97,12 @@ def tried(st, m):
 def fit(r):
     """Good enough for a paper slot without having passed: ahead of most random picks, worth more than savings, and usable on a small account."""
     return far(r) >= 1 and z_of(r) > 1 and r.get("alone", r["stats"]["yearly"]) >= WORTH and bool(r["needs"]) and r["needs"] <= E.SMALL
+
+
+def worth(r):
+    """Would paper learn something from it? See DECIDED. A strategy from before that was measured counts as not."""
+    own = r["checks"][1].get("own", 0) if len(r["checks"]) > 1 else 0
+    return own >= DECIDED or seed_of(r["id"]) % CONTROL == 0
 
 
 def paper_log(st):
@@ -164,7 +173,7 @@ def scout(st, m, count):
     share, out = learning(past)["random_share"], []
 
     def put(spec, how, island, **more):
-        if island == "funds" and spec["pool"] not in BASKETS:
+        if island == "funds" and spec["pool"] not in BASKETS and not dated(spec):
             spec, more = {**spec, "pool": "etfs"}, {k: v for k, v in more.items() if k != "name"}
         if island == COMPANIES and spec["pool"] != COMPANIES:
             spec, more = {**spec, "pool": COMPANIES, "top": max(spec["top"], tops({"pool": COMPANIES})[0])}, {k: v for k, v in more.items() if k != "name"}
@@ -202,7 +211,7 @@ def scout(st, m, count):
                             **({"paper_only": True} if family(p["spec"]) in opened or p.get("paper_only") else {}))
     st.state["repairs"] = st.state["repairs"][REPAIRS:]
     # Islands that find more get somewhat more room. None gets less than half a fair share.
-    rate = {k: (1 + sum(z_of(r) > 1.64 for r in past if r["island"] == k)) / (12 + sum(r["island"] == k for r in past)) for k in isles}
+    rate = {k: (1 + sum(z_of(r) > 1.64 for r in past if r["island"] == k and not dated(r["spec"]))) / (12 + sum(r["island"] == k and not dated(r["spec"]) for r in past)) for k in isles}
     size = {k: 0.5 / len(isles) + 0.5 * rate[k] / sum(rate.values()) for k in isles}
     pools = {}
     for k in isles:
@@ -238,10 +247,13 @@ def scout(st, m, count):
                     if s and sid(s) not in have:
                         made += put(s, "fixed", k, parent=p["id"], fix=how, cured=cause)
                         break
+    free, reasons = len(out), 0
+    if set(SIDES["mixes"]) <= set(m.prices.columns):         # ideas with a reason: a short list, all of it at once. The exam is closed to them, see strategy.REASONED
+        reasons = sum(put(s, "reason", "funds", paper_only=True, source="Harvey, Mazzoleni and Melone 2025") for s in REASONED)
     st.state["queue"] += out
     st.state["round"] += 1
     n = sum(o["from"] == "fixed" for o in out[again:])
-    return (f"{again} tested again, " if again else "") + f"{len(out) - again} ideas" + (f", {n} repairing failures" if n else "")
+    return (f"{again} tested again, " if again else "") + f"{free - again} ideas" + (f", {n} repairing failures" if n else "") + (f", {reasons} with a reason" if reasons else "")
 
 
 # ------------------------------------------------------------------------------------------------ tester and judge
@@ -259,13 +271,13 @@ def tester(st, m, workers=2):
         done = [_research(j) for j in jobs]
     st.add("attempts", [{**q, **d, "market": m.name, "version": checks.VERSION, "attempts": total, "round": st.state["round"], "at": now()} for q, d in zip(todo, done)])
     st.state["queue"] = []
-    return f"Tested {len(todo)}, {sum(far(d) == checks.RESEARCH for d in done)} passed"
+    return f"Tested {len(todo):,}, {sum(far(d) == checks.RESEARCH for d in done)} went on to the judge"
 
 
 def judge(st, m):
     past, seen = history(st, m), looks(st, m)
     opened = {family(r["spec"]) for r in past if r["id"] in seen}
-    todo = [r for r in _best_per_family(r for r in past if far(r) == checks.RESEARCH and not r.get("paper_only")) if family(r["spec"]) not in opened]
+    todo = [r for r in _best_per_family(r for r in past if far(r) == checks.RESEARCH and not r.get("paper_only") and not dated(r["spec"])) if family(r["spec"]) not in opened]
     rows = [{"id": r["id"], "check": checks.sealed(r["spec"], m, seed_of(r["id"]) + 1, len(seen) + k), "market": m.name, "version": checks.VERSION, "at": now()} for k, r in enumerate(todo)]
     for r, q in zip(todo, rows):
         if q["check"]["ok"]:                                    # a winner is attacked before anybody believes it
@@ -381,10 +393,13 @@ def trader(st, m):
         if by[i]["island"] != "team" and not is_good(i, seen, slots) and not fit(by[i]):
             gone[i] = {"why": "too weak", "at": today}
             del slots[i]
+        elif by[i]["island"] != "team" and not is_good(i, seen, slots) and not worth(by[i]) and len(log.get(i, [])) >= PROOF_DAYS:      # those already running get their 60 days first
+            gone[i] = {"why": "made room", "at": today}
+            del slots[i]
         elif s["state"] == "bench" and s.get("why") == "made room":      # from when there were only 20 places
             s.update(state="live", since=today, why=None)
     # A sealed fail sits out, unless it was still ahead of the average random pick there.
-    new = [r for r in past if r["id"] not in slots and r["id"] not in gone and (fit(r) or is_good(r["id"], seen, slots))
+    new = [r for r in past if r["id"] not in slots and r["id"] not in gone and ((fit(r) and worth(r)) or is_good(r["id"], seen, slots))
            and (r["id"] not in seen or seen[r["id"]]["check"]["ok"] or seen[r["id"]]["check"]["z"] > 0)
            and (twins.get(r["id"]) not in slots or is_good(r["id"], seen, slots))]
     known, kept, fresh = load_samples(st, m) if new else {}, {}, 0      # what each held in the research years, one table per market
@@ -455,7 +470,8 @@ def trader(st, m):
             k = own_days.index(days[t])
             held, before = (mine[-j]["w"] if len(mine) >= j else {} for j in (2, 3))
             names, earned = q.names(k), dict(zip(q.names(k, earning=True), q.returns[k]))
-            held, before = ({c: w for c, w in x.items() if c in earned} for x in (held, before))
+            was = set(q.names(k - 1, earning=True))              # at New Year the list changes. Who isn't on the new one is sold, and that costs like any sale
+            held, before = {c: w for c, w in held.items() if c in earned}, {c: w for c, w in before.items() if c in was}
             d = [held.get(c, 0) - before.get(c, 0) for c in sorted({*held, *before})]
             r = sum(w * earned[c] for c, w in held.items()) - sum(map(abs, d)) * fee + (max(1 - sum(held.values()), 0) * q.cash[k] if mine else 0)
             row = {"id": i, "day": days[t], "w": {names[j]: round(float(W[k - first, j]), 5) for j in np.flatnonzero(W[k - first])},
@@ -477,14 +493,15 @@ def small_account(rows, r=None):
 
 
 def health(rows, r):
-    """How paper is going against a realistic version of the backtest. Returns (word, score, worst drop so far)."""
+    """How paper is going against a realistic version of the backtest. Returns (word, score, worst drop so far).
+    It is read every day, so "broken" asks for 2.5 standard errors: at 2, a bot exactly as good as expected was benched within a year in 15% of cases, now in 5%."""
     x = small_account(rows, r)
     want = r["stats"]["yearly"] / E.YEAR * HAIRCUT
     sd = max(r["sd"], 0.002)
     z = float((x.mean() - want) / (sd / len(x) ** 0.5)) if len(x) else 0.0
     fell = E.stats(x)["worst_drop"] if len(x) else 0.0
     limit = min(-0.05, 1.25 * r["stats"]["worst_drop"])
-    word = "new" if len(x) < MIN_DAYS and fell > limit else "broken" if fell <= limit or z < -2 else "slipping" if z < -1 else "ahead" if z > 1 else "on track"
+    word = "new" if len(x) < MIN_DAYS and fell > limit else "broken" if fell <= limit or z < -2.5 else "slipping" if z < -1 else "ahead" if z > 1 else "on track"
     return word, z, fell
 
 
@@ -537,12 +554,13 @@ def coach(st, m):
                 a = days.index(rows[0]["day"])
                 kinds = checks.listed(by[i]["spec"], q)
                 p = E.names_only(W[a:], q.control[a:], kinds, 2000, seed_of(i))
-                if bar < p <= PROOF:                         # close enough to be worth the many draws a strict bar needs
-                    p = E.names_only(W[a:], q.control[a:], kinds, int(10 / bar), seed_of(i) + 1, bar)
-                if p <= bar and small_account(rows, by[i]).sum() > max(0, sum(r["spy"] or 0 for r in rows[1:])):
+                mine = bar / (s["exam"] * (s["exam"] + 1))   # half the bar for the first exam, a sixth for the second, a twelfth ... Together never more than the bar, however many years a bot sits exams
+                if mine < p <= PROOF:                        # close enough to be worth the many draws a strict bar needs
+                    p = E.names_only(W[a:], q.control[a:], kinds, min(int(10 / mine), max(400_000, int(1.5 / mine))), seed_of(i) + 1, mine)
+                if p <= mine and small_account(rows, by[i]).sum() > max(0, sum(r["spy"] or 0 for r in rows[1:])):
                     s["proved"] = True
                     said.append(f"{by[i]['name']} proved itself on paper")
-                    note(i, f"Proved itself: {len(rows)} paper days, ahead of SPY and of all but 1 in {round(1 / bar):,} random picks.")
+                    note(i, f"Proved itself: {len(rows)} paper days, ahead of SPY and of all but 1 in {round(1 / mine):,} random picks.")
         else:
             x = small_account(since, by[i])
             if len(x) >= BACK_DAYS and x.sum() > 0 and x.mean() >= 0.5 * by[i]["stats"]["yearly"] / E.YEAR:

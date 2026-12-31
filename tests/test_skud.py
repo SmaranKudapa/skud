@@ -9,7 +9,7 @@ import pytest
 
 from skud import agents as A, alpaca, big, bills, checks, engine as E, health, market, page, run, team, tick
 from skud.store import Store
-from skud.strategy import _allowed, CURES, FALL, FIXES, GRID, KNOWN, check, cross, exits_for, family, fix, random_spec, sid, weights
+from skud.strategy import _allowed, ANY, CURES, FALL, FIXES, GRID, KNOWN, check, cross, exits_for, family, fix, random_spec, sid, weights
 
 M = market.synthetic(1, days=1500, names=10)
 SPECS = [k["spec"] for k in KNOWN] + [random_spec(np.random.default_rng(i)) for i in range(250)]
@@ -28,7 +28,7 @@ def store(tmp_path):
 
 def fake(s, m, z=4.0, n=checks.RESEARCH, **more):
     """A strategy that has passed n research checks, without the wait."""
-    c = [{"check": k, "ok": i < n, "z": z} for i, k in enumerate(checks.ORDER[:min(n + 1, checks.RESEARCH)])]
+    c = [{"check": k, "ok": i < n, "z": z, "own": z} for i, k in enumerate(checks.ORDER[:min(n + 1, checks.RESEARCH)])]
     return {"id": sid(s), "spec": s, "name": "x", "from": "random", "checks": c, "cause": None if n == checks.RESEARCH else "luck", "market": m.name,
             "version": checks.VERSION, "stats": {"yearly": .1, "sharpe": 1, "worst_drop": -.5}, "sd": .01, "needs": 50, **ISLAND, **more}
 
@@ -337,7 +337,7 @@ def test_recent_weeks_are_the_end_of_the_whole_history_and_samples_are_kept(tmp_
     m, b = market.synthetic(9001, days=2000, edge_bps=8), big.Big(*tables(5, 60)[:2], "2021-01-01")
     g = np.random.default_rng(4)
     for k in range(60):
-        s = random_spec(g, list(GRID), ["all"])
+        s = random_spec(g, ANY, ["all"])
         for n in (1, 3, 40):
             assert np.allclose(A.recent(s, m, n), A.weights(s, m)[-n:])
     for h in (1, 3, 10):
@@ -400,7 +400,7 @@ def test_the_bar_for_proof_rises_with_how_many_are_on_paper(tmp_path, monkeypatc
         monkeypatch.setattr(A.E, "names_only", lambda W, r, g, n, seed, bar=None: used.append(n) or .001)
         A.coach(st, cut(m, 1960))
         return used, bool(st.state["slots"][sid(EASY)].get("proved"))
-    assert draws(0) == ([2000], True) and draws(399) == ([2000, 100000], False)
+    assert draws(0) == ([2000], True) and draws(399) == ([2000, 200000], False)
 
 
 def bad_days(st, m, first, n, r):
@@ -553,7 +553,7 @@ def test_fund_strategies_live_on_the_funds_island(tmp_path):
         A.scout(st, m, 60)
         A.tester(st, m, 1)
     rows = A.history(st, m)
-    assert {r["island"] for r in rows} == set(A.ISLANDS) - {"companies"} and all((r["island"] == "funds") == (r["spec"]["pool"] in market.BASKETS) for r in rows)
+    assert {r["island"] for r in rows} == set(A.ISLANDS) - {"companies"} and all((r["island"] == "funds") == (r["spec"]["pool"] in market.BASKETS or r["spec"]["pool"] in market.SIDES) for r in rows)
     funds = next(r for r in rows if r["island"] == "funds")
     assert not weights(funds["spec"], m)[:, [names.index(s) for s in market.STOCKS]].any()
 
@@ -850,7 +850,7 @@ def test_saved_years_come_back_the_same(tmp_path):
 def test_every_island_gets_a_few_places_in_the_core(tmp_path, monkeypatch):
     st, m = store(tmp_path), wrap(big.Big(*tables(5, 60)[:2], "2021-01-01"))
     monkeypatch.setattr(A, "ALIKE", 1.1)
-    kinds, rows = list(GRID), []
+    kinds, rows = ANY, []
     for k, isl in enumerate(["trend", "steady", "wild", "rebound", "funds"]):
         rows += [fake({**EASY, "signal": {**EASY["signal"], "kind": kinds[(k * 6 + j) % len(kinds)], "n": 60 + k}}, m, z=5, n=2, island=isl,
                       alone=.2) for j in range(6)]

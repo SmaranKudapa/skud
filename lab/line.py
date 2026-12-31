@@ -5,6 +5,9 @@ from datetime import datetime, timedelta, timezone
 from skud.store import ROOT
 
 
+LATER = {"weeks": "2027-04-10"}      # written long before its months were over. It stands in line, and isn't started before this day
+
+
 def due(m, root=ROOT):
     """Has the repair shop (repair.py) looked at this mill in the last five hours? The same as repair.due, without its libraries."""
     f = root / "data" / f"repair-{m}.json"
@@ -32,11 +35,18 @@ def grist(root=ROOT):
     return out
 
 
+def follow(f):
+    """An idea on trial under the rules of fresh.py is asked again every four weeks until it is proven or its year is over."""
+    x = json.loads(f.read_text(encoding="utf-8"))
+    return bool(x.get("follow") and not x.get("sealed")) and datetime.now(timezone.utc) - datetime.strptime(x["at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) >= timedelta(days=28)
+
+
 def waiting(root=ROOT):
     out = []
     for lab, f in (("stocks", "queue-stocks.txt"), ("bets", "queue.txt")):
         for x in (root / "lab" / f).read_text(encoding="utf-8").splitlines():
-            if x.strip() and not x.startswith("#") and not (root / "data" / f"lab-{x.strip()}.json").exists():
+            f_ = root / "data" / f"lab-{x.strip()}.json"
+            if x.strip() and not x.startswith("#") and LATER.get(x.strip(), "") <= f"{datetime.now(timezone.utc):%Y-%m-%d}" and (not f_.exists() or follow(f_)):
                 out.append({"id": x.strip(), "lab": lab})
     f, k = root / "lab" / "mill.txt", root / "data" / "mill.json"
     have = {x["name"] for x in json.loads(k.read_text(encoding="utf-8")) if "broke" not in x} if k.exists() else set()

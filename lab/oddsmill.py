@@ -190,14 +190,14 @@ def picks(x, d):
     b = d[np.asarray(got, bool)].drop_duplicates("game", keep="last")
     q, w = (b.p, b.result) if x["side"] == "yes" else (1 - b.p, 1 - b.result)
     cost = GAP + .07 * q * (1 - q)
-    return b.assign(gain=(w - q - cost) * 100, cost=cost * 100)
+    return b.assign(gain=(w - q - cost) * 100, cost=cost * 100, q=q)
 
 
 def seen(b):
     day = b.groupby("at").gain.sum()
     if len(b) < 300 or len(day) < 100:
         return f"only {len(b)} bets"
-    z = float(day.mean() / day.std() * np.sqrt(len(day)))
+    z = min(float(day.mean() / day.std() * np.sqrt(len(day))), float(b.gain.sum() / 100 / np.sqrt((b.q * (1 - b.q)).sum())))      # also against prices that are exactly fair, as in askmill.py: favourites rarely lose, which makes the days look calmer than they are
     return {"ahead": round(float(b.gain.mean()), 2), "z": round(z, 2), "bets": len(b), "p": round(float(checks.tail(z)), 5), "fees": round(float(b.cost.mean()), 2), "paid": round(float((b.gain - b.cost).mean()), 2)}
 
 

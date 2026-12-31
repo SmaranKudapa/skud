@@ -1,13 +1,29 @@
 # How new stock experiments are found
 
-One or more rounds a day, up to four hand-made ideas a day in all of them together (`git log --since=yesterday -- lab/queue-stocks.txt` shows how many there were), pushed together. A round with no idea good enough to test is a fine round. The rules in `lab/SCOUT.md` under "Read the result like a sceptic" and "Never" hold here too.
+One or more rounds a day, up to four hand-made ideas a day in all of them together (`git log --since=yesterday -- lab/queue-stocks.txt` shows how many there were), pushed together. A round with no idea good enough to test is a fine round. The rules in `lab/SCOUT.md` under "When it fails" and "Never" hold here too, except that stock tests are still judged by `ranked.run` and its like.
 
 ## 0. Where there is something to find (since 31 December 2026, goes before everything below)
 `site/signal.json` (`lab/signal_map.py`) looks at all tests of a kind at once. If their scores spread no wider than luck, more ideas of that kind are worth next to nothing, however good each one sounds.
-- On 31 December 750 formulas and fund rules in three mills, and 19 stock ideas tested by hand, were spread exactly like luck. The few that went on fell back to nothing in the exam. **So a kind that says "luck" gets at most 5 new lines a round, and only lines that use something no earlier line of that mill used.** The numbers of lines asked for in 1b no longer hold for such kinds. A round without any is fine.
-- Kinds that say "winners" come first. For stocks that is only the 49 industries since 1926, whose lead has shrunk since 2000 to about a quarter of what it was.
+- On 31 December 750 formulas and fund rules in three mills, and 19 ideas for picking companies tested by hand, were spread exactly like luck. The few that went on fell back to nothing in the exam. **So a kind that says "luck" gets at most 5 new lines a round, and only lines that use something no earlier line of that mill used.** The numbers of lines asked for in 1b no longer hold for such kinds. A round without any is fine.
+- Kinds that say "winners" come first. One is the 49 industries since 1926, whose lead has shrunk since 2000 to about a quarter of what it was. The other is **days on which somebody has to trade** (month-end, index changes, taxes, auctions): 10 of 23 by hand were above 2 standard errors where luck gives one half. (The first map missed them, corrected the same night.)
+- But read its `again` too: the best eight of those scored 3.3 on known years and 0.5 on the hidden ones. A study had seen the known years in nearly every case, and the old luck check was too kind on wild days. So for this kind a pass on 2003 to 2022 proves next to nothing. **Ask instead for years or places the study didn't use**: old mutual funds back to 1987 (`monthend_old.py`), other countries' funds, or a follower from now on (`januaryfunds_live.py`).
 - What could still work, in this order: facts from outside the market that a computer reads slowly or awkwardly, with hundreds of separate events. Much longer histories. Many weak signs in one test, decided in advance. Not one more rule about prices and volume.
+- A kind marked `stop` in `site/signal.json` gets no new lines at all, unless they use a source of data that no earlier line used.
 - Put the time you save into reading further: one idea looked into properly beats twenty lines.
+
+## 0b. What is used up (since 31 December 2026)
+`python -m lab.ledger SPY TLT 2023-2026` says which ideas have seen a fund, country or kind of data in which years, `python -m lab.ledger free` what is still untouched, `python -m lab.ledger check lab/<name>.py` whether your docstring claims years that others have opened. Ask before you choose the data, not after.
+
+| Use next | Worn out |
+|---|---|
+| The US market as a whole, daily, 1926 to 2002 (French): only for ideas that are NOT about the calendar or the last days' moves, 63 of those were asked (`oldyears.py`) | SPY and TLT since 2023 for month-ends: 3 ideas have opened it |
+| Old mutual funds, 1980 to 2002 (Tiingo): `VFINX`, `VWESX`, `VUSTX`, `NAESX`. Only month-ends have used them | Ten broad funds since 2023 for trend and rebound: 16 strategies |
+| Fidelity's funds of single industries, 1981 or 1985 to 2002 (Tiingo) | 49 industries since 2000 for strength: 10 rules, one attack, one breaker |
+| Europe, Japan, the rest of Asia, daily since July 1990 (French, free, no key), but month-ends are used | 1,000 companies, 2017 to 2020, by price and volume: over 400 formulas |
+
+When a fund's prices begin: Tiingo's public list of tickers (`supported_tickers.zip`, no key). Its first day doesn't say that every day after it is there, so count them first. Untouched by us doesn't mean untouched by the studies you read: say which years they used.
+
+**The bar in worn years**, for tests written from now on: 1 + half the number of related ideas that opened them, and the bar is divided by that. With 8 looks 5% becomes 1% (`late=ledger.bar(8)`). A worthless idea that leans on the best of eight earlier ones passes 5% in 14 of 100 cases, not 5. An idea that holds much the same thing on the same days as one already opened there can prove nothing in those years: ask other years, funds or countries, or follow it.
 
 ## 1. Listen to the coach
 - `site/labs.json` on the `data` branch, part `stocks`: which kinds of idea came closest, and where to look next. Start with its first two kinds. Leave them only for clearly better evidence.
@@ -47,6 +63,7 @@ An idea needs **a study or a firm's own paper** with names and years, and **a re
 - It must survive buying at the NEXT close, 0.05% a side, no betting against stocks, and a $300 account.
 - **Could it pass?** `python -m lab.power stocks <years> <lead a year> <how much the lead swings a year>`. Under one in three, don't test it. Six years of picking from 1,000 stocks can only show leads of about 7% a year or more, and published
   ideas that still work are worth 1 to 3%. So prefer long histories, many separate events, day trades (250 chances a year), or many weak signs in ONE test.
+- **Events:** `python -m lab.power events <cases a year> <days held> <gain a case, before costs>`. Count one case per company in 60 days, and halve what the study found.
 - Count the independent chances. Fewer than about 100 can hardly pass.
 - It must be different from what was tried: say in one line why it isn't an old idea with new numbers.
 
@@ -54,7 +71,7 @@ An idea needs **a study or a firm's own paper** with names and years, and **a re
 - Picks from the 1,000 most traded companies: the shape of `lab/tugofwar.py`, with `lab/ranked.py`. Events: `lab/december.py`. One fund on certain days: `lab/auctions.py`.
 - Every rule in the docstring before it runs. Numbers from the study, not from trying. Show the opposite group too: if both ends win, it was the market.
 - Add a test to `tests/test_lab.py` that changes the future and checks that the past doesn't move.
-- Add the idea to its kind in `lab/families.json` and to `lab/queue-stocks.txt`, and commit all of it together. GitHub runs it, up to eight ideas at the same time.
+- Add the idea to its kind in `lab/families.json`, to `lab/queue-stocks.txt` and as one line to `lab/ledger.json` (again when its hidden years are opened), and commit all of it together. GitHub runs it, up to eight ideas at the same time.
 - At most four new ideas a day. The luck bar rises with every one: `ranked.run` uses it by itself, and with the other two shapes pass it on (`need=ranked.bar(id)` to `clock.judge`, `bar=ranked.bar(id)` to `insiders.experiment`).
 
 ## 5. Afterwards

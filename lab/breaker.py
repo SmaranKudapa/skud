@@ -40,7 +40,7 @@ def funds(M, t):
         def run(x, wait=0, move=0):
             p = F.held(x, own, others, cal)
             return F.book(p.shift(wait), r, idle, F.EXAM, END)[0]
-        return run, None                                                # its own luck check already moves the positions about
+        return run, None                                                # its luck check already looks at how much the days held swing
     if M.__name__ == "lab.signalmill":
         return lambda x, wait=0: M.book(x, *t, M.EXAM, M.END, wait)[0], None
     if M.__name__ == "lab.centurymill":
