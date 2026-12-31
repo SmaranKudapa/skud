@@ -78,7 +78,7 @@ def history(st, m):
 def looks(st, m):
     """Every exam ever sat. The hidden years are the same whatever else changes, so nobody gets a second look."""
     stopped = st.state.get("stopped", {})                   # {id: the day it broke on paper}. The verdict on the sealed years stands, but it isn't called good any more
-    return {r["id"]: {**r, "stopped": stopped[r["id"]]} if r["id"] in stopped else r for r in st.read("sealed") if r["market"].split("-")[0] == m.name.split("-")[0]}
+    return {r["id"]: {**r, "stopped": stopped[r["id"]]} if r["id"] in stopped and r["check"]["ok"] else r for r in st.read("sealed") if r["market"].split("-")[0] == m.name.split("-")[0]}
 
 
 def teams(st, m):

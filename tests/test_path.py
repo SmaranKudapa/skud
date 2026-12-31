@@ -30,6 +30,14 @@ def test_a_pass_that_breaks_on_paper_is_no_longer_called_good(tmp_path):
     assert not d["strategies"] and d["failed"]["passed, then stopped working"][0] == 1
 
 
+def test_a_sealed_fail_that_breaks_is_not_said_to_have_passed(tmp_path):
+    m, i = market.synthetic(9001, days=2000, edge_bps=8), sid(EASY)
+    st = planted(tmp_path, m)
+    st.add("sealed", [{"id": i, "check": {"check": "sealed", "ok": False, "z": .5}, "market": m.name, "version": checks.VERSION}])
+    st.state["stopped"] = {i: "2027-01-01"}
+    assert "stopped" not in A.looks(st, m)[i]
+
+
 def test_whoever_broke_is_proven_anew_only_by_the_days_since(tmp_path, monkeypatch):
     m, i, used = market.synthetic(9001, days=2000, edge_bps=8), sid(EASY), []
     st = planted(tmp_path, m)
