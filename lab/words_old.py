@@ -3,7 +3,9 @@
 Written down on 31 December 2026, before the first question of this test was looked at. Nothing below may be changed after seeing a result. words_2027.py goes on untouched and doesn't know of this.
 
 Why           words_2027.py remembers only Kalshi's own old answers. For most companies those are the last few calls, and a word never asked there before is left out. Free transcripts of S&P 500 companies end in May 2025. Too old for the last quarter, but they show what a company always
-              talks about and what never. RESULT_OF_CALLFACTS
+              talks about and what never. Measured without any price on 898 calls from July 2023 to May 2025 (callfacts.py, rules written first): with one call remembered they take .031 off a log loss of .315 (14 standard errors), with two .016 (12), with four .006 (9). For words Kalshi listed for
+              that very company .044, .023 and .006, and for a word never asked before .147 off .674. What others in the industry said this season gave next to nothing, and press releases come a median 1.7 hours before the call, too late for a daily round.
+Why it might not  Everybody can read old transcripts, and the price may know it all already. Nothing above says otherwise. The larger the company, the more people look.
 Fact          For each question about a company in the set (kurry/sp500_earnings_transcripts on Hugging Face, MIT by its card, one fixed version): its calls held 600 to 1,330 days before the look, about 7 to 14 quarters, at least 4 of them.
                 old      share of them on which the company or the operator said the word as often as asked for, pulled towards one half as if by 2 more calls, as log-odds
                 much     how often, the average of log(1 + times)
@@ -16,10 +18,8 @@ Two chances   price    a logistic curve through everything words_2027.py knows (
               examples the two kinds share one, and if that isn't enough, all looks do.
 Verdict       Exactly that of words_2027.py: the slope of (said or not, minus chance "price") on (chance "memory" minus chance "price"), by speeches and by days, read after 150, 300 and 450 calls with limits 4.08, 2.88 and 2.36, so at most a 1% false yes. A yes means: old transcripts know something the price
               and the last answers don't. Money is judged only after a yes.
-Not a second  It asks something else (do OLD calls add to the memory?), on questions that partly are the same. A yes here is no yes for words_2027.py, and neither may be stopped or changed because of the other.
-try
-If the source The version is fixed. If a new word can't be counted because the site is down or has taken the set away, its questions are left out until it can, never guessed.
-fails
+Not a retry   It asks something else (do OLD calls add to the memory?), on questions that partly are the same. A yes here is no yes for words_2027.py, and neither may be stopped or changed because of the other.
+If it fails   The version of the set is fixed. If a new word can't be counted because the site is down or has taken the set away, its questions are left out until it can, never guessed.
 Private       As in words_live.py: single questions and prices stay encrypted, only totals are shown.
 
     python -m lab.words_old learn    once, before the first round
