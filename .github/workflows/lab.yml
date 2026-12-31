@@ -1,7 +1,7 @@
 name: lab
 on:
   workflow_dispatch:
-    inputs: {what: {default: insiders, type: choice, options: [insiders, attention, gas, crops, surprise, bettors, wording, december, dropped, spinoffs, auctions, monthend, storms, moon, fear, congress, breakout, opening, double, curve, expiry, dips, buybacks, dividends, teams, worldquant, themes, bets, sure, house, jumps, heat, rain, airports, inflation, charts, mortgages, words, rain_again, airports_again, mortgages_again, pump, quakes, ships, screened, polls, rain_more, wet_month, patient, peak, wallets, seventeen, fame, survivors, inplay, longer, insurance, instant, doors, abroad, farshares, januaryfunds_live, monthend_old, monthend_live, monthend_shake]}}
+    inputs: {what: {default: insiders, type: choice, options: [insiders, attention, gas, crops, surprise, bettors, wording, december, dropped, spinoffs, auctions, monthend, storms, moon, fear, congress, breakout, opening, double, curve, expiry, dips, buybacks, dividends, teams, worldquant, themes, bets, sure, house, jumps, heat, rain, airports, inflation, charts, mortgages, words, rain_again, airports_again, mortgages_again, pump, quakes, ships, screened, polls, rain_more, wet_month, patient, peak, wallets, seventeen, fame, survivors, inplay, longer, insurance, instant, doors, abroad, farshares, farmore, januaryfunds_live, monthend_old, monthend_live, monthend_world, monthend_shake]}}
 permissions: {contents: write}
 concurrency: {group: 'lab-${{ github.ref_name }}-${{ inputs.what }}'}
 jobs:
@@ -42,8 +42,11 @@ jobs:
       - {name: New Januaries, if: inputs.what == 'januaryfunds_live', run: 'python -m lab.januaryfunds_live && pc/put.sh "New Januaries" site/januaryfunds-live.json'}
       # The end of the month, counted on new months only. Started from outside on the 3rd of every month.
       - {name: New months, if: inputs.what == 'monthend_live', run: 'python -m lab.monthend_live && pc/put.sh "New months" site/monthend-live.json'}
+      # The same in five places at once, America among them. Started from outside on the 5th of every month: the data come one to three months late.
+      - {name: New months in five places, if: inputs.what == 'monthend_world', run: 'python -m lab.monthend_world && pc/put.sh "New months in five places" site/monthend-world.json'}
+      - {name: Old Excel tables, if: inputs.what == 'farmore', run: pip install -q xlrd}
       - {name: Shake, if: inputs.what == 'monthend_shake', run: python -m lab.monthend_shake}
-      - {name: Experiment, if: "inputs.what != 'januaryfunds_live' && inputs.what != 'monthend_live' && inputs.what != 'monthend_shake'", run: 'python -m lab.${{ inputs.what }} && (test ${{ inputs.what }} = doors || test ${{ inputs.what }} = bets || lab/save.sh ${{ inputs.what }})'}
+      - {name: Experiment, if: "inputs.what != 'januaryfunds_live' && inputs.what != 'monthend_live' && inputs.what != 'monthend_world' && inputs.what != 'monthend_shake'", run: 'python -m lab.${{ inputs.what }} && (test ${{ inputs.what }} = doors || test ${{ inputs.what }} = bets || lab/save.sh ${{ inputs.what }})'}
       # GitHub keeps 10 GB and throws out the oldest. The shared archive is big and has its own copy, so it is not saved again with every experiment.
       - if: always() && inputs.what != 'bets'
         run: rm -f cache-lab/bets-*.parquet

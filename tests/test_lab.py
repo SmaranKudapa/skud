@@ -2045,6 +2045,48 @@ def test_the_end_of_the_month_in_australia_and_switzerland():
     assert not none["checks"][1]["ok"] and none["sealed"] is None and all(c["ok"] for c in good["checks"]) and good["sealed"]["ok"]
 
 
+def test_the_end_of_the_month_in_five_places(monkeypatch, tmp_path):
+    from lab import monthend_live as V, monthend_world as W
+    days, g = pd.bdate_range("2025-06-02", "2028-06-30"), np.random.default_rng(4)
+    made = lambda: 100 * (1 + pd.DataFrame(g.normal(0, .01, (len(days), 2)), days, ["spy", "tlt"])).cumprod()
+    close = {k: made() for k in W.COST}
+    P, places = lambda x: pd.Period(x, "M"), lambda upto, but=(): {k: (c[:str(P(upto).end_time.date())], P(upto)) for k, c in close.items() if k not in but}
+    # each trade is that of monthend_live.py, before its costs
+    for x in V.trades(close["america"]):
+        t = W.trade(close["america"], P(x["month"]))
+        assert abs(t["ahead"] - .1 - x["ahead"]) < .006 and {"shares": "SPY", "bonds": "TLT"}[t["bought"]] == x["bought"]
+    # a month is counted once all have it, in order, and never again
+    at = pd.Timestamp
+    assert W.add([], places("2026-12"), at("2027-02-05")) == [] and W.add([], places("2027-01", ["japan"]), at("2027-03-05")) == []
+    one = W.add([], places("2027-01"), at("2027-04-05"))
+    assert [r["month"] for r in one] == ["2027-01"] and one[0]["missing"] == []
+    changed = {k: (c * g.uniform(.5, 2, c.shape), m) for k, (c, m) in places("2027-03").items()}
+    assert W.add(one, changed, at("2027-06-05"))[:1] == one and len(W.add(one, changed, at("2027-06-05"))) == 3
+    late = W.add([], places("2027-07", ["japan"]), at("2027-08-05"))
+    assert [r["month"] for r in late] == ["2027-01"] and late[0]["missing"] == ["japan"] and "japan" not in late[0]["trades"]
+    rows = W.add([], places("2028-05"), at("2028-07-05"))
+    r = next(r for r in rows if len(r["trades"]) > 2)
+    assert abs(r["ahead"] - np.mean([t["ahead"] for t in r["trades"].values()])) < .001 and .1 < r["ahead"] - r["after"] < .21
+    # nothing after a month's end is used
+    cut = W.trade(close["japan"][:"2027-05-31"], P("2027-05")); assert cut == W.trade(close["japan"], P("2027-05"))
+    # whole months: the next month has begun, or Ken French's file ends with the month
+    s = lambda d: pd.Series(1.0, [at(d)])
+    assert W.whole(s("2027-02-01"), s("2027-03-02")) == P("2027-01") and W.whole(s("2027-03-02"), library=s("2027-01-29")) == P("2027-01") and W.whole(s("2027-03-02"), library=s("2027-01-14")) == P("2026-12")
+    # the reading: only the first 60 months with a trade, a doubter who is right is hardly ever beaten, and shrinking isn't called gone
+    rows = lambda x: [{"ahead": None if v is None else float(v)} for v in x]
+    good = W.told(rows(g.normal(.9, 1.25, 60))); assert good["says"] == "still there" and good["money"] >= 50 and good["smaller"] < 50
+    assert "says" not in W.told(rows([None, *g.normal(0, 1, 59)])) and W.told(rows([*np.tile([1., -1.1], 30), *[9.] * 40]))["says"] == "gone"
+    assert np.mean([W.told(rows(g.normal(0, 1.25, 60)))["money"] >= 50 for _ in range(300)]) <= .02
+    assert W.told([])["money"] == 1 and W.told([])["done"] == 0
+    # a silent source doesn't stop the others and the book is kept
+    def broken():
+        raise OSError("no answer")
+    monkeypatch.setattr(W, "BOOK", tmp_path / "w.json"); monkeypatch.setattr(W, "PLACES", {k: (lambda k=k: places("2027-03")[k]) if k != "swiss" else broken for k in W.COST})
+    monkeypatch.setattr(pd.Timestamp, "now", classmethod(lambda c, tz=None: pd.Timestamp("2027-08-05", tz=tz)))
+    W.main(); W.main()
+    kept = json.loads(W.BOOK.read_text()); assert [r["month"] for r in kept["months"]] == ["2027-01"] and kept["months"][0]["missing"] == ["swiss"]
+
+
 C_SEALED = pd.Timestamp("2023-01-01")
 
 

@@ -24,7 +24,7 @@ import pandas as pd
 from skud import checks, engine as E, market, team
 from skud.store import ROOT, now
 
-from . import askmill, bets as B, films_live, fresh, fundmill, insiders, monthend, monthend_live, oddsmill, pickmill, proof, ruler, timing, words_2027, worldquant
+from . import askmill, bets as B, films_live, fresh, fundmill, insiders, monthend, monthend_live, monthend_world, oddsmill, pickmill, proof, ruler, timing, words_2027, worldquant
 
 STRONG, TWICE, RARE, HALF = 4.0, 2.0, .001, .5
 PRICES = None                 # real ones, for the first judge. Without keys it sits out
@@ -230,6 +230,17 @@ def monthend_trial(g, truth, k):
     return 0.0 if monthend_live.told([{"ahead": float(v)} for v in x])["says"] == "still there" else 1.0
 
 
+
+def world_trial(g, truth, k):
+    """Sixty months of the end of the month in five places, with wild and calm times, read as the trial reads them: at any time by the doubter's money and once at the end."""
+    e, h = .3 * g.standard_normal(60), np.zeros(60)
+    for t in range(1, 60):
+        h[t] = .8 * h[t - 1] + e[t]
+    x = 1.25 * np.exp(h / 2) * g.standard_t(5, 60) / math.sqrt(5 / 3)
+    x += truth * x.std() / math.sqrt(60)
+    return 0.0 if monthend_world.told([{"ahead": float(v)} for v in x])["says"] == "still there" else 1.0
+
+
 def films_trial(g, truth, k):
     n = films_live.ENOUGH
     paid = g.uniform(.3, .7, (n, 3))
@@ -276,6 +287,7 @@ JUDGES = [
     ("Bots on paper", paper_judge, .01, 1000, "the paper exam"),
     ("Teams of bots", team_judge, .01, 200, "the team"),
     ("2027: end of the month", monthend_trial, .07, 3000, "reads after 60 trades, or earlier"),
+    ("2027: five places", world_trial, .07, 3000, "reads after 60 months, or earlier"),
     ("2027: films", films_trial, .05, 3000, "reads after 100 films"),
     ("2027: words", words_trial, .01, 1000, "reads three times"),
 ]
