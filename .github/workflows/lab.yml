@@ -42,7 +42,7 @@ jobs:
       - {name: New Januaries, if: inputs.what == 'januaryfunds_live', run: 'python -m lab.januaryfunds_live && pc/put.sh "New Januaries" site/januaryfunds-live.json'}
       # The end of the month, counted on new months only. Started from outside on the 3rd of every month.
       - {name: New months, if: inputs.what == 'monthend_live', run: 'python -m lab.monthend_live && pc/put.sh "New months" site/monthend-live.json'}
-      # The same in five places at once, America among them. Started from outside on the 5th of every month: the data come one to three months late.
+      # The same in five places at once, America among them. Started from outside on the 5th of every month: the data come one to two months late.
       - {name: New months in five places, if: inputs.what == 'monthend_world', run: 'python -m lab.monthend_world && pc/put.sh "New months in five places" site/monthend-world.json'}
       - {name: Old Excel tables, if: inputs.what == 'farmore', run: pip install -q xlrd}
       - {name: Shake, if: inputs.what == 'monthend_shake', run: python -m lab.monthend_shake}
