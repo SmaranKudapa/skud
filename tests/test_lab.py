@@ -1844,3 +1844,26 @@ def test_the_payback_after_the_end_of_the_month():
     assert set(np.unique(h.sum(1))) <= {0, 1} and abs((h.sum(1) > 0).mean() * 21 / 8 - (P.table(close, days[0], days[-1])[0][:, 0] != 0).mean()) < .05
     late = close.copy(); late.loc["2023-01-02":] *= g.uniform(.5, 2, late.loc["2023-01-02":].shape)
     assert P.experiment(late[:"2023-02-28"], late["2022-01-01":], cash, {})["checks"] == P.experiment(*parts(close), cash, {})["checks"]
+
+
+def test_swapping_into_bonds_at_the_end_of_a_month():
+    from lab import swap as S
+    days = pd.bdate_range("1986-01-02", "2026-12-30")
+    g = np.random.default_rng(6)
+    r = pd.DataFrame(np.c_[g.normal(.0004, .009, len(days)), g.normal(.0002, .007, len(days))], days, ["spy", "tlt"])
+    close = 100 * (1 + r).cumprod()
+    parts = lambda c: (c[:"2023-02-28"], c["2022-01-01":], .003)
+    own, spy = S.money(close, days[0], days[-1], 0)
+    push = pd.Series(np.isclose(own, spy, atol=1e-15), days[:-1]).reindex(days, fill_value=True)
+    none = S.experiment(*parts(close))
+    good_r = r.copy(); good_r["tlt"] += .003 * ~push
+    good = S.experiment(*parts(100 * (1 + good_r).cumprod()))
+    assert not none["checks"][1]["ok"] and none["sealed"] is None and all(c["ok"] for c in good["checks"]) and good["sealed"]["ok"]
+    assert good["levels"]["all"]["n"] == good["levels"]["early"]["n"] + good["levels"]["late"]["n"] + 1 or good["levels"]["all"]["n"] == good["levels"]["early"]["n"] + good["levels"]["late"]["n"]
+    # out of stocks on exactly the last four days of a month, and never because of days still to come
+    out = days[~push.to_numpy()]
+    left = pd.Series(range(len(days)), days).groupby(days.to_period("M")).transform(lambda x: x.max() - x)
+    assert left[out].max() == 3 and (left[out].value_counts() == left[out].value_counts().iloc[0]).all()
+    late = close.copy(); late.loc["2023-01-02":] *= g.uniform(.5, 2, late.loc["2023-01-02":].shape)
+    assert S.experiment(*parts(late), {})["checks"] == S.experiment(*parts(close), {})["checks"]
+    assert np.allclose(S.money(close[:"2010-06-23"], days[0], pd.Timestamp("2010-05-31"))[0], S.money(close, days[0], pd.Timestamp("2010-05-31"))[0])
