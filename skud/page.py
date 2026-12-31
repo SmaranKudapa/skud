@@ -151,7 +151,8 @@ def build(st, m):
     st.page.parent.mkdir(parents=True, exist_ok=True)
     shared = sorted({(q[0], q[4]) for o in out[main_:] for q in o["days"]})                   # the dates and SPY are the same for all of them, so they are written once
     where = {d: k for k, (d, _) in enumerate(shared)}
-    small = [{k: v for k, v in o.items() if k != "days"} | {"d": [[where[q[0]], round(q[1], 5), *q[2:4]] for q in o["days"]]} for o in out[main_:]]
+    thin = lambda line: line if len(line) <= 50 else line[:-1:2] + line[-1:]                  # these charts are most of what a phone downloads, and half the points look the same
+    small = [{k: v for k, v in o.items() if k != "days"} | {"line": thin(o["line"]), "d": [[where[q[0]], round(q[1], 5), *q[2:4]] for q in o["days"]]} for o in out[main_:]]
     f.write_text(json.dumps({"for": stamp, "days": shared, "rows": small}, separators=(",", ":")))         # in a file of its own, because the dashboard asks for data.json every few seconds
     out, f = out[:main_], st.root / "health.json"
     st.page.write_text(json.dumps({

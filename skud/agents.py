@@ -259,7 +259,7 @@ def tester(st, m, workers=2):
         done = [_research(j) for j in jobs]
     st.add("attempts", [{**q, **d, "market": m.name, "version": checks.VERSION, "attempts": total, "round": st.state["round"], "at": now()} for q, d in zip(todo, done)])
     st.state["queue"] = []
-    return f"Tested {len(todo)}, {sum(far(d) == checks.RESEARCH for d in done)} passed"
+    return f"Tested {len(todo):,}, {sum(far(d) == checks.RESEARCH for d in done)} went on to the judge"
 
 
 def judge(st, m):
