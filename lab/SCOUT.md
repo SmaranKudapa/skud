@@ -24,6 +24,16 @@ One round is one page of work: forecasts, one good idea, a short report. A round
 - `site/signal.json` (`lab/signal_map.py`) looks at all tests of a kind at once. **A kind marked `stop` gets no new ideas or lines** unless they use a source of data no earlier one used. `left` says how many of the next 100 could be any good, seen kindly.
 - `site/labs.json`, part `bets`: the coach. Start with its first two kinds.
 - `site/questions.json`: every idea with its result. One in line without a result broke: fix the crash, never the rules. One with `follow` is on trial and left alone.
+- **What is used up:** `python -m lab.ledger kalshi/words 2025-07..2026-12` says who has seen it, `python -m lab.ledger free` what is untouched, `python -m lab.ledger check lab/<name>.py` whether your docstring claims months that others have opened.
+
+| Use next | Worn out |
+|---|---|
+| July 2025 to January 2026, every subject but words and games: opened by one idea (`thirds_again.py`) | Words since June 2025 |
+| Politics of 2026, the half `favourites.py` left aside by name | Rain by the day, airports and mortgages since February 2026: each seen by an idea and its repeat |
+| Polymarket since July 2025, except "will it happen by" | "Will it happen by" on Polymarket to June 2026 |
+
+  Untouched but useless: daily songs and iPhone apps (no longer asked), economic numbers of 2026 (about 3 bets a month). Games of 2026 are kept for rules that pass the game mill.
+
 - `lab/ideas.md`: waiting, turned down, learned. **Search it for your idea in other words first.** A turned-down idea needs new evidence to come back.
 - `site/climb.json`: where Skud wins less than it expected over 20 bets or more, look for the reason. Don't change the rules of a test or a life because of it.
 
@@ -55,9 +65,10 @@ Too few cases? Put several questions of one kind into ONE test with one set of r
   - Research months only sort: at most 5% luck, ahead after double fees, in 3 of 4 stretches.
   - Proof comes only from months this idea has never seen. They are fetched after step 1 is passed, and the idea is then followed by itself for up to a year. So no `_again` tests any more.
   - `F.run(id, name, old, later, labels, groups)`, where `later` is a function that gives the bets of the hidden months and of 2026 (`lab/later.py`) and the moment up to which it looked.
+  - If related ideas have opened the same months, ask for more: `F.run(..., related=2)` wants 100 instead of 50, by 50 x (1 + half their number). An idea made from one of them uses only days after its result (`since`).
   - Bets that share a cause for longer than they take to settle get a column `round`.
 - A test in `tests/test_lab.py` changes the future and checks that the past doesn't move.
-- Add it to its kind in `lab/families.json` and to `lab/queue.txt`, all in one commit. The rules never change after a result.
+- Add it to its kind in `lab/families.json`, to `lab/queue.txt` and as one line to `lab/ledger.json`, all in one commit. The rules never change after a result.
 
 ## 5. When it fails, and it mostly will
 - **One idea, one test.** A changed version is a new idea with a new name. It says what it changed and why, and uses only days after the first one's result (`since`). Trying ten versions on the same months finds a useless one that looks good 1 time in 5.
