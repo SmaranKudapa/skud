@@ -1,0 +1,158 @@
+{
+ "at": "2026-12-31T10:51:05Z",
+ "names": {
+  "rule": "Today's rule: the National Blend and a year of its misses",
+  "doubt": "The same with the Blend's own doubt",
+  "flat": "Five models, one fixed doubt",
+  "mix": "Five models and the day's own doubt"
+ },
+ "a": {
+  "high": {
+   "n": 2819,
+   "days": 141,
+   "score": {
+    "rule": -2.2853,
+    "doubt": -2.262,
+    "flat": -2.1169,
+    "mix": -2.068
+   },
+   "ahead of the rule": {
+    "doubt": [
+     0.0233,
+     0.0112,
+     0.0352
+    ],
+    "flat": [
+     0.1684,
+     0.1486,
+     0.1882
+    ],
+    "mix": [
+     0.2173,
+     0.1952,
+     0.2388
+    ]
+   },
+   "typical miss": {
+    "rule": 1.823,
+    "mix": 1.581
+   },
+   "miss less than the rule": [
+    0.2416,
+    0.2027,
+    0.2816
+   ]
+  },
+  "low": {
+   "n": 2818,
+   "days": 141,
+   "score": {
+    "rule": -2.2839,
+    "doubt": -2.2905,
+    "flat": -2.044,
+    "mix": -2.0369
+   },
+   "ahead of the rule": {
+    "doubt": [
+     -0.0065,
+     -0.0174,
+     0.0045
+    ],
+    "flat": [
+     0.24,
+     0.2102,
+     0.2701
+    ],
+    "mix": [
+     0.247,
+     0.2181,
+     0.2767
+    ]
+   },
+   "typical miss": {
+    "rule": 1.825,
+    "mix": 1.474
+   },
+   "miss less than the rule": [
+    0.3507,
+    0.2846,
+    0.4194
+   ]
+  }
+ },
+ "days left out": {
+  "high": {
+   "n": 800,
+   "days": 40,
+   "score": {
+    "rule": -2.3175,
+    "doubt": -2.2676,
+    "flat": -2.0825,
+    "mix": -2.0296
+   },
+   "ahead of the rule": {
+    "doubt": [
+     0.0499,
+     0.027,
+     0.0731
+    ],
+    "flat": [
+     0.2351,
+     0.1759,
+     0.3033
+    ],
+    "mix": [
+     0.2879,
+     0.2279,
+     0.357
+    ]
+   },
+   "typical miss": {
+    "rule": 1.893,
+    "mix": 1.508
+   },
+   "miss less than the rule": [
+    0.3851,
+    0.269,
+    0.5215
+   ]
+  },
+  "low": {
+   "n": 800,
+   "days": 40,
+   "score": {
+    "rule": -2.5696,
+    "doubt": -2.5888,
+    "flat": -2.1997,
+    "mix": -2.1983
+   },
+   "ahead of the rule": {
+    "doubt": [
+     -0.0192,
+     -0.0378,
+     -0.0001
+    ],
+    "flat": [
+     0.3699,
+     0.271,
+     0.4789
+    ],
+    "mix": [
+     0.3713,
+     0.2734,
+     0.4796
+    ]
+   },
+   "typical miss": {
+    "rule": 2.597,
+    "mix": 1.779
+   },
+   "miss less than the rule": [
+    0.8178,
+    0.559,
+    1.1211
+   ]
+  }
+ },
+ "holds": true
+}
