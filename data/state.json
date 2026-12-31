@@ -2,8 +2,10 @@
  "agents": {
   "coach": {
    "at": "2026-12-31T13:21:34Z",
+   "doing": "Reviewing results",
    "last": "When it trades too rarely to judge, being less picky helped 67% of the time",
-   "state": "idle"
+   "since": "2026-12-31T22:20:27Z",
+   "state": "working"
   },
   "judge": {
    "at": "2026-12-31T22:19:25Z",
@@ -21,11 +23,9 @@
    "state": "idle"
   },
   "trader": {
-   "at": "2026-12-31T13:20:57Z",
-   "doing": "Paper trading",
-   "last": "947 on paper and the team, 11 started",
-   "since": "2026-12-31T22:19:25Z",
-   "state": "working"
+   "at": "2026-12-31T22:20:27Z",
+   "last": "948 on paper and the team, 1 started",
+   "state": "idle"
   }
  },
  "format": 2,
@@ -2518,6 +2518,13 @@
    "returns": 0,
    "since": "2026-12-28",
    "start": "2026-12-28",
+   "state": "live"
+  },
+  "4924da1aa6": {
+   "core": false,
+   "returns": 0,
+   "since": "2026-12-31",
+   "start": "2026-12-31",
    "state": "live"
   },
   "4930509492": {
@@ -8772,6 +8779,7 @@
   "d4df19a8c6": "91cf17a6b8",
   "d50098ab6a": "58152b09de",
   "d5b6826adf": "eaf8f26c33",
+  "d5e3fbfab5": "b926784a4a",
   "d611ff73ba": "8879e94060",
   "d6256cc737": "33eb81b27c",
   "d62c18f0ac": "33eb81b27c",
