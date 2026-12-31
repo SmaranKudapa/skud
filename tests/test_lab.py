@@ -1826,3 +1826,21 @@ def test_shaking_the_end_of_the_month_uses_the_same_days_as_the_rule():
     h = M.holding(close)["all"]
     x = close.pct_change().fillna(0); x = x - x.mean()
     assert abs(S.gains(close).sum() - (h * x).to_numpy().sum()) < .03 * abs(S.gains(close)).sum() and abs(len(S.gains(close)) - (h.sum(1) > 0).sum() / 4) <= 2
+
+
+def test_the_payback_after_the_end_of_the_month():
+    from lab import payback as P
+    days = pd.bdate_range("1986-01-02", "2026-12-30")
+    g = np.random.default_rng(5)
+    r = pd.DataFrame(g.normal(0, .008, (len(days), 2)), days, ["spy", "tlt"])
+    close = 100 * (1 + r).cumprod()
+    cash = {"2000-01-31": 3.0}
+    parts = lambda c: (c[:"2023-02-28"], c["2022-01-01":])
+    none = P.experiment(*parts(close), cash)
+    good = P.experiment(*parts(100 * (1 + r + .0015 * P.days_held(close)).cumprod()), cash)
+    assert not none["checks"][1]["ok"] and none["sealed"] is None and all(c["ok"] for c in good["checks"]) and good["sealed"]["levels"]["all"]["n"] < 60
+    # what is held is what is measured, and nothing from 2023 on changes the first step
+    h, c = P.days_held(close), close[:"2023-02-28"]
+    assert set(np.unique(h.sum(1))) <= {0, 1} and abs((h.sum(1) > 0).mean() * 21 / 8 - (P.table(close, days[0], days[-1])[0][:, 0] != 0).mean()) < .05
+    late = close.copy(); late.loc["2023-01-02":] *= g.uniform(.5, 2, late.loc["2023-01-02":].shape)
+    assert P.experiment(late[:"2023-02-28"], late["2022-01-01":], cash, {})["checks"] == P.experiment(*parts(close), cash, {})["checks"]
