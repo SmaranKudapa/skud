@@ -2685,5 +2685,181 @@
 "fees": 0.0056,
 "paid": -0.0043
 }
+},
+{
+"name": "Industries behind for the year, first half of November",
+"way": "funds' tax year",
+"funds": "smh+xbi+xhb+xrt+kre+iyt+xle+xlf+xlk+xlb",
+"rule": "(month == 11) & (day < 11) & (gain(c, 200) < gain(spy, 200) - 0.03)",
+"why": "Funds had to sell their losers by the end of October, and nobody has to in November",
+"at": "2026-12-31T04:18:41Z",
+"first": {
+"ahead": -0.0065,
+"z": -0.73,
+"spells": 10,
+"fees": 0.0005,
+"paid": -0.007
+}
+},
+{
+"name": "Industries ahead for the year, first half of November",
+"way": "funds' tax year",
+"funds": "smh+xbi+xhb+xrt+kre+iyt+xle+xlf+xlk+xlb",
+"rule": "(month == 11) & (day < 11) & (gain(c, 200) > gain(spy, 200) + 0.03)",
+"why": "A control: nobody sold these for tax reasons",
+"at": "2026-12-31T04:18:41Z",
+"first": {
+"ahead": -0.0007,
+"z": -0.1,
+"spells": 11,
+"fees": 0.0006,
+"paid": -0.0013
+}
+},
+{
+"name": "Industries behind for the year, last half of October",
+"way": "funds' tax year",
+"funds": "smh+xbi+xhb+xrt+kre+iyt+xle+xlf+xlk+xlb",
+"rule": "(month == 10) & (left < 10) & (gain(c, 200) < gain(spy, 200) - 0.03)",
+"why": "A control: this is when they are being sold, so it should come out behind",
+"at": "2026-12-31T04:18:41Z",
+"first": {
+"ahead": 0.0057,
+"z": 0.7,
+"spells": 10,
+"fees": 0.0006,
+"paid": 0.0052
+}
+},
+{
+"name": "Companies may buy their own shares again",
+"way": "own shares",
+"funds": "spy+xlk+xlf",
+"rule": "quarter == 2",
+"why": "A large buyer who doesn't care about the price is back in the market",
+"at": "2026-12-31T04:18:41Z",
+"first": {
+"ahead": -0.0302,
+"z": -0.7,
+"spells": 40,
+"fees": 0.004,
+"paid": -0.0342
+}
+},
+{
+"name": "The same weeks, funds whose companies sell new shares",
+"way": "own shares",
+"funds": "vnq+xlu",
+"rule": "quarter == 2",
+"why": "A control: these companies raise money and buy little back",
+"at": "2026-12-31T04:18:41Z",
+"first": {
+"ahead": -0.0308,
+"z": -0.69,
+"spells": 40,
+"fees": 0.004,
+"paid": -0.0348
+}
+},
+{
+"name": "Companies have stopped buying their own shares",
+"way": "own shares",
+"funds": "spy+xlk+xlf",
+"rule": "((quarter == 3) & (left < 10)) + ((quarter == 1) & (day < 11))",
+"why": "A control: the large buyer is away, so it should come out behind",
+"at": "2026-12-31T04:18:41Z",
+"first": {
+"ahead": -0.0054,
+"z": -0.13,
+"spells": 41,
+"fees": 0.0041,
+"paid": -0.0095
+}
+},
+{
+"name": "Bonds fell for months and turn, what people hold for its payouts",
+"way": "income seekers",
+"funds": "xlu+vnq+xlp",
+"rule": "(gain(tlt, 60) < -0.04) & (gain(tlt, 5) > 0.01)",
+"why": "Those who hold shares for the payouts left when bonds paid more, and come back slowly",
+"at": "2026-12-31T04:18:41Z",
+"first": {
+"ahead": 0.0313,
+"z": 2.06,
+"spells": 41,
+"fees": 0.0041,
+"paid": 0.0272
+},
+"sorted": true,
+"exam": {
+"ahead": 0.0052,
+"z": 0.51,
+"spells": 52,
+"fees": 0.0052,
+"paid": -0.0,
+"p": 0.13881,
+"need": 0.01,
+"ok": false
+}
+},
+{
+"name": "Bonds fell for months and turn, what people hold for growth",
+"way": "income seekers",
+"funds": "xlk+xli+xlb",
+"rule": "(gain(tlt, 60) < -0.04) & (gain(tlt, 5) > 0.01)",
+"why": "A control: nobody holds these for their payouts",
+"at": "2026-12-31T04:18:41Z",
+"first": {
+"ahead": 0.0266,
+"z": 1.7,
+"spells": 41,
+"fees": 0.0041,
+"paid": 0.0225
+}
+},
+{
+"name": "Bonds rose for months and turn, what people hold for its payouts",
+"way": "income seekers",
+"funds": "xlu+vnq+xlp",
+"rule": "(gain(tlt, 60) > 0.04) & (gain(tlt, 5) < -0.01)",
+"why": "A control: now bonds begin to pay more again, so it should come out behind",
+"at": "2026-12-31T04:18:41Z",
+"first": {
+"ahead": -0.0143,
+"z": -0.77,
+"spells": 67,
+"fees": 0.0067,
+"paid": -0.021
+}
+},
+{
+"name": "The dollar has risen for months, small companies",
+"way": "selling at home",
+"funds": "iwm+mdy",
+"rule": "gain(uup, 60) > 0.03",
+"why": "They sell at home, while large ones lose on what they earn abroad, and that shows only in the next results",
+"at": "2026-12-31T04:18:41Z",
+"first": {
+"ahead": -0.0183,
+"z": -0.38,
+"spells": 25,
+"fees": 0.0025,
+"paid": -0.0208
+}
+},
+{
+"name": "The dollar has risen for months, large companies",
+"way": "selling at home",
+"funds": "dia+qqq",
+"rule": "gain(uup, 60) > 0.03",
+"why": "A control: they earn much abroad, so it should do them no good",
+"at": "2026-12-31T04:18:41Z",
+"first": {
+"ahead": -0.026,
+"z": -0.67,
+"spells": 25,
+"fees": 0.0025,
+"paid": -0.0285
+}
 }
 ]
