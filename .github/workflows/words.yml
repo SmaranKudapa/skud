@@ -31,3 +31,6 @@ jobs:
         run: python -u -m lab.bythen_live && pc/put.sh "Nothing in time" data/bythen.bin site/bythen.json
       - if: ${{ !cancelled() && !inputs.learn && (inputs.what || 'round') == 'round' && hashFiles('data/words-2027-curve.json') != '' }}
         run: python -u -m lab.words_2027 && if [ -f data/words-2027.bin ]; then pc/put.sh "Words 2027" data/words-2027.bin site/words-2027.json; fi
+      # Do four plain facts know more about a company's earnings than the price (lab/earnings.py)? Looks once a week, on reports of 2027 only.
+      - if: ${{ !cancelled() && !inputs.learn && (inputs.what || 'round') == 'round' }}
+        run: python -u -m lab.earnings follow && if [ -f site/earnings-2027.json ]; then pc/put.sh "Earnings 2027" site/earnings-2027.json; fi

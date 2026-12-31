@@ -20,3 +20,4 @@ saidbefore_again
 reviews
 weeks
 colder
+earnings
