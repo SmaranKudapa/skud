@@ -258,3 +258,22 @@ Options run out this week, funds with few of them | many options | iyt+xlb+ewg+e
 # New: first day of the month by strength. Quantpedia's sector cycle, among its most read of 2026: strong sectors do best on the first trading day, and lose it again within two days
 Strong sectors on the first day of a month | strong at the start | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (day == 1) & (gain(c, 250) > gain(spy, 250)) | New money comes in on the first and buys what did well
 Weak sectors on the first day of a month | strong at the start | xle+xlf+xlk+xlv+xlp+xlu+xly+xli+xlb | (day == 1) & (gain(c, 250) < gain(spy, 250)) | A control: new money doesn't go there
+
+# 31 December 2026. New: the funds' own tax year. Gibson, Safieddine and Titman (2000, abstract only): US funds close their tax year on 31 October and sell losers before. A later study (summary only) puts the turn of the calendar year down to private owners instead, and we found nothing on recent years
+Industries behind for the year, first half of November | funds' tax year | smh+xbi+xhb+xrt+kre+iyt+xle+xlf+xlk+xlb | (month == 11) & (day < 11) & (gain(c, 200) < gain(spy, 200) - 0.03) | Funds had to sell their losers by the end of October, and nobody has to in November
+Industries ahead for the year, first half of November | funds' tax year | smh+xbi+xhb+xrt+kre+iyt+xle+xlf+xlk+xlb | (month == 11) & (day < 11) & (gain(c, 200) > gain(spy, 200) + 0.03) | A control: nobody sold these for tax reasons
+Industries behind for the year, last half of October | funds' tax year | smh+xbi+xhb+xrt+kre+iyt+xle+xlf+xlk+xlb | (month == 10) & (left < 10) & (gain(c, 200) < gain(spy, 200) - 0.03) | A control: this is when they are being sold, so it should come out behind
+
+# New: their own shares. buybacks.py failed with single companies. It asked who buys back. This asks when: many companies stop buying in the weeks before their results and start again after. Alpha Architect (2019, summary only) looked and found no difference, so expect little. Which funds hold the big buyers is from memory, not counted
+Companies may buy their own shares again | own shares | spy+xlk+xlf | quarter == 2 | A large buyer who doesn't care about the price is back in the market
+The same weeks, funds whose companies sell new shares | own shares | vnq+xlu | quarter == 2 | A control: these companies raise money and buy little back
+Companies have stopped buying their own shares | own shares | spy+xlk+xlf | ((quarter == 3) & (left < 10)) + ((quarter == 1) & (day < 11)) | A control: the large buyer is away, so it should come out behind
+
+# New: income seekers. Our own guess, no study known to us
+Bonds fell for months and turn, what people hold for its payouts | income seekers | xlu+vnq+xlp | (gain(tlt, 60) < -0.04) & (gain(tlt, 5) > 0.01) | Those who hold shares for the payouts left when bonds paid more, and come back slowly
+Bonds fell for months and turn, what people hold for growth | income seekers | xlk+xli+xlb | (gain(tlt, 60) < -0.04) & (gain(tlt, 5) > 0.01) | A control: nobody holds these for their payouts
+Bonds rose for months and turn, what people hold for its payouts | income seekers | xlu+vnq+xlp | (gain(tlt, 60) > 0.04) & (gain(tlt, 5) < -0.01) | A control: now bonds begin to pay more again, so it should come out behind
+
+# New: selling at home. Our own guess, no study known to us
+The dollar has risen for months, small companies | selling at home | iwm+mdy | gain(uup, 60) > 0.03 | They sell at home, while large ones lose on what they earn abroad, and that shows only in the next results
+The dollar has risen for months, large companies | selling at home | dia+qqq | gain(uup, 60) > 0.03 | A control: they earn much abroad, so it should do them no good
