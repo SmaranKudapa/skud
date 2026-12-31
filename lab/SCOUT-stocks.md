@@ -1,12 +1,13 @@
 # How new stock experiments are found
 
-One or more rounds a day, up to four hand-made ideas a day in all of them together (`git log --since=yesterday -- lab/queue-stocks.txt` shows how many there were), pushed together. A round with no idea good enough to test is a fine round. The rules in `lab/SCOUT.md` under "Read the result like a sceptic" and "Never" hold here too.
+One or more rounds a day, up to four hand-made ideas a day in all of them together (`git log --since=yesterday -- lab/queue-stocks.txt` shows how many there were), pushed together. A round with no idea good enough to test is a fine round. The rules in `lab/SCOUT.md` under "When it fails" and "Never" hold here too, except that stock tests are still judged by `ranked.run` and its like.
 
 ## 0. Where there is something to find (since 31 December 2026, goes before everything below)
 `site/signal.json` (`lab/signal_map.py`) looks at all tests of a kind at once. If their scores spread no wider than luck, more ideas of that kind are worth next to nothing, however good each one sounds.
 - On 31 December 750 formulas and fund rules in three mills, and 19 stock ideas tested by hand, were spread exactly like luck. The few that went on fell back to nothing in the exam. **So a kind that says "luck" gets at most 5 new lines a round, and only lines that use something no earlier line of that mill used.** The numbers of lines asked for in 1b no longer hold for such kinds. A round without any is fine.
 - Kinds that say "winners" come first. For stocks that is only the 49 industries since 1926, whose lead has shrunk since 2000 to about a quarter of what it was.
 - What could still work, in this order: facts from outside the market that a computer reads slowly or awkwardly, with hundreds of separate events. Much longer histories. Many weak signs in one test, decided in advance. Not one more rule about prices and volume.
+- A kind marked `stop` in `site/signal.json` gets no new lines at all, unless they use a source of data that no earlier line used.
 - Put the time you save into reading further: one idea looked into properly beats twenty lines.
 
 ## 1. Listen to the coach

@@ -100,12 +100,13 @@ def verdict(early, later, rates, before=None, today=None):
     return res
 
 
-def run(id, name, early, later, labels, groups, note="Average gain on a question that pays $1, after fees", since=None):
-    """Like bets.run. early: filled bets, of which only those before July 2025 are used. later: a function that gives (filled bets, the moment up to which they were looked for), and it is called only after step 1 is passed.
+def run(id, name, early, later, labels, groups, note="Average gain on a question that pays $1, after fees", since=None, split=B.SPLIT):
+    """Like bets.run. early: filled bets, of which only those before `split` are used. later: a function that gives (filled bets, the moment up to which they were looked for), and it is called only after step 1 is passed.
+    split: July 2025 for everything that is in the archive. For questions too young for that, a day written into the test beforehand, chosen by counting questions and never by how they ended.
     groups: row filters to show, one for each label, research months only. since: for a changed idea, the first day it may use."""
     file = ROOT / "data" / f"lab-{id}.json"
     before = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
-    early, start = early[early["at"] < B.SPLIT], max(B.SPLIT, pd.Timestamp(since, tz="UTC")) if since else B.SPLIT
+    early, start = early[early["at"] < split], max(split, pd.Timestamp(since, tz="UTC")) if since else split
 
     def new():
         d, end = later()

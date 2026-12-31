@@ -6,18 +6,21 @@ this foretells later years as well as anything does.
   real     the spread left once luck is taken out: sqrt(spread squared - 1)
   keep     how much of a score to believe: 1 - 1 / spread squared. A score of 2 in a kind that keeps nothing is worth nothing
   says     "winners" if far more tests than luck allows were above 2 (less than 1% likely by luck), "losers" if only below -2, else "luck". Losers are of little use: the other side of a loss mostly goes to costs
+  left     how many of the next 100 ideas of the kind could truly be more than 3 standard errors ahead, seen as kindly as the numbers allow (the spread at the upper end of its 95% range, the ideas shaped like a bell)
+  stop     True if there are at least 100 tests and `left` is under a quarter of one idea. Then nobody writes more of the kind, unless a new idea uses a source of data that no earlier one used
   believed the kind's best tests, after pulling every score towards its kind's average by that much. Nothing is ever judged by it. It says where to look, and what to expect
 Repeats, repairs and second looks are left out, or one lucky idea would count many times. Rules much alike still make a kind look narrower or wider than it is, so small differences mean nothing.
-Written on 31 December 2026. Writes site/signal.json."""
+Written on 31 December 2026, `left` and `stop` added the same day. Writes site/signal.json."""
 import json
 import math
 from datetime import datetime, timezone
 from pathlib import Path
+from statistics import NormalDist
 
 ROOT = Path(__file__).resolve().parent.parent
 MILLS = [("mill", "Formulas for single companies", "stocks"), ("fundmill", "When to hold a fund", "stocks"), ("pickmill", "Which funds to hold", "stocks"), ("centurymill", "49 industries since 1926", "stocks"),
          ("signalmill", "Funds that follow Kalshi", "stocks"), ("askmill", "Kinds of question", "bets"), ("gamemill", "Games", "bets"), ("oddsmill", "Bookmakers' odds", "bets")]
-FEW = 15
+FEW, ENOUGH, HOPE = 15, 100, .25
 
 
 def rare(got, luck):
@@ -27,6 +30,13 @@ def rare(got, luck):
 
 def lone(x):
     return not any(x.get(k) for k in ("twin", "copy", "from")) and isinstance((x.get("first") or {}).get("z"), (int, float))
+
+
+def left(n, mean, var):
+    """Of 100 new ideas, how many could truly be above 3? The highest spread that would still give one as narrow as this 1 time in 20 (chi-square, Wilson and Hilferty 1931)."""
+    d, N = n - 1, NormalDist()
+    most = d * var / (d * (1 - 2 / (9 * d) + N.inv_cdf(.05) * math.sqrt(2 / (9 * d))) ** 3)
+    return 100 * N.cdf((mean - 3) / math.sqrt(most - 1)) if most > 1 else 0.0
 
 
 def kind(name, lab, tests):
@@ -41,7 +51,8 @@ def kind(name, lab, tests):
     again = [(v, later) for v, _, later in tests if later is not None]
     up, down, luck = sum(v > 2 for v in z), sum(v < -2 for v in z), .0228 * n
     says = "winners" if up and rare(up, luck) < .01 else "losers" if down and rare(down, luck) < .01 else "luck"
-    return {"name": name, "lab": lab, "says": says, "n": n, "mean": round(mean, 2), "spread": round(math.sqrt(var), 2), "real": round(math.sqrt(max(0, var - 1)), 2) if keep else 0, "keep": round(keep, 2),
+    hope = left(n, mean, var) if var > 0 else 0.0
+    return {"name": name, "lab": lab, "says": says, "left": round(hope, 2), "stop": n >= ENOUGH and hope < HOPE, "n": n, "mean": round(mean, 2), "spread": round(math.sqrt(var), 2), "real": round(math.sqrt(max(0, var - 1)), 2) if keep else 0, "keep": round(keep, 2),
             "up": up, "down": down, "luck": round(luck, 1), "scores": sorted(round(max(-6, min(6, v)), 1) for v in z),
             "best": [{"name": w, "score": round(v, 2), "believed": round(b, 2)} for b, v, w in best],
             "again": {"n": len(again), "first": round(sum(a for a, _ in again) / len(again), 2), "then": round(sum(b for _, b in again) / len(again), 2)} if again else None}
@@ -69,7 +80,7 @@ def main():
     k = look()
     (ROOT / "site" / "signal.json").write_text(json.dumps({"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "kinds": k}), encoding="utf-8")
     for x in k:
-        print(f"{x['name']:32} {x['says']:8} {x['n']:4} tests  mean {x['mean']:5}  spread {x['spread']:4}  real {x['real']:4}  above 2: {x['up']} (luck {x['luck']})  below -2: {x['down']}  later {x['again']}")
+        print(f"{x['name']:32} {x['says']:8} {x['n']:4} tests  mean {x['mean']:5}  spread {x['spread']:4}  real {x['real']:4}  above 2: {x['up']} (luck {x['luck']})  below -2: {x['down']}  later {x['again']}  left {x['left']}{'  STOP' if x['stop'] else ''}")
 
 
 if __name__ == "__main__":

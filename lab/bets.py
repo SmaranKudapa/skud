@@ -74,8 +74,8 @@ SPLIT, WINDOW, NEED, EDGE, KEEP, TRIES = pd.Timestamp("2025-07-01", tz="UTC"), 6
 
 
 def bar(tried):
-    """The luck needed when `tried` ideas have been tested. Try enough useless ideas and one will look good, so from the 11th on 10% is shared by all of them: over the
-    whole search, about a 1 in 10 chance that a useless idea gets this far, before the hidden months have their say."""
+    """The luck needed when `tried` ideas have been tested. Try enough useless ideas and one will look good, so from the 11th on 10% is divided by their number.
+    Corrected on 31 December 2026: that is not 1 in 10 over the whole search, as it said here. The shares add up, to about .22 after 33 ideas, before the hidden months have their say. Ideas written since then are judged by fresh.py."""
     return min(NEED, .10 / max(tried, 1))
 
 

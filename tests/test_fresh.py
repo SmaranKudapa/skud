@@ -121,3 +121,10 @@ def test_ideas_on_trial_come_back_every_four_weeks(tmp_path):
     for k, x in {"a": {"at": old}, "b": {"at": old, "follow": {}, "sealed": None}, "c": {"at": old, "follow": {"until": "x"}, "sealed": None}, "d": {"at": new, "follow": {"until": "x"}, "sealed": None}}.items():
         (tmp_path / "data" / f"lab-{k}.json").write_text(json.dumps(x))
     assert [i["id"] for i in line.waiting(tmp_path)[0]] == ["c"]
+
+
+def test_a_kind_is_only_given_up_on_much_evidence():
+    from lab import signal_map as G
+    g = np.random.default_rng(10)
+    of = lambda n, spread: G.kind("x", "bets", [(float(z), str(i), None) for i, z in enumerate(g.normal(0, spread, n))])
+    assert of(400, 1.0)["stop"] and not of(40, 1.0)["stop"] and not of(120, 1.9)["stop"]
