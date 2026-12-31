@@ -111,7 +111,7 @@ def test_a_day_from_start_to_finish(tmp_path, monkeypatch, capsys):
     assert asked[0] == ["KXEARNINGSMENTIONA"] and [(r["ticker"][-4:], r["left"], {a: b["side"] for a, b in r["bets"].items()}) for r in book()["rows"]] == [("Gold", 2, {"memory": "no"}), ("riff", 2, {"memory": "yes"})]
     answers += [{**ask("Tariff"), "result": "yes", "close_time": "2027-01-12T22:00:00Z"}]
     F.main(NOW.replace(day=13, hour=3))
-    assert [r.get("won") for r in book()["rows"]] == [None, 1.0]
+    assert [r.get("won") for r in book()["rows"]] == [None, 1.0] and [len(r["knew"]) for r in book()["rows"]] == [4, 4]
     shown = F.SHOWN.read_text() + capsys.readouterr().out
     assert not any(x in shown for x in ("Tariff", "Gold", "KXE", "0.52")) and json.loads(F.SHOWN.read_text())["bets"] == {"memory": 2, "price": 0}
     with pytest.raises(SystemExit):

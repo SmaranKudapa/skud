@@ -21,6 +21,9 @@ When it is read   Three times: after the first 150, 300 and 450 speeches by date
 Money             At the same look, both chances bet on paper where the last trade was already too cheap after fees and 20 questions are on offer at a price that leaves 3 cents after fees, 5 to 95 cents, one bet a question. Shown with each reading. Only if the memory has its yes does its money get a verdict, at the last
                   reading or at 450 speeches: ahead by 1.64 standard errors, by speeches and by days. A yes without money means: true, but not worth its price.
 Private           As in words_live.py: single questions and prices stay encrypted, only totals are shown.
+Seen before the   (31 December 2026, no rule changed) The curve was learned from 3,521 questions in 332 speeches, 3,356 of them on companies, so this is in truth a test on company calls. Learned from living kinds alone it still puts a question last traded at 50 cents at 41 to 45.
+start             So the tilt blamed on dead kinds above is mostly there on companies too: last trades run higher than the middle of the offers. And in the memory it is "others" (what other speakers said in the last 60 days) that weighs most, not what this speaker said. A yes
+                  would therefore not prove the speaker's own habit. The four things are kept with each question, so that they can be told apart afterwards, as a description only.
 
     python -m lab.words_2027 learn    once, before the first round
     python -m lab.words_2027          today's round
@@ -248,7 +251,7 @@ def main(t=None):
         ch, trouble = chances(d, know["curve"]) if len(d) else {}, 0
         for i, x in enumerate(d.itertuples()):
             table = functools.cache(functools.partial(club.table, x.ticker))
-            row = {"ticker": x.ticker, "event": x.event, "day": str(heat.when(x.ticker).date()), "left": int(x.left), "seen": round(float(x.seen), 4), **{a: round(float(ch[a][i]), 5) for a in ARMS}, "bets": {}, "written": now()}
+            row = {"ticker": x.ticker, "event": x.event, "day": str(heat.when(x.ticker).date()), "left": int(x.left), "seen": round(float(x.seen), 4), **{a: round(float(ch[a][i]), 5) for a in ARMS}, "knew": [round(float(getattr(x, k)), 4) for k in S.COLS[1:]], "bets": {}, "written": now()}
             for a in ARMS:
                 try:
                     got = offer(row[a], row["seen"], table)
