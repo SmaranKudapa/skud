@@ -208,5 +208,65 @@
 "chance": 0.2,
 "why": "Five nominations: picture, director, supporting actress, editing and score. It needs two, against The Odyssey with a record 19 nominations.",
 "written": "2026-12-30T02:14:39+00:00"
+},
+{
+"ticker": "KXNEWDRUGAPPBEAM-RIST-27JAN01",
+"chance": 0.2,
+"why": "In mid-December the company still said it would file as early as the end of 2026. No filing had been announced by December 30, and plans worded like that often slip into the new year.",
+"written": "2026-12-31T02:20:46+00:00"
+},
+{
+"ticker": "KXPHCPIYOY-27JAN04-T6.4",
+"chance": 0.6,
+"why": "7.4% in November. The central bank expects 6.1 to 7.1% for December, with a middle of 6.6%, and it takes 6.5% or more.",
+"written": "2026-12-31T02:20:46+00:00"
+},
+{
+"ticker": "KXFEDDISSENT-27JAN-MICH",
+"chance": 0.08,
+"why": "She is reported to have backed the unanimous rise in December, though later remarks sounded more careful. Votes against by any one governor are rare, and she would have to change sides within weeks.",
+"written": "2026-12-31T02:20:46+00:00"
+},
+{
+"ticker": "KXMYEEEXPORTS-27JAN19-T120",
+"chance": 0.7,
+"why": "A reported 122.7 billion in November, twice the year before and growing fast. December is often about as strong as November, but a fall of a little over 2% would be enough for no.",
+"written": "2026-12-31T02:20:46+00:00"
+},
+{
+"ticker": "KXDIESELD-26DEC31-T4.875",
+"chance": 0.96,
+"why": "AAA showed $4.904 on December 30, after falling 0.9 cents in a day and 10 cents in a week. It would have to fall by about 3 cents in one day.",
+"written": "2026-12-31T02:20:46+00:00"
+},
+{
+"ticker": "KXTRCPIYOY-27JAN04-T29.50",
+"chance": 0.86,
+"why": "30.08% in November, and 20 economists expect 29.89% on average. It takes a month about 0.3 points weaker than they expect to land at 29.50% or lower.",
+"written": "2026-12-31T02:20:46+00:00"
+},
+{
+"ticker": "KXCPI-26DEC-T-0.1",
+"chance": 0.78,
+"why": "Needs 0.0% or more after -0.1% in November. Pump prices fell about 5% from the end of November to the end of December, partly usual for the season, while everything but energy adds about 0.2.",
+"written": "2026-12-31T02:20:46+00:00"
+},
+{
+"ticker": "KXGGWINNER-CACTO27-JMAL",
+"chance": 0.22,
+"why": "One of six nominees, for a film with five nominations by a director whose leading men have won this award before. Several rivals are bigger stars or lead stronger films.",
+"written": "2026-12-31T02:20:46+00:00"
+},
+{
+"ticker": "KXGGCOUNT-10JAN27ART-1",
+"chance": 0.33,
+"why": "Three nominations: leading actor in a comedy, supporting actor and score. Each has five or so rivals, and the film missed the best picture list.",
+"written": "2026-12-31T02:20:46+00:00"
+},
+{
+"ticker": "KXSAGNOM-ACTR27-OLI",
+"chance": 0.22,
+"why": "She has a Golden Globe nomination, but in the comedy half, for a small film. Only five places here cover drama and comedy together.",
+"written": "2026-12-31T02:20:46+00:00"
 }
 ]
