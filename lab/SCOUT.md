@@ -61,7 +61,7 @@ Too few cases? Put several questions of one kind into ONE test with one set of r
 ## 5. When it fails, and it mostly will
 - **One idea, one test.** A changed version is a new idea with a new name. It says what it changed and why, and uses only days after the first one's result (`since`). Trying ten versions on the same months finds a useless one that looks good 1 time in 5.
 - Say which it was: *no lead* (enough bets, nothing there: turn it down) or *can't tell* (too few bets: Waiting, with the number needed). Never call the second the first.
-- **Give up a kind** after five tests in it without one over 1 standard error, or when `signal.json` says `stop`.
+- **Give up a kind** when `signal.json` says `stop`, not after a few failures: five misses in a row happen to a good kind 1 time in 4. Until then the coach moves tries away from it by itself.
 - One dated line under Learned in `lab/ideas.md`: what was expected, what came, what would have to be different. Update "Last round:". Report every test that was run, not the best one.
 - Every few rounds take one failed idea and ask what other data or other moment would cure it.
 
