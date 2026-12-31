@@ -35,11 +35,7 @@ TIMES = re.compile(r"\((\d+)\+ times\)")
 FROM, SPLIT, SEASON, OLD = pd.Timestamp("2019-01-01"), pd.Timestamp("2023-07-01"), 45, (7, 14)
 SAME = {"americanexpress": "AXP", "jpmorganchase": "JPM", "alphabet": "GOOGL", "homedepot": "HD", "gevernova": "GEV", "geaerospace": "GE", "exxonmobil": "XOM", "ibm": "IBM", "aeroviroment": "AVAV", "dominospizza": "DPZ", "electronicarts": "EA", "cocacola": "KO", "boeing": "BA", "merck": "MRK", "elililly": "LLY",
         "kroger": "KR", "waltdisney": "DIS", "proctergamble": "PG", "goldmansachs": "GS", "progressive": "PGR", "wendys": "WEN", "tjx": "TJX", "deere": "DE", "linde": "LIN", "arm": "ARM", "kla": "KLAC", "charlesschwab": "SCHW", "ebay": "EBAY", "microstrategy": "MSTR", "paramountskydance": "PARA", "jmsmucker": "SJM",
-        "carnivalplc": "CCL", "levistrauss": "LEVI", "macys": "M", "lowes": "LOW", "moodys": "MCO", "mcdonalds": "MCD", "tmobile": "TMUS", "philipmorrisinternational": "PM", "wellsfargo": "WFC", "mastercard": "MA", "visa": "V", "target": "TGT", "abbvie": "ABBV", "fordmotor": "F", "spaceexplorationtechnologies": ""}
-
-
-def plain(name):
-    return re.sub(r"(incorporated|corporation|company|holdings|group|limited|inc|corp|plc|ltd|nv|sa|co|the)$", "", "".join(re.sub(r"[^a-z0-9 ]", "", re.sub(r"^the ", "", name.lower())).split()))
+        "carnivalplc": "CCL", "levistrauss": "LEVI", "macys": "M", "lowes": "LOW", "moodys": "MCO", "mcdonalds": "MCD", "tmobile": "TMUS", "philipmorrisinternational": "PM", "wellsfargo": "WFC", "mastercard": "MA", "visa": "V", "target": "TGT", "abbvie": "ABBV", "fordmotor": "F", "americanairlines": "AAL", "alaskaair": "ALK", "advanceautoparts": "AAP", "cisco": "CSCO", "lululemon": "LULU"}
 
 
 def bare(name):
@@ -81,7 +77,7 @@ def sides(turns):
 def listed(path, names):
     """{symbol: titles} and the titles asked of many. names: {symbol: company name in the set}"""
     d = pd.read_csv(path)
-    by = {bare(n): s for s, n in names.items()} | {k: v for k, v in SAME.items() if v}
+    by = {bare(n): s for s, n in names.items() if isinstance(n, str)} | {k: v for k, v in SAME.items() if v}
     asked, wide, lost = {}, [], set()
     for x in d.itertuples():
         if not isinstance(x.listed_by, str):
