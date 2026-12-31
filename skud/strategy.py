@@ -75,7 +75,8 @@ KNOWN = [
 ]
 
 
-# Whoever promised to hold a fixed mix must buy what fell behind before the month is over, whatever it costs. lab/monthend*.py saw that push in three separate stretches of years.
+# Whoever promised to hold a fixed mix must buy what fell behind before the month is over, whatever it costs. lab/monthend.py saw that push from 2003 on.
+# From 1987 to 2002 the days paid too, but knowing who was behind added nothing clear (p 0.14 to 0.6), so this is a lead and not a fact.
 # This is the whole neighbourhood of that one reason: which funds, how far back, how many days, how big a gap. It is short on purpose, and nothing is added after looking at results.
 # Its hidden years were used up by lab/monthend.py, so none of these may ever sit the exam. They can only prove themselves on paper.
 REASONED = [{"signal": {"kind": "laggard", "n": n, "skip": 0, "min": gap, "blend": False}, "filter": {"kind": DAYS, "n": held}, "exit": {"kind": "none", "x": 0},
