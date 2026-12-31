@@ -20,28 +20,39 @@ Bet           At 17:00 UTC two days before the day the question names as the lik
               hour). A question asked twice for the same company and day counts once, the first one made.
 Fees          Kalshi's 7% rule as everywhere in this lab, more than Polymarket asks.
 Judged        By fresh.py. Step 1 on questions of 2025 and 2026, step 2 on reports named for 1 January 2027 or later. Bets of the same days are one round.
+Better asked  With some 32 bets a month a gain of 5 cents is proven within a year 1 time in 10, of 8 cents 4 to 6 times in 10 (counted and simulated beforehand). So the same facts get a second verdict, on EVERY question with a price and not only on bets: do they know
+              anything the price doesn't? Regress (beat or not, minus the price) on (facts minus price), next to a constant and the log-odds of the price. The slope is 0 if the facts add nothing and 1 if they are right and the price is not. Standard errors by company and
+              by day, the worse of the two (words_2027.slope). Only reports named for 2027, each counted once its named day is 50 days past, because a report that never comes is a no after 45.
+              Read three times, after 300, 600 and 900 questions: yes at 4.08, 2.88, 2.36 standard errors, together a 1% chance of a false yes. At 600 with less than 0.5: no, and it ends. On 31 December 2027 the last reading is made with what there is, at 2.36.
+              Simulated on the real prices and facts of 2025 and 2026 with made-up answers: a slope of 0.25 gets its yes 32% of the time, 0.35 72%, 0.5 96%, 0 at most 2%. A yes means: true, not that it pays. It runs whatever step 1 above says.
 Data          Polymarket's public lists and trades, no key, a request every half second. Names of traders aren't kept, nothing is stored, and only totals are shown.
 """
 import json
 import re
+import sys
+import tempfile
 import time
+from pathlib import Path
 from urllib.parse import urlencode
 
 import numpy as np
 import pandas as pd
 
-from . import bets as B, fresh as F, heat, later
+from skud.store import ROOT, now as stamp
+
+from . import bets as B, fresh as F, heat, later, words_2027 as W
 from .saidbefore import curve
 
 GAMMA, DATA = "https://gamma-api.polymarket.com", "https://data-api.polymarket.com/v2/trades"
 SPLIT, FIRST, DAY = pd.Timestamp("2027-01-01", tz="UTC"), pd.Timestamp("2025-09-01"), pd.Timedelta(days=1)
 COLS, LEAST, EDGE, KEEP, HOURS, PAUSE = ["own", "book", "size", "loss"], 200, .05, .03, 24, .5
+READ, LIMIT, END, SHOWN = (300, 600, 900), (4.08, 2.88, 2.36), pd.Timestamp("2027-12-31", tz="UTC"), ROOT / "site" / "earnings-2027.json"
 SAYS = re.compile(r"estimated to release earnings on ([A-Z][a-z]+ \d{1,2}, \d{4}).*?relevant quarter is ([^\d]*)([\d,]*\.?\d+)", re.S)
 
 
 def read(e):
     """One question from Polymarket's list, or None if it isn't one of ours."""
-    who = re.fullmatch(r"Will .*\(([A-Z.\-]+)\) beat quarterly earnings\?", e["title"].strip())
+    who = re.fullmatch(r"Will .*\(([A-Z0-9.\-]+)\) beat .*(?:quarterly earnings|EPS estimate)\?", e["title"].strip())             # since late 2026 also "beat Q4 2026 quarterly earnings?"
     m = (e.get("markets") or [None])[0]
     said = SAYS.search(m.get("description") or "") if who and m else None
     if not said:
@@ -112,28 +123,65 @@ def trades(ticker, at):
 
 
 def bets(d, folder=None):
-    """d: questions with facts. The bets that were really filled."""
-    import tempfile
-    from pathlib import Path
+    """d: questions with facts. The bets that were really filled, and every question that had a price."""
     folder = Path(folder or tempfile.mkdtemp())
     d = d[d["at"] >= d.made]                                                                             # the question has to exist
     d = d[d.closed > d["at"]]                                                                            # and still be open: that is known at the decision
     rows = [t for r in d.itertuples() for t in trades(r.ticker, r.at)]
     empty = pd.DataFrame({"ticker": [], "event": [], "side": [], "at": pd.Series(dtype="datetime64[ns, UTC]"), "bought": pd.Series(dtype="datetime64[ns, UTC]"), "closed": pd.Series(dtype="datetime64[ns, UTC]"), "paid": [], "won": []})
     if not rows:
-        return empty
+        return empty, d.assign(seen=np.nan).iloc[:0]
     later.hours(rows).to_parquet(folder / "hours.parquet")
     pd.DataFrame({"ticker": d.ticker, "result": np.where(d.won == 1, "yes", "no"), "close_time": d.closed}).to_parquet(folder / "markets.parquet")
     was, c = (B.MARKETS, B.HOURS), B.db()
     B.MARKETS, B.HOURS = folder / "markets.parquet", folder / "hours.parquet"
     try:
         t = d.merge(B.last_price(c, d), on=["ticker", "at"])
-        t = pd.DataFrame({"ticker": t.ticker, "event": t.ticker, "at": t["at"], "chance": mix(t.facts, t.seen)})
-        got = B.fill(c, B.choose(c, t, EDGE, KEEP), HOURS)
+        t = t[(t.seen >= .05) & (t.seen <= .95)]
+        got = B.fill(c, B.choose(c, pd.DataFrame({"ticker": t.ticker, "event": t.ticker, "at": t["at"], "chance": mix(t.facts, t.seen)}), EDGE, KEEP), HOURS)
     finally:
         B.MARKETS, B.HOURS = was
     print("COUNT", len(d), "questions with facts,", len(t), "with a price,", len(got), "bets filled", flush=True)
-    return got if len(got) else empty
+    return (got if len(got) else empty), t
+
+
+def slope(t):
+    """t: questions with a price. The slope and how many standard errors it is above nothing."""
+    return W.slope(pd.DataFrame({"won": t.won, "price": t.seen, "memory": t.facts, "seen": t.seen, "event": t.who, "day": t.named.astype(str), "ticker": t.ticker}))
+
+
+def reading(book, t, now):
+    """t: priced questions of 2027 that are old enough. A reading is made once and stays."""
+    t, last = t.sort_values(["named", "ticker"]), now >= END
+    while not book.get("over") and len(book["readings"]) < len(READ):
+        k = len(book["readings"])
+        if len(t) < READ[k] and not last:
+            break
+        n = min(READ[k], len(t))
+        final = k == len(READ) - 1 or (last and len(t) <= READ[k])
+        if n < 100:
+            book["over"] = "too few questions"
+            break
+        b, z = slope(t.iloc[:n])
+        limit = LIMIT[-1] if final else LIMIT[k]
+        said = "yes" if z >= limit else "not shown" if final else "no" if n >= 600 and z < .5 else "open"
+        book["readings"].append({"at": stamp(), "questions": n, "slope": round(b, 3), "z": round(z, 2), "limit": limit, "verdict": said})
+        if said != "open":
+            book["over"] = said
+    return book | {"at": stamp(), "questions": len(t), "next": None if book.get("over") else READ[len(book["readings"])]}
+
+
+def follow(now=None):
+    """Once a week. Between readings only the number of questions is shown."""
+    now = now or pd.Timestamp.now(tz="UTC")
+    book = json.loads(SHOWN.read_text(encoding="utf-8")) if SHOWN.exists() else {"readings": []}
+    if book.get("over") or now < SPLIT or (book.get("at") and now - pd.Timestamp(book["at"]) < 6.5 * DAY):
+        return print("nothing to do")
+    d = facts(questions(now.tz_convert(None).normalize()))
+    d = d[(d.named >= SPLIT) & (d["at"] >= SPLIT) & (d.named + 50 * DAY <= now)]
+    book = reading(book, bets(d)[1] if len(d) else d.assign(seen=np.nan), now)
+    SHOWN.write_text(json.dumps(book, separators=(",", ":")), encoding="utf-8")
+    print(json.dumps(book))
 
 
 def main(now=None):
@@ -143,9 +191,11 @@ def main(now=None):
     of = lambda who: lambda x: x.side == who
 
     def new():
-        return bets(d[(d.named >= SPLIT) & (d["at"] >= SPLIT) & (d["at"] + 2 * DAY < now)]), now
-    F.run("earnings", "Will the company beat the estimate?", bets(old), new, ["Bet that it beats", "Bet that it doesn't"], [of("yes"), of("no")], since="2027-01-01", split=SPLIT)
+        return bets(d[(d.named >= SPLIT) & (d["at"] >= SPLIT) & (d["at"] + 2 * DAY < now)])[0], now
+    got, t = bets(old)
+    print("SORT only, months whose answers shaped the facts: slope %.2f, %.1f standard errors, on" % slope(t), len(t), "questions", flush=True)
+    F.run("earnings", "Will the company beat the estimate?", got, new, ["Bet that it beats", "Bet that it doesn't"], [of("yes"), of("no")], since="2027-01-01", split=SPLIT)
 
 
 if __name__ == "__main__":
-    main()
+    follow() if sys.argv[1:] == ["follow"] else main()
