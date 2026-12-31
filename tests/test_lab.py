@@ -1895,3 +1895,139 @@ def test_the_attack_on_the_month_end_buys_what_the_follower_buys_and_knows_no_fu
     y = pd.Series([5.0, np.nan, 5.0], days[:3])
     b = D.bond({20: y}, days[:3])
     assert b.iloc[1] == 0 and b.iloc[2] > 0
+
+
+def far_funds(push=0.0, seed=4):
+    """Made-up gains for every fund of abroad.py. push: what the loser of each holders' pair gains a day on the last four days of a month, given to the fund that isn't shared."""
+    from lab import abroad as A
+    days = pd.bdate_range("1986-01-02", "2026-12-30")
+    g = np.random.default_rng(seed)
+    world = g.normal(.0002, .006, len(days))
+    gain = pd.DataFrame({f: world + g.normal(0, .006, len(days)) for f in A.FUNDS}, days)
+    gain.loc[:"1994-05-03", "veiex"] = np.nan
+    if push:
+        month = days.to_period("M")
+        last = [i for i in range(len(days) - 1) if month[i] != month[i + 1]]
+        for own, other in {"veurx": "vfinx", "vpacx": "vfinx", "veiex": "vfinx", "fresx": "vfinx", "naesx": "vfinx", "vwehx": "vfitx", "vipsx": "vfitx"}.items():
+            v = (1 + gain[[own, other]].fillna(0)).cumprod().to_numpy()
+            for a, b in zip(last, last[1:]):
+                x = v[b - 5] / v[a]
+                gain.iloc[b - 3:b + 1, gain.columns.get_loc(own)] -= np.sign(x[0] - x[1]) * push
+    return gain
+
+
+def test_the_end_of_the_month_in_other_places(capsys):
+    from lab import abroad as A
+    none, good = A.experiment(far_funds()), A.experiment(far_funds(.0016))
+    assert not none["checks"][1]["ok"] and none["sealed"] is None
+    assert all(c["ok"] for c in good["checks"]) and good["sealed"]["ok"] and good["sealed"]["months"] < 60 and abs(good["kinds"]["sectors"]) < 3 < good["kinds"]["abroad"]
+    import json
+    assert "NaN" not in json.dumps([none, good]) and len(good["levels"]) == 8 and {c["check"] for c in good["checks"]} <= {"costs", "luck", "eras"} and good["checks"][1].get("z") is None
+    assert A.experiment(far_funds(.0016), {"seen": 1})["sealed"] == {"seen": 1}                  # never opened twice
+
+
+def test_other_places_know_no_future_and_hold_the_last_four_days():
+    from lab import abroad as A
+    gain, pair, a, z = far_funds(), ("veurx", "vfinx"), A.START, A.C.SEALED
+    late = gain.copy(); late.loc["2023-01-02":] *= -3
+    first = lambda x: {k: v for k, v in x.items() if k != "sealed"}
+    assert first(A.experiment(late, {})) == first(A.experiment(gain, {}))
+    # a day inside the four changes the gain, the one before it neither the gain nor the choice, and the size of the stake is known at the choice
+    old, when = A.cases(gain, pair, a, z)
+    m = int(np.flatnonzero((when >= "2010-06-01") & (when <= "2010-06-30"))[0])
+    e = gain.index.get_loc(when[m])
+    def bump(back):
+        x = gain.copy(); x.iloc[e - back, x.columns.get_loc("veurx")] += .001
+        return A.cases(x, pair, a, z)[0]
+    for back, moves in ((4, False), (3, True), (0, True), (-1, False)):
+        new = bump(back)
+        assert (abs(abs(new["any"][m, 0] - old["any"][m, 0]) * 2 > .02) == moves) and new["stake"][m, 0] == old["stake"][m, 0]
+    assert bump(5)["stake"][m, 0] != old["stake"][m, 0]
+    # a hole in the prices takes the month out, and only that one
+    x = gain.copy(); x.iloc[e - 10, x.columns.get_loc("veurx")] = np.nan
+    new = A.cases(x, pair, a, z)[0]["any"][:, 0]
+    assert np.isnan(new[m]) and np.isfinite(new[m - 1]) and np.isfinite(new[m + 1]) and np.isnan(A.cases(gain, ("veiex", "vfinx"), a, z)[0]["any"][when < "1994-10-01", 0]).all()
+
+
+def test_interest_of_old_funds_in_other_places_is_told_from_payouts_that_lower_the_value():
+    from lab import abroad as A
+    days = pd.bdate_range("1987-01-02", "2003-12-31")
+    g = np.random.default_rng(9)
+    pays = A.O.left(days) == 0
+    move = g.normal(0, .003, len(days))
+    def raw(drop, size=.005):
+        value = pd.Series(10 * np.cumprod(1 + move - drop * size * pays), days)
+        return pd.DataFrame({"close": value, "divCash": size * pays * value.shift().fillna(10), "splitFactor": 1.0}, days)
+    assert abs(A.falls(raw(0))) < .2 and abs(A.falls(raw(1)) - 1) < .2
+    kept, spread = A.owner(raw(1), False), A.owner(raw(0), True)
+    assert abs(kept[pays].mean() - kept[~pays].mean()) < .001 and abs(spread[pays].mean() - spread[~pays].mean()) < .001
+    split = raw(0).assign(divCash=0.0); split.loc[days[500]:, "close"] /= 2; split.loc[days[500], "splitFactor"] = 2
+    assert A.owner(split, False).abs().max() < .02
+    high = raw(0, .012)                                                                            # an ordinary month of a fund that pays 14% a year
+    x = A.owner(high, True)[days >= "1988-01-01"]; q = pays[days >= "1988-01-01"]
+    assert abs(x[q].mean() - x[~q].mean()) < .001
+    hole = {"vfinx": raw(0), "vustx": raw(0).drop(days[300])}
+    t = A.table(hole)
+    assert t.vustx.isna().sum() == 3 and t.vfinx.isna().sum() == 1                                      # the first day, the hole and the day after it
+
+
+def test_the_low_after_noon_knows_only_the_morning(monkeypatch):
+    from lab import colder as C
+    H, D, g = C.HOUR, C.DAY, np.random.default_rng(3)
+    # a station in New York: reports every hour, bulletins four times a day
+    t = pd.date_range("2025-08-01", "2026-03-10", freq="h") - 9 * pd.Timedelta(minutes=1); temp = 50 + 6 * np.sin((t.hour - 14) / 24 * 2 * np.pi) + np.repeat(g.normal(0, 5, len(t) // 12 + 1), 12)[:len(t)]
+    obs = pd.DataFrame({"temp": np.round(temp), "six": np.nan}, t); runs = pd.date_range("2025-08-01 01:00", "2026-03-09 19:00", freq="6h")
+    mos = pd.DataFrame([(r, f, float(np.interp((f - t[0]) / H, np.arange(len(t)), temp) + g.normal(0, 2))) for r in runs for f in pd.date_range((r + 5 * H).floor("3h"), periods=9, freq="3h")], columns=["ran", "for", "temp"])
+    days = pd.date_range("2025-08-01", "2026-03-10"); cli = pd.Series([obs.temp[(obs.index >= d + 5 * H) & (obs.index < d + 29 * H)].min() for d in days], days)
+    a = C.daily(obs, mos, cli, -5); day = pd.Timestamp("2026-02-20"); look = day + 19 * H; crowd = lambda x: pd.concat([x] * 4).sort_index()
+    # nothing after the look may move that day's forecast, and nothing reported since the day before may move its errors
+    o, m, c = obs.copy(), mos.copy(), cli.copy(); o.loc[o.index >= look, "temp"] = 99; m.loc[m.ran > day + 17.5 * H, "temp"] = 99; c[c.index >= day - D] = 99
+    b = C.daily(o, m, c, -5); assert (a.loc[day, ["morning", "says"]] == b.loc[day, ["morning", "says"]]).all() and b.evening[day] == 99
+    x, y = C.errors(a, crowd(a), day), C.errors(b, crowd(b), day); assert all(np.array_equal(i, j) for i, j in zip(x, y)) and len(x[1]) >= C.LEAST and C.errors(a, crowd(a), a.index[20]) is None
+    o = obs.copy(); o.loc[(o.index >= day + 5 * H) & (o.index < look), "temp"] = 20; assert C.daily(o, mos, cli, -5).morning[day] == 20
+    # a six-hour low counts if it lies in the day, and a garbled one never does
+    for at, low, seen in ((11, -3, True), (11, -40, False), (6, -3, False)):
+        o = obs.copy(); base = a.morning[day]; o.loc[day + at * H - pd.Timedelta(minutes=9), "six"] = base + low; assert (C.daily(o, mos, cli, -5).morning[day] == base + low) == seen
+    # the chances of all answers add up to one, a warm evening leaves the morning alone, a cold one doesn't
+    off = (np.array([0.0, 0, -1]), g.normal(0, 2, 300)); parts = [(-np.inf, 27), (28, 29), (30, 31), (32, np.inf)]
+    assert abs(sum(C.chance(l, h, 31, 30, off) for l, h in parts) - 1) < 1e-9 and all(C.chance(l, h, 31, 30, off) >= 0 for l, h in parts)
+    assert C.chance(30, 31, 31, 50, off) > .999 and C.chance(30, 31, 31, 20, off) < .01 and C.matters(31, 50, off) < .001 < .99 < C.matters(31, 20, off)
+    # reading the pages
+    r = C.reports("station,valid,tmpf,metar\nNYC,2026-01-12 17:51,39.00,KNYC 121751Z AUTO 20007KT 10SM CLR 04/M09 RMK AO2 SLP199 T00391089 10044 21006 58022 $\nNYC,2026-01-12 18:51,M,KNYC 121851Z AUTO 20007KT RMK AO2\n")
+    assert len(r) == 1 and r.temp.iloc[0] == 39 and abs(r.six.iloc[0] - 30.92) < 1e-9
+    r = C.bulletins("runtime,ftime,tmp\n2026-01-12 13:00:00+00:00,2026-01-12 21:00:00+00:00,41\n"); assert r["ran"].iloc[0] == pd.Timestamp("2026-01-12 13:00") and r.temp.iloc[0] == 41
+    assert C.official(['{"results": [{"valid": "2026-01-12", "low": 30}, {"valid": "2026-01-13", "low": "M"}]}']).to_dict() == {pd.Timestamp("2026-01-12"): 30.0}
+    assert len(C.CITY) == 20 and C.CITY["KXLOWTNYC"] == ("KNYC", -5) and C.START >= pd.Timestamp("2026-01-29", tz="UTC")
+
+
+def test_the_end_of_the_month_in_japan_and_europe():
+    from lab import farshares as A, monthend as M
+    g = np.random.default_rng(8)
+    days = pd.bdate_range("1990-07-02", "2026-10-30")
+    raw = lambda: pd.DataFrame(np.c_[g.normal(.0003, .012, len(days)), g.normal(.0001, .003, len(days))], days, ["spy", "tlt"])
+    r = {"japan": raw(), "europe": raw()["1999-01-04":]}
+    price = lambda x: 100 * (1 + x).cumprod()
+    pairs, us = {k: price(x) for k, x in r.items()}, price(raw())
+    pushed = {k: price(x + .002 * A.held(pairs[k])) for k, x in r.items()}
+    none, good = A.experiment(pairs, us), A.experiment(pushed, us)
+    assert not none["checks"][1]["ok"] and none["sealed"] is None and all(c["ok"] for c in good["checks"]) and good["sealed"]["levels"]["all"]["n"] < 80
+    assert good["levels"]["all"]["n"] == good["levels"]["japan"]["n"] + good["levels"]["europe"]["n"] > good["levels"]["own"]["n"] > 0
+    # what is measured is what monthend.py holds, and nothing from 2023 on changes the first step
+    whole = M.holding(pairs["japan"])["all"]
+    assert (whole == A.held(pairs["japan"]))[:"2026-09-30"].all(axis=None)
+    t, h = A.table(pairs["japan"], days[0], C_SEALED), whole[:"2022-11-30"]
+    x = pairs["japan"][:"2022-12-31"].pct_change().fillna(0); x = x - x.mean()
+    assert abs(t[0][:"2022-11"].sum() - (h * x.loc[h.index]).to_numpy().sum()) < 1e-9
+    late = {k: c.copy() for k, c in pairs.items()}
+    for c in late.values():
+        c.loc["2023-01-02":] *= g.uniform(.5, 2, c.loc["2023-01-02":].shape)
+    a, b = A.experiment(late, us, {}), A.experiment(pairs, us, {})
+    assert a["checks"] == b["checks"] and a["levels"] == b["levels"]
+    # a bond: the yield is earned while nothing moves, also at zero and below, and a point more costs about eight percent
+    y = pd.Series([5.0, 5.0, 6.0, 0.0, 0.0, -.2, -.2], pd.bdate_range("2020-01-06", periods=7))
+    b = A.bond(y)
+    assert abs(b.iloc[1] - .05 / 365) < 1e-5 and -.08 < b.iloc[2] < -.07 and abs(b.iloc[4]) < 1e-9 and .015 < b.iloc[5] < .025 and abs(b.iloc[6] + .002 / 365) < 1e-6 and np.isfinite(b).all()
+    assert len(A.series(b"day,x\n2020-01-02,1.5\n2020-01-03,.\n2020-01-06,2\n", 1)) == 2
+
+
+C_SEALED = pd.Timestamp("2023-01-01")

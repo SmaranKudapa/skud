@@ -17,3 +17,5 @@ stale
 monthend_old
 payback
 swap
+abroad
+farshares

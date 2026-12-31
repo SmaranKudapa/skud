@@ -77,7 +77,7 @@ def look(root=ROOT):
         T = [(x["first"]["z"], x["name"], (x.get("exam") or {}).get("z") if not (x.get("exam") or {}).get("why") else None) for x in read(f"data/{f}.json") if lone(x)]
         if len(T) >= FEW:
             out.append(kind(name, lab, T))
-    days = {x["id"] for x in read("site/lab.json") if luck_of(x) and (luck_of(x).get("z") is None or x["id"] == "januaryfunds")}      # ideas about WHEN to hold a fund save p and no z
+    days = {x["id"] for x in read("site/lab.json") if luck_of(x) and (luck_of(x).get("z") is None or x["id"] in ("januaryfunds", "swap", "farshares"))}      # ideas about WHEN to hold a fund save p and no z
     for f, name, lab, of in (("site/lab.json", "Picking companies, by hand", "stocks", lambda i: i not in days), ("site/lab.json", "Days to hold a fund, by hand", "stocks", lambda i: i in days),
                              ("site/questions.json", "Betting ideas tested by hand", "bets", lambda i: True)):
         T = []

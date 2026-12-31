@@ -24,7 +24,7 @@ import pandas as pd
 from skud import checks, engine as E, market, team
 from skud.store import ROOT, now
 
-from . import askmill, bets as B, films_live, fresh, fundmill, insiders, monthend_live, oddsmill, pickmill, proof, ruler, timing, words_2027, worldquant
+from . import askmill, bets as B, films_live, fresh, fundmill, insiders, monthend, monthend_live, oddsmill, pickmill, proof, ruler, timing, words_2027, worldquant
 
 STRONG, TWICE, RARE, HALF = 4.0, 2.0, .001, .5
 PRICES = None                 # real ones, for the first judge. Without keys it sits out
@@ -174,6 +174,15 @@ def doubter_judge(g, truth, k):
     return 0.0 if top >= proof.SURE else 1.0
 
 
+def monthend_judge(g, truth, k):
+    """The end of a month against twelve other times of it that overlap."""
+    x = np.c_[np.zeros(180), g.standard_t(4, (180, 25)).cumsum(1)]
+    made = np.stack([x[:, 5 + s] - x[:, 1 + s] for s in (0, *range(5, 17))], 1)
+    d = made[:, 0] - made[:, 1:].mean(1)
+    made[:, 0] += truth * d.std() / math.sqrt(180)
+    return monthend.straight(made)
+
+
 def paper_judge(g, truth, k):
     """A bot on paper that likes jumpy names, or names of one kind."""
     kinds = np.repeat([0, 1], 20)
@@ -254,6 +263,7 @@ def words_trial(g, truth, k):
 JUDGES = [
     ("The search for bots", search_judge, .05, 800, "every stock bot. Real prices"),
     ("When to hold a fund", days_judge, .01, 3000, "fund mill, Kalshi signals, month ends, Fed days"),
+    ("The end of the month", monthend_judge, .01, 3000, "month ends at home and abroad"),
     ("Seasons and weather", seasons_judge, .01, 1500, "crops, gas, storms"),
     ("Which funds to hold", funds_judge, .01, 3000, "fund picks, 49 industries"),
     ("Formulas for companies", formulas_judge, .01, 3000, "the mill, ranked ideas"),
