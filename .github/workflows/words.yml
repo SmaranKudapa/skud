@@ -1,9 +1,10 @@
 name: words
 run-name: "${{ inputs.learn && 'words, learning' || 'words' }}"
 # Paper bets on what people will say (lab/words_live.py). A round a day around 17:00 UTC, started from outside. Learning takes an hour or more, once a month.
+# once: what=learn-old before 4 January 2027 (the curve of lab/words_old.py, never made again).
 # once: what=learn-2027 before 4 January 2027 (the curve of lab/words_2027.py, never made again) and what=audit (lab/words_audit.py, prints totals only).
 on:
-  workflow_dispatch: {inputs: {learn: {type: boolean, default: false}, what: {type: choice, options: [round, learn-2027, audit], default: round}}}
+  workflow_dispatch: {inputs: {learn: {type: boolean, default: false}, what: {type: choice, options: [round, learn-2027, learn-old, dry, audit], default: round}}}
 permissions: {contents: write}
 concurrency: {group: "words-${{ inputs.learn }}-${{ inputs.what }}"}
 jobs:
@@ -22,6 +23,10 @@ jobs:
         run: python -u -m lab.words_live learn && pc/put.sh "Words, learned" data/words-curve.json
       - if: inputs.what == 'learn-2027'
         run: python -u -m lab.words_2027 learn && pc/put.sh "Words 2027, learned" data/words-2027-curve.json
+      - if: inputs.what == 'learn-old'
+        run: python -u -m lab.words_old learn && pc/put.sh "Old calls, learned" data/words-old-curve.json data/words-old-said.bin
+      - if: inputs.what == 'dry'
+        run: python -u -m lab.words_dry
       - if: inputs.what == 'audit'
         run: python -u -m lab.words_audit
       - if: ${{ !inputs.learn && (inputs.what || 'round') == 'round' }}
@@ -30,7 +35,16 @@ jobs:
       - if: ${{ !cancelled() && !inputs.learn && (inputs.what || 'round') == 'round' }}
         run: python -u -m lab.bythen_live && pc/put.sh "Nothing in time" data/bythen.bin site/bythen.json
       - if: ${{ !cancelled() && !inputs.learn && (inputs.what || 'round') == 'round' && hashFiles('data/words-2027-curve.json') != '' }}
-        run: python -u -m lab.words_2027 && if [ -f data/words-2027.bin ]; then pc/put.sh "Words 2027" data/words-2027.bin site/words-2027.json; fi
+        # A day without a round can't be made up for, so Kalshi's trouble gets two more tries. A question already looked at isn't looked at again.
+        run: |
+          for try in 1 2 3; do python -u -m lab.words_2027 && ok=1 && break; sleep 600; done
+          test -n "$ok"
+          if [ -f data/words-2027.bin ]; then pc/put.sh "Words 2027" data/words-2027.bin site/words-2027.json; fi
+      - if: ${{ !cancelled() && !inputs.learn && (inputs.what || 'round') == 'round' && hashFiles('data/words-old-curve.json') != '' }}
+        run: |
+          for try in 1 2 3; do python -u -m lab.words_old && ok=1 && break; sleep 600; done
+          test -n "$ok"
+          if [ -f data/words-old.bin ]; then pc/put.sh "Old calls" data/words-old.bin data/words-old-said.bin site/words-old.json; fi
       # Do four plain facts know more about a company's earnings than the price (lab/earnings.py)? Looks once a week, on reports of 2027 only.
       - if: ${{ !cancelled() && !inputs.learn && (inputs.what || 'round') == 'round' }}
         run: python -u -m lab.earnings follow && if [ -f site/earnings-2027.json ]; then pc/put.sh "Earnings 2027" site/earnings-2027.json; fi

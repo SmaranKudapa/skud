@@ -104,6 +104,7 @@
   {"id": "words_audit", "lab": "bets", "kind": "what somebody will say", "data": ["kalshi/words"], "looks": [["2025-06", "2026-12", "opened"]], "note": "repair of a mistake, a description"},
   {"id": "words_live", "lab": "bets", "kind": "what somebody will say", "data": ["kalshi/words"], "looks": [["2026-12", "2027-12", "planned"]]},
   {"id": "words_2027", "lab": "bets", "kind": "what somebody will say", "data": ["kalshi/words"], "looks": [["2027-01", "2027-12", "planned"]], "note": "read three times by a fixed plan"},
+  {"id": "words_old", "lab": "bets", "kind": "what somebody will say", "data": ["kalshi/words"], "looks": [["2027-01", "2027-12", "planned"]], "note": "partly the same questions as words_2027, read by the same plan"},
   {"id": "pump", "lab": "bets", "kind": "things that keep their direction", "data": ["kalshi/prices/pump"], "looks": [["2026-09", "2026-10", "opened"]], "note": "1 to 14 November 2026 closed. A count of how gas moves used all days"},
   {"id": "charts", "lab": "bets", "kind": "things that keep their direction", "data": ["kalshi/culture/songs", "kalshi/culture/apps"], "looks": [["2025-01", "2025-06", "known"]]},
   {"id": "polls", "lab": "bets", "kind": "things that keep their direction", "data": ["kalshi/politics/approval"], "looks": [["2022-08", "2025-06", "known"]]},
