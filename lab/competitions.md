@@ -42,4 +42,15 @@ JPX Tokyo (the seventh's code, github.com/J-Quants) and Ubiquant on Kaggle (scor
 
 Not worth it: Animal Futures on Metaculus (prizes need forecasts that stood for most of the time, and half is over), DataCrunch weekly (disguised data, 1,000 USDC a week and nearly all of it to the very top), The Predictions Cup (paper prizes in crypto from a site nobody here knows, and three weeks left), Berkeley's, MIT's and Yale's own contests (closed in early December).
 
+## More to enter (read on the official pages on 31 December 2026)
+| Contest | Prize | What it is | State |
+|---|---|---|---|
+| Explaining Markets, University of Chicago with Optiver, 11 January to 26 March 2027 | $7,500 | a program guesses how each share reacts to its earnings, against all others of the quarter. Only what it adds to the plain earnings surprise counts. AI is the point of it | register by 10 January, for people in the US aged 18 or older |
+| Strela Challenge on Kaggle | $10,000 to one | the next 15 minutes from 145 disguised columns, alone, any AI allowed. The best are run again on hidden rows | open to 31 March 2027 |
+| Stevens High Frequency Trading Competition | $4,800 | programs trade on a simulated exchange on five Fridays in April | apply by 15 February, $250 a team if chosen |
+| The Retro Open, 1 February to 1 March 2027 | $10,000 | programs trade paper money at live prices, and the most money wins | mostly luck: our own rough count gives a careful rule almost no chance |
+
+### What an entrant's look at Explaining Markets found (their count, not ours)
+Of 363 entries in the last quarter of 2026, first had an extra R2 of .208, fifth .183, thirtieth .156, the middle one .026. The organisers' best plain question to one model had .142. Of the 26 of the first 30 that describe themselves, nearly all join a language model with something fitted on earlier quarters. The first two add the company's own history and average several answers of the same model. Source: github.com/kdm-kev-NTNU/explaining-markets-agent, research/results/competitors_2026Q4.md. Luck moves one entry's score by about .03 over 550 announcements and .016 over 1,500 (our own rough simulation).
+
 What is known about guessing experiments: GPT-4 guessed 70 survey experiments with a correlation of .85, but its effects were about twice too big (slope .56, Nature, July 2026). So shrink. Models trained on 72,000 questions with known answers did much better than asking a model outright (Query2Effect, arXiv 2605.29631).
