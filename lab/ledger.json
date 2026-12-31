@@ -115,6 +115,7 @@
   {"id": "seventeen", "lab": "bets", "kind": "habits of the crowd", "data": ["polymarket"], "looks": [["2021-01", "2025-06", "known"]], "note": "first month not checked. Repeats a study, no strategy"},
   {"id": "bythen-table", "lab": "bets", "kind": "nothing happens in time", "data": ["polymarket/deadlines"], "looks": [["2024-01", "2026-06", "opened"]], "note": "work of 31 December on a public table, first and second half"},
   {"id": "bythen_past", "lab": "bets", "kind": "nothing happens in time", "data": ["kalshi/deadlines"], "looks": [["2025-01", "2026-10", "planned"]], "note": "written, result not known when this was entered"},
+  {"id": "deadlines", "lab": "bets", "kind": "nothing happens in time", "data": ["kalshi/deadlines"], "looks": [["2021-07", "2024-12", "known"], ["2025-01", "2026-10", "planned"]], "note": "rates for the forecasting bot, no strategy. Shares most questions with bythen_past"},
   {"id": "bythen_live", "lab": "bets", "kind": "nothing happens in time", "data": ["kalshi/deadlines", "polymarket/deadlines"], "looks": [["2027-01", "2028-12", "planned"]]},
   {"id": "replay", "lab": "stocks", "kind": "trend and rebound", "data": ["SPY", "TLT", "all-funds"], "looks": [["2009-01", "2022-12", "known"]], "note": "no idea tested, how much of a life is luck"}
  ],
