@@ -2186,3 +2186,44 @@ def test_old_years_blind_planted_and_no_look_ahead():
     # the years after 2022 are never read
     late = pd.concat([over, pd.Series(.05, pd.bdate_range("2023-01-02", "2023-06-30"))])
     assert O.study(got, late, late * 0 + .0001, times=300)["all"] == O.study(got, over, over * 0 + .0001, times=300)["all"]
+
+
+def test_strong_industries_in_other_countries(monkeypatch):
+    from lab import sectorsabroad as S
+    g, months, names = np.random.default_rng(5), pd.period_range("1999-07", "2025-12", freq="M"), [str(k) for k in range(10, 65, 5)]
+    def land(slow):
+        """Sectors with a drift of their own that changes slowly (slow > 0) or without any."""
+        drift = pd.DataFrame(g.normal(0, 1, (len(months), 11))).rolling(12, min_periods=1).mean().to_numpy() * slow
+        return pd.DataFrame(g.normal(.005, .04, (len(months), 11)) + drift, months, names), pd.DataFrame(9.0, months, names)
+    lands = "usa aus can deu fra gbr bra chn ind kor twn".split()
+    none, good = {c: land(0) for c in lands}, {c: land(.05) for c in lands}
+    a, b = S.experiment(none, .002), S.experiment(good, .002)
+    assert not a["checks"][1]["ok"] and a["sealed"] is None and all(c["ok"] for c in b["checks"]) and b["sealed"]["ok"] and b["levels"]["worst"]["ahead"] < 0 < b["levels"]["best"]["ahead"]
+    assert b["months"] == 282 - 7 and b["sealed"]["months"] == 36 and set(b["levels"]) == set(S.NAMES) and S.experiment(good, .002, {"ok": False})["sealed"] == {"ok": False}
+    # the hidden months change nothing in the known ones, and no pick knows its own month, the month before, or anything later
+    wild = {c: (pd.concat([r[:"2022-12"], r["2023-01":] * 0 + 9]), n) for c, (r, n) in none.items()}
+    assert S.experiment(wild, .002) == a
+    r, n = good["aus"]
+    other = r.copy(); other.iloc[99:] = g.normal(0, .3, other.iloc[99:].shape)
+    x, y = S.lead(r, n)[1], S.lead(other, n)[1]
+    assert np.allclose(x[:101], y[:101]) and not np.allclose(x[101], y[101]) and np.allclose(x[20:].sum(1), 1)
+    # bought after the month of waiting, held six months, a sixth of the money each time
+    one = pd.DataFrame(0.0, months[:30], names); one.iloc[5, 3] = .5; one.iloc[5, 7] = .4
+    w = S.lead(one, n.iloc[:30])[1]
+    assert w[:7].sum() == 0 and w[7, 3] == w[7, 7] == .5 and abs(w[12, 3] - .5) < 1e-9 and abs(w[13, 3] - 5 / 12) < .09
+    # too few companies, too few sectors: the country doesn't count. A sector that vanishes earns what the others do
+    thin = n.copy(); thin.iloc[:, 5:] = 4
+    assert np.isnan(S.lead(r, thin)[0]).all() and np.isnan(S.lead(r, n)[0][:7]).all()
+    gone = r.copy(); gone.iloc[60:, 0] = np.nan
+    assert np.isfinite(S.lead(gone, n)[0][7:]).all()
+    # what is the same as in America is taken out
+    us = pd.Series(g.normal(.01, .03, 282), months[:282])
+    d = pd.DataFrame({"lead": us * .5 + g.normal(0, .002, 282), "fee": 0.0, "market": g.normal(0, .04, 282), "lands": 9})
+    j = S.judge(d, us, .002)
+    assert j["checks"][1]["got"] < .002 and j["checks"][1]["own part"] > .05 and not j["checks"][1]["ok"]
+    # the file as it comes
+    raw = io.BytesIO()
+    with zipfile.ZipFile(raw, "w") as z:
+        z.writestr("x.csv", "gics,date,n,location,ret,freq,weighting\n10,2000-01-31,7,jpn,0.01,monthly,vw_cap\n15,2000-01-31,8,jpn,-0.02,monthly,vw_cap\n10,2000-02-29,7,jpn,0.03,monthly,vw_cap\n")
+    r, n = S.read(raw.getvalue())
+    assert r.loc["2000-02", "10"] == .03 and np.isnan(r.loc["2000-02", "15"]) and n.loc["2000-01", "15"] == 8 and list(r) == ["10", "15"]
