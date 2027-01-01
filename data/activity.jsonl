@@ -228,3 +228,4 @@
 {"agent":"scout","at":"2027-01-01T01:19:11Z","did":"39 ideas, 12 repairing failures"}
 {"agent":"tester","at":"2027-01-01T01:19:38Z","did":"Tested 39, 0 went on to the judge"}
 {"agent":"judge","at":"2027-01-01T01:19:53Z","did":"Nothing to judge"}
+{"agent":"trader","at":"2027-01-01T01:20:13Z","did":"Waiting for new prices"}
