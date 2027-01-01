@@ -1992,5 +1992,36 @@
 "fees": 0.0178,
 "paid": -0.0243
 }
+},
+{
+"name": "Rose in the newer half of the year, repair 2",
+"way": "how it rose",
+"best": "8",
+"hold": "21",
+"rule": "rank(rank(total(lag(r - m, 10), 110)) + rank(-cov(r, m, 250))) * less(0 * r, total(m, 250)) + rank(-spread(r, 120)) * (1 - less(0 * r, total(m, 250)))",
+"why": "Control for the line above. Changed: mixed with another, only in good times",
+"from": "Rose in the newer half of the year",
+"steps": [
+"Mixed with another",
+"Only in good times"
+],
+"at": "2027-01-01T04:36:00Z",
+"first": {
+"ahead": 0.0343,
+"z": 4.07,
+"p": 2e-05,
+"fees": 0.0033,
+"paid": 0.031
+},
+"sorted": true,
+"exam": {
+"ahead": 0.008,
+"z": 0.85,
+"p": 0.19864,
+"fees": 0.0033,
+"paid": 0.0047,
+"need": 0.00833,
+"ok": false
+}
 }
 ]
