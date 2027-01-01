@@ -1,11 +1,9 @@
 {
  "agents": {
   "coach": {
-   "at": "2027-01-01T13:20:11Z",
-   "doing": "Reviewing results",
+   "at": "2027-01-01T22:19:51Z",
    "last": "When it trades too rarely to judge, being less picky helped 67% of the time",
-   "since": "2027-01-01T22:19:30Z",
-   "state": "working"
+   "state": "idle"
   },
   "judge": {
    "at": "2027-01-01T22:19:04Z",
@@ -229,11 +227,11 @@
  "learning": {
   "learned": [
    811,
-   0.2614
+   0.2639
   ],
   "random": [
    635,
-   0.1197
+   0.115
   ],
   "random_share": 0.25
  },
