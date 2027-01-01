@@ -231,3 +231,4 @@
 {"agent":"trader","at":"2027-01-01T01:20:13Z","did":"Waiting for new prices"}
 {"agent":"coach","at":"2027-01-01T01:20:29Z","did":"When it trades too rarely to judge, being less picky helped 67% of the time"}
 {"agent":"scout","at":"2027-01-01T07:18:16Z","did":"40 ideas, 16 repairing failures"}
+{"agent":"tester","at":"2027-01-01T07:18:51Z","did":"Tested 40, 0 went on to the judge"}
