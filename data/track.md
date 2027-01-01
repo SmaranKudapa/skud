@@ -1,12 +1,12 @@
 # Skud's track record
 
-Predictions written down the evening before, then scored. 80 so far since 2026-12-30, 38 answered.
+Predictions written down the evening before, then scored. 80 so far since 2026-12-30, 40 answered.
 
 ![Of the times it said 70%, how often did it happen? On the dashed line is perfect.](track.svg)
 
 | | Predicted | Answered | Better than knowing only the past |
 |---|---|---|---|
-| Rain | 40 | 18 | too early |
+| Rain | 40 | 20 | too early |
 | Heat | 16 | 8 | too early |
 | Markets | 24 | 12 | too early |
 
