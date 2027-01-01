@@ -19,3 +19,4 @@ payback
 swap
 abroad
 farshares
+sectorsabroad
