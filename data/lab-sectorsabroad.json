@@ -1,0 +1,72 @@
+{
+ "id": "sectorsabroad",
+ "name": "Strong industries in forty other countries",
+ "labels": [
+  "The two strongest",
+  "The two weakest",
+  "Strongest, rich countries",
+  "Strongest, poorer countries",
+  "Strongest over a year",
+  "The same two everywhere"
+ ],
+ "note": "What the chosen sectors made more a year than all sectors of their country, before fees",
+ "at": "2027-01-01T07:53:55Z",
+ "checks": [
+  {
+   "check": "costs",
+   "ok": true,
+   "got": 0.015197420555882591
+  },
+  {
+   "check": "luck",
+   "ok": false,
+   "got": 0.0049248948222668475,
+   "z": 2.5810584745873033,
+   "need": 0.0020408163265306124,
+   "own part": 0.0013354058197517487
+  },
+  {
+   "check": "eras",
+   "ok": true,
+   "got": 4
+  }
+ ],
+ "z": 2.5810584745873033,
+ "ahead": 0.02084519109599333,
+ "own": 0.019571106588073844,
+ "fees": 0.0013956148391377635,
+ "months": 275,
+ "unit": "months",
+ "from": "2000-02",
+ "lands": [
+  15,
+  37
+ ],
+ "levels": {
+  "best": {
+   "n": 275,
+   "ahead": 0.01798865023415812
+  },
+  "worst": {
+   "n": 275,
+   "ahead": -0.030993955620819635
+  },
+  "rich": {
+   "n": 275,
+   "ahead": 0.010391509100468436
+  },
+  "poorer": {
+   "n": 274,
+   "ahead": 0.021599894440884025
+  },
+  "year": {
+   "n": 269,
+   "ahead": 0.009883222242107772
+  },
+  "world": {
+   "n": 275,
+   "ahead": 0.02989745047523859
+  }
+ },
+ "sealed": null
+}
