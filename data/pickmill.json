@@ -2556,5 +2556,36 @@
 "fees": 0.0143,
 "paid": -0.0185
 }
+},
+{
+"name": "Swings about the same every day, kinds, repair 2",
+"way": "steady habits",
+"funds": "kinds",
+"best": "3",
+"hold": "21",
+"rule": "rank(-spread((h - l) / c, 120) / mean((h - l) / c, 120)) + rank(rank(c / high(c, 250)) + rank(low(r, 60) / spread(r, 250)))",
+"why": "The same for kinds of investment. Changed: mixed with another",
+"from": "Swings about the same every day, kinds",
+"steps": [
+"Mixed with another"
+],
+"at": "2027-01-01T04:28:09Z",
+"first": {
+"ahead": 0.1161,
+"z": 3.08,
+"p": 0.00105,
+"fees": 0.0039,
+"paid": 0.1122
+},
+"sorted": true,
+"exam": {
+"ahead": 0.0204,
+"z": 0.92,
+"p": 0.17966,
+"fees": 0.0047,
+"paid": 0.0156,
+"need": 0.01,
+"ok": false
+}
 }
 ]
