@@ -274,5 +274,71 @@
 "chance": 0.9,
 "why": "Box Office Mojo's own schedule showed about 62 wide releases from October to December when read on 31 December, 7 more than needed. What could spoil it is a different way of counting.",
 "written": "2026-12-31T06:14:11+00:00"
+},
+{
+"ticker": "KXCBDCHILE-27JAN26-HOLD",
+"chance": 0.72,
+"why": "The bank raised its rate to 4.75% in December with inflation near 5% and still rising, so a second rise is possible. But the economy is shrinking, and central banks more often wait a meeting after a first step.",
+"written": "2027-01-01T13:20:50+00:00"
+},
+{
+"ticker": "KXEHSALES-27JAN12-T3.50",
+"chance": 0.24,
+"why": "3.49 million in November. Signed contracts, which come one to two months earlier, fell to record lows in October and November, which points a little lower for December.",
+"written": "2027-01-01T13:20:50+00:00"
+},
+{
+"ticker": "KXNGFOODCPIYOY-27JAN15-T18.0",
+"chance": 0.76,
+"why": "17.94% in November. Food prices fell 0.36% in December a year ago, so this December only has to avoid a fall of about 0.3% for the yearly figure to pass 18.0%.",
+"written": "2027-01-01T13:20:50+00:00"
+},
+{
+"ticker": "KXTRCPIYOY-27JAN04-T29.75",
+"chance": 0.64,
+"why": "30.08% in November, and economists expect 29.89% on average. Their usual miss is about twice the small distance to 29.75%.",
+"written": "2027-01-01T13:20:50+00:00"
+},
+{
+"ticker": "KXSHELTERCPI-27JAN13-T435.8",
+"chance": 0.94,
+"why": "434.992 in November, so it takes a rise of 0.19%. Only two of the last 18 known months rose less, and the last three rose 0.3 to 0.4%.",
+"written": "2027-01-01T13:20:50+00:00"
+},
+{
+"ticker": "KXGDP-27JAN28-T1.5",
+"chance": 0.42,
+"why": "The Atlanta Fed's running estimate fell to 0.8% on December 23, while economists were still near 2.3%. It takes 1.6%, which lies about halfway, and both often miss by a point.",
+"written": "2027-01-01T13:20:50+00:00"
+},
+{
+"ticker": "KXPHREMIT-27JAN14-T2.98",
+"chance": 0.6,
+"why": "2.91 billion a year before, so it takes growth of 2.4%. The first ten months grew 2.4% and October 3.0%.",
+"written": "2027-01-01T13:20:50+00:00"
+},
+{
+"ticker": "KXUSRETAIL-27JAN15-T0.6",
+"chance": 0.14,
+"why": "Sales rose by 0.7% or more in about a third of the months since 2023. Pump prices fell about 10% on average from November to December, more than usual for the season, which pulls the total down.",
+"written": "2027-01-01T13:20:50+00:00"
+},
+{
+"ticker": "KXCRITICSCOM-27-COY",
+"chance": 0.05,
+"why": "One of six nominees, and two of its rivals, The Invite and Wild Horse Nine, are also up for best picture.",
+"written": "2027-01-01T13:20:50+00:00"
+},
+{
+"ticker": "KXGGWINNER-TVCACTR27-EFAN",
+"chance": 0.25,
+"why": "One of six nominees for a show with three nominations. Jean Smart has won this award several times and her show has as many nominations.",
+"written": "2027-01-01T13:20:50+00:00"
+},
+{
+"ticker": "KXCRITICSACTO-27-ASCO",
+"chance": 0.18,
+"why": "One of six nominees, for a film also up for best picture. Matt Damon leads the film with a record 19 nominations, and others are in best picture nominees too.",
+"written": "2027-01-01T13:20:50+00:00"
 }
 ]
