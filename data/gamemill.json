@@ -2143,5 +2143,32 @@
 "need": 0.01,
 "ok": false
 }
+},
+{
+"name": "About as dear as last time, repair 2",
+"way": "dearer than last time",
+"side": "no",
+"rule": "(game == 1) & (due == 0) & (p > lastp - 0.03) & (p < lastp + 0.03) & (p > 0.5) & (p < 0.9) & (gap > -0.008)",
+"why": "A second control: people who go by last time's price stop thinking when it looks the same. Changed: one condition more",
+"from": "About as dear as last time",
+"steps": [
+"One condition more"
+],
+"at": "2027-01-02T09:37:47Z",
+"first": {
+"ahead": 7.81,
+"z": 2.28,
+"bets": 203,
+"p": 0.01143,
+"paid": 5.14
+},
+"sorted": true,
+"exam": {
+"ahead": 0.0,
+"z": 0.0,
+"p": 1.0,
+"why": "only 85 bets",
+"ok": false
+}
 }
 ]
