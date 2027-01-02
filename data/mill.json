@@ -5322,5 +5322,32 @@
 "need": 0.01,
 "ok": false
 }
+},
+{
+"name": "Wild on its own without a gain, repair 2",
+"way": "calm",
+"hold": 20,
+"formula": "rank(-spread(r - m, 60) * less(mean(r - m, 60), 0 * r)) + rank(rank(-cov(r, abs(r - m) / (abs(r) + abs(m) + 0.1), 20)) + rank(total(lag(r - m, 20), 100) - total(r - m, 20) * 2))",
+"why": "The same, for moves that aren't the market's. Changed: mixed with another",
+"rule": "rank(-spread(r - m, 60) * less(mean(r - m, 60), 0 * r)) + rank(rank(-cov(r, abs(r - m) / (abs(r) + abs(m) + 0.1), 20)) + rank(total(lag(r - m, 20), 100) - total(r - m, 20) * 2))",
+"from": "Wild on its own without a gain",
+"steps": [
+"Mixed with another"
+],
+"at": "2027-01-02T09:42:32Z",
+"first": {
+"ahead": 0.099,
+"z": 2.55,
+"fees": 0.0114
+},
+"sorted": true,
+"exam": {
+"ahead": 0.015,
+"z": 0.29,
+"fees": 0.0114,
+"p": 0.38591,
+"need": 0.01,
+"ok": false
+}
 }
 ]
