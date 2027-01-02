@@ -340,5 +340,71 @@
 "chance": 0.18,
 "why": "One of six nominees, for a film also up for best picture. Matt Damon leads the film with a record 19 nominations, and others are in best picture nominees too.",
 "written": "2027-01-01T13:20:50+00:00"
+},
+{
+"ticker": "KXNGPMI-27JAN04-T58",
+"chance": 0.19,
+"why": "56.9 in November, already the highest since early 2022. It takes a rise of more than 1.1 points in one month. December readings have often risen, but another jump of that size from such a height is unusual.",
+"written": "2027-01-02T09:31:34+00:00"
+},
+{
+"ticker": "KXSEMIPRODH-26-14",
+"chance": 0.36,
+"why": "October and November together stand 13.2% above the last quarter of 2025. December would have to rise about 1.7% for the quarter to pass 14%, a little more than the recent pace, though revisions can move it either way.",
+"written": "2027-01-02T09:31:34+00:00"
+},
+{
+"ticker": "KXECONSTATCPICORE-27JAN13-E0.3",
+"chance": 0.37,
+"why": "The Cleveland Fed's running estimate is 0.24%, just below the line where 0.3% begins. Core prices rose 0.3% in three of the last four months and 0.2% in November.",
+"written": "2027-01-02T09:31:34+00:00"
+},
+{
+"ticker": "KXAREMAE-27JAN21-T0.5",
+"chance": 0.24,
+"why": "Down 1.8% in October. Three private estimates for November say -1.0, 0.0 and +1.5%. November had one working day more than a year before, which helps, but only one of the three clears the line.",
+"written": "2027-01-02T09:31:34+00:00"
+},
+{
+"ticker": "KXCPICOMBO-26DEC-N0102E",
+"chance": 0.15,
+"why": "The Cleveland Fed's running estimates are 0.00% for all prices and 0.24% without food and energy. Exactly -0.1% has a chance of about 28%, and exactly 0.2% about half of that again.",
+"written": "2027-01-02T09:31:34+00:00"
+},
+{
+"ticker": "KXUKINFYOY-27JAN20-T3.2",
+"chance": 0.93,
+"why": "3.6% in October and in November. It would have to fall by 0.4 points in one month. Prices rose 0.4% last December, so a small drop from cheaper fuel is possible, but not one that large.",
+"written": "2027-01-02T09:31:34+00:00"
+},
+{
+"ticker": "KXCPIYOY-26DEC-T3.3",
+"chance": 0.67,
+"why": "It takes 3.35% before rounding. The Cleveland Fed's running estimate is 3.39% and our own sum from pump prices gives about 3.4%, so it is likelier than not but close.",
+"written": "2027-01-02T09:31:34+00:00"
+},
+{
+"ticker": "KXCHAICUTS-27JAN07-T1",
+"chance": 0.2,
+"why": "Market conditions led for three months running, and AI was second in November with 20,992 cuts. Lists of December's layoffs show only a few thousand jobs put down to AI, though totals are small in December and one big company could decide it.",
+"written": "2027-01-02T09:31:34+00:00"
+},
+{
+"ticker": "KXHORMUZPEAK-27JAN03-T4",
+"chance": 0.72,
+"why": "In 12 of the last 15 weeks at least one day had five ships or more, but not in the newest week and in only four of the last seven.",
+"written": "2027-01-02T09:31:34+00:00"
+},
+{
+"ticker": "KXGGWINNER-BOX27-OBS",
+"chance": 0.12,
+"why": "One of eight nominees with one other nomination. The Odyssey has nine, and earlier winners were big hits that were also strong in the main prizes.",
+"written": "2027-01-02T09:31:34+00:00"
+},
+{
+"ticker": "KXBAFTANOM-ADAPT27-ALL",
+"chance": 0.43,
+"why": "A preview says it was nominated for its screenplay at the Golden Globes and the Critics Choice, which other pages don't confirm. BAFTA nominated the director's Drive My Car here in 2022. There are only five places, and no BAFTA long list was found.",
+"written": "2027-01-02T09:31:34+00:00"
 }
 ]
